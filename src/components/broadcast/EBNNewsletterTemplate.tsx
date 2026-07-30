@@ -334,7 +334,25 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
 
       <img src="${esc(EBN_PHOTO)}" alt="Ebony Bobcat Network Akron and Canton" width="220" style="display:block;width:220px;max-width:70%;height:auto;max-height:220px;object-fit:contain;border:0;border-radius:12px;margin:22px auto 0;" />
 
-      ${h2("Member spotlight and the why")}
+      ${h2("New initiatives")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;margin:0 0 12px;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#14532d;">Presidents Circle</p>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:#166534;">Former and past Akron/Canton EBN presidents meet three times a year to discuss strategies and ensure a seamless transition of power after an election.</p>
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f8fafc;border-left:3px solid ${EBN_GREEN};border-radius:0 12px 12px 0;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">EBN Ohio Presidents Circle</p>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:#334155;">Ohio EBN presidents meet quarterly to discuss challenges, opportunities, and best practices to strengthen and support the Ohio region.</p>
+          </td>
+        </tr>
+      </table>
+
+
       ${paras(f.spotlight)}
 
 
