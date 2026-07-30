@@ -72,6 +72,13 @@ export const EBN_DEFAULTS = {
     "Transformation | Rebuild trust and move from maintenance to movement\nNetworking | Reconnect alums across generations, careers, and communities\nOutreach | Grow visibility, service, and student support\nWinning Together | Produce results no one person could create alone\nAdvocacy | Speak clearly for Black alums inside OUr university family",
   spotlight:
     "This year we are focused on the students who come behind us. Every dollar we raise and every hour we mentor is a door held open. If you can give an hour, you can change a semester. If you can give a dollar, you can change a year.",
+  promiseTitle: "My one year promise as your President",
+  promise:
+    "As President, I will move the Akron/Canton Ebony Bobcat Affiliate from occasional activity to intentional engagement by building a clear 12 month calendar around membership, service, recognition, advocacy, and alum connection.\n\nStarting in June 2026, we will honor what already works, strengthen what needs support, and add new ways for members to reconnect, serve, lead, and win together. Through ACT NOW, we will create an affiliate that does more than meet. We will create an affiliate that moves.",
+  goalsTitle: "Goals for the year ahead",
+  goals:
+    "Rebuild trust | Restore confidence in the affiliate and move from maintenance to movement\nReconnect members | Personal outreach, listening sessions, mixers, and a winter membership drive\nServe the region | Dads of Distinction, the food insecurity initiative, and community cleanups with measurable goals\nFund Urban Scholars | Turn reunion and event energy into scholarship dollars through tiered giving and sponsorships\nAdvocate with wisdom | Recommend a written, compliant path forward for a historically grounded, open alumni reunion\nPreserve the legacy | Ask Ohio University to protect and display our history through photos, oral histories, and archives",
+
   eventTitle: "Next affiliate gathering",
   eventDetails:
     "Campaign and strategy meeting, Thursday at 6:30 PM. Bring one Bobcat who has not been in the room in a while. We will cover the year ahead, the calendar from June 2026 to May 2027, and how you can serve without overcommitting.",
