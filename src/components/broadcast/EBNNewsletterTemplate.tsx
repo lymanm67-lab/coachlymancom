@@ -360,6 +360,17 @@ export default function EBNNewsletterTemplate({ onCreated }: { onCreated?: () =>
           <Textarea rows={6} value={f.goals} onChange={set("goals")} />
         </div>
         <div>
+          <Label>Momentum title</Label>
+          <Input value={f.momentumTitle} onChange={set("momentumTitle")} />
+        </div>
+        <div>
+          <Label>Momentum intro</Label>
+          <Textarea rows={2} value={f.momentumIntro} onChange={set("momentumIntro")} />
+        </div>
+        <div>
+          <Label>Momentum timeline (one per line: month | what happened)</Label>
+          <Textarea rows={4} value={f.momentum} onChange={set("momentum")} />
+        <div>
           <Label>Spotlight</Label>
           <Textarea rows={3} value={f.spotlight} onChange={set("spotlight")} />
         </div>
