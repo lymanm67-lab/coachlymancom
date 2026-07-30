@@ -78,6 +78,12 @@ export const EBN_DEFAULTS = {
   goalsTitle: "Goals for the year ahead",
   goals:
     "Rebuild trust | Restore confidence in the affiliate and move from maintenance to movement\nReconnect members | Personal outreach, listening sessions, mixers, and a winter membership drive\nServe the region | Dads of Distinction, the food insecurity initiative, and community cleanups with measurable goals\nFund Urban Scholars | Turn reunion and event energy into scholarship dollars through tiered giving and sponsorships\nAdvocate with wisdom | Recommend a written, compliant path forward for a historically grounded, open alumni reunion\nPreserve the legacy | Ask Ohio University to protect and display our history through photos, oral histories, and archives",
+  momentumTitle: "What your team has been doing since the election",
+  momentumIntro:
+    "Since this is July, here is where we have already put the work in. After being elected, my team and I got busy strengthening the affiliate.",
+  momentum:
+    "June 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
+
 
   eventTitle: "Next affiliate gathering",
   eventDetails:
