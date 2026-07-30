@@ -1,0 +1,353 @@
+import { useMemo, useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CalendarDays, GraduationCap, Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import ebnLogo from "@/assets/ebn-logo.png.asset.json";
+
+/**
+ * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
+ * Affiliate of the Ohio University Alumni Association.
+ * Two segments: local Akron/Canton members and out of state members.
+ */
+
+const SITE = "https://www.coachlyman.com";
+const EBN_GREEN = "#00694e";
+const EBN_LOGO = `${SITE}${ebnLogo.url}`;
+
+export type EbnSegmentKey = "local" | "outofstate";
+
+export const EBN_SEGMENTS: Record<EbnSegmentKey, {
+  label: string;
+  kicker: string;
+  audience: string;
+  segment: Record<string, unknown>;
+}> = {
+  local: {
+    label: "Akron / Canton members",
+    kicker: "Akron and Canton chapter members",
+    audience: "the Akron/Canton Ebony Bobcat Network affiliate",
+    segment: {
+      tags: ["ebn-akron-canton"],
+      from_name: "Akron/Canton Ebony Bobcat Network",
+      from_email: "hello@coachlyman.com",
+      reply_to: "hello@coachlyman.com",
+      resend_campaign_tag: "ebn-akron-canton",
+    },
+  },
+  outofstate: {
+    label: "Out of state members",
+    kicker: "Bobcats connected from out of state",
+    audience: "the Akron/Canton Ebony Bobcat Network affiliate",
+    segment: {
+      tags: ["ebn-out-of-state"],
+      from_name: "Akron/Canton Ebony Bobcat Network",
+      from_email: "hello@coachlyman.com",
+      reply_to: "hello@coachlyman.com",
+      resend_campaign_tag: "ebn-out-of-state",
+    },
+  },
+};
+
+export const EBN_DEFAULTS = {
+  issueTitle: "Honoring OUr Legacy, Fighting for OUr Future",
+  intro:
+    "Welcome to the first issue of the Akron/Canton Ebony Bobcat Network newsletter. We are an affiliate of the Ohio University Alumni Association, and this letter exists to keep every Black Bobcat in our region informed, connected, and organized.",
+  localFocus:
+    "Akron and Canton sit close enough to move as one affiliate and far enough apart that we have to be intentional about it. Expect meetups that rotate between both cities, service projects tied to local schools, and clear ways to plug in without needing a title.",
+  outFocus:
+    "You may not live in Akron or Canton anymore, but your name still carries weight here. Out of state members help us with mentorship calls, virtual panels, scholarship giving, and opening doors for students who want to work where you already are.",
+  pillars:
+    "Transformation | Rebuild trust and move from maintenance to movement\nNetworking | Reconnect alums across generations, careers, and communities\nOutreach | Grow visibility, service, and student support\nWinning Together | Produce results no one person could create alone\nAdvocacy | Speak clearly for Black alums inside OUr university family",
+  spotlight:
+    "This year we are focused on the students who come behind us. Every dollar we raise and every hour we mentor is a door held open. If you can give an hour, you can change a semester. If you can give a dollar, you can change a year.",
+  eventTitle: "Next affiliate gathering",
+  eventDetails:
+    "Campaign and strategy meeting, Thursday at 6:30 PM. Bring one Bobcat who has not been in the room in a while. We will cover the year ahead, the calendar from June 2026 to May 2027, and how you can serve without overcommitting.",
+  ctaLabel: "Confirm your spot",
+  ctaUrl: `${SITE}/contact`,
+  askTitle: "Three ways to help this month",
+  asks:
+    "Update your contact information so you stop missing invitations\nForward this letter to one Akron or Canton Bobcat who is not on the list\nTell us the one thing you want this affiliate to fix first",
+};
+
+function esc(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function paras(text: string, color = "#334155") {
+  return text
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(
+      (p) =>
+        `<p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:${color};">${esc(p).replace(/\n/g, "<br/>")}</p>`,
+    )
+    .join("");
+}
+
+function pillarRows(raw: string) {
+  const rows = raw
+    .split("\n")
+    .map((l) => l.split("|").map((s) => s.trim()))
+    .filter((p) => p[0]);
+  if (!rows.length) return "";
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">${rows
+    .map(
+      ([name, desc]) => `<tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:800;color:${EBN_GREEN};white-space:nowrap;vertical-align:top;">${esc(name)}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-size:14px;line-height:1.6;color:#334155;">${esc(desc || "")}</td>
+      </tr>`,
+    )
+    .join("")}</table>`;
+}
+
+function bulletList(raw: string) {
+  const items = raw.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (!items.length) return "";
+  return `<ul style="margin:0 0 8px;padding-left:20px;">${items
+    .map((i) => `<li style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#334155;">${esc(i)}</li>`)
+    .join("")}</ul>`;
+}
+
+export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS) {
+  const cfg = EBN_SEGMENTS[v];
+  const focus = v === "local" ? f.localFocus : f.outFocus;
+  const h2 = (t: string) =>
+    `<h2 style="margin:28px 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:${EBN_GREEN};font-weight:700;">${t}</h2>`;
+
+  return `<div style="margin:0;padding:0;background:#f5f5f4;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">
+    <div style="background:${EBN_GREEN};padding:22px 28px;text-align:center;">
+      <img src="${esc(EBN_LOGO)}" alt="Ebony Bobcat Network" width="120" style="display:block;margin:0 auto 10px;width:120px;height:auto;border:0;" />
+      <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d1fae5;font-weight:700;">${esc(cfg.kicker)}</p>
+      <p style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">Akron / Canton Ebony Bobcat Network</p>
+      <p style="margin:4px 0 0;font-size:12px;color:#a7f3d0;">An affiliate of the Ohio University Alumni Association</p>
+    </div>
+
+    <div style="padding:26px 28px 8px;">
+      <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi {{first_name}},</p>
+      <h1 style="margin:0 0 4px;font-size:26px;line-height:1.25;font-weight:800;color:#0f172a;">${esc(f.issueTitle)}</h1>
+    </div>
+
+    <div style="padding:0 28px 8px;">
+      ${paras(f.intro)}
+
+      ${h2(v === "local" ? "Close to home" : "Bobcats beyond Ohio")}
+      <div style="border-left:3px solid ${EBN_GREEN};padding-left:14px;">
+        ${paras(focus, "#475569")}
+      </div>
+
+      ${h2("What we stand on")}
+      ${pillarRows(f.pillars)}
+
+      ${h2("Member spotlight and the why")}
+      ${paras(f.spotlight)}
+
+      ${h2(f.eventTitle)}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#e2e8f0;">${esc(f.eventDetails)}</p>
+            <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">${esc(f.ctaLabel)}</a>
+          </td>
+        </tr>
+      </table>
+
+      ${h2(f.askTitle)}
+      <div style="background:#f8fafc;border-left:3px solid ${EBN_GREEN};border-radius:0 10px 10px 0;padding:16px 18px;">
+        ${bulletList(f.asks)}
+      </div>
+
+      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Forever a Bobcat,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Akron/Canton Ebony Bobcat Network</span></p>
+    </div>
+
+    <div style="padding:22px 28px 28px;">
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 12px;"/>
+      <p style="margin:0;font-size:11px;line-height:1.6;color:#94a3b8;">
+        You are receiving this because you are on the membership roster for ${esc(cfg.audience)}.<br/>
+        <a href="{{unsubscribe_url}}" style="color:#94a3b8;">Unsubscribe</a>
+      </p>
+    </div>
+  </div>
+</div>`;
+}
+
+export default function EBNNewsletterTemplate({ onCreated }: { onCreated?: () => void }) {
+  const [f, setF] = useState(EBN_DEFAULTS);
+  const [subjectLocal, setSubjectLocal] = useState("Akron and Canton Bobcats, here is the year ahead");
+  const [subjectOut, setSubjectOut] = useState("You left Ohio. Your name still opens doors here.");
+  const [issueLabel, setIssueLabel] = useState(() => new Date().toISOString().slice(0, 10));
+  const [saving, setSaving] = useState(false);
+
+  const set = (k: keyof typeof EBN_DEFAULTS) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF((p) => ({ ...p, [k]: e.target.value }));
+
+  const htmlLocal = useMemo(() => buildEbnNewsletterHtml("local", f), [f]);
+  const htmlOut = useMemo(() => buildEbnNewsletterHtml("outofstate", f), [f]);
+
+  function nextDay(target: number) {
+    const d = new Date();
+    const diff = ((target - d.getDay() + 7) % 7) || 7;
+    d.setDate(d.getDate() + diff);
+    d.setHours(10, 0, 0, 0);
+    return d.toISOString();
+  }
+
+  async function createDrafts(schedule: boolean) {
+    setSaving(true);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const rows = [
+        {
+          name: `EBN Akron/Canton ${issueLabel} — Local members`,
+          subject: subjectLocal,
+          html_body: htmlLocal,
+          brand: "EBN Akron/Canton",
+          campaign_type: "newsletter",
+          segment_filter: EBN_SEGMENTS.local.segment as any,
+          status: schedule ? "scheduled" : "draft",
+          scheduled_at: schedule ? nextDay(3) : null,
+          created_by: auth.user?.id ?? null,
+        },
+        {
+          name: `EBN Akron/Canton ${issueLabel} — Out of state`,
+          subject: subjectOut,
+          html_body: htmlOut,
+          brand: "EBN Akron/Canton",
+          campaign_type: "newsletter",
+          segment_filter: EBN_SEGMENTS.outofstate.segment as any,
+          status: schedule ? "scheduled" : "draft",
+          scheduled_at: schedule ? nextDay(4) : null,
+          created_by: auth.user?.id ?? null,
+        },
+      ];
+      const { error } = await supabase.from("broadcast_campaigns").insert(rows);
+      if (error) throw error;
+      toast.success(schedule ? "Both EBN segments scheduled" : "Both EBN segments saved as drafts");
+      onCreated?.();
+    } catch (e: any) {
+      toast.error(e.message || "Could not save campaigns");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Card className="border-primary/40">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <GraduationCap className="h-5 w-5 text-primary" /> EBN Akron/Canton Newsletter
+        </CardTitle>
+        <CardDescription>
+          Ebony Bobcat Network, an affiliate of the Ohio University Alumni Association. Shared spine with one section that
+          swaps between local Akron/Canton members and out of state Bobcats.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 md:grid-cols-3">
+          <div>
+            <Label>Issue label</Label>
+            <Input value={issueLabel} onChange={(e) => setIssueLabel(e.target.value)} />
+          </div>
+          <div>
+            <Label>Subject (local)</Label>
+            <Input value={subjectLocal} onChange={(e) => setSubjectLocal(e.target.value)} />
+          </div>
+          <div>
+            <Label>Subject (out of state)</Label>
+            <Input value={subjectOut} onChange={(e) => setSubjectOut(e.target.value)} />
+          </div>
+        </div>
+
+        <div>
+          <Label>Issue headline</Label>
+          <Input value={f.issueTitle} onChange={set("issueTitle")} />
+        </div>
+        <div>
+          <Label>Opening</Label>
+          <Textarea rows={3} value={f.intro} onChange={set("intro")} />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <Label>Local section</Label>
+            <Textarea rows={4} value={f.localFocus} onChange={set("localFocus")} />
+          </div>
+          <div>
+            <Label>Out of state section</Label>
+            <Textarea rows={4} value={f.outFocus} onChange={set("outFocus")} />
+          </div>
+        </div>
+        <div>
+          <Label>Pillars (one per line: name | description)</Label>
+          <Textarea rows={5} value={f.pillars} onChange={set("pillars")} />
+        </div>
+        <div>
+          <Label>Spotlight</Label>
+          <Textarea rows={3} value={f.spotlight} onChange={set("spotlight")} />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <Label>Event title</Label>
+            <Input value={f.eventTitle} onChange={set("eventTitle")} />
+          </div>
+          <div>
+            <Label>Button label</Label>
+            <Input value={f.ctaLabel} onChange={set("ctaLabel")} />
+          </div>
+        </div>
+        <div>
+          <Label>Event details</Label>
+          <Textarea rows={3} value={f.eventDetails} onChange={set("eventDetails")} />
+        </div>
+        <div>
+          <Label>Button URL</Label>
+          <Input value={f.ctaUrl} onChange={set("ctaUrl")} />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <Label>Ask title</Label>
+            <Input value={f.askTitle} onChange={set("askTitle")} />
+          </div>
+          <div>
+            <Label>Asks (one per line)</Label>
+            <Textarea rows={3} value={f.asks} onChange={set("asks")} />
+          </div>
+        </div>
+
+        <Tabs defaultValue="local">
+          <TabsList>
+            <TabsTrigger value="local">Preview: Local</TabsTrigger>
+            <TabsTrigger value="out">Preview: Out of state</TabsTrigger>
+          </TabsList>
+          <TabsContent value="local">
+            <div className="border rounded-md overflow-auto max-h-[520px]" dangerouslySetInnerHTML={{ __html: htmlLocal }} />
+          </TabsContent>
+          <TabsContent value="out">
+            <div className="border rounded-md overflow-auto max-h-[520px]" dangerouslySetInnerHTML={{ __html: htmlOut }} />
+          </TabsContent>
+        </Tabs>
+
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" disabled={saving} onClick={() => createDrafts(false)}>
+            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+            Save both as drafts
+          </Button>
+          <Button disabled={saving} onClick={() => createDrafts(true)}>
+            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CalendarDays className="h-4 w-4 mr-2" />}
+            Schedule Wed + Thu 10 AM
+          </Button>
+        </div>
+        <p className="text-[11px] text-muted-foreground text-right">
+          Saved campaigns appear in the campaign list where you can send a test, adjust recipients, or send.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
