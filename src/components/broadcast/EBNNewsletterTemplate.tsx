@@ -144,6 +144,8 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       <p style="margin:4px 0 0;font-size:12px;color:#a7f3d0;">An affiliate of the Ohio University Alumni Association</p>
     </div>
 
+    <img src="${esc(EBN_BANNER)}" alt="Akron and Canton Ebony Bobcats with Rufus at a chapter gathering" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;" />
+
     <div style="padding:26px 28px 8px;">
       <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi {{first_name}},</p>
       <h1 style="margin:0 0 4px;font-size:26px;line-height:1.25;font-weight:800;color:#0f172a;">${esc(f.issueTitle)}</h1>
@@ -157,11 +159,27 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         ${paras(focus, "#475569")}
       </div>
 
+      ${h2(f.promiseTitle)}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            ${paras(f.promise, "#14532d")}
+            <p style="margin:0;font-size:13px;color:#166534;font-weight:700;">ACT NOW: Akron Canton Transformation, Networking, Outreach, and Winning Together</p>
+          </td>
+        </tr>
+      </table>
+
+      ${h2(f.goalsTitle)}
+      ${pillarRows(f.goals)}
+
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
 
+      <img src="${esc(EBN_PHOTO)}" alt="Ebony Bobcat Network Akron and Canton" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:22px 0 0;" />
+
       ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
+
 
       ${h2(f.eventTitle)}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;">
