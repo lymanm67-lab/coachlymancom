@@ -13,6 +13,10 @@ import ebnBanner from "@/assets/ebn-akron-banner.png.asset.json";
 import ebnFbPhoto from "@/assets/ebn-fb-profile.jpg.asset.json";
 import ebnDadsFlyer from "@/assets/ebn-dads-flyer.jpg.asset.json";
 import ebnDadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
+import ebnMixer1 from "@/assets/ebn-mixer-1.jpg.asset.json";
+import ebnMixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
+import ebnMixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
+import ebnMixer4 from "@/assets/ebn-mixer-4.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
