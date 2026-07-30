@@ -236,6 +236,25 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+      <img src="${esc(EBN_DC_1)}" alt="Ebony Bobcat Network members gathered around a dinner table in Washington DC" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:18px 0 0;" />
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DC_2)}" alt="Ohio University alumni and Phi Beta Sigma brothers posing together in Washington DC" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_DC_3)}" alt="Ohio University EO brothers together in Washington DC" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
+            April 2026 Washington, DC. Thank you to our sister and my Spec, Stree Johnson, for the love and hospitality. Great seeing Ohio University EO brothers Richard Tucker, DeWayne Dickens and his wife Soror Misty, Lyman's sands, Michael Thissen and his wife Sandy, plus Frat Will Harris and his wife Lori.
+          </td>
+        </tr>
+      </table>
+
+
+
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
 
         <tr>
