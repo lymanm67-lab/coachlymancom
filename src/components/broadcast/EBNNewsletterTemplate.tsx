@@ -194,6 +194,32 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
     <div style="padding:0 28px 8px;">
       ${paras(f.intro)}
 
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:${EBN_GREEN};border-radius:12px;margin:6px 0 4px;">
+        <tr>
+          <td width="33%" style="padding:16px 8px;text-align:center;">
+            <p style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">5</p>
+            <p style="margin:2px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Chapter events</p>
+          </td>
+          <td width="33%" style="padding:16px 8px;text-align:center;border-left:1px solid rgba(255,255,255,.25);">
+            <p style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">2</p>
+            <p style="margin:2px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Service projects</p>
+          </td>
+          <td width="33%" style="padding:16px 8px;text-align:center;border-left:1px solid rgba(255,255,255,.25);">
+            <p style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">3</p>
+            <p style="margin:2px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Affiliates connected</p>
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:14px 0 4px;">
+        <tr>
+          <td align="center" style="padding:0;">
+            <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:800;padding:14px 26px;border-radius:10px;">${esc(f.ctaLabel)}</a>
+          </td>
+        </tr>
+      </table>
+
+
       ${h2(v === "local" ? "Close to home" : "Bobcats beyond Ohio")}
       <div style="border-left:3px solid ${EBN_GREEN};padding-left:14px;">
         ${paras(focus, "#475569")}
