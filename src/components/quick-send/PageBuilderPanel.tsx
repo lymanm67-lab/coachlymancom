@@ -60,11 +60,21 @@ const TEMPLATES: { name: string; apply: (base: QsvPageConfig) => QsvPageConfig }
   },
 ];
 
+interface Lead {
+  id: string;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  message: string | null;
+  created_at: string;
+}
+
 const PageBuilderPanel = ({ video, open, onOpenChange, onSaved }: Props) => {
   const [cfg, setCfg] = useState<QsvPageConfig>({ ...emptyPageConfig });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [leads, setLeads] = useState<Lead[]>([]);
 
   useEffect(() => {
     if (!open || !video) return;
@@ -78,7 +88,15 @@ const PageBuilderPanel = ({ video, open, onOpenChange, onSaved }: Props) => {
         setCfg(parsePageConfig(data?.page_config));
         setLoading(false);
       });
+    supabase
+      .from("quick_send_leads")
+      .select("id, name, email, phone, message, created_at")
+      .eq("video_id", video.id)
+      .order("created_at", { ascending: false })
+      .limit(25)
+      .then(({ data }) => setLeads((data ?? []) as Lead[]));
   }, [open, video?.id]);
+
 
   const set = <K extends keyof QsvPageConfig>(k: K, v: QsvPageConfig[K]) => setCfg((c) => ({ ...c, [k]: v }));
 
