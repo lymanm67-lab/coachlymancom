@@ -9,6 +9,8 @@ import { CalendarDays, GraduationCap, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import ebnLogo from "@/assets/ebn-logo.png.asset.json";
+import ebnBanner from "@/assets/ebn-akron-banner.png.asset.json";
+import ebnFbPhoto from "@/assets/ebn-fb-profile.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -19,6 +21,8 @@ import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 const SITE = "https://www.coachlyman.com";
 const EBN_GREEN = "#00694e";
 const EBN_LOGO = `${SITE}${ebnLogo.url}`;
+const EBN_BANNER = `${SITE}${ebnBanner.url}`;
+const EBN_PHOTO = `${SITE}${ebnFbPhoto.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
 
@@ -68,6 +72,13 @@ export const EBN_DEFAULTS = {
     "Transformation | Rebuild trust and move from maintenance to movement\nNetworking | Reconnect alums across generations, careers, and communities\nOutreach | Grow visibility, service, and student support\nWinning Together | Produce results no one person could create alone\nAdvocacy | Speak clearly for Black alums inside OUr university family",
   spotlight:
     "This year we are focused on the students who come behind us. Every dollar we raise and every hour we mentor is a door held open. If you can give an hour, you can change a semester. If you can give a dollar, you can change a year.",
+  promiseTitle: "My one year promise as your President",
+  promise:
+    "As President, I will move the Akron/Canton Ebony Bobcat Affiliate from occasional activity to intentional engagement by building a clear 12 month calendar around membership, service, recognition, advocacy, and alum connection.\n\nStarting in June 2026, we will honor what already works, strengthen what needs support, and add new ways for members to reconnect, serve, lead, and win together. Through ACT NOW, we will create an affiliate that does more than meet. We will create an affiliate that moves.",
+  goalsTitle: "Goals for the year ahead",
+  goals:
+    "Rebuild trust | Restore confidence in the affiliate and move from maintenance to movement\nReconnect members | Personal outreach, listening sessions, mixers, and a winter membership drive\nServe the region | Dads of Distinction, the food insecurity initiative, and community cleanups with measurable goals\nFund Urban Scholars | Turn reunion and event energy into scholarship dollars through tiered giving and sponsorships\nAdvocate with wisdom | Recommend a written, compliant path forward for a historically grounded, open alumni reunion\nPreserve the legacy | Ask Ohio University to protect and display our history through photos, oral histories, and archives",
+
   eventTitle: "Next affiliate gathering",
   eventDetails:
     "Campaign and strategy meeting, Thursday at 6:30 PM. Bring one Bobcat who has not been in the room in a while. We will cover the year ahead, the calendar from June 2026 to May 2027, and how you can serve without overcommitting.",
@@ -133,6 +144,8 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       <p style="margin:4px 0 0;font-size:12px;color:#a7f3d0;">An affiliate of the Ohio University Alumni Association</p>
     </div>
 
+    <img src="${esc(EBN_BANNER)}" alt="Akron and Canton Ebony Bobcats with Rufus at a chapter gathering" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;" />
+
     <div style="padding:26px 28px 8px;">
       <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi {{first_name}},</p>
       <h1 style="margin:0 0 4px;font-size:26px;line-height:1.25;font-weight:800;color:#0f172a;">${esc(f.issueTitle)}</h1>
@@ -146,11 +159,27 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         ${paras(focus, "#475569")}
       </div>
 
+      ${h2(f.promiseTitle)}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            ${paras(f.promise, "#14532d")}
+            <p style="margin:0;font-size:13px;color:#166534;font-weight:700;">ACT NOW: Akron Canton Transformation, Networking, Outreach, and Winning Together</p>
+          </td>
+        </tr>
+      </table>
+
+      ${h2(f.goalsTitle)}
+      ${pillarRows(f.goals)}
+
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
 
+      <img src="${esc(EBN_PHOTO)}" alt="Ebony Bobcat Network Akron and Canton" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:22px 0 0;" />
+
       ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
+
 
       ${h2(f.eventTitle)}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;">
@@ -303,6 +332,22 @@ export default function EBNNewsletterTemplate({ onCreated }: { onCreated?: () =>
         <div>
           <Label>Pillars (one per line: name | description)</Label>
           <Textarea rows={5} value={f.pillars} onChange={set("pillars")} />
+        </div>
+        <div>
+          <Label>Presidential promise title</Label>
+          <Input value={f.promiseTitle} onChange={set("promiseTitle")} />
+        </div>
+        <div>
+          <Label>Presidential promise</Label>
+          <Textarea rows={5} value={f.promise} onChange={set("promise")} />
+        </div>
+        <div>
+          <Label>Goals title</Label>
+          <Input value={f.goalsTitle} onChange={set("goalsTitle")} />
+        </div>
+        <div>
+          <Label>Goals (one per line: name | description)</Label>
+          <Textarea rows={6} value={f.goals} onChange={set("goals")} />
         </div>
         <div>
           <Label>Spotlight</Label>
