@@ -22,6 +22,9 @@ import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
 import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
 import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
+import ebnDc1 from "@/assets/ebn-dc-1.jpg.asset.json";
+import ebnDc2 from "@/assets/ebn-dc-2.jpg.asset.json";
+import ebnDc3 from "@/assets/ebn-dc-3.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
