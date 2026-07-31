@@ -6,6 +6,7 @@ import PageTransition from "@/components/PageTransition";
 import Index from "@/pages/Index";
 
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
+const EBNVideo = lazy(() => import("@/pages/EBNVideo"));
 const SigmaNashvilleGiveaway = lazy(() => import("@/pages/SigmaNashvilleGiveaway"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
@@ -158,6 +159,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/press", element: <P><Press /></P> },
   { path: "/books", element: <P><Books /></P> },
   { path: "/preorder-i-will", element: <P><IWillPreorder /></P> },
+  { path: "/ebn/video", element: <P><EBNVideo /></P> },
   { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
   { path: "/workbook", element: <Navigate to="/workbook/i-will" replace /> },
   { path: "/preorder", element: <Navigate to="/preorder-i-will" replace /> },
