@@ -1,0 +1,39 @@
+import { bundle } from "@remotion/bundler";
+import { renderMedia, selectComposition, openBrowser } from "@remotion/renderer";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const bundled = await bundle({
+  entryPoint: path.resolve(__dirname, "../src/index.ts"),
+  webpackOverride: (config) => config,
+});
+
+const browser = await openBrowser("chrome", {
+  browserExecutable: process.env.PUPPETEER_EXECUTABLE_PATH ?? "/bin/chromium",
+  chromiumOptions: {
+    args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
+  },
+  chromeMode: "chrome-for-testing",
+});
+
+const composition = await selectComposition({
+  serveUrl: bundled,
+  id: "ebn",
+  puppeteerInstance: browser,
+});
+
+await renderMedia({
+  composition,
+  serveUrl: bundled,
+  codec: "h264",
+  outputLocation: process.env.OUT ?? "/mnt/documents/i-will-trailer.mp4",
+  puppeteerInstance: browser,
+  muted: false, audioCodec: "aac",
+  concurrency: 4,
+  crf: 22,
+});
+
+await browser.close({ silent: false });
+console.log("done");
