@@ -2332,6 +2332,13 @@ export type Database = {
             referencedRelation: "scheduling_hosts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "availability_overrides_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       availability_rules: {
@@ -2365,6 +2372,13 @@ export type Database = {
             columns: ["host_id"]
             isOneToOne: false
             referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "availability_rules_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
             referencedColumns: ["id"]
           },
         ]
@@ -2773,6 +2787,13 @@ export type Database = {
             columns: ["host_id"]
             isOneToOne: false
             referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
             referencedColumns: ["id"]
           },
         ]
@@ -5786,6 +5807,13 @@ export type Database = {
             referencedRelation: "scheduling_hosts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "event_types_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       events: {
@@ -6996,6 +7024,13 @@ export type Database = {
             referencedRelation: "scheduling_hosts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "host_google_accounts_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       host_outlook_accounts: {
@@ -7035,6 +7070,13 @@ export type Database = {
             columns: ["host_id"]
             isOneToOne: false
             referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "host_outlook_accounts_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
             referencedColumns: ["id"]
           },
         ]
@@ -8995,6 +9037,13 @@ export type Database = {
             columns: ["show_id"]
             isOneToOne: false
             referencedRelation: "podcast_shows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "podcast_episodes_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "podcast_shows_public"
             referencedColumns: ["id"]
           },
         ]
@@ -11181,6 +11230,13 @@ export type Database = {
             columns: ["host_id"]
             isOneToOne: false
             referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduling_recurring_blocks_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts_public"
             referencedColumns: ["id"]
           },
         ]
@@ -13432,6 +13488,81 @@ export type Database = {
           display_name: string | null
           total_missions_completed: number | null
           total_rejections_logged: number | null
+        }
+        Relationships: []
+      }
+      podcast_shows_public: {
+        Row: {
+          author: string | null
+          category: string | null
+          cover_url: string | null
+          created_at: string | null
+          description: string | null
+          explicit: boolean | null
+          id: string | null
+          language: string | null
+          link: string | null
+          slug: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          author?: string | null
+          category?: string | null
+          cover_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          explicit?: boolean | null
+          id?: string | null
+          language?: string | null
+          link?: string | null
+          slug?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          author?: string | null
+          category?: string | null
+          cover_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          explicit?: boolean | null
+          id?: string | null
+          language?: string | null
+          link?: string | null
+          slug?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      scheduling_hosts_public: {
+        Row: {
+          active: boolean | null
+          avatar_url: string | null
+          bio: string | null
+          display_name: string | null
+          id: string | null
+          slug: string | null
+          timezone: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string | null
+          id?: string | null
+          slug?: string | null
+          timezone?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          avatar_url?: string | null
+          bio?: string | null
+          display_name?: string | null
+          id?: string | null
+          slug?: string | null
+          timezone?: string | null
         }
         Relationships: []
       }
