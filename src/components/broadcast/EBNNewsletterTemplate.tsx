@@ -350,6 +350,32 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       </ul>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">The goal is not just to bring back an event. It is a sustainable alumni legacy experience that honors those who came before us and produces measurable benefits for today's and tomorrow's Bobcats. I will keep you posted as this develops.</p>
 
+      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">HBAR by the numbers: why the model has to change</p>
+      <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#334155;">Budget history shared with the reunion planning committee shows that revenue has never covered the cost of the program. The gap has been carried by the university.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 10px;">
+        ${[
+          ["Program", "Revenue", "Expenses", "Gap"],
+          ["Fall 2016", "$26,142", "$185,176", "$159,035"],
+          ["Fall 2019", "$22,580", "$121,153", "$98,573"],
+          ["Fall 2022", "$47,385", "$160,161", "$112,776"],
+          ["Spring 2025 plan", "$65,000", "$180,000", "$115,000"],
+        ]
+          .map(
+            (row, i) => `<tr>${row
+              .map(
+                (cell, c) => `<td style="padding:9px 8px;font-size:13px;line-height:1.5;${
+                  i === 0
+                    ? `font-weight:800;color:#ffffff;background:${EBN_GREEN};`
+                    : `color:#334155;border-top:1px solid #e2e8f0;${c === 0 ? "font-weight:700;color:#0f172a;" : ""}`
+                }${c === 0 ? "text-align:left;" : "text-align:right;"}">${esc(cell)}</td>`
+              )
+              .join("")}</tr>`
+          )
+          .join("")}
+      </table>
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#334155;">Revenue has never covered more than about 30 percent of cost. A self sustaining HBAR needs registration, sponsorship, and giving to roughly triple that revenue line, which is exactly what the 24 month campaign is designed to do.</p>
+
+
 
       ${h2("What is ahead: June 2026 to May 2027")}
       <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">Our 12-month calendar moves the affiliate from occasional activity to intentional engagement across membership, service, recognition, advocacy, and alumni connection.</p>
