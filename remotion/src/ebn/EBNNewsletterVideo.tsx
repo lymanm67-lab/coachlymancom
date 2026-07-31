@@ -170,12 +170,15 @@ const KenBurns: React.FC<{ beat: Beat }> = ({ beat }) => {
       <AbsoluteFill
         style={{
           background:
-            beat.align === "right"
+            beat.companionImage
+              ? "linear-gradient(90deg, rgba(4,36,28,0.62) 0%, rgba(4,36,28,0.22) 38%, rgba(4,36,28,0.0) 62%)"
+              : beat.align === "right"
               ? "linear-gradient(270deg, rgba(4,36,28,0.92) 0%, rgba(4,36,28,0.55) 42%, rgba(4,36,28,0.05) 78%)"
               : "linear-gradient(90deg, rgba(4,36,28,0.92) 0%, rgba(4,36,28,0.55) 42%, rgba(4,36,28,0.05) 78%)",
         }}
       />
     </AbsoluteFill>
+
   );
 };
 
