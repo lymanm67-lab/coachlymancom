@@ -330,6 +330,27 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+      ${h2("HBAR update: reimagining the Black Alumni Reunion")}
+      <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">I met with Kelly N. Davidson, Associate Director of the Ohio University Alumni Association, on June 17 to discuss a proposal to relaunch the Black Alumni Reunion as HBAR, the Historically Black Alumni Reunion.</p>
+      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">What we discussed</p>
+      <ul style="margin:0 0 14px;padding:0 0 0 20px;font-size:15px;line-height:1.65;color:#334155;">
+        <li style="margin:0 0 6px;">A possible three way partnership between Ohio University, current student organizations such as NPHC, and EBN, to strengthen student and alumni mentoring and build a sustainable programming structure</li>
+        <li style="margin:0 0 6px;">Financial lessons from past reunions: realistic pricing, stronger fundraising, better financial reporting, and less reliance on university funding</li>
+        <li style="margin:0 0 6px;">A proposed, not yet active, fundraising idea: alumni giving $18.04 per month for 24 months, honoring Ohio University's founding year, with additional levels for alumni leaders, businesses, and corporate partners</li>
+        <li style="margin:0 0 6px;">The Urban Scholar Scholarship, a centralized EBN affiliate database, an Ohio EBN leaders roundtable, an NPHC alumni network, and a student professional development fund</li>
+        <li style="margin:0;">The need for at least 30 days of promotional lead time on major events going forward</li>
+      </ul>
+      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">What HBAR is built around</p>
+      <ul style="margin:0 0 14px;padding:0 0 0 20px;font-size:15px;line-height:1.65;color:#334155;">
+        <li style="margin:0 0 6px;">Preserving Black alumni history, legacy, and scholarship impact</li>
+        <li style="margin:0 0 6px;">Strengthening student and alumni mentoring and relationships</li>
+        <li style="margin:0 0 6px;">Open participation for all Ohio University alumni, students, families, and friends</li>
+        <li style="margin:0 0 6px;">Transparent financial reporting with legal and compliance review</li>
+        <li style="margin:0;">A 24 month scholarship building campaign supporting Urban Scholars, the Blue Crescent Endowment, or another approved student success fund</li>
+      </ul>
+      <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">The goal is not just to bring back an event. It is a sustainable alumni legacy experience that honors those who came before us and produces measurable benefits for today's and tomorrow's Bobcats. I will keep you posted as this develops.</p>
+
+
       ${h2("What is ahead: June 2026 to May 2027")}
       <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">Our 12-month calendar moves the affiliate from occasional activity to intentional engagement across membership, service, recognition, advocacy, and alumni connection.</p>
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
