@@ -350,6 +350,11 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       </ul>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">The goal is not just to bring back an event. It is a sustainable alumni legacy experience that honors those who came before us and produces measurable benefits for today's and tomorrow's Bobcats. I will keep you posted as this develops.</p>
 
+      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">Also in June: meeting with Jen Bowie</p>
+      <p style="margin:0 0 10px;font-size:15px;line-height:1.65;color:#334155;">On June 15 I also met with Jennifer Bowie of the Ohio University Alumni Association. We talked about how alumni voice shapes university programming, and she shared the budget history that was given to the 2025 reunion planning committee, covering the 2016, 2019, and 2022 programs plus what had been planned for 2025. That history is the basis for the numbers below. She also pointed us to insights from the OHIO All Ways Roundtable discussions with alumni, and she welcomes our thoughts, feedback, and observations.</p>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155;"><a href="https://www.ohio.edu/alumni/events/ohio-all-ways" style="color:${EBN_GREEN};font-weight:700;text-decoration:underline;">Read the OHIO All Ways Roundtable insights</a></p>
+
+
       <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">HBAR by the numbers: why the model has to change</p>
       <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#334155;">Budget history shared with the reunion planning committee shows that revenue has never covered the cost of the program. The gap has been carried by the university.</p>
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 10px;">
