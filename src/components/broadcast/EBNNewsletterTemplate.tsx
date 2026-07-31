@@ -23,6 +23,8 @@ import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
 import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
 import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
+import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
+import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -47,6 +49,8 @@ const EBN_CLEANUP_2 = `${SITE}${ebnCleanup2.url}`;
 const EBN_CLEANUP_3 = `${SITE}${ebnCleanup3.url}`;
 const EBN_CLEANUP_4 = `${SITE}${ebnCleanup4.url}`;
 const EBN_CLEANUP_5 = `${SITE}${ebnCleanup5.url}`;
+const EBN_VIDEO = `${SITE}${ebnVideo.url}`;
+const EBN_VIDEO_POSTER = `${SITE}${ebnVideoPoster.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_CONNECT = "https://www.ebonybobcatnetwork.org/connect";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
@@ -209,6 +213,23 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         <tr>
           <td align="center" style="padding:0;">
             <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:800;padding:14px 26px;border-radius:10px;">${esc(f.ctaLabel)}</a>
+          </td>
+        </tr>
+      </table>
+
+      ${h2("Watch: 60 second chapter update")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 0;">
+        <tr>
+          <td align="center" style="padding:0;">
+            <a href="${esc(EBN_VIDEO)}" style="text-decoration:none;display:block;">
+              <img src="${esc(EBN_VIDEO_POSTER)}" alt="Play the 60 second Ebony Bobcat Network Akron Canton newsletter video" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;" />
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:10px 0 0;">
+            <a href="${esc(EBN_VIDEO)}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;">Play the 60 second video</a>
+            <p style="margin:8px 0 0;font-size:12px;color:#6b7280;font-style:italic;">One minute recap of where we are and where we are going</p>
           </td>
         </tr>
       </table>
