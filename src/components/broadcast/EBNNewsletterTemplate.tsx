@@ -23,9 +23,6 @@ import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
 import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
 import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
-import ebnDc1 from "@/assets/ebn-dc-1.jpg.asset.json";
-import ebnDc2 from "@/assets/ebn-dc-2.jpg.asset.json";
-import ebnDc3 from "@/assets/ebn-dc-3.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -50,9 +47,6 @@ const EBN_CLEANUP_2 = `${SITE}${ebnCleanup2.url}`;
 const EBN_CLEANUP_3 = `${SITE}${ebnCleanup3.url}`;
 const EBN_CLEANUP_4 = `${SITE}${ebnCleanup4.url}`;
 const EBN_CLEANUP_5 = `${SITE}${ebnCleanup5.url}`;
-const EBN_DC_1 = `${SITE}${ebnDc1.url}`;
-const EBN_DC_2 = `${SITE}${ebnDc2.url}`;
-const EBN_DC_3 = `${SITE}${ebnDc3.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_CONNECT = "https://www.ebonybobcatnetwork.org/connect";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
@@ -113,7 +107,7 @@ export const EBN_DEFAULTS = {
   momentumIntro:
     "Since this is July, here is where we have already put the work in. After being elected, my team and I got busy strengthening the affiliate.",
   momentum:
-    "April 2026 | Akron Cleanup, our members joined the Keep Akron Beautiful and Ward 9 neighborhood clean-up project\nApril 2026 | Ebony Bobcats met in Washington, DC to support our members in the DC area\nJune 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
+    "April 2026 | Akron Cleanup, our members joined the Keep Akron Beautiful and Ward 9 neighborhood clean-up project\nJune 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
 
 
   eventTitle: "Next affiliate gathering",
@@ -267,22 +261,6 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
-      <img src="${esc(EBN_DC_1)}" alt="Ebony Bobcat Network members gathered around a dinner table in Washington DC" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:18px 0 0;" />
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
-            <img src="${esc(EBN_DC_2)}" alt="Ohio University alumni and Phi Beta Sigma brothers posing together in Washington DC" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
-          </td>
-          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
-            <img src="${esc(EBN_DC_3)}" alt="Ohio University EO brothers together in Washington DC" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
-            April 2026 Washington, DC. Thank you to our sister and my Spec, Stree Johnson, for the love and hospitality. Great seeing Ohio University EO brothers Richard Tucker, DeWayne Dickens and his wife Soror Misty, Lyman's sands, Michael Thissen and his wife Sandy, plus Frat Will Harris and his wife Lori.
-          </td>
-        </tr>
-      </table>
 
 
 
