@@ -274,7 +274,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
         <tr>
           <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
-            Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio
+            Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio, honored along with fellow OHIO alumni and EBN members Adam Stephens and Russ Neal
           </td>
         </tr>
       </table>
