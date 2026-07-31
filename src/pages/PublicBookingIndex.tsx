@@ -203,7 +203,7 @@ const PublicBookingIndex = () => {
     (async () => {
       const [{ data: h }, { data: e }] = await Promise.all([
         supabase
-          .from("scheduling_hosts")
+          .from("scheduling_hosts_public")
           .select("id,slug,display_name,bio,avatar_url,timezone")
           .eq("active", true),
         supabase
