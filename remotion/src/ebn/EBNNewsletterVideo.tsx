@@ -27,6 +27,7 @@ type Beat = {
   duration: number;
   zoom: "in" | "out";
   align: "left" | "right";
+  fit?: "cover" | "contain";
 };
 
 const BEATS: Beat[] = [
@@ -41,12 +42,23 @@ const BEATS: Beat[] = [
     align: "left",
   },
   {
-    image: "ebn/04-awards.jpg",
+    image: "ebn/04-dads-flyer.jpg",
     kicker: "June 2026",
     title: "Dads of Distinction",
     sub: "Honoring fathers who lead by example",
     from: 250,
-    duration: 260,
+    duration: 130,
+    zoom: "in",
+    align: "left",
+    fit: "contain",
+  },
+  {
+    image: "ebn/04-dads-group.jpg",
+    kicker: "June 2026",
+    title: "Our honorees",
+    sub: "Russ Neal, Dr. George Ilodi, Adam Stephens, Dr. Lyman Montgomery",
+    from: 380,
+    duration: 130,
     zoom: "out",
     align: "left",
   },
@@ -109,13 +121,22 @@ const KenBurns: React.FC<{ beat: Beat }> = ({ beat }) => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: DEEP, overflow: "hidden" }}>
+      {beat.fit === "contain" && (
+        <AbsoluteFill>
+          <Img
+            src={staticFile(beat.image)}
+            style={{ width: "100%", height: "100%", objectFit: "cover", filter: "blur(28px) brightness(0.45)", transform: "scale(1.15)" }}
+          />
+        </AbsoluteFill>
+      )}
       <Img
         src={staticFile(beat.image)}
         style={{
-          width: "100%",
+          width: beat.fit === "contain" ? "62%" : "100%",
           height: "100%",
-          objectFit: "cover",
-          transform: `scale(${scale}) translateX(${drift}px)`,
+          marginLeft: beat.fit === "contain" ? "auto" : undefined,
+          objectFit: beat.fit ?? "cover",
+          transform: `scale(${beat.fit === "contain" ? Math.min(scale, 1.06) : scale}) translateX(${drift}px)`,
         }}
       />
       <AbsoluteFill
