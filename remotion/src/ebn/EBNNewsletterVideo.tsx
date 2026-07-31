@@ -131,16 +131,40 @@ const KenBurns: React.FC<{ beat: Beat }> = ({ beat }) => {
           />
         </AbsoluteFill>
       )}
-      <Img
-        src={staticFile(beat.image)}
-        style={{
-          width: beat.fit === "contain" ? "62%" : "100%",
-          height: "100%",
-          marginLeft: beat.fit === "contain" ? "auto" : undefined,
-          objectFit: beat.fit ?? "cover",
-          transform: `scale(${beat.fit === "contain" ? Math.min(scale, 1.06) : scale}) translateX(${drift}px)`,
-        }}
-      />
+      {beat.fit === "contain" && beat.companionImage ? (
+        <AbsoluteFill style={{ flexDirection: "row" }}>
+          <Img
+            src={staticFile(beat.companionImage)}
+            style={{
+              width: "52%",
+              height: "100%",
+              objectFit: "cover",
+              transform: `scale(${Math.min(scale, 1.1)}) translateX(${drift}px)`,
+            }}
+          />
+          <Img
+            src={staticFile(beat.image)}
+            style={{
+              width: "48%",
+              height: "100%",
+              objectFit: "contain",
+              transform: `scale(${Math.min(scale, 1.04)})`,
+            }}
+          />
+        </AbsoluteFill>
+      ) : (
+        <Img
+          src={staticFile(beat.image)}
+          style={{
+            width: beat.fit === "contain" ? "62%" : "100%",
+            height: "100%",
+            marginLeft: beat.fit === "contain" ? "auto" : undefined,
+            objectFit: beat.fit ?? "cover",
+            transform: `scale(${beat.fit === "contain" ? Math.min(scale, 1.06) : scale}) translateX(${drift}px)`,
+          }}
+        />
+      )}
+
       <AbsoluteFill
         style={{
           background:
