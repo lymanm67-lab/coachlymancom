@@ -23,7 +23,6 @@ import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
 import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
 import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
-import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
 import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
 
 /**
