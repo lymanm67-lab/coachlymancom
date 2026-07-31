@@ -213,6 +213,23 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+      ${h2("Watch: 60 second chapter update")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 0;">
+        <tr>
+          <td align="center" style="padding:0;">
+            <a href="${esc(EBN_VIDEO)}" style="text-decoration:none;display:block;">
+              <img src="${esc(EBN_VIDEO_POSTER)}" alt="Play the 60 second Ebony Bobcat Network Akron Canton newsletter video" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;" />
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:10px 0 0;">
+            <a href="${esc(EBN_VIDEO)}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;">Play the 60 second video</a>
+            <p style="margin:8px 0 0;font-size:12px;color:#6b7280;font-style:italic;">One minute recap of where we are and where we are going</p>
+          </td>
+        </tr>
+      </table>
+
 
       ${h2(v === "local" ? "Close to home" : "Bobcats beyond Ohio")}
       <div style="border-left:3px solid ${EBN_GREEN};padding-left:14px;">
