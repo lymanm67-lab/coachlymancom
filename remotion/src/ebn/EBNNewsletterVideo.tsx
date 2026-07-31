@@ -28,6 +28,7 @@ type Beat = {
   zoom: "in" | "out";
   align: "left" | "right";
   fit?: "cover" | "contain";
+  companionImage?: string;
 };
 
 const BEATS: Beat[] = [
