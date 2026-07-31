@@ -352,7 +352,16 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
 
       <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">Also in June: meeting with Jen Bowie</p>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.65;color:#334155;">On June 15 I also met with Jennifer Bowie of the Ohio University Alumni Association. We talked about how alumni voice shapes university programming, and she shared the budget history that was given to the 2025 reunion planning committee, covering the 2016, 2019, and 2022 programs plus what had been planned for 2025. That history is the basis for the numbers below. She also pointed us to insights from the OHIO All Ways Roundtable discussions with alumni, and she welcomes our thoughts, feedback, and observations.</p>
-      <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#334155;"><a href="https://www.ohio.edu/alumni/events/ohio-all-ways" style="color:${EBN_GREEN};font-weight:700;text-decoration:underline;">Read the OHIO All Ways Roundtable insights</a></p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 16px;">
+        <tr>
+          <td style="padding:16px 18px;background:#f1f7f4;border-left:4px solid ${EBN_GREEN};border-radius:6px;">
+            <p style="margin:0 0 6px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${EBN_GREEN};">Worth your time</p>
+            <p style="margin:0 0 10px;font-size:15px;line-height:1.6;color:#334155;">OHIO All Ways Roundtable discussions with alumni are online now. These conversations shape how the university thinks about alumni engagement, and your feedback matters.</p>
+            <a href="https://www.ohio.edu/alumni/events/ohio-all-ways" style="color:${EBN_GREEN};font-weight:700;font-size:15px;text-decoration:underline;">View the OHIO All Ways Roundtable insights</a>
+          </td>
+        </tr>
+      </table>
+
 
 
       <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">HBAR by the numbers: why the model has to change</p>
