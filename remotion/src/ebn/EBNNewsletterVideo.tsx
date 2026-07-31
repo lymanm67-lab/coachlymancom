@@ -139,9 +139,11 @@ const KenBurns: React.FC<{ beat: Beat }> = ({ beat }) => {
               width: "52%",
               height: "100%",
               objectFit: "cover",
+              filter: "brightness(1.28) contrast(1.05) saturate(1.05)",
               transform: `scale(${Math.min(scale, 1.1)}) translateX(${drift}px)`,
             }}
           />
+
           <Img
             src={staticFile(beat.image)}
             style={{
