@@ -52,6 +52,7 @@ const BEATS: Beat[] = [
     zoom: "in",
     align: "left",
     fit: "contain",
+    companionImage: "ebn/04-dads-group.jpg",
   },
   {
     image: "ebn/04-dads-group.jpg",
