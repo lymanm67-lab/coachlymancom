@@ -105,7 +105,7 @@ export const EBN_DEFAULTS = {
     "Rebuild trust | Restore confidence in the affiliate and move from maintenance to movement\nReconnect members | Personal outreach, listening sessions, mixers, and a winter membership drive\nServe the region | Dads of Distinction, the food insecurity initiative, and community cleanups with measurable goals\nFund Urban Scholars | Turn reunion and event energy into scholarship dollars through tiered giving and sponsorships\nAdvocate with wisdom | Recommend a written, compliant path forward for a historically grounded, open alumni reunion\nPreserve the legacy | Ask Ohio University to protect and display our history through photos, oral histories, and archives",
   momentumTitle: "What your team has been doing since the election",
   momentumIntro:
-    "Since this is July, here is where we have already put the work in. After being elected, my team and I got busy strengthening the affiliate.",
+    "Since this is July, here is where we have already put the work in, newest first. After being elected, my team and I got busy strengthening the affiliate.",
   momentum:
     "July 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJune 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nApril 2026 | Akron Cleanup, our members joined the Keep Akron Beautiful and Ward 9 neighborhood clean-up project",
 
