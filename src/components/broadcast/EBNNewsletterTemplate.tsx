@@ -216,6 +216,31 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+      ${h2("Next meeting: Tuesday, August 11, 2026")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:4px 0 6px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            <p style="margin:0 0 4px;font-size:16px;font-weight:800;color:#ffffff;">EBN Affiliate Meeting, Virtual via Zoom</p>
+            <p style="margin:0 0 12px;font-size:14px;color:#a7f3d0;">Tuesday, August 11, 2026 at 7:00 PM Eastern</p>
+            <a href="https://us06web.zoom.us/j/86561495800?pwd=2y1ZHq4EJnwuJe3HdCv0ug8wzCiu17.1" target="_blank" rel="noopener" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;">Join the Zoom meeting</a>
+            <p style="margin:10px 0 0;font-size:12px;color:#cbd5e1;">Bring one Bobcat who has not been in the room in a while.</p>
+          </td>
+        </tr>
+      </table>
+
+      ${h2("Our mission")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;margin:4px 0 6px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#14532d;">The mission of the Ebony Bobcat Network shall be to:</p>
+            <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#166534;">Encourage and support full participation and involvement in Ohio University alumni programmatic activities.</p>
+            <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#166534;">Generate financial support for the Ohio University EBN Urban Scholarship Endowment.</p>
+            <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#166534;">Engage in activities, programs, and strategies to support increasing the recruitment, enrollment, retention, and graduation of African American students at Ohio University.</p>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#166534;">Honor the heritage and contributions of past and present generations of persons of color who have attended, or are currently attending, Ohio University.</p>
+          </td>
+        </tr>
+      </table>
+
       ${h2("Watch: 60 second chapter update")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 0;">
         <tr>
