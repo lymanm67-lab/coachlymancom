@@ -234,14 +234,6 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:14px 0 4px;">
-        <tr>
-          <td align="center" style="padding:0;">
-            <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:800;padding:14px 26px;border-radius:10px;">${esc(f.ctaLabel)}</a>
-          </td>
-        </tr>
-      </table>
-
       ${h2("Next meeting: Wednesday, September 9, 2026")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:4px 0 6px;">
         <tr>
@@ -308,6 +300,14 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:14px 0 4px;">
+        <tr>
+          <td align="center" style="padding:0;">
+            <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:800;padding:14px 26px;border-radius:10px;">${esc(f.ctaLabel)}</a>
+          </td>
+        </tr>
+      </table>
 
       ${h2(v === "local" ? "Close to home" : "Bobcats beyond Ohio")}
       <div style="border-left:3px solid ${EBN_GREEN};padding-left:14px;">
