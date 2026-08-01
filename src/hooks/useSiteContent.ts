@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { mergeNamespace } from "@/lib/siteContent";
+import { mergeNamespace } from "@/lib/contentKeys";
 
 const QUERY_KEY = ["site-content"] as const;
 
