@@ -203,17 +203,23 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         <tr>
           <td align="center" style="padding:0;">
             <a href="${esc(EBN_VIDEO)}" target="_blank" rel="noopener" style="text-decoration:none;display:block;">
-              <img src="${esc(EBN_VIDEO_POSTER)}" alt="Play the 60 second Ebony Bobcat Network Akron Canton newsletter video" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;" />
+              <table role="presentation" cellpadding="0" cellspacing="0" width="544" style="max-width:544px;width:100%;border-radius:12px;background-image:url('${esc(EBN_VIDEO_POSTER)}');background-size:cover;background-position:center;">
+                <tr>
+                  <td align="center" valign="middle" background="${esc(EBN_VIDEO_POSTER)}" style="height:306px;background-image:url('${esc(EBN_VIDEO_POSTER)}');background-size:cover;background-position:center;border-radius:12px;">
+                    <div style="width:74px;height:74px;line-height:74px;border-radius:50%;background:rgba(15,23,42,.72);color:#ffffff;font-size:30px;text-align:center;">&#9654;</div>
+                  </td>
+                </tr>
+              </table>
             </a>
           </td>
         </tr>
         <tr>
           <td align="center" style="padding:10px 0 0;">
-            <a href="${esc(EBN_VIDEO)}" target="_blank" rel="noopener" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;">Play the 60 second video</a>
-            <p style="margin:8px 0 0;font-size:12px;color:#6b7280;font-style:italic;">One minute recap of where we are and where we are going</p>
+            <p style="margin:0;font-size:12px;color:#6b7280;font-style:italic;">One minute recap of where we are and where we are going</p>
           </td>
         </tr>
       </table>
+
 
 
 
