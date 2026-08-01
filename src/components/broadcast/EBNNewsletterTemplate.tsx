@@ -570,6 +570,13 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
 
 export default function EBNNewsletterTemplate({ onCreated }: { onCreated?: () => void }) {
   const [f, setF] = useState(EBN_DEFAULTS);
+  const { fields: savedFields, loading: contentLoading } = useContentNamespace(EBN_NS, EBN_DEFAULTS);
+
+  // Load any copy saved in the Content Editor so the builder starts from it.
+  useEffect(() => {
+    if (!contentLoading) setF(savedFields);
+  }, [contentLoading, savedFields]);
+
   const [subjectLocal, setSubjectLocal] = useState("Akron and Canton Bobcats, here is the year ahead");
   const [subjectOut, setSubjectOut] = useState("You left Ohio. Your name still opens doors here.");
   const [issueLabel, setIssueLabel] = useState(() => new Date().toISOString().slice(0, 10));
