@@ -126,7 +126,7 @@ export const EBN_DEFAULTS = {
     "This newsletter belongs to the members, not to one desk. Tell us what you want more of, what you want less of, and what we missed entirely.",
   ideasPrompts:
     "Which section did you read first, and which one did you skip?\nWho should we spotlight next, a member, a student, or a Bobcat owned business?\nWhat news would make you open this email the moment it lands?\nWhat length and how often works for you, monthly or quarterly?\nWhat service project or event should we put on the calendar?",
-  ideasEmail: "hello@coachlyman.com",
+  ideasEmail: "info@focuseddriven.com",
 };
 
 
@@ -522,7 +522,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
             ${paras(f.ideasIntro, "#14532d")}
             ${bulletList(f.ideasPrompts)}
             <a href="mailto:${esc(f.ideasEmail)}?subject=EBN%20newsletter%20idea" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;margin:6px 0 0;">Send your idea</a>
-            <p style="margin:10px 0 0;font-size:12px;line-height:1.6;color:#166534;">You can also simply reply to this email. Every suggestion gets read, and the best ones show up in the next issue with credit to the member who sent it.</p>
+            <p style="margin:10px 0 0;font-size:13px;line-height:1.6;color:#166534;">Send your ideas to me at <a href="mailto:${esc(f.ideasEmail)}" style="color:${EBN_GREEN};font-weight:700;">${esc(f.ideasEmail)}</a>, or simply reply to this email. Every suggestion gets read, and the best ones show up in the next issue with credit to the member who sent it.</p>
           </td>
         </tr>
       </table>
