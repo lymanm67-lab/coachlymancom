@@ -16,6 +16,9 @@ import ebnBanner from "@/assets/ebn-akron-banner.png.asset.json";
 import ebnFbPhoto from "@/assets/ebn-center-logo.jpg.asset.json";
 import ebnDadsFlyer from "@/assets/ebn-dads-flyer.jpg.asset.json";
 import ebnDadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
+import ebnDads3 from "@/assets/ebn-dads-3.jpg.asset.json";
+import ebnDads4 from "@/assets/ebn-dads-4.jpg.asset.json";
+import ebnDads5 from "@/assets/ebn-dads-5.jpg.asset.json";
 import ebnMixer1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import ebnMixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
 import ebnMixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
@@ -42,6 +45,9 @@ const EBN_BANNER = `${SITE}${ebnBanner.url}`;
 const EBN_PHOTO = `${SITE}${ebnFbPhoto.url}`;
 const EBN_DADS_FLYER = `${SITE}${ebnDadsFlyer.url}`;
 const EBN_DADS_AWARD = `${SITE}${ebnDadsAward.url}`;
+const EBN_DADS_3 = `${SITE}${ebnDads3.url}`;
+const EBN_DADS_4 = `${SITE}${ebnDads4.url}`;
+const EBN_DADS_5 = `${SITE}${ebnDads5.url}`;
 const EBN_MIXER_1 = `${SITE}${ebnMixer1.url}`;
 const EBN_MIXER_2 = `${SITE}${ebnMixer2.url}`;
 const EBN_MIXER_3 = `${SITE}${ebnMixer3.url}`;
@@ -362,6 +368,19 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           </td>
           <td width="50%" style="padding:10px 0 0 6px;vertical-align:top;">
             <img src="${esc(EBN_DADS_AWARD)}" alt="Dr. Lyman Montgomery receiving the Dads of Distinction award" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:12px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DADS_3)}" alt="Ebony Bobcat Network members and honorees together at the Dads of Distinction Luncheon" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;" />
+          </td>
+        </tr>
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DADS_4)}" alt="Honoree with award alongside Ebony Bobcat Network members at the Dads of Distinction Luncheon" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_DADS_5)}" alt="Ebony Bobcat alumni guests seated at the Dads of Distinction Luncheon" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
           </td>
         </tr>
         <tr>
