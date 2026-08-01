@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useContentNamespace } from "@/hooks/useSiteContent";
+import { WEEKLY_NS } from "@/lib/contentKeys";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -210,6 +213,13 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
 
 export default function WeeklyNewsletterTemplate({ onCreated }: { onCreated?: () => void }) {
   const [f, setF] = useState(DEFAULTS);
+  const { fields: savedFields, loading: contentLoading } = useContentNamespace(WEEKLY_NS, DEFAULTS);
+
+  // Load any copy saved in the Content Editor so the builder starts from it.
+  useEffect(() => {
+    if (!contentLoading) setF(savedFields);
+  }, [contentLoading, savedFields]);
+
   const [subjectDodd, setSubjectDodd] = useState("The promise problem behind your turnover");
   const [subjectGrowth, setSubjectGrowth] = useState("She could not say the number out loud");
   const [weekLabel, setWeekLabel] = useState(() => new Date().toISOString().slice(0, 10));
