@@ -108,11 +108,14 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter future={{ v7_relativeSplatPath: true }}>
-            <AppShell />
+            <EditModeProvider>
+              <AppShell />
+            </EditModeProvider>
           </BrowserRouter>
         </TooltipProvider>
       </QueryClientProvider>
     </ErrorBoundary>
+
   </HelmetProvider>
 );
 
