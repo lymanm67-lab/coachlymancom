@@ -371,6 +371,19 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           </td>
         </tr>
         <tr>
+          <td colspan="2" style="padding:12px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DADS_3)}" alt="Ebony Bobcat Network members and honorees together at the Dads of Distinction Luncheon" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;" />
+          </td>
+        </tr>
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DADS_4)}" alt="Honoree with award alongside Ebony Bobcat Network members at the Dads of Distinction Luncheon" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_DADS_5)}" alt="Ebony Bobcat alumni guests seated at the Dads of Distinction Luncheon" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
           <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
             June 2026 Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio, Dr. Lyman Montgomery honored along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi
           </td>
