@@ -522,7 +522,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
             ${paras(f.ideasIntro, "#14532d")}
             ${bulletList(f.ideasPrompts)}
             <a href="mailto:${esc(f.ideasEmail)}?subject=EBN%20newsletter%20idea" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;margin:6px 0 0;">Send your idea</a>
-            <p style="margin:10px 0 0;font-size:12px;line-height:1.6;color:#166534;">You can also simply reply to this email. Every suggestion gets read, and the best ones show up in the next issue with credit to the member who sent it.</p>
+            <p style="margin:10px 0 0;font-size:13px;line-height:1.6;color:#166534;">Send your ideas to me at <a href="mailto:${esc(f.ideasEmail)}" style="color:${EBN_GREEN};font-weight:700;">${esc(f.ideasEmail)}</a>, or simply reply to this email. Every suggestion gets read, and the best ones show up in the next issue with credit to the member who sent it.</p>
           </td>
         </tr>
       </table>
