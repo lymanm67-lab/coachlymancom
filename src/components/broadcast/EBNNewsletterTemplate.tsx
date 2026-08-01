@@ -349,7 +349,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
         <tr>
           <td colspan="2" style="padding:10px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
-            July Summer Mixer with our Cleveland Affiliate, President-Elect Imani Edwards (left) and Noreen of the Cleveland Affiliate (right)
+            July 2026 Summer Mixer, Dr. Lyman Montgomery, Kateri Hargrove-Montgomery, and Dr. Lillian Williams with our Cleveland Affiliate, President-Elect Imani Edwards (left) and Noreen of the Cleveland Affiliate (right)
           </td>
         </tr>
       </table>
@@ -365,8 +365,8 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           </td>
         </tr>
         <tr>
-          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
-            Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio, honored along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
+            June 2026 Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio, Dr. Lyman Montgomery honored along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi
           </td>
         </tr>
       </table>
@@ -391,7 +391,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           </td>
         </tr>
         <tr>
-          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
             April 2026 Akron Cleanup, Keep Akron Beautiful and Ward 9 neighborhood clean up project, with Tracy Carter, Josh Casper, Kateri Hargrove-Montgomery, and Dr. Lyman Montgomery
           </td>
         </tr>
