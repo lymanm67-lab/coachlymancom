@@ -180,6 +180,8 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/newsletter/template", element: <P><IWillNewsletterTemplatePage /></P> },
   { path: "/admin/newsletter/weekly-preview", element: <P><WeeklyNewsletterPreview /></P> },
   { path: "/admin/newsletter/ebn-preview", element: <P><EBNNewsletterPreview /></P> },
+  { path: "/admin/content-editor", element: <P><ContentEditor /></P> },
+
   { path: "/admin/seo-growth", element: <P><SeoGrowthOps /></P> },
 
   // Legacy redirects
