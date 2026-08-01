@@ -508,16 +508,6 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           .join("")}
       </table>
 
-      ${h2("Reminder: EBN National Conference in Washington, DC")}
-      <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">Hello EBN Family, as you know, EBN is hosting our National Conference in Washington, DC from Friday, September 25, 2026 until Sunday, September 27, 2026. Registration is now LIVE.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:0 0 16px;">
-        <tr>
-          <td style="padding:18px 20px;">
-            <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#e2e8f0;">Registration and additional conference information are available here.</p>
-            <a href="https://www.givecampus.com/schools/OhioUniversity/events/ebony-bobcat-network-national-conference" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Register for the National Conference</a>
-          </td>
-        </tr>
-      </table>
 
       <p style="margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a;">EBN Charter Bus from Northeast Ohio</p>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">To make sure as many of us from Northeast Ohio can travel and support this year's National Conference, we are booking an EBN Charter Bus through GOGO Charters. Space is limited, so we need to know your interest as soon as possible.</p>
