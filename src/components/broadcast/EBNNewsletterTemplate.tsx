@@ -121,7 +121,14 @@ export const EBN_DEFAULTS = {
   askTitle: "Three ways to help this month",
   asks:
     "Update your contact information so you stop missing invitations\nForward this letter to one Akron or Canton Bobcat who is not on the list\nTell us the one thing you want this affiliate to fix first",
+  ideasTitle: "Ideas and suggestions: help us make this newsletter better",
+  ideasIntro:
+    "This newsletter belongs to the members, not to one desk. Tell us what you want more of, what you want less of, and what we missed entirely.",
+  ideasPrompts:
+    "Which section did you read first, and which one did you skip?\nWho should we spotlight next, a member, a student, or a Bobcat owned business?\nWhat news would make you open this email the moment it lands?\nWhat length and how often works for you, monthly or quarterly?\nWhat service project or event should we put on the calendar?",
+  ideasEmail: "hello@coachlyman.com",
 };
+
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -503,21 +510,23 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
 
-
-      ${h2(f.eventTitle)}
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;">
-        <tr>
-          <td style="padding:18px 20px;">
-            <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#e2e8f0;">${esc(f.eventDetails)}</p>
-            <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">${esc(f.ctaLabel)}</a>
-          </td>
-        </tr>
-      </table>
-
       ${h2(f.askTitle)}
       <div style="background:#f8fafc;border-left:3px solid ${EBN_GREEN};border-radius:0 10px 10px 0;padding:16px 18px;">
         ${bulletList(f.asks)}
       </div>
+
+      ${h2(f.ideasTitle)}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;margin:4px 0 0;">
+        <tr>
+          <td style="padding:18px 20px;">
+            ${paras(f.ideasIntro, "#14532d")}
+            ${bulletList(f.ideasPrompts)}
+            <a href="mailto:${esc(f.ideasEmail)}?subject=EBN%20newsletter%20idea" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;margin:6px 0 0;">Send your idea</a>
+            <p style="margin:10px 0 0;font-size:12px;line-height:1.6;color:#166534;">You can also simply reply to this email. Every suggestion gets read, and the best ones show up in the next issue with credit to the member who sent it.</p>
+          </td>
+        </tr>
+      </table>
+
 
       <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Forever a Bobcat,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Akron/Canton Ebony Bobcat Network</span></p>
 
