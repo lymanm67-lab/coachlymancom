@@ -392,7 +392,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
         <tr>
           <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
-            April 2026 Akron Cleanup, Keep Akron Beautiful and Ward 9 neighborhood clean up project, with Tracy Carter and Josh Casper
+            April 2026 Akron Cleanup, Keep Akron Beautiful and Ward 9 neighborhood clean up project, with Tracy Carter, Josh Casper, and Kateri Hargrove-Montgomery
           </td>
         </tr>
       </table>
