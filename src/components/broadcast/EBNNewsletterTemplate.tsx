@@ -216,12 +216,12 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
-      ${h2("Next meeting: Tuesday, September 8, 2026")}
+      ${h2("Next meeting: Wednesday, September 9, 2026")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:4px 0 6px;">
         <tr>
           <td style="padding:18px 20px;">
             <p style="margin:0 0 4px;font-size:16px;font-weight:800;color:#ffffff;">EBN Affiliate Meeting, Virtual via Zoom</p>
-            <p style="margin:0 0 12px;font-size:14px;color:#a7f3d0;">Tuesday, September 8, 2026 at 7:00 PM Eastern</p>
+            <p style="margin:0 0 12px;font-size:14px;color:#a7f3d0;">Wednesday, September 9, 2026 at 7:00 PM Eastern</p>
             <a href="https://us06web.zoom.us/j/86561495800?pwd=2y1ZHq4EJnwuJe3HdCv0ug8wzCiu17.1" target="_blank" rel="noopener" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;padding:12px 22px;border-radius:10px;">Join the Zoom meeting</a>
             <p style="margin:10px 0 0;font-size:12px;color:#cbd5e1;">Bring one Bobcat who has not been in the room in a while.</p>
           </td>
