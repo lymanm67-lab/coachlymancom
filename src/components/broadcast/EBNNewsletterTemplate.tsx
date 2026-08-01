@@ -120,7 +120,7 @@ export const EBN_DEFAULTS = {
   momentumIntro:
     "Since this is July, here is where we have already put the work in, newest first. After being elected, my team and I got busy strengthening the affiliate.",
   momentum:
-    "July 2026 | Kateri Hargrove-Montgomery, Dr. Lillian Williams, and I represented Akron/Canton at the Summer Mixer to support our Cleveland Affiliate and their President-Elect, Imani Edwards\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJune 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi\nApril 2026 | Akron Cleanup, our members Tracy Carter, Josh Casper, Kateri Hargrove-Montgomery, and I joined the Keep Akron Beautiful and Ward 9 neighborhood clean-up project",
+    "July 2026 | Kateri Hargrove-Montgomery, Dr. Lillian Williams, and I represented Akron/Canton at the Summer Mixer to support our Cleveland Affiliate and their President-Elect, Imani Edwards\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJune 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi, with Kelly Davidson of the Ohio University Alumni Association assisting with registration\nApril 2026 | Akron Cleanup, our members Tracy Carter, Josh Casper, Kateri Hargrove-Montgomery, and I joined the Keep Akron Beautiful and Ward 9 neighborhood clean-up project",
 
 
   eventTitle: "Next affiliate gathering",
@@ -385,7 +385,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
         <tr>
           <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
-            June 2026 Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio, Dr. Lyman Montgomery honored along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi
+            June 2026 Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio, Dr. Lyman Montgomery honored along with fellow OHIO alumni and EBN members Adam Stephens, Russ Neal, and Dr. George Ilodi, with Kelly Davidson of the Ohio University Alumni Association assisting with registration
           </td>
         </tr>
       </table>
