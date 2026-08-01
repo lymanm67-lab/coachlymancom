@@ -92,8 +92,10 @@ const AppShell = () => {
           <WelcomeWizardWrapper />
           <ReturningVisitorCTA />
           <FloatingReviewBadge />
+          <EditModeToggle />
         </>
       )}
+
     </Suspense>
   );
 };
