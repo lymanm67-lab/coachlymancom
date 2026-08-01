@@ -1,5 +1,9 @@
 import { EBN_DEFAULTS } from "@/components/broadcast/EBNNewsletterTemplate";
 import { DEFAULTS as WEEKLY_DEFAULTS } from "@/components/broadcast/WeeklyNewsletterTemplate";
+import { EBN_NS, WEEKLY_NS } from "@/lib/contentKeys";
+
+export { EBN_NS, WEEKLY_NS, mergeNamespace } from "@/lib/contentKeys";
+
 
 /**
  * Registry of everything that is editable from inside the app.
