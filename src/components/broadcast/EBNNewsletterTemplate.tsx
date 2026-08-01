@@ -121,7 +121,14 @@ export const EBN_DEFAULTS = {
   askTitle: "Three ways to help this month",
   asks:
     "Update your contact information so you stop missing invitations\nForward this letter to one Akron or Canton Bobcat who is not on the list\nTell us the one thing you want this affiliate to fix first",
+  ideasTitle: "Ideas and suggestions: help us make this newsletter better",
+  ideasIntro:
+    "This newsletter belongs to the members, not to one desk. Tell us what you want more of, what you want less of, and what we missed entirely.",
+  ideasPrompts:
+    "Which section did you read first, and which one did you skip?\nWho should we spotlight next, a member, a student, or a Bobcat owned business?\nWhat news would make you open this email the moment it lands?\nWhat length and how often works for you, monthly or quarterly?\nWhat service project or event should we put on the calendar?",
+  ideasEmail: "hello@coachlyman.com",
 };
+
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
