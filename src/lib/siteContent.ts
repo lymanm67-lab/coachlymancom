@@ -57,9 +57,6 @@ function humanize(name: string) {
     .trim();
 }
 
-/** Namespaces used by the newsletter builders. */
-export const EBN_NS = "newsletter.ebn";
-export const WEEKLY_NS = "newsletter.weekly";
 
 export const EDITABLE_GROUPS: EditableGroup[] = [
   {
