@@ -349,7 +349,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
         <tr>
           <td colspan="2" style="padding:10px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
-            July Summer Mixer with our Cleveland Affiliate, President-Elect Imani Edwards (left) and Noreen of the Cleveland Affiliate (right)
+            July 2026 Summer Mixer, Dr. Lyman Montgomery, Kateri Hargrove-Montgomery, and Dr. Lillian Williams with our Cleveland Affiliate, President-Elect Imani Edwards (left) and Noreen of the Cleveland Affiliate (right)
           </td>
         </tr>
       </table>
