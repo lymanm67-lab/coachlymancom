@@ -235,6 +235,47 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+      ${h2("Time sensitive: EBN National Conference in Washington, DC")}
+      <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">Hello EBN Family, as you know, EBN is hosting our National Conference in Washington, DC from Friday, September 25, 2026 until Sunday, September 27, 2026. Registration is now LIVE.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:0 0 16px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#e2e8f0;">Registration and additional conference information are available here.</p>
+            <a href="https://www.givecampus.com/schools/OhioUniversity/events/ebony-bobcat-network-national-conference" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Register for the National Conference</a>
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a;">EBN Charter Bus from Northeast Ohio</p>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">To make sure as many of us from Northeast Ohio can travel and support this year's National Conference, we are booking an EBN Charter Bus through GOGO Charters. Space is limited, so we need to know your interest as soon as possible. Payment is due Monday, August 31, 2026.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 14px;">
+        ${[
+          ["Round trip cost", "$140.00 per person, due Monday, August 31, 2026. We accept cash, check, and Zelle. This cost is in addition to your EBN conference registration fee."],
+          ["Departure", "Friday, September 25, 2026 at 6:30 AM from Cleveland, OU Heritage College of Osteopathic Medicine, 4180 Warrensville Center Road, Warrensville Hts., OH 44122. You can arrange a drop off or leave your vehicle parked until we return to this location."],
+          ["One stop", "We will make one stop to pick up our fellow EBN members and friends from the Akron/Canton Affiliate before heading to DC. Plan on a 6 hour ride."],
+          ["Return", "Sunday, September 27, 2026 following breakfast, most likely between 10:00 and 11:00 AM."],
+          ["Bus amenities", "WiFi, seat belts, outlets for devices, luggage storage, ADA compliant, leather seats, bathrooms, TV screens, alcohol allowed."],
+        ]
+          .map(
+            ([label, detail], i) => `<tr>
+          <td width="30%" style="padding:10px 10px 10px 0;vertical-align:top;font-size:13px;font-weight:800;color:${EBN_GREEN};${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(label)}</td>
+          <td style="padding:10px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#334155;${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(detail)}</td>
+        </tr>`
+          )
+          .join("")}
+      </table>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f8fafc;border-left:3px solid ${EBN_GREEN};border-radius:0 12px 12px 0;margin:0 0 6px;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#0f172a;font-weight:800;">Reserve your seat</p>
+            <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;">If you plan to attend the conference and would like a seat for yourself or your guests, reply to this email or contact Lynn Charles at <a href="mailto:lecharles319@gmail.com" style="color:${EBN_GREEN};">lecharles319@gmail.com</a>. Please include:</p>
+            ${bulletList("Your full name\nTotal number of passengers, including yourself\nYour cell phone number")}
+          </td>
+        </tr>
+      </table>
+
+
+
       ${h2("Our mission")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;margin:4px 0 6px;">
         <tr>
@@ -467,44 +508,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           .join("")}
       </table>
 
-      ${h2("Reminder: EBN National Conference in Washington, DC")}
-      <p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:#334155;">Hello EBN Family, as you know, EBN is hosting our National Conference in Washington, DC from Friday, September 25, 2026 until Sunday, September 27, 2026. Registration is now LIVE.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:0 0 16px;">
-        <tr>
-          <td style="padding:18px 20px;">
-            <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#e2e8f0;">Registration and additional conference information are available here.</p>
-            <a href="https://www.givecampus.com/schools/OhioUniversity/events/ebony-bobcat-network-national-conference" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Register for the National Conference</a>
-          </td>
-        </tr>
-      </table>
 
-      <p style="margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a;">EBN Charter Bus from Northeast Ohio</p>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">To make sure as many of us from Northeast Ohio can travel and support this year's National Conference, we are booking an EBN Charter Bus through GOGO Charters. Space is limited, so we need to know your interest as soon as possible.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 14px;">
-        ${[
-          ["Round trip cost", "$140.00 per person, due Monday, August 31, 2026. We accept cash, check, and Zelle. This cost is in addition to your EBN conference registration fee."],
-          ["Departure", "Friday, September 25, 2026 at 6:30 AM from Cleveland, OU Heritage College of Osteopathic Medicine, 4180 Warrensville Center Road, Warrensville Hts., OH 44122. You can arrange a drop off or leave your vehicle parked until we return to this location."],
-          ["One stop", "We will make one stop to pick up our fellow EBN members and friends from the Akron/Canton Affiliate before heading to DC. Plan on a 6 hour ride."],
-          ["Return", "Sunday, September 27, 2026 following breakfast, most likely between 10:00 and 11:00 AM."],
-          ["Bus amenities", "WiFi, seat belts, outlets for devices, luggage storage, ADA compliant, leather seats, bathrooms, TV screens, alcohol allowed."],
-        ]
-          .map(
-            ([label, detail], i) => `<tr>
-          <td width="30%" style="padding:10px 10px 10px 0;vertical-align:top;font-size:13px;font-weight:800;color:${EBN_GREEN};${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(label)}</td>
-          <td style="padding:10px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#334155;${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(detail)}</td>
-        </tr>`
-          )
-          .join("")}
-      </table>
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f8fafc;border-left:3px solid ${EBN_GREEN};border-radius:0 12px 12px 0;">
-        <tr>
-          <td style="padding:16px 18px;">
-            <p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#0f172a;font-weight:800;">Reserve your seat</p>
-            <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;">If you plan to attend the conference and would like a seat for yourself or your guests, reply to this email or contact Lynn Charles at <a href="mailto:lecharles319@gmail.com" style="color:${EBN_GREEN};">lecharles319@gmail.com</a>. Please include:</p>
-            ${bulletList("Your full name\nTotal number of passengers, including yourself\nYour cell phone number")}
-          </td>
-        </tr>
-      </table>
 
 
       ${h2("Member spotlight and the why")}
