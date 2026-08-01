@@ -126,7 +126,7 @@ export const EBN_DEFAULTS = {
     "This newsletter belongs to the members, not to one desk. Tell us what you want more of, what you want less of, and what we missed entirely.",
   ideasPrompts:
     "Which section did you read first, and which one did you skip?\nWho should we spotlight next, a member, a student, or a Bobcat owned business?\nWhat news would make you open this email the moment it lands?\nWhat length and how often works for you, monthly or quarterly?\nWhat service project or event should we put on the calendar?",
-  ideasEmail: "hello@coachlyman.com",
+  ideasEmail: "info@focuseddriven.com",
 };
 
 
