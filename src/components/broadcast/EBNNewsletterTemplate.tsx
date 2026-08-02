@@ -30,7 +30,6 @@ import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
 import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
 import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
-import ebnVideoFile from "@/assets/ebn-newsletter-60s.mp4.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -58,7 +57,7 @@ const EBN_CLEANUP_2 = `${SITE}${ebnCleanup2.url}`;
 const EBN_CLEANUP_3 = `${SITE}${ebnCleanup3.url}`;
 const EBN_CLEANUP_4 = `${SITE}${ebnCleanup4.url}`;
 const EBN_CLEANUP_5 = `${SITE}${ebnCleanup5.url}`;
-const EBN_VIDEO = `${SITE}${ebnVideoFile.url}`;
+const EBN_VIDEO = `${SITE}/ebn/video.html`;
 const EBN_VIDEO_POSTER = `${SITE}${ebnVideoPoster.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_CONNECT = "https://www.ebonybobcatnetwork.org/connect";
