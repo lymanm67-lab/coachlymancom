@@ -113,8 +113,14 @@ export default function CreatifyHandoff() {
           contentType: file.type,
         });
         if (upErr) throw upErr;
-        const { data } = supabase.storage.from("creatify-assets").getPublicUrl(path);
-        uploaded.push(data.publicUrl);
+        // Bucket is private: hand off a time-limited signed link (7 days) instead
+        // of a permanent public URL so assets are not readable by anyone.
+        const { data, error: signErr } = await supabase.storage
+          .from("creatify-assets")
+          .createSignedUrl(path, 60 * 60 * 24 * 7);
+        if (signErr) throw signErr;
+        if (data?.signedUrl) uploaded.push(data.signedUrl);
+
       }
       setImageUrls((prev) => [...prev, ...uploaded]);
       toast.success(`${uploaded.length} image(s) uploaded`);
