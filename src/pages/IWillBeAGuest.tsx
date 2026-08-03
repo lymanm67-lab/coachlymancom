@@ -89,8 +89,8 @@ export default function IWillBeAGuest() {
   return (
     <main className="min-h-screen bg-dark-section text-white">
       <Helmet>
-        <title>Be a Guest | From I Can't to I Will Podcast</title>
-        <meta name="description" content="Apply to be a guest on the From I Can't to I Will podcast with Dr. Lyman A. Montgomery." />
+        <title>Be a Guest | From I CANT to I WILL Podcast</title>
+        <meta name="description" content="Apply to be a guest on the From I CANT to I WILL Podcast with Dr. Lyman A. Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/podcast/i-cant-to-i-will/be-a-guest" />
       </Helmet>
 

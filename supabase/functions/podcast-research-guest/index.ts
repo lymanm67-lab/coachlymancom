@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           model: "google/gemini-3-flash-preview",
           messages: [
-            { role: "system", content: "You prep podcast interviews for Dr. Lyman A. Montgomery, host of 'From I Cant to I Will'. The show explores how entrepreneurs and leaders moved from a 'I cant' mindset to an 'I will' mindset. Write in plain American English. Never use em-dashes or en-dashes. Reply with valid JSON only." },
+            { role: "system", content: "You prep podcast interviews for Dr. Lyman A. Montgomery, host of 'From I CANT to I WILL Podcast'. The show explores how entrepreneurs and leaders moved from a 'I cant' mindset to an 'I will' mindset. Write in plain American English. Never use em-dashes or en-dashes. Reply with valid JSON only." },
             { role: "user", content: `Prep research for this guest.
 
 GUEST APPLICATION:

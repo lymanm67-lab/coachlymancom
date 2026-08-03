@@ -4,7 +4,7 @@ import { Headphones, Mic, ArrowRight } from "lucide-react";
 
 const shows = [
   {
-    title: "I Can't to I WILL",
+    title: "From I CANT to I WILL Podcast",
     tagline: "Move from hesitation and overwhelm into clarity, confidence, and intentional action. For leaders, coaches, consultants, speakers, entrepreneurs, and faith-driven professionals.",
     href: "/podcast/i-cant-to-i-will",
     accent: "text-amber-300",
@@ -32,7 +32,7 @@ export default function PodcastHub() {
         <title>Podcasts | The Coach Lyman Podcast Network</title>
         <meta
           name="description"
-          content="Listen to the Coach Lyman Podcast Network: I Can't to I WILL for mindset and leadership, and The Sacred Greeks for faith and fraternity."
+          content="Listen to the Coach Lyman Podcast Network: From I CANT to I WILL Podcast for mindset and leadership, and The Sacred Greeks for faith and fraternity."
         />
         <link rel="canonical" href="https://www.coachlyman.com/podcast" />
         <meta property="og:title" content="The Coach Lyman Podcast Network" />

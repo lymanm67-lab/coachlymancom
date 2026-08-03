@@ -41,7 +41,7 @@ export default function IWillEpisodePage() {
   return (
     <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
-        <title>{ep.seo_title || `${ep.title} | From I Can't to I Will Podcast`}</title>
+        <title>{ep.seo_title || `${ep.title} | From I CANT to I WILL Podcast`}</title>
         <meta name="description" content={ep.seo_description || ep.description || ""} />
         <link rel="canonical" href={`https://www.coachlyman.com/podcast/i-cant-to-i-will/${ep.slug}`} />
       </Helmet>

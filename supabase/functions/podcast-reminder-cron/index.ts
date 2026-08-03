@@ -17,11 +17,11 @@ function shell(inner: string, headline: string) {
   <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     <div style="background:#0a1733;padding:30px;text-align:center;">
       <h1 style="color:#fbbf24;margin:0;font-size:22px;line-height:1.3;">${headline}</h1>
-      <p style="color:#ffffff;margin:8px 0 0;font-size:13px;opacity:0.85;">From I Can't to I Will Podcast</p>
+      <p style="color:#ffffff;margin:8px 0 0;font-size:13px;opacity:0.85;">From I CANT to I WILL Podcast</p>
     </div>
     <div style="padding:30px;color:#111827;line-height:1.6;font-size:15px;">
       ${inner}
-      <p style="margin-top:28px;">Looking forward,<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I Can't to I Will Podcast</p>
+      <p style="margin-top:28px;">Looking forward,<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I CANT to I WILL Podcast</p>
     </div>
     <div style="background:#f3f4f6;padding:16px;text-align:center;color:#6b7280;font-size:12px;">coachlyman.com</div>
   </div>`;
@@ -48,7 +48,7 @@ function renderEmail(key: OffsetKey, o: { name: string; when: string; studio: st
       subject: "One week out: your podcast recording",
       html: shell(`
         <p>Hi ${o.name},</p>
-        <p>We are one week away from your recording for the <strong>From I Can't to I Will Podcast</strong>.</p>
+        <p>We are one week away from your recording for the <strong>From I CANT to I WILL Podcast</strong>.</p>
         ${box}
         <p>This week, think about the moment your story turned from I can't to I will, and one takeaway listeners can use right away.</p>
         ${CHECKLIST}
@@ -73,7 +73,7 @@ function renderEmail(key: OffsetKey, o: { name: string; when: string; studio: st
       subject: "Today: your podcast recording",
       html: shell(`
         <p>Hi ${o.name},</p>
-        <p>Today is the day. We are recording your episode of the <strong>From I Can't to I Will Podcast</strong>.</p>
+        <p>Today is the day. We are recording your episode of the <strong>From I CANT to I WILL Podcast</strong>.</p>
         ${box}
         ${CHECKLIST}
         <p>Bring your real story. We will handle the rest.</p>
@@ -92,7 +92,7 @@ function renderEmail(key: OffsetKey, o: { name: string; when: string; studio: st
 }
 
 function smsBody(o: { name: string; when: string; studio: string }) {
-  return `Hi ${o.name}, your From I Can't to I Will Podcast recording with Dr. Lyman starts in about 1 hour (${o.when}).${o.studio ? ` Studio: ${o.studio}` : ""} Headphones in, join a few minutes early.`;
+  return `Hi ${o.name}, your From I CANT to I WILL Podcast recording with Dr. Lyman starts in about 1 hour (${o.when}).${o.studio ? ` Studio: ${o.studio}` : ""} Headphones in, join a few minutes early.`;
 }
 
 async function sendTwilioSms(to: string, body: string) {

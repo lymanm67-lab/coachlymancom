@@ -42,10 +42,10 @@ export default function IWillPodcastPage() {
   return (
     <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
-        <title>From I Can't to I Will Podcast | Dr. Lyman A. Montgomery</title>
-        <meta name="description" content="From I Can't to I Will helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation and overwhelm into clarity, confidence, and intentional action." />
+        <title>From I CANT to I WILL Podcast | Dr. Lyman A. Montgomery</title>
+        <meta name="description" content="The From I CANT to I WILL Podcast helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation and overwhelm into clarity, confidence, and intentional action." />
         <link rel="canonical" href="https://www.coachlyman.com/podcast/i-cant-to-i-will" />
-        <link rel="alternate" type="application/rss+xml" title="From I Can't to I Will Podcast" href={RSS_URL} />
+        <link rel="alternate" type="application/rss+xml" title="From I CANT to I WILL Podcast" href={RSS_URL} />
       </Helmet>
 
       {/* Hero */}
@@ -59,9 +59,11 @@ export default function IWillPodcastPage() {
                 <Mic className="w-3.5 h-3.5" /> New Podcast
               </div>
               <h1 className="font-heading text-4xl md:text-6xl font-black leading-[1.05] mb-5">
-                From <span className="text-white">I Can't</span> to{" "}
-                <span className="bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">I Will</span>
+                From <span className="text-white">I CANT</span> to{" "}
+                <span className="bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">I WILL</span>{" "}
+                <span className="text-white/80">Podcast</span>
               </h1>
+
               <p className="text-lg md:text-xl text-white/80 mb-3 font-body">
                 Break the limits. Change your mindset. Create your future.
               </p>
@@ -100,7 +102,7 @@ export default function IWillPodcastPage() {
                 <div className="absolute -inset-4 bg-gradient-to-br from-amber-400/30 to-transparent rounded-3xl blur-2xl" />
                 <img
                   src={coverImg}
-                  alt="From I Can't to I Will Podcast cover art"
+                  alt="From I CANT to I WILL Podcast cover art"
                   className="relative w-full max-w-md rounded-2xl shadow-2xl"
                 />
               </div>

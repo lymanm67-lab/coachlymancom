@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: "google/gemini-3-flash-preview",
         messages: [
-          { role: "system", content: "You generate podcast show notes for the 'From I Cant to I Will' podcast hosted by Dr. Lyman A. Montgomery. Write in plain American English. Never use em-dashes or en-dashes. Reply with valid JSON only." },
+          { role: "system", content: "You generate podcast show notes for the 'From I CANT to I WILL Podcast' podcast hosted by Dr. Lyman A. Montgomery. Write in plain American English. Never use em-dashes or en-dashes. Reply with valid JSON only." },
           { role: "user", content: `Episode title: ${title}\nGuest: ${guest}\nDescription: ${description}\n\nTranscript:\n${transcript.slice(0, 60000)}\n\nReturn JSON with: show_notes_md (markdown with sections: Summary, Key Takeaways as 5 bullets, Quotable Moments as 3 bullets, Resources Mentioned), chapters (array of {timestamp, title} up to 8 items, timestamp like 00:00), seo_title (under 60 chars), seo_description (under 160 chars).` },
         ],
         response_format: { type: "json_object" },

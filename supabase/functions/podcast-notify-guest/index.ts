@@ -14,11 +14,11 @@ function shell(inner: string, headline: string) {
   <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     <div style="background:#0a1733;padding:30px;text-align:center;">
       <h1 style="color:#fbbf24;margin:0;font-size:22px;line-height:1.3;">${headline}</h1>
-      <p style="color:#ffffff;margin:8px 0 0;font-size:13px;opacity:0.85;">From I Can't to I Will Podcast</p>
+      <p style="color:#ffffff;margin:8px 0 0;font-size:13px;opacity:0.85;">From I CANT to I WILL Podcast</p>
     </div>
     <div style="padding:30px;color:#111827;line-height:1.6;font-size:15px;">
       ${inner}
-      <p style="margin-top:28px;">Looking forward,<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I Can't to I Will Podcast</p>
+      <p style="margin-top:28px;">Looking forward,<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I CANT to I WILL Podcast</p>
     </div>
     <div style="background:#f3f4f6;padding:16px;text-align:center;color:#6b7280;font-size:12px;">
       coachlyman.com
@@ -34,10 +34,10 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
 
   if (kind === "received") {
     return {
-      subject: "We got your application — From I Can't to I Will Podcast",
+      subject: "We got your application, From I CANT to I WILL Podcast",
       html: shell(`
         <p>Hi ${name},</p>
-        <p>Thank you for applying to be a guest on the <strong>From I Can't to I Will Podcast</strong>. Your application has been received and is now under review.</p>
+        <p>Thank you for applying to be a guest on the <strong>From I CANT to I WILL Podcast</strong>. Your application has been received and is now under review.</p>
         <div style="background:#f9fafb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
           <p style="margin:0;"><strong>What happens next:</strong> Our team reviews every application personally. If your story is a strong fit for the show, you'll hear back from us within <strong>seven business days</strong> with next steps.</p>
         </div>
@@ -67,7 +67,7 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
       subject: "Update on your podcast application",
       html: shell(`
         <p>Hi ${name},</p>
-        <p>Thank you for taking the time to apply to be a guest on the <strong>From I Can't to I Will Podcast</strong>. We genuinely appreciate you sharing your story with us.</p>
+        <p>Thank you for taking the time to apply to be a guest on the <strong>From I CANT to I WILL Podcast</strong>. We genuinely appreciate you sharing your story with us.</p>
         <p>After careful review, we're not able to move forward with your application at this time.${opts.decline_reason ? ` ${opts.decline_reason}` : ""}</p>
         <p>This isn't a reflection of the value of your work — we receive far more applications than we can record, and we have to make hard calls based on current season themes and scheduling.</p>
         <p>We encourage you to keep building, keep serving, and feel free to reapply in the future as your story evolves.</p>
@@ -109,7 +109,7 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
     subject: "Reminder: your podcast recording is tomorrow",
     html: shell(`
       <p>Hi ${name},</p>
-      <p>Quick reminder — your <strong>From I Can't to I Will Podcast</strong> recording is coming up.</p>
+      <p>Quick reminder, your <strong>From I CANT to I WILL Podcast</strong> recording is coming up.</p>
       <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
         <p style="margin:0 0 8px;"><strong>When:</strong> ${when}</p>
         <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>

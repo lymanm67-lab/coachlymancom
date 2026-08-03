@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
         const summary = `Podcast recording: ${ep.guest_name || app?.name || "Guest"} (Ep ${ep.episode_number ?? "?"})`;
         const description = [
           ep.title ? `Episode: ${ep.title}` : "",
-          `Show: From I Can't to I Will Podcast`,
+          `Show: From I CANT to I WILL Podcast`,
           app?.email ? `Guest email: ${app.email}` : "",
           app?.phone ? `Guest phone: ${app.phone}` : "",
           studio ? `Riverside studio: ${studio}` : "",
