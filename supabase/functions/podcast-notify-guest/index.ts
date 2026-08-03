@@ -34,7 +34,7 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
 
   if (kind === "received") {
     return {
-      subject: "We got your application — From I CANT to I WILL Podcast",
+      subject: "We got your application, From I CANT to I WILL Podcast",
       html: shell(`
         <p>Hi ${name},</p>
         <p>Thank you for applying to be a guest on the <strong>From I CANT to I WILL Podcast</strong>. Your application has been received and is now under review.</p>
@@ -109,7 +109,7 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
     subject: "Reminder: your podcast recording is tomorrow",
     html: shell(`
       <p>Hi ${name},</p>
-      <p>Quick reminder — your <strong>From I CANT to I WILL Podcast</strong> recording is coming up.</p>
+      <p>Quick reminder, your <strong>From I CANT to I WILL Podcast</strong> recording is coming up.</p>
       <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
         <p style="margin:0 0 8px;"><strong>When:</strong> ${when}</p>
         <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>

@@ -43,7 +43,7 @@ export default function IWillPodcastPage() {
     <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
         <title>From I CANT to I WILL Podcast | Dr. Lyman A. Montgomery</title>
-        <meta name="description" content="From I Can't to I Will helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation and overwhelm into clarity, confidence, and intentional action." />
+        <meta name="description" content="The From I CANT to I WILL Podcast helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation and overwhelm into clarity, confidence, and intentional action." />
         <link rel="canonical" href="https://www.coachlyman.com/podcast/i-cant-to-i-will" />
         <link rel="alternate" type="application/rss+xml" title="From I CANT to I WILL Podcast" href={RSS_URL} />
       </Helmet>

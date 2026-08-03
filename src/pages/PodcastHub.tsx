@@ -4,7 +4,7 @@ import { Headphones, Mic, ArrowRight } from "lucide-react";
 
 const shows = [
   {
-    title: "I Can't to I WILL",
+    title: "From I CANT to I WILL Podcast",
     tagline: "Move from hesitation and overwhelm into clarity, confidence, and intentional action. For leaders, coaches, consultants, speakers, entrepreneurs, and faith-driven professionals.",
     href: "/podcast/i-cant-to-i-will",
     accent: "text-amber-300",
