@@ -7264,12 +7264,15 @@ export type Database = {
         Row: {
           apple_embed_url: string | null
           audio_url: string | null
+          calendar_synced_at: string | null
+          calendar_updated_at: string | null
           chapters: Json | null
           cover_image_url: string | null
           created_at: string
           description: string | null
           duration_seconds: number | null
           episode_number: number | null
+          google_event_id: string | null
           guest_bio: string | null
           guest_company: string | null
           guest_headshot_url: string | null
@@ -7279,8 +7282,10 @@ export type Database = {
           jellypod_embed_url: string | null
           published_at: string | null
           recorded_at: string | null
+          reminders_enabled: boolean
           seo_description: string | null
           seo_title: string | null
+          session_end_at: string | null
           show_notes_md: string | null
           slug: string
           spotify_embed_url: string | null
@@ -7295,12 +7300,15 @@ export type Database = {
         Insert: {
           apple_embed_url?: string | null
           audio_url?: string | null
+          calendar_synced_at?: string | null
+          calendar_updated_at?: string | null
           chapters?: Json | null
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
           duration_seconds?: number | null
           episode_number?: number | null
+          google_event_id?: string | null
           guest_bio?: string | null
           guest_company?: string | null
           guest_headshot_url?: string | null
@@ -7310,8 +7318,10 @@ export type Database = {
           jellypod_embed_url?: string | null
           published_at?: string | null
           recorded_at?: string | null
+          reminders_enabled?: boolean
           seo_description?: string | null
           seo_title?: string | null
+          session_end_at?: string | null
           show_notes_md?: string | null
           slug: string
           spotify_embed_url?: string | null
@@ -7326,12 +7336,15 @@ export type Database = {
         Update: {
           apple_embed_url?: string | null
           audio_url?: string | null
+          calendar_synced_at?: string | null
+          calendar_updated_at?: string | null
           chapters?: Json | null
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
           duration_seconds?: number | null
           episode_number?: number | null
+          google_event_id?: string | null
           guest_bio?: string | null
           guest_company?: string | null
           guest_headshot_url?: string | null
@@ -7341,8 +7354,10 @@ export type Database = {
           jellypod_embed_url?: string | null
           published_at?: string | null
           recorded_at?: string | null
+          reminders_enabled?: boolean
           seo_description?: string | null
           seo_title?: string | null
+          session_end_at?: string | null
           show_notes_md?: string | null
           slug?: string
           spotify_embed_url?: string | null
@@ -9051,6 +9066,66 @@ export type Database = {
             columns: ["show_id"]
             isOneToOne: false
             referencedRelation: "podcast_shows_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      podcast_reminders: {
+        Row: {
+          application_id: string | null
+          channel: string
+          created_at: string
+          episode_id: string
+          error: string | null
+          id: string
+          offset_key: string
+          provider_message_id: string | null
+          recipient: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          application_id?: string | null
+          channel: string
+          created_at?: string
+          episode_id: string
+          error?: string | null
+          id?: string
+          offset_key: string
+          provider_message_id?: string | null
+          recipient: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          channel?: string
+          created_at?: string
+          episode_id?: string
+          error?: string | null
+          id?: string
+          offset_key?: string
+          provider_message_id?: string | null
+          recipient?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podcast_reminders_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_guest_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "podcast_reminders_episode_id_fkey"
+            columns: ["episode_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_episodes"
             referencedColumns: ["id"]
           },
         ]
