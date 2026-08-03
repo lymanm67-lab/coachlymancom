@@ -4190,6 +4190,13 @@ export type Database = {
             foreignKeyName: "community_posts_author_id_fkey"
             columns: ["author_id"]
             isOneToOne: false
+            referencedRelation: "member_directory"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "community_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
@@ -9258,6 +9265,13 @@ export type Database = {
             foreignKeyName: "post_comments_author_id_fkey"
             columns: ["author_id"]
             isOneToOne: false
+            referencedRelation: "member_directory"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "post_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
@@ -13512,6 +13526,27 @@ export type Database = {
           display_name: string | null
           total_missions_completed: number | null
           total_rejections_logged: number | null
+        }
+        Relationships: []
+      }
+      member_directory: {
+        Row: {
+          avatar_url: string | null
+          display_name: string | null
+          primary_pathway: string | null
+          user_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          display_name?: string | null
+          primary_pathway?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          display_name?: string | null
+          primary_pathway?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
