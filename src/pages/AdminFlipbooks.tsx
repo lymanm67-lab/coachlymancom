@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { signStorageUrl } from "@/lib/storageSign";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -166,8 +167,17 @@ export default function AdminFlipbooks() {
       .select("id,slug,title,description,cover_image_url,page_count,status,published,created_at")
       .order("created_at", { ascending: false });
     if (error) toast({ title: "Load error", description: error.message, variant: "destructive" });
-    else setFlipbooks(data || []);
+    else {
+      const signed = await Promise.all(
+        (data || []).map(async (fb: any) => ({
+          ...fb,
+          cover_image_url: await signStorageUrl("flipbooks", fb.cover_image_url, 3600),
+        })),
+      );
+      setFlipbooks(signed);
+    }
   };
+
 
   useEffect(() => {
     if (isAdmin) load();
