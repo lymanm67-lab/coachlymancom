@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAuthorProfiles, fetchMemberDirectory } from "@/lib/memberDirectory";
 import Header from "@/components/Header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,11 +42,11 @@ const CommunityDetail = () => {
   const loadPosts = useCallback(async (communityId: string) => {
     const { data } = await supabase
       .from("community_posts")
-      .select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)")
+      .select("*")
       .eq("community_id", communityId)
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
-    setPosts(data || []);
+    setPosts(await attachAuthorProfiles(data));
 
     // Load reaction counts and user's own reactions
     if (data && data.length > 0) {
@@ -106,12 +107,7 @@ const CommunityDetail = () => {
         // Fetch profiles for these members
         if (membersData && membersData.length > 0) {
           const memberIds = membersData.map((m: any) => m.user_id);
-          const { data: profilesData } = await supabase
-            .from("profiles")
-            .select("user_id, display_name, avatar_url, primary_pathway")
-            .in("user_id", memberIds);
-          
-          const profileMap = new Map((profilesData || []).map((p: any) => [p.user_id, p]));
+          const profileMap = await fetchMemberDirectory(memberIds);
           const enriched = membersData.map((m: any) => ({
             ...m,
             profiles: profileMap.get(m.user_id) || null,
@@ -150,10 +146,11 @@ const CommunityDetail = () => {
           // Fetch the full comment with profile info
           supabase
             .from("post_comments")
-            .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
+            .select("*")
             .eq("id", newComment.id)
             .single()
-            .then(({ data }) => {
+            .then(async ({ data: raw }) => {
+              const [data] = await attachAuthorProfiles(raw ? [raw] : []);
               if (data) {
                 setComments(prev => {
                   const existing = prev[data.post_id] || [];
@@ -243,10 +240,10 @@ const CommunityDetail = () => {
     if (!comments[postId]) {
       const { data } = await supabase
         .from("post_comments")
-        .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
+        .select("*")
         .eq("post_id", postId)
         .order("created_at");
-      setComments(prev => ({ ...prev, [postId]: data || [] }));
+      setComments(prev => ({ ...prev, [postId]: await attachAuthorProfiles(data) }));
     }
   };
 
@@ -254,15 +251,16 @@ const CommunityDetail = () => {
     const inputKey = parentId || postId;
     const text = commentInputs[inputKey]?.trim();
     if (!text) return;
-    const { data, error } = await supabase
+    const { data: rawComment, error } = await supabase
       .from("post_comments")
       .insert({ post_id: postId, author_id: userId, content: text, parent_id: parentId || null })
-      .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
+      .select("*")
       .single();
     if (error) {
       toast({ title: "Failed", description: error.message, variant: "destructive" });
       return;
     }
+    const [data] = await attachAuthorProfiles([rawComment]);
     setComments(prev => ({ ...prev, [postId]: [...(prev[postId] || []), data] }));
     setCommentInputs(prev => ({ ...prev, [inputKey]: "" }));
     setReplyingTo(prev => ({ ...prev, [postId]: null }));

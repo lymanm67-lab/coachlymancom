@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAuthorProfiles } from "@/lib/memberDirectory";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,20 +36,20 @@ const ForumPage = () => {
   const loadThreads = useCallback(async (communityId: string) => {
     const { data } = await supabase
       .from("forum_threads")
-      .select("*, profiles:author_id(display_name, avatar_url)")
+      .select("*")
       .eq("community_id", communityId)
       .order("is_pinned", { ascending: false })
       .order("last_reply_at", { ascending: false });
-    setThreads(data || []);
+    setThreads(await attachAuthorProfiles(data));
   }, []);
 
   const loadReplies = useCallback(async (threadId: string) => {
     const { data } = await supabase
       .from("forum_replies")
-      .select("*, profiles:author_id(display_name, avatar_url)")
+      .select("*")
       .eq("thread_id", threadId)
       .order("created_at", { ascending: true });
-    setReplies(data || []);
+    setReplies(await attachAuthorProfiles(data));
   }, []);
 
   useEffect(() => {
