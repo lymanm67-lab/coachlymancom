@@ -66,7 +66,7 @@ export default function IWillPodcastPage() {
                 Break the limits. Change your mindset. Create your future.
               </p>
               <p className="text-white/60 mb-8 max-w-xl font-body">
-                Hosted by Dr. Lyman A. Montgomery. Real conversations with founders, coaches, and leaders who clarify their message, package their value, and build trust that converts.
+                Hosted by Dr. Lyman A. Montgomery. I CAN'T is the barrier set: inaction, cost, authority, need, and trust. I WILL is the growth set: intention, worthiness, integrity, learning, and leverage. Interviews, teaching episodes, and honest conversations that help you clarify your message, package your value, and build trust that converts.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/podcast/i-cant-to-i-will/be-a-guest">
