@@ -59,9 +59,11 @@ export default function IWillPodcastPage() {
                 <Mic className="w-3.5 h-3.5" /> New Podcast
               </div>
               <h1 className="font-heading text-4xl md:text-6xl font-black leading-[1.05] mb-5">
-                From <span className="text-white">I Can't</span> to{" "}
-                <span className="bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">I Will</span>
+                From <span className="text-white">I CANT</span> to{" "}
+                <span className="bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">I WILL</span>{" "}
+                <span className="text-white/80">Podcast</span>
               </h1>
+
               <p className="text-lg md:text-xl text-white/80 mb-3 font-body">
                 Break the limits. Change your mindset. Create your future.
               </p>
