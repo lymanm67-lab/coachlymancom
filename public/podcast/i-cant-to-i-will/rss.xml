@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
-    <title><![CDATA[From I Can't to I Will]]></title>
+    <title><![CDATA[From I CANT to I WILL Podcast]]></title>
     <link>https://www.coachlyman.com/podcast/i-cant-to-i-will</link>
     <atom:link href="https://www.coachlyman.com/podcast/i-cant-to-i-will/rss.xml" rel="self" type="application/rss+xml" />
-    <description><![CDATA[The From I Can't to I Will Podcast helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation, overwhelm, and inaction into clarity, confidence, and intentional action. Hosted by Dr. Lyman A. Montgomery, each episode explores real stories, practical strategies, and honest conversations about what keeps people stuck and what helps them move forward. The show is built around the shift from I CAN'T to I WILL. I CAN'T represents the barriers that hold people back: inaction, cost, authority, need, and trust. I WILL represents the mindset and movement needed to grow: intention, worthiness, integrity, learning, and leverage. Through interviews, teaching episodes, and transformational conversations, listeners learn to identify what is blocking them, clarify their message, package their value, reclaim their voice, trust their value, and take the next faithful step in business, life, leadership, and purpose. Whether you are rebuilding after a setback, navigating a transition, growing a business, leading others, or stepping into a new season, this podcast will help you move from stuck to strategic, from uncertain to intentional, and from I CAN'T to I WILL.]]></description>
+    <description><![CDATA[The From I CANT to I WILL Podcast helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation, overwhelm, and inaction into clarity, confidence, and intentional action. Hosted by Dr. Lyman A. Montgomery, each episode explores real stories, practical strategies, and honest conversations about what keeps people stuck and what helps them move forward. The show is built around the shift from I CAN'T to I WILL. I CAN'T represents the barriers that hold people back: inaction, cost, authority, need, and trust. I WILL represents the mindset and movement needed to grow: intention, worthiness, integrity, learning, and leverage. Through interviews, teaching episodes, and transformational conversations, listeners learn to identify what is blocking them, clarify their message, package their value, reclaim their voice, trust their value, and take the next faithful step in business, life, leadership, and purpose. Whether you are rebuilding after a setback, navigating a transition, growing a business, leading others, or stepping into a new season, this podcast will help you move from stuck to strategic, from uncertain to intentional, and from I CAN'T to I WILL.]]></description>
     <language>en-us</language>
     <copyright><![CDATA[Copyright 2026 Focused Driven Lifestyle]]></copyright>
     <lastBuildDate>Sat, 13 Jun 2026 02:20:00 GMT</lastBuildDate>
@@ -30,11 +30,11 @@
     <itunes:image href="https://auth.jellypod.ai/storage/v1/object/public/CoverImages/org_01K7DD3T8HE9G98T395DHKP48K/resized_podcast-cover.jpg" />
     <image>
       <url>https://auth.jellypod.ai/storage/v1/object/public/CoverImages/org_01K7DD3T8HE9G98T395DHKP48K/resized_podcast-cover.jpg</url>
-      <title><![CDATA[From I Can't to I Will]]></title>
+      <title><![CDATA[From I CANT to I WILL Podcast]]></title>
       <link>https://www.coachlyman.com/podcast/i-cant-to-i-will</link>
     </image>
     <item>
-      <title><![CDATA[From I Can't to I Will: Break the Cycle]]></title>
+      <title><![CDATA[From I CANT to I WILL Podcast: Break the Cycle]]></title>
       <link>https://www.coachlyman.com/podcast/i-cant-to-i-will/episode-1-welcome</link>
       <guid isPermaLink="false">da583101-5057-460c-a29a-26ac96e89763</guid>
       <pubDate>Sat, 13 Jun 2026 01:46:17 GMT</pubDate>

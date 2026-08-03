@@ -42,10 +42,10 @@ export default function IWillPodcastPage() {
   return (
     <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
-        <title>From I Can't to I Will Podcast | Dr. Lyman A. Montgomery</title>
+        <title>From I CANT to I WILL Podcast | Dr. Lyman A. Montgomery</title>
         <meta name="description" content="From I Can't to I Will helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation and overwhelm into clarity, confidence, and intentional action." />
         <link rel="canonical" href="https://www.coachlyman.com/podcast/i-cant-to-i-will" />
-        <link rel="alternate" type="application/rss+xml" title="From I Can't to I Will Podcast" href={RSS_URL} />
+        <link rel="alternate" type="application/rss+xml" title="From I CANT to I WILL Podcast" href={RSS_URL} />
       </Helmet>
 
       {/* Hero */}
@@ -100,7 +100,7 @@ export default function IWillPodcastPage() {
                 <div className="absolute -inset-4 bg-gradient-to-br from-amber-400/30 to-transparent rounded-3xl blur-2xl" />
                 <img
                   src={coverImg}
-                  alt="From I Can't to I Will Podcast cover art"
+                  alt="From I CANT to I WILL Podcast cover art"
                   className="relative w-full max-w-md rounded-2xl shadow-2xl"
                 />
               </div>
