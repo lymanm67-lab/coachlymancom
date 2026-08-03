@@ -43,10 +43,23 @@ export default function FlipbookView() {
         .maybeSingle();
       if (error) setError(error.message);
       else if (!data) setError("Flipbook not found");
-      else setFlipbook(data as Flipbook);
+      else {
+        const [pages, pdf, cover] = await Promise.all([
+          signStorageUrls("flipbooks", (data.page_image_urls as string[]) || [], 7200),
+          signStorageUrl("flipbooks", data.source_pdf_url, 7200),
+          signStorageUrl("flipbooks", data.cover_image_url, 7200),
+        ]);
+        setFlipbook({
+          ...(data as Flipbook),
+          page_image_urls: pages,
+          source_pdf_url: pdf,
+          cover_image_url: cover,
+        });
+      }
       setLoading(false);
     })();
   }, [slug]);
+
 
   // Responsive sizing
   useEffect(() => {
