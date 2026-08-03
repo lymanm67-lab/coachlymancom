@@ -86,7 +86,7 @@ export async function authorize(req: Request, admin: any): Promise<boolean> {
   const cronSecret = req.headers.get("x-cron-secret");
   if (cronSecret && cronSecret === Deno.env.get("CRON_SECRET")) return true;
   const internal = req.headers.get("x-internal-secret");
-  if (internal && internal === Deno.env.get("BROADCAST_CRON_TOKEN")) return true;
+  if (internal && internal === Deno.env.get("PODCAST_CRON_TOKEN")) return true;
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return false;
