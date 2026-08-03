@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import HTMLFlipBook from "react-pageflip";
 import { supabase } from "@/integrations/supabase/client";
+import { signStorageUrl, signStorageUrls } from "@/lib/storageSign";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Share2, Download } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
