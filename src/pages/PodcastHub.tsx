@@ -32,7 +32,7 @@ export default function PodcastHub() {
         <title>Podcasts | The Coach Lyman Podcast Network</title>
         <meta
           name="description"
-          content="Listen to the Coach Lyman Podcast Network: I Can't to I WILL for mindset and leadership, and The Sacred Greeks for faith and fraternity."
+          content="Listen to the Coach Lyman Podcast Network: From I CANT to I WILL Podcast for mindset and leadership, and The Sacred Greeks for faith and fraternity."
         />
         <link rel="canonical" href="https://www.coachlyman.com/podcast" />
         <meta property="og:title" content="The Coach Lyman Podcast Network" />
