@@ -5,7 +5,7 @@ export const NY_TZ = "America/New_York";
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-cron-secret",
+    "authorization, x-client-info, apikey, content-type, x-cron-secret, x-internal-secret",
 };
 
 export function nyParts(d: Date) {
@@ -85,6 +85,8 @@ export function sessionEnd(start: Date, endAt?: string | null) {
 export async function authorize(req: Request, admin: any): Promise<boolean> {
   const cronSecret = req.headers.get("x-cron-secret");
   if (cronSecret && cronSecret === Deno.env.get("CRON_SECRET")) return true;
+  const internal = req.headers.get("x-internal-secret");
+  if (internal && internal === Deno.env.get("BROADCAST_CRON_TOKEN")) return true;
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return false;
