@@ -43,7 +43,7 @@ export default function IWillPodcastPage() {
     <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
         <title>From I Can't to I Will Podcast | Dr. Lyman A. Montgomery</title>
-        <meta name="description" content="Break the limits. Change your mindset. Create your future. Real conversations with founders, coaches, and leaders who turned 'I can't' into 'I will.'" />
+        <meta name="description" content="From I Can't to I Will helps purpose-driven leaders, coaches, consultants, speakers, entrepreneurs, caregivers, and faith-driven professionals move from hesitation and overwhelm into clarity, confidence, and intentional action." />
         <link rel="canonical" href="https://www.coachlyman.com/podcast/i-cant-to-i-will" />
         <link rel="alternate" type="application/rss+xml" title="From I Can't to I Will Podcast" href={RSS_URL} />
       </Helmet>
@@ -66,7 +66,7 @@ export default function IWillPodcastPage() {
                 Break the limits. Change your mindset. Create your future.
               </p>
               <p className="text-white/60 mb-8 max-w-xl font-body">
-                Hosted by Dr. Lyman A. Montgomery. Real conversations with founders, coaches, and leaders who clarify their message, package their value, and build trust that converts.
+                Hosted by Dr. Lyman A. Montgomery. I CAN'T is the barrier set: inaction, cost, authority, need, and trust. I WILL is the growth set: intention, worthiness, integrity, learning, and leverage. Interviews, teaching episodes, and honest conversations that help you clarify your message, package your value, and build trust that converts.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/podcast/i-cant-to-i-will/be-a-guest">
