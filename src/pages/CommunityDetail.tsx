@@ -243,7 +243,8 @@ const CommunityDetail = () => {
         .select("*")
         .eq("post_id", postId)
         .order("created_at");
-      setComments(prev => ({ ...prev, [postId]: await attachAuthorProfiles(data) }));
+      const enriched = await attachAuthorProfiles(data);
+      setComments(prev => ({ ...prev, [postId]: enriched }));
     }
   };
 
