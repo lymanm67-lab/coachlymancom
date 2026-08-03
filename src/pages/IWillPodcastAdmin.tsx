@@ -12,8 +12,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings, Search, ListChecks, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings, Search, ListChecks, ChevronDown, ChevronUp, CalendarCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import PodcastRemindersTab from "@/components/admin/PodcastRemindersTab";
+
 
 const CHECKLIST_TEMPLATE: { key: string; phase: string; label: string }[] = [
   { phase: "Pre-show", key: "research_done", label: "Run guest research (website + AI)" },
