@@ -12,8 +12,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings, Search, ListChecks, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings, Search, ListChecks, ChevronDown, ChevronUp, CalendarCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import PodcastRemindersTab from "@/components/admin/PodcastRemindersTab";
+
 
 const CHECKLIST_TEMPLATE: { key: string; phase: string; label: string }[] = [
   { phase: "Pre-show", key: "research_done", label: "Run guest research (website + AI)" },
@@ -246,14 +248,20 @@ export default function IWillPodcastAdmin() {
         <TabsList className="flex-wrap h-auto gap-y-1">
           <TabsTrigger value="applications">Applications ({apps.filter(a => a.status === "pending").length})</TabsTrigger>
           <TabsTrigger value="episodes">Episodes ({eps.length})</TabsTrigger>
+          <TabsTrigger value="reminders"><CalendarCheck className="w-3 h-3 mr-1" />Calendar & Reminders</TabsTrigger>
           <TabsTrigger value="letters"><Mail className="w-3 h-3 mr-1" />Letters</TabsTrigger>
           <TabsTrigger value="distribution"><Rss className="w-3 h-3 mr-1" />Distribution</TabsTrigger>
           <TabsTrigger value="settings"><Settings className="w-3 h-3 mr-1" />Settings</TabsTrigger>
         </TabsList>
 
+        <TabsContent value="reminders" className="mt-4">
+          <PodcastRemindersTab />
+        </TabsContent>
+
         <TabsContent value="letters" className="mt-4">
           <LettersTab apps={apps} />
         </TabsContent>
+
 
         <TabsContent value="distribution" className="space-y-4 mt-4">
           <Card>
