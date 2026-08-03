@@ -221,7 +221,7 @@ export default function IWillPodcastAdmin() {
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-heading text-3xl font-black">I Will Podcast</h1>
+          <h1 className="font-heading text-3xl font-black">From I CANT to I WILL Podcast</h1>
           <p className="text-muted-foreground">Manage guest applications and episodes.</p>
         </div>
         <div className="flex gap-2">
