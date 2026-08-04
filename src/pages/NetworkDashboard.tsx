@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAuthorProfiles } from "@/lib/memberDirectory";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import OnboardingSurvey from "@/components/OnboardingSurvey";
@@ -56,7 +57,7 @@ const NetworkDashboard = () => {
         supabase.from("profiles").select("*").eq("user_id", user.id).single(),
         supabase.from("communities").select("*"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
-        supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
+        supabase.from("community_posts").select("*").order("created_at", { ascending: false }).limit(5),
         supabase.from("course_progress").select("id, completed").eq("user_id", user.id),
         supabase.from("streaks").select("*").eq("user_id", user.id).order("current_count", { ascending: false }).limit(3),
         supabase.from("events").select("id, title, slug, event_date, location_type").eq("is_published", true).gte("event_date", new Date().toISOString()).order("event_date").limit(3),
@@ -72,7 +73,7 @@ const NetworkDashboard = () => {
 
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
-      setRecentPosts(postsRes.data || []);
+      setRecentPosts(await attachAuthorProfiles(postsRes.data as any[]));
       const progressData = progressRes.data || [];
       setHasStartedCourse(progressData.length > 0);
       setCourseProgress(progressData.filter((p: any) => p.completed).length);
