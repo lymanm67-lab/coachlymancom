@@ -56,7 +56,7 @@ const NetworkDashboard = () => {
         supabase.from("profiles").select("*").eq("user_id", user.id).single(),
         supabase.from("communities").select("*"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
-        supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
+        supabase.from("community_posts").select("*").order("created_at", { ascending: false }).limit(5),
         supabase.from("course_progress").select("id, completed").eq("user_id", user.id),
         supabase.from("streaks").select("*").eq("user_id", user.id).order("current_count", { ascending: false }).limit(3),
         supabase.from("events").select("id, title, slug, event_date, location_type").eq("is_published", true).gte("event_date", new Date().toISOString()).order("event_date").limit(3),
