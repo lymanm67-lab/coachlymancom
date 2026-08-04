@@ -72,7 +72,7 @@ const NetworkDashboard = () => {
 
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
-      setRecentPosts(postsRes.data || []);
+      setRecentPosts(await attachAuthorProfiles(postsRes.data as any[]));
       const progressData = progressRes.data || [];
       setHasStartedCourse(progressData.length > 0);
       setCourseProgress(progressData.filter((p: any) => p.completed).length);
