@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAuthorProfiles } from "@/lib/memberDirectory";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import OnboardingSurvey from "@/components/OnboardingSurvey";
