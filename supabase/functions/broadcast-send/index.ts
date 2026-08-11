@@ -255,11 +255,59 @@ serve(async (req) => {
         }
       }
 
+      // ---- A/B split support ----
+      // segment_filter: { ab_test_id: "<shared id>", ab_group: "A"|"B", ab_split: 50 }
+      // Deterministic bucket per email so the same address always lands in the
+      // same group, and never receives both variants.
+      const abTestId: string | null = filter.ab_test_id || null;
+      const abGroup: string | null = filter.ab_group || null;
+      const abSplit: number = Number.isFinite(Number(filter.ab_split)) ? Number(filter.ab_split) : 50;
+
+      const abSiblingSent = new Set<string>();
+      if (abTestId && abGroup) {
+        const { data: siblings } = await serviceClient
+          .from("broadcast_campaigns")
+          .select("id, segment_filter")
+          .neq("id", campaign.id);
+        const siblingIds = (siblings || [])
+          .filter((s: any) => (s.segment_filter || {}).ab_test_id === abTestId)
+          .map((s: any) => s.id);
+        for (const sid of siblingIds) {
+          let off = 0;
+          while (true) {
+            const { data: rows } = await serviceClient
+              .from("broadcast_sends")
+              .select("email")
+              .eq("campaign_id", sid)
+              .range(off, off + 999);
+            if (!rows || rows.length === 0) break;
+            for (const r of rows) abSiblingSent.add((r.email || "").toLowerCase());
+            if (rows.length < 1000) break;
+            off += 1000;
+          }
+        }
+      }
+
+      const abBucket = (email: string): number => {
+        let h = 2166136261;
+        const key = `${abTestId || ""}:${email}`;
+        for (let i = 0; i < key.length; i++) {
+          h ^= key.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h) % 100;
+      };
+
       // Dedupe by lower(email); skip unsubs and already-sent-for-this-campaign
       const seen = new Set<string>();
       const recipients = contacts.filter((c) => {
         const e = (c.email || "").toLowerCase();
         if (!e || seen.has(e) || unsubSet.has(e) || alreadySent.has(e) || excludedEmails.has(e)) return false;
+        if (abTestId && abGroup) {
+          if (abSiblingSent.has(e)) return false;
+          const inA = abBucket(e) < abSplit;
+          if (abGroup === "A" ? !inA : inA) return false;
+        }
 
         seen.add(e);
         return true;
