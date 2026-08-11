@@ -97,6 +97,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const [delivery, setDelivery] = useState<"draft" | "schedule" | "now">("draft");
+  const [sendDate, setSendDate] = useState(() => new Date(Date.now() + 864e5).toISOString().slice(0, 10));
+  const [sendTime, setSendTime] = useState("09:00");
+  const [timezone, setTimezone] = useState("America/New_York");
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Drop a merge tag at the cursor (or replace the selection), then keep focus in the editor.
