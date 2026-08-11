@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Send, TestTube2, BarChart3, Monitor, Smartphone } from "lucide-react";
+import EngagementBySegment from "@/components/admin/EngagementBySegment";
 
 const AB_TEST_IDS = ["jamie-enfield-swap", "jamie-followup"];
 const PREVIEW_RECIPIENTS = ["info@focuseddriven.com"];
@@ -164,6 +165,10 @@ export default function JamieEnfieldPreview() {
           </CardContent>
         </Card>
       )}
+
+      <EngagementBySegment abTestIds={AB_TEST_IDS} />
+
+
 
       {variants.length === 0 ? (
         <div className="p-8 text-muted-foreground">Loading…</div>

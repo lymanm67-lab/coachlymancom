@@ -111,6 +111,19 @@ serve(async (req) => {
         if (type === "click" && redirectUrl) {
           const decodedUrl = decodeURIComponent(redirectUrl);
 
+          // A link is trusted when it literally appears in the campaign body
+          // that was sent. This supports partner/offer links (e.g. swap
+          // campaigns) without turning this endpoint into an open redirect.
+          let inCampaignBody = false;
+          try {
+            const { data: camp } = await sb
+              .from("broadcast_campaigns")
+              .select("html_body")
+              .eq("id", send.campaign_id)
+              .single();
+            inCampaignBody = !!camp?.html_body && camp.html_body.includes(decodedUrl);
+          } catch { /* fall back to allowlist */ }
+
           // Record click
           await sb.from("email_clicks").insert({
             send_id: send.id,
@@ -137,7 +150,9 @@ serve(async (req) => {
 
           return new Response(null, {
             status: 302,
-            headers: { Location: safeRedirectTarget(decodedUrl) },
+            headers: {
+              Location: inCampaignBody ? decodedUrl : safeRedirectTarget(decodedUrl),
+            },
           });
         }
       }

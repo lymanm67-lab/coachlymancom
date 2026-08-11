@@ -13710,6 +13710,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      broadcast_engagement_by_segment: {
+        Args: { _ab_test_id: string }
+        Returns: {
+          campaign_id: string
+          campaign_name: string
+          segment: string
+          sent: number
+          unique_clicks: number
+          unique_opens: number
+          variant: string
+        }[]
+      }
       claim_sigma_slot: {
         Args: {
           _address_line1: string
