@@ -313,6 +313,46 @@ serve(async (req) => {
         return true;
       });
 
+      // ---- Daily send budget guard ----
+      // Resend enforces a daily cap. Pace sends under the cap and defer the
+      // remainder to the next day instead of burning them as failures.
+      const DAILY_CAP = Number(Deno.env.get("BROADCAST_DAILY_CAP") ?? "9000");
+      const dayStart = new Date();
+      dayStart.setUTCHours(0, 0, 0, 0);
+      const { count: sentToday } = await serviceClient
+        .from("broadcast_sends")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "sent")
+        .gte("sent_at", dayStart.toISOString());
+      const budget = Math.max(0, DAILY_CAP - (sentToday ?? 0));
+
+      const nextRunIso = (() => {
+        const d = new Date(dayStart);
+        d.setUTCDate(d.getUTCDate() + 1);
+        d.setUTCHours(11, 0, 0, 0); // ~7am ET next day
+        return d.toISOString();
+      })();
+
+      const allRecipients = recipients;
+      const batch = allRecipients.slice(0, budget);
+      const deferredCount = allRecipients.length - batch.length;
+
+      if (batch.length === 0 && deferredCount > 0) {
+        await serviceClient
+          .from("broadcast_campaigns")
+          .update({ status: "scheduled", scheduled_at: nextRunIso, updated_at: new Date().toISOString() })
+          .eq("id", campaign.id);
+        return new Response(
+          JSON.stringify({
+            success: true,
+            started: false,
+            deferred: deferredCount,
+            resumes_at: nextRunIso,
+            reason: "daily send cap reached",
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
 
       // Mark campaign as sending so scheduler can detect stalls
       await serviceClient
@@ -321,13 +361,14 @@ serve(async (req) => {
         .eq("id", campaign.id);
 
       // Total remaining to send in this invocation
-      const remainingCount = recipients.length;
+      const remainingCount = batch.length;
       const alreadySentCount = alreadySent.size;
 
       // Background processing: allow HTTP response to return immediately so
       // the caller (scheduler / manual invoke) is not blocked. If the runtime
       // is killed mid-run, the scheduler retries and dedup skips completed rows.
       const processAll = async () => {
+
         let sent = 0;
         let failed = 0;
         const startedAt = Date.now();
