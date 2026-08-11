@@ -33,6 +33,7 @@ export default function JamieEnfieldPreview() {
   const [variants, setVariants] = useState<Campaign[]>([]);
   const [counts, setCounts] = useState<{ total: number; ebn: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
 
   const load = async () => {
     const { data } = await supabase
