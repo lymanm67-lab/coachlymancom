@@ -165,6 +165,10 @@ export default function JamieEnfieldPreview() {
         </Card>
       )}
 
+      <EngagementBySegment abTestIds={AB_TEST_IDS} />
+
+
+
       {variants.length === 0 ? (
         <div className="p-8 text-muted-foreground">Loading…</div>
       ) : (
