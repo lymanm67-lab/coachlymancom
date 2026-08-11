@@ -192,6 +192,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
   { path: "/admin/campaigns/sharonann/preview", element: <P><SharonAnnPreview /></P> },
+  { path: "/admin/campaigns/jamie/preview", element: <P><JamieEnfieldPreview /></P> },
   { path: "/admin/sigma-giveaway", element: <P><SigmaGiveawayAdmin /></P> },
   { path: "/admin/social-composer", element: <P><SocialComposer /></P> },
 ];
