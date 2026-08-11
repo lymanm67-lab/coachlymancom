@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine, Braces, CalendarClock, Send } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
+import TemplateGallery from "./TemplateGallery";
+import { wrapPlainText } from "./emailLayout";
 
 // Tokens supported by the broadcast-send personalize() step.
 const MERGE_TAGS = [
@@ -73,18 +75,7 @@ function filterToTags(filter: unknown, key: "tags" | "exclude_tags"): string {
 }
 
 
-function wrapPlainText(body: string, subject: string) {
-  const paragraphs = body
-    .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#1f2937">${p.replace(/\n/g, "<br/>")}</p>`)
-    .join("");
-  return `<div style="background:#f4f6fa;padding:24px 0"><div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif">
-  <div style="background:#0f1b3d;padding:22px 28px"><span style="color:#f0d78c;font-size:13px;letter-spacing:.14em;text-transform:uppercase">Coach Lyman</span>
-  <h1 style="margin:8px 0 0;color:#ffffff;font-size:23px;line-height:1.3">${subject || "Your update"}</h1></div>
-  <div style="padding:28px">${paragraphs}</div>
-  <div style="padding:18px 28px;background:#f4f6fa;color:#64748b;font-size:12px">Dr. Lyman Montgomery · coachlyman.com</div>
-</div></div>`;
-}
+
 
 export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => void }) {
   const [name, setName] = useState("");
@@ -262,17 +253,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
           </div>
 
           {source === "template" && (
-            <div>
-              <Label className="text-xs">Choose a template</Label>
-              <Select value={starterId} onValueChange={applyStarter}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Pick a template" /></SelectTrigger>
-                <SelectContent>
-                  {CAMPAIGN_STARTERS.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>{s.label} — {s.description}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <TemplateGallery selectedId={starterId} onSelect={applyStarter} />
           )}
 
           {source === "clone" && (
