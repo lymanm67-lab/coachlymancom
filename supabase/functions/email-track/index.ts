@@ -88,15 +88,27 @@ serve(async (req) => {
             user_agent: userAgent,
           });
 
-          // Increment counters
-          await sb.rpc("increment_open_counters" as any, {
+          // Increment counters. The RPC may not exist, so fall back to a
+          // direct update instead of relying on a .catch() that the query
+          // builder does not implement.
+          const { error: rpcErr } = await sb.rpc("increment_open_counters" as any, {
             p_send_id: send.id,
             p_campaign_id: send.campaign_id,
             p_contact_id: send.contact_id,
-          }).catch(() => {
-            // Fallback: direct updates if RPC doesn't exist
-            sb.from("broadcast_sends").update({ opens_count: (send as any).opens_count + 1 }).eq("id", send.id);
           });
+          if (rpcErr) {
+            const { data: cur } = await sb
+              .from("broadcast_sends")
+              .select("opens_count")
+              .eq("id", send.id)
+              .single();
+            await sb
+              .from("broadcast_sends")
+              .update({ opens_count: ((cur?.opens_count as number) ?? 0) + 1 })
+              .eq("id", send.id);
+          }
+
+
 
           return new Response(TRANSPARENT_PIXEL, {
             headers: {
