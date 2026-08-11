@@ -69,6 +69,24 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Drop a merge tag at the cursor (or replace the selection), then keep focus in the editor.
+  const insertMergeTag = (token: string) => {
+    const el = bodyRef.current;
+    if (!el) { setBody((b) => b + token); return; }
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? start;
+    const next = body.slice(0, start) + token + body.slice(end);
+    setBody(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const caret = start + token.length;
+      el.setSelectionRange(caret, caret);
+    });
+  };
+
+
 
   const [source, setSource] = useState<"scratch" | "template" | "clone">("scratch");
   const [starterId, setStarterId] = useState("");
