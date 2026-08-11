@@ -290,14 +290,34 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
               <Button size="sm" variant={mode === "html" ? "default" : "outline"} onClick={() => setMode("html")}>HTML</Button>
             </div>
           </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 p-2">
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <Braces className="h-3.5 w-3.5 text-accent" /> Insert contact variable:
+            </span>
+            {MERGE_TAGS.map((t) => (
+              <button
+                key={t.token}
+                type="button"
+                onClick={() => insertMergeTag(t.token)}
+                title={`${t.label} — falls back to "${t.fallback}"`}
+                className="text-xs px-2 py-1 rounded-md border border-border bg-background font-mono hover:border-accent hover:text-accent transition-colors"
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           <Textarea
+            ref={bodyRef}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={mode === "html" ? 12 : 9}
             className={mode === "html" ? "font-mono text-xs" : "text-sm"}
-            placeholder={mode === "html" ? "<div>…</div>" : "Paste the plain email here. Blank lines become paragraphs and we wrap it in your branded layout.\n\nUse {{name}}, {{agency}}, {{email}} for personalization."}
+            placeholder={mode === "html" ? "<div>…</div>" : "Paste the plain email here. Blank lines become paragraphs and we wrap it in your branded layout.\n\nClick a variable above to personalize, for example {{first_name}}."}
           />
-          <p className="text-xs text-muted-foreground">Personalization tokens: {"{{name}}"}, {"{{agency}}"}, {"{{email}}"}</p>
+          <p className="text-xs text-muted-foreground">
+            Variables fill in per contact when the email sends. If a contact is missing the value we use a friendly fallback, so {"{{first_name}}"} becomes "there".
+          </p>
+
         </section>
 
         <div className="flex flex-wrap items-center gap-2">
