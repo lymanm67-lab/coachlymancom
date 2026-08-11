@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,9 +8,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine } from "lucide-react";
+import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine, Braces } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
+
+// Tokens supported by the broadcast-send personalize() step.
+const MERGE_TAGS = [
+  { label: "First name", token: "{{first_name}}", fallback: "there" },
+  { label: "Full name", token: "{{name}}", fallback: "there" },
+  { label: "Agency", token: "{{agency}}", fallback: "your agency" },
+  { label: "Email", token: "{{email}}", fallback: "their email address" },
+];
 
 const AUDIENCE_PRESETS = [
   { label: "Growth Tools", tags: "growth-tools" },
@@ -18,6 +26,7 @@ const AUDIENCE_PRESETS = [
   { label: "EBN members", tags: "ebn" },
   { label: "Webinar leads", tags: "webinar-lead" },
 ];
+
 
 type PastCampaign = {
   id: string;
@@ -60,6 +69,24 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Drop a merge tag at the cursor (or replace the selection), then keep focus in the editor.
+  const insertMergeTag = (token: string) => {
+    const el = bodyRef.current;
+    if (!el) { setBody((b) => b + token); return; }
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? start;
+    const next = body.slice(0, start) + token + body.slice(end);
+    setBody(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const caret = start + token.length;
+      el.setSelectionRange(caret, caret);
+    });
+  };
+
+
 
   const [source, setSource] = useState<"scratch" | "template" | "clone">("scratch");
   const [starterId, setStarterId] = useState("");
@@ -290,14 +317,34 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
               <Button size="sm" variant={mode === "html" ? "default" : "outline"} onClick={() => setMode("html")}>HTML</Button>
             </div>
           </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 p-2">
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <Braces className="h-3.5 w-3.5 text-accent" /> Insert contact variable:
+            </span>
+            {MERGE_TAGS.map((t) => (
+              <button
+                key={t.token}
+                type="button"
+                onClick={() => insertMergeTag(t.token)}
+                title={`${t.label} — falls back to "${t.fallback}"`}
+                className="text-xs px-2 py-1 rounded-md border border-border bg-background font-mono hover:border-accent hover:text-accent transition-colors"
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           <Textarea
+            ref={bodyRef}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={mode === "html" ? 12 : 9}
             className={mode === "html" ? "font-mono text-xs" : "text-sm"}
-            placeholder={mode === "html" ? "<div>…</div>" : "Paste the plain email here. Blank lines become paragraphs and we wrap it in your branded layout.\n\nUse {{name}}, {{agency}}, {{email}} for personalization."}
+            placeholder={mode === "html" ? "<div>…</div>" : "Paste the plain email here. Blank lines become paragraphs and we wrap it in your branded layout.\n\nClick a variable above to personalize, for example {{first_name}}."}
           />
-          <p className="text-xs text-muted-foreground">Personalization tokens: {"{{name}}"}, {"{{agency}}"}, {"{{email}}"}</p>
+          <p className="text-xs text-muted-foreground">
+            Variables fill in per contact when the email sends. If a contact is missing the value we use a friendly fallback, so {"{{first_name}}"} becomes "there".
+          </p>
+
         </section>
 
         <div className="flex flex-wrap items-center gap-2">
