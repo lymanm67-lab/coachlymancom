@@ -373,7 +373,7 @@ serve(async (req) => {
         let failed = 0;
         const startedAt = Date.now();
 
-        for (const contact of recipients) {
+        for (const contact of batch) {
           const trackingId = crypto.randomUUID();
           const emailLower = contact.email.toLowerCase();
 
@@ -478,7 +478,8 @@ serve(async (req) => {
         await serviceClient
           .from("broadcast_campaigns")
           .update({
-            status: "sent",
+            status: deferredCount > 0 ? "scheduled" : "sent",
+            ...(deferredCount > 0 ? { scheduled_at: nextRunIso } : {}),
             sent_at: new Date().toISOString(),
             total_sent: sentTotal ?? 0,
             total_failed: failedTotal ?? 0,
@@ -504,6 +505,8 @@ serve(async (req) => {
           campaign_id: campaign.id,
           already_sent_before: alreadySentCount,
           queued_this_run: remainingCount,
+          deferred_to_next_day: deferredCount,
+          ...(deferredCount > 0 ? { resumes_at: nextRunIso } : {}),
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
