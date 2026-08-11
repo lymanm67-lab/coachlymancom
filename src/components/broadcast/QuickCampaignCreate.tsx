@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine, Braces } from "lucide-react";
+import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine, Braces, CalendarClock, Send } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
 
@@ -26,6 +26,34 @@ const AUDIENCE_PRESETS = [
   { label: "EBN members", tags: "ebn" },
   { label: "Webinar leads", tags: "webinar-lead" },
 ];
+
+const TIMEZONES = [
+  { value: "America/New_York", label: "Eastern (New York)" },
+  { value: "America/Chicago", label: "Central (Chicago)" },
+  { value: "America/Denver", label: "Mountain (Denver)" },
+  { value: "America/Los_Angeles", label: "Pacific (Los Angeles)" },
+  { value: "UTC", label: "UTC" },
+];
+
+// Offset of a timezone (minutes ahead of UTC) at a given instant.
+function tzOffsetMinutes(instant: Date, tz: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(instant);
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute"), g("second"));
+  return Math.round((asUtc - instant.getTime()) / 60000);
+}
+
+// Turn a wall-clock date + time in a chosen timezone into a real UTC instant.
+function zonedToUtc(dateStr: string, timeStr: string, tz: string): Date {
+  const naive = new Date(`${dateStr}T${timeStr}:00Z`).getTime();
+  let guess = naive - tzOffsetMinutes(new Date(naive), tz) * 60000;
+  guess = naive - tzOffsetMinutes(new Date(guess), tz) * 60000; // second pass handles DST edges
+  return new Date(guess);
+}
 
 
 type PastCampaign = {
@@ -69,6 +97,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const [delivery, setDelivery] = useState<"draft" | "schedule" | "now">("draft");
+  const [sendDate, setSendDate] = useState(() => new Date(Date.now() + 864e5).toISOString().slice(0, 10));
+  const [sendTime, setSendTime] = useState("09:00");
+  const [timezone, setTimezone] = useState("America/New_York");
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Drop a merge tag at the cursor (or replace the selection), then keep focus in the editor.
@@ -146,8 +178,18 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const html = useMemo(() => (mode === "html" ? body : wrapPlainText(body, subject)), [mode, body, subject]);
   const ready = name.trim() && subject.trim() && body.trim();
 
+  const scheduledAt = useMemo(() => {
+    if (delivery !== "schedule" || !sendDate || !sendTime) return null;
+    const d = zonedToUtc(sendDate, sendTime, timezone);
+    return isNaN(d.getTime()) ? null : d;
+  }, [delivery, sendDate, sendTime, timezone]);
+
   const save = async () => {
     if (!ready) { toast.error("Add a name, subject, and body first"); return; }
+    if (delivery === "schedule") {
+      if (!scheduledAt) { toast.error("Pick a valid send date and time"); return; }
+      if (scheduledAt.getTime() < Date.now() + 60000) { toast.error("Pick a send time at least a minute from now"); return; }
+    }
     setSaving(true);
     const segment_filter: Record<string, string[]> = {};
     const inc = tags.split(",").map((t) => t.trim()).filter(Boolean);
@@ -155,17 +197,32 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
     if (inc.length) segment_filter.tags = inc;
     if (exc.length) segment_filter.exclude_tags = exc;
 
-    const { error } = await supabase.from("broadcast_campaigns").insert({
+    const { data, error } = await supabase.from("broadcast_campaigns").insert({
       name: name.trim(),
       subject: subject.trim(),
       html_body: html,
       segment_filter: segment_filter as unknown as Record<string, never>,
-      status: "draft",
+      status: delivery === "schedule" ? "scheduled" : "draft",
+      scheduled_at: delivery === "schedule" ? scheduledAt!.toISOString() : null,
       brand: brand || null,
-    });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Draft campaign created — open the Campaigns tab to preview and send");
+    }).select("id").single();
+    if (error) { setSaving(false); toast.error(error.message); return; }
+
+    if (delivery === "now") {
+      const { error: sendErr } = await supabase.functions.invoke("broadcast-send", {
+        body: { action: "send_campaign", campaign_id: data.id },
+      });
+      setSaving(false);
+      if (sendErr) { toast.error(`Saved as draft, but sending failed: ${sendErr.message}`); onCreated?.(); return; }
+      toast.success("Sending now — watch progress in the Campaigns tab");
+    } else {
+      setSaving(false);
+      toast.success(
+        delivery === "schedule"
+          ? `Scheduled for ${scheduledAt!.toLocaleString("en-US", { timeZone: timezone, dateStyle: "medium", timeStyle: "short" })} ${timezone.split("/").pop()?.replace("_", " ")}`
+          : "Draft campaign created — open the Campaigns tab to preview and send"
+      );
+    }
     setName(""); setSubject(""); setBody(""); setTags(""); setExcludeTags(""); setBrand("");
     setStarterId(""); setCloneId("");
     onCreated?.();
@@ -347,11 +404,71 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
 
         </section>
 
+        {/* Step 5: delivery */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="rounded-full">5</Badge>
+            <h3 className="font-semibold text-sm">When it goes out</h3>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[
+              { key: "draft" as const, label: "Save as draft", icon: FileText, hint: "Send later by hand" },
+              { key: "schedule" as const, label: "Schedule it", icon: CalendarClock, hint: "Pick date and time" },
+              { key: "now" as const, label: "Send immediately", icon: Send, hint: "Goes out on save" },
+            ].map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                onClick={() => setDelivery(o.key)}
+                className={`text-left rounded-lg border p-3 transition-colors ${delivery === o.key ? "border-accent bg-accent/10" : "border-border hover:border-accent/40"}`}
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <o.icon className="h-4 w-4 text-accent" /> {o.label}
+                </span>
+                <span className="block text-xs text-muted-foreground mt-1">{o.hint}</span>
+              </button>
+            ))}
+          </div>
+
+          {delivery === "schedule" && (
+            <div className="grid gap-3 md:grid-cols-3">
+              <div>
+                <Label className="text-xs">Send date</Label>
+                <Input type="date" value={sendDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setSendDate(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <Label className="text-xs">Send time</Label>
+                <Input type="time" value={sendTime} onChange={(e) => setSendTime(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <Label className="text-xs">Timezone</Label>
+                <Select value={timezone} onValueChange={setTimezone}>
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {TIMEZONES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          {delivery === "schedule" && scheduledAt && (
+            <p className="text-xs text-muted-foreground">
+              Queued for {scheduledAt.toLocaleString("en-US", { timeZone: timezone, dateStyle: "full", timeStyle: "short" })} in the timezone you picked. The scheduler releases it automatically.
+            </p>
+          )}
+          {delivery === "now" && (
+            <p className="text-xs text-amber-600 dark:text-amber-400">
+              This sends to everyone matching your audience tags as soon as you save. There is no undo.
+            </p>
+          )}
+        </section>
+
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={save} disabled={saving || !ready}>
             {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Rocket className="h-4 w-4 mr-1" />}
-            Save as draft
+            {delivery === "now" ? "Save and send now" : delivery === "schedule" ? "Schedule campaign" : "Save as draft"}
           </Button>
+
           <Button variant="outline" onClick={() => setShowPreview((s) => !s)}>
             <Eye className="h-4 w-4 mr-1" /> {showPreview ? "Hide preview" : "Show preview"}
           </Button>
