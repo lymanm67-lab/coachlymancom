@@ -178,8 +178,18 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const html = useMemo(() => (mode === "html" ? body : wrapPlainText(body, subject)), [mode, body, subject]);
   const ready = name.trim() && subject.trim() && body.trim();
 
+  const scheduledAt = useMemo(() => {
+    if (delivery !== "schedule" || !sendDate || !sendTime) return null;
+    const d = zonedToUtc(sendDate, sendTime, timezone);
+    return isNaN(d.getTime()) ? null : d;
+  }, [delivery, sendDate, sendTime, timezone]);
+
   const save = async () => {
     if (!ready) { toast.error("Add a name, subject, and body first"); return; }
+    if (delivery === "schedule") {
+      if (!scheduledAt) { toast.error("Pick a valid send date and time"); return; }
+      if (scheduledAt.getTime() < Date.now() + 60000) { toast.error("Pick a send time at least a minute from now"); return; }
+    }
     setSaving(true);
     const segment_filter: Record<string, string[]> = {};
     const inc = tags.split(",").map((t) => t.trim()).filter(Boolean);
@@ -187,17 +197,32 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
     if (inc.length) segment_filter.tags = inc;
     if (exc.length) segment_filter.exclude_tags = exc;
 
-    const { error } = await supabase.from("broadcast_campaigns").insert({
+    const { data, error } = await supabase.from("broadcast_campaigns").insert({
       name: name.trim(),
       subject: subject.trim(),
       html_body: html,
       segment_filter: segment_filter as unknown as Record<string, never>,
-      status: "draft",
+      status: delivery === "schedule" ? "scheduled" : "draft",
+      scheduled_at: delivery === "schedule" ? scheduledAt!.toISOString() : null,
       brand: brand || null,
-    });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Draft campaign created — open the Campaigns tab to preview and send");
+    }).select("id").single();
+    if (error) { setSaving(false); toast.error(error.message); return; }
+
+    if (delivery === "now") {
+      const { error: sendErr } = await supabase.functions.invoke("broadcast-send", {
+        body: { action: "send_campaign", campaign_id: data.id },
+      });
+      setSaving(false);
+      if (sendErr) { toast.error(`Saved as draft, but sending failed: ${sendErr.message}`); onCreated?.(); return; }
+      toast.success("Sending now — watch progress in the Campaigns tab");
+    } else {
+      setSaving(false);
+      toast.success(
+        delivery === "schedule"
+          ? `Scheduled for ${scheduledAt!.toLocaleString("en-US", { timeZone: timezone, dateStyle: "medium", timeStyle: "short" })} ${timezone.split("/").pop()?.replace("_", " ")}`
+          : "Draft campaign created — open the Campaigns tab to preview and send"
+      );
+    }
     setName(""); setSubject(""); setBody(""); setTags(""); setExcludeTags(""); setBrand("");
     setStarterId(""); setCloneId("");
     onCreated?.();
