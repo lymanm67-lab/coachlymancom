@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, TestTube2, BarChart3 } from "lucide-react";
+import { Loader2, Send, TestTube2, BarChart3, Monitor, Smartphone } from "lucide-react";
 
 const AB_TEST_ID = "jamie-enfield-swap";
 const PREVIEW_RECIPIENTS = ["info@focuseddriven.com"];
@@ -33,6 +33,7 @@ export default function JamieEnfieldPreview() {
   const [variants, setVariants] = useState<Campaign[]>([]);
   const [counts, setCounts] = useState<{ total: number; ebn: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
 
   const load = async () => {
     const { data } = await supabase
@@ -230,14 +231,41 @@ export default function JamieEnfieldPreview() {
                     </Button>
                   </div>
 
-                  <div className="border rounded-md overflow-hidden bg-white">
-                    <div className="px-3 py-2 text-xs bg-muted border-b">Live preview (first_name = "Sharon")</div>
-                    <div
-                      className="p-4"
-                      dangerouslySetInnerHTML={{
-                        __html: (v.html_body || "").replace(/\{\{\s*first_name\s*\}\}/gi, "Sharon"),
-                      }}
-                    />
+                  <div className="border rounded-md overflow-hidden">
+                    <div className="px-3 py-2 text-xs bg-muted border-b flex items-center justify-between gap-2">
+                      <span>Live preview (first_name = "Sharon")</span>
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant={device === "desktop" ? "default" : "outline"}
+                          className="h-7 px-2"
+                          onClick={() => setDevice("desktop")}
+                        >
+                          <Monitor className="w-3.5 h-3.5 mr-1" /> Desktop
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={device === "mobile" ? "default" : "outline"}
+                          className="h-7 px-2"
+                          onClick={() => setDevice("mobile")}
+                        >
+                          <Smartphone className="w-3.5 h-3.5 mr-1" /> Mobile
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="bg-muted/40 p-2 sm:p-4 flex justify-center">
+                      <iframe
+                        title={`Preview ${v.name}`}
+                        className="bg-white border-0 rounded w-full"
+                        style={{
+                          maxWidth: device === "mobile" ? 390 : "100%",
+                          height: 900,
+                        }}
+                        srcDoc={`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style></head><body>${(
+                          v.html_body || ""
+                        ).replace(/\{\{\s*first_name\s*\}\}/gi, "Sharon")}</body></html>`}
+                      />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
