@@ -203,62 +203,62 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   return (
     <>
       <Helmet><title>Email Broadcasts | Admin</title></Helmet>
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-5">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold font-display text-foreground">Email Broadcast Center</h1>
-            <p className="text-muted-foreground mt-1">Manage contacts, campaigns, and automated sequences</p>
+            <h1 className="text-2xl md:text-3xl font-bold font-display text-foreground">Email Broadcast Center</h1>
+            <p className="text-sm text-muted-foreground mt-1">Contacts, campaigns, and automated sequences in one place</p>
           </div>
-          <Button onClick={handleProcessSequences} variant="outline" size="sm">
-            <Play className="h-4 w-4 mr-1" /> Process Sequences
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleProcessSequences} variant="ghost" size="sm">
+              <Play className="h-4 w-4 mr-1" /> Process sequences
+            </Button>
+            <Button onClick={() => setTab("builder")} size="sm">
+              <Plus className="h-4 w-4 mr-1" /> New campaign
+            </Button>
+          </div>
         </div>
-        <SystemHealthCard />
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Compact stat strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border rounded-xl border border-border bg-card">
           {[
-            { label: "Total Contacts", value: stats.total, icon: Users, color: "text-blue-500" },
+            { label: "Total contacts", value: stats.total, icon: Users, color: "text-blue-500" },
             { label: "Active", value: stats.active, icon: CheckCircle, color: "text-green-500" },
-            { label: "Emails Sent", value: stats.sent, icon: Mail, color: "text-accent" },
+            { label: "Emails sent", value: stats.sent, icon: Mail, color: "text-accent" },
             { label: "Failed", value: stats.failed, icon: XCircle, color: "text-destructive" },
           ].map((s) => (
-            <Card key={s.label}>
-              <CardContent className="pt-6 flex items-center gap-3">
-                <s.icon className={`h-8 w-8 ${s.color}`} />
-                <div>
-                  <p className="text-2xl font-bold">{s.value}</p>
-                  <p className="text-sm text-muted-foreground">{s.label}</p>
-                </div>
-              </CardContent>
-            </Card>
+            <div key={s.label} className="flex items-center gap-3 px-4 py-3">
+              <s.icon className={`h-5 w-5 shrink-0 ${s.color}`} />
+              <div className="min-w-0">
+                <p className="text-xl font-bold leading-tight">{s.value.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground truncate">{s.label}</p>
+              </div>
+            </div>
           ))}
         </div>
 
-        <BroadcastOverviewNarration
-          contactCount={stats.total}
-          campaignCount={campaigns.length}
-          sequenceCount={sequences.length}
-          sentCount={stats.sent}
-        />
+        <SystemHealthCard />
 
-        <Tabs defaultValue="contacts" className="space-y-4">
-          <TabsList className="flex w-full overflow-x-auto justify-start">
-            <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Contacts</span></TabsTrigger>
-            <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Import</span></TabsTrigger>
-            <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Campaigns</span></TabsTrigger>
-            <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Sequences</span></TabsTrigger>
-            <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Builder</span></TabsTrigger>
-            <TabsTrigger value="partner-fit"><Target className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Partner Fit</span></TabsTrigger>
-
-            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Analytics</span></TabsTrigger>
-            <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">A/B Tests</span></TabsTrigger>
-            <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Forms</span></TabsTrigger>
-            <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Segments</span></TabsTrigger>
-            <TabsTrigger value="automations"><GitBranch className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Automations</span></TabsTrigger>
-            <TabsTrigger value="sms"><MessageSquare className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">SMS</span></TabsTrigger>
-            <TabsTrigger value="heatmap"><MousePointerClick className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Heatmap</span></TabsTrigger>
+        <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+          {/* Grouped nav keeps 13 tools readable */}
+          <TabsList className="h-auto w-full flex-col items-stretch gap-3 bg-transparent p-0">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label} className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground w-16 shrink-0">{group.label}</span>
+                {group.items.map((item) => (
+                  <TabsTrigger
+                    key={item.value}
+                    value={item.value}
+                    className="rounded-full border border-border px-3 py-1.5 text-xs data-[state=active]:border-accent data-[state=active]:bg-accent/10 data-[state=active]:text-accent"
+                  >
+                    <item.icon className="h-3.5 w-3.5 mr-1 shrink-0" />{item.label}
+                  </TabsTrigger>
+                ))}
+              </div>
+            ))}
           </TabsList>
+
 
           {/* CONTACTS TAB */}
           <TabsContent value="contacts">
