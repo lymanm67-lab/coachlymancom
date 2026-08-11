@@ -49,7 +49,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const save = async () => {
     if (!ready) { toast.error("Add a name, subject, and body first"); return; }
     setSaving(true);
-    const segment_filter: Record<string, unknown> = {};
+    const segment_filter: Record<string, string[]> = {};
     const inc = tags.split(",").map((t) => t.trim()).filter(Boolean);
     const exc = excludeTags.split(",").map((t) => t.trim()).filter(Boolean);
     if (inc.length) segment_filter.tags = inc;
@@ -59,7 +59,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
       name: name.trim(),
       subject: subject.trim(),
       html_body: html,
-      segment_filter,
+      segment_filter: segment_filter as unknown as Record<string, never>,
       status: "draft",
       brand: brand || null,
     });
