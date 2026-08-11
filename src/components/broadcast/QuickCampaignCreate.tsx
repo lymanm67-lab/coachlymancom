@@ -218,7 +218,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
         <section className="space-y-3">
           <div className="flex items-center gap-2">
 
-            <Badge variant="outline" className="rounded-full">1</Badge>
+            <Badge variant="outline" className="rounded-full">2</Badge>
             <h3 className="font-semibold text-sm">Name and subject</h3>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -236,7 +236,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
         {/* Step 2 */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="rounded-full">2</Badge>
+            <Badge variant="outline" className="rounded-full">3</Badge>
             <h3 className="font-semibold text-sm">Who gets it</h3>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -280,7 +280,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="rounded-full">3</Badge>
+              <Badge variant="outline" className="rounded-full">4</Badge>
               <h3 className="font-semibold text-sm">Your copy</h3>
             </div>
             <div className="flex gap-1">
