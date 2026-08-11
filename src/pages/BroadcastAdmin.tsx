@@ -39,11 +39,37 @@ import CampaignTimeseriesChart from "@/components/broadcast/CampaignTimeseriesCh
 import ScheduleCampaignDialog from "@/components/broadcast/ScheduleCampaignDialog";
 import SystemHealthCard from "@/components/broadcast/SystemHealthCard";
 import { BRANDS } from "@/components/marketing/constants";
+import QuickCampaignCreate from "@/components/broadcast/QuickCampaignCreate";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; brand: string | null; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
 type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
 type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
+
+const NAV_GROUPS = [
+  { label: "Audience", items: [
+    { value: "contacts", label: "Contacts", icon: Users },
+    { value: "import", label: "Import", icon: Upload },
+    { value: "segments", label: "Segments", icon: Filter },
+    { value: "forms", label: "Signup forms", icon: FormInput },
+  ] },
+  { label: "Create", items: [
+    { value: "builder", label: "Builder", icon: Paintbrush },
+    { value: "campaigns", label: "Campaigns", icon: Send },
+    { value: "ab-tests", label: "A/B tests", icon: FlaskConical },
+    { value: "sms", label: "SMS", icon: MessageSquare },
+  ] },
+  { label: "Automate", items: [
+    { value: "sequences", label: "Sequences", icon: Clock },
+    { value: "automations", label: "Automations", icon: GitBranch },
+    { value: "partner-fit", label: "Partner fit", icon: Target },
+  ] },
+  { label: "Measure", items: [
+    { value: "analytics", label: "Analytics", icon: BarChart3 },
+    { value: "heatmap", label: "Heatmap", icon: MousePointerClick },
+  ] },
+];
 
 export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const { isAdmin, checking } = useRequireAdmin();
@@ -53,6 +79,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [sendLogs, setSendLogs] = useState<SendLog[]>([]);
   const [stats, setStats] = useState({ total: 0, active: 0, sent: 0, failed: 0 });
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("builder");
 
   // CSV Import state
   const [csvText, setCsvText] = useState("");
@@ -630,14 +657,27 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           {/* TEMPLATE BUILDER TAB */}
 
           <TabsContent value="builder" className="space-y-4">
-            <WeeklyNewsletterTemplate onCreated={fetchAll} />
-            <EBNNewsletterTemplate onCreated={fetchAll} />
-            <AICloneCampaignPanel onCreated={fetchAll} />
+            <QuickCampaignCreate onCreated={fetchAll} />
+
+            <Accordion type="single" collapsible className="space-y-3">
+              <AccordionItem value="clone" className="border border-border rounded-xl px-4">
+                <AccordionTrigger className="text-sm font-semibold">Clone an existing campaign with AI</AccordionTrigger>
+                <AccordionContent><AICloneCampaignPanel onCreated={fetchAll} /></AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="weekly" className="border border-border rounded-xl px-4">
+                <AccordionTrigger className="text-sm font-semibold">Monthly I WILL newsletter template</AccordionTrigger>
+                <AccordionContent><WeeklyNewsletterTemplate onCreated={fetchAll} /></AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="ebn" className="border border-border rounded-xl px-4">
+                <AccordionTrigger className="text-sm font-semibold">EBN newsletter template</AccordionTrigger>
+                <AccordionContent><EBNNewsletterTemplate onCreated={fetchAll} /></AccordionContent>
+              </AccordionItem>
+            </Accordion>
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Email Template Builder</CardTitle>
-                <CardDescription>Design branded emails with live preview. Use starter templates or build from scratch.</CardDescription>
+                <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Advanced: drag-and-drop template builder</CardTitle>
+                <CardDescription>Design branded emails block by block with live preview.</CardDescription>
               </CardHeader>
               <CardContent>
                 <EmailTemplateBuilder
@@ -694,6 +734,13 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           </TabsContent>
 
         </Tabs>
+
+        <BroadcastOverviewNarration
+          contactCount={stats.total}
+          campaignCount={campaigns.length}
+          sequenceCount={sequences.length}
+          sentCount={stats.sent}
+        />
       </div>
 
       {previewCampaign && (
