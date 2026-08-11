@@ -97,12 +97,17 @@ serve(async (req) => {
             p_contact_id: send.contact_id,
           });
           if (rpcErr) {
+            const { data: cur } = await sb
+              .from("broadcast_sends")
+              .select("opens_count")
+              .eq("id", send.id)
+              .single();
             await sb
               .from("broadcast_sends")
-              .update({ opened_at: new Date().toISOString() })
-              .eq("id", send.id)
-              .is("opened_at", null);
+              .update({ opens_count: ((cur?.opens_count as number) ?? 0) + 1 })
+              .eq("id", send.id);
           }
+
 
 
           return new Response(TRANSPARENT_PIXEL, {
