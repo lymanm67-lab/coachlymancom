@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,8 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2 } from "lucide-react";
+import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
+import { CAMPAIGN_STARTERS } from "./campaignStarters";
 
 const AUDIENCE_PRESETS = [
   { label: "Growth Tools", tags: "growth-tools" },
@@ -17,6 +18,23 @@ const AUDIENCE_PRESETS = [
   { label: "EBN members", tags: "ebn" },
   { label: "Webinar leads", tags: "webinar-lead" },
 ];
+
+type PastCampaign = {
+  id: string;
+  name: string;
+  subject: string | null;
+  html_body: string | null;
+  brand: string | null;
+  segment_filter: unknown;
+  created_at: string;
+};
+
+function filterToTags(filter: unknown, key: "tags" | "exclude_tags"): string {
+  const f = (filter ?? {}) as Record<string, unknown>;
+  const v = f[key];
+  return Array.isArray(v) ? v.join(", ") : "";
+}
+
 
 function wrapPlainText(body: string, subject: string) {
   const paragraphs = body
