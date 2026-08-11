@@ -404,11 +404,71 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
 
         </section>
 
+        {/* Step 5: delivery */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="rounded-full">5</Badge>
+            <h3 className="font-semibold text-sm">When it goes out</h3>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[
+              { key: "draft" as const, label: "Save as draft", icon: FileText, hint: "Send later by hand" },
+              { key: "schedule" as const, label: "Schedule it", icon: CalendarClock, hint: "Pick date and time" },
+              { key: "now" as const, label: "Send immediately", icon: Send, hint: "Goes out on save" },
+            ].map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                onClick={() => setDelivery(o.key)}
+                className={`text-left rounded-lg border p-3 transition-colors ${delivery === o.key ? "border-accent bg-accent/10" : "border-border hover:border-accent/40"}`}
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <o.icon className="h-4 w-4 text-accent" /> {o.label}
+                </span>
+                <span className="block text-xs text-muted-foreground mt-1">{o.hint}</span>
+              </button>
+            ))}
+          </div>
+
+          {delivery === "schedule" && (
+            <div className="grid gap-3 md:grid-cols-3">
+              <div>
+                <Label className="text-xs">Send date</Label>
+                <Input type="date" value={sendDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setSendDate(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <Label className="text-xs">Send time</Label>
+                <Input type="time" value={sendTime} onChange={(e) => setSendTime(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <Label className="text-xs">Timezone</Label>
+                <Select value={timezone} onValueChange={setTimezone}>
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {TIMEZONES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          {delivery === "schedule" && scheduledAt && (
+            <p className="text-xs text-muted-foreground">
+              Queued for {scheduledAt.toLocaleString("en-US", { timeZone: timezone, dateStyle: "full", timeStyle: "short" })} in the timezone you picked. The scheduler releases it automatically.
+            </p>
+          )}
+          {delivery === "now" && (
+            <p className="text-xs text-amber-600 dark:text-amber-400">
+              This sends to everyone matching your audience tags as soon as you save. There is no undo.
+            </p>
+          )}
+        </section>
+
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={save} disabled={saving || !ready}>
             {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Rocket className="h-4 w-4 mr-1" />}
-            Save as draft
+            {delivery === "now" ? "Save and send now" : delivery === "schedule" ? "Schedule campaign" : "Save as draft"}
           </Button>
+
           <Button variant="outline" onClick={() => setShowPreview((s) => !s)}>
             <Eye className="h-4 w-4 mr-1" /> {showPreview ? "Hide preview" : "Show preview"}
           </Button>
