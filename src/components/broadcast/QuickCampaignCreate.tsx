@@ -27,6 +27,34 @@ const AUDIENCE_PRESETS = [
   { label: "Webinar leads", tags: "webinar-lead" },
 ];
 
+const TIMEZONES = [
+  { value: "America/New_York", label: "Eastern (New York)" },
+  { value: "America/Chicago", label: "Central (Chicago)" },
+  { value: "America/Denver", label: "Mountain (Denver)" },
+  { value: "America/Los_Angeles", label: "Pacific (Los Angeles)" },
+  { value: "UTC", label: "UTC" },
+];
+
+// Offset of a timezone (minutes ahead of UTC) at a given instant.
+function tzOffsetMinutes(instant: Date, tz: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(instant);
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute"), g("second"));
+  return Math.round((asUtc - instant.getTime()) / 60000);
+}
+
+// Turn a wall-clock date + time in a chosen timezone into a real UTC instant.
+function zonedToUtc(dateStr: string, timeStr: string, tz: string): Date {
+  const naive = new Date(`${dateStr}T${timeStr}:00Z`).getTime();
+  let guess = naive - tzOffsetMinutes(new Date(naive), tz) * 60000;
+  guess = naive - tzOffsetMinutes(new Date(guess), tz) * 60000; // second pass handles DST edges
+  return new Date(guess);
+}
+
 
 type PastCampaign = {
   id: string;
