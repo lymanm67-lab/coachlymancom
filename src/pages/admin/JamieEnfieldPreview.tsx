@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, TestTube2, BarChart3 } from "lucide-react";
+import { Loader2, Send, TestTube2, BarChart3, Monitor, Smartphone } from "lucide-react";
 
 const AB_TEST_ID = "jamie-enfield-swap";
 const PREVIEW_RECIPIENTS = ["info@focuseddriven.com"];
