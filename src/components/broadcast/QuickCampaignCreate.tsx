@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine, Braces, CalendarClock, Send } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
+import TemplateGallery from "./TemplateGallery";
+import { wrapPlainText } from "./emailLayout";
 
 // Tokens supported by the broadcast-send personalize() step.
 const MERGE_TAGS = [
