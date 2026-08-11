@@ -262,17 +262,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
           </div>
 
           {source === "template" && (
-            <div>
-              <Label className="text-xs">Choose a template</Label>
-              <Select value={starterId} onValueChange={applyStarter}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Pick a template" /></SelectTrigger>
-                <SelectContent>
-                  {CAMPAIGN_STARTERS.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>{s.label} — {s.description}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <TemplateGallery selectedId={starterId} onSelect={applyStarter} />
           )}
 
           {source === "clone" && (
