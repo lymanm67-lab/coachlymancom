@@ -388,6 +388,7 @@ serve(async (req) => {
               resend_id: resendId,
               sent_at: new Date().toISOString(),
               tracking_id: trackingId,
+              variant: abGroup,
             });
             sent++;
           } catch (err) {
@@ -400,6 +401,7 @@ serve(async (req) => {
               status: "failed",
               error_message: err instanceof Error ? err.message : String(err),
               tracking_id: trackingId,
+              variant: abGroup,
             });
           }
 
