@@ -86,6 +86,7 @@ const WeeklyNewsletterPreview = lazy(() => import("@/pages/WeeklyNewsletterPrevi
 const EBNNewsletterPreview = lazy(() => import("@/pages/EBNNewsletterPreview"));
 const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
 const SharonAnnPreview = lazy(() => import("@/pages/admin/SharonAnnPreview"));
+const JamieEnfieldPreview = lazy(() => import("@/pages/admin/JamieEnfieldPreview"));
 const SigmaGiveawayAdmin = lazy(() => import("@/pages/admin/SigmaGiveawayAdmin"));
 const ContentEditor = lazy(() => import("@/pages/admin/ContentEditor"));
 
@@ -191,6 +192,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
   { path: "/admin/campaigns/sharonann/preview", element: <P><SharonAnnPreview /></P> },
+  { path: "/admin/campaigns/jamie/preview", element: <P><JamieEnfieldPreview /></P> },
   { path: "/admin/sigma-giveaway", element: <P><SigmaGiveawayAdmin /></P> },
   { path: "/admin/social-composer", element: <P><SocialComposer /></P> },
 ];

@@ -236,11 +236,31 @@ serve(async (req) => {
         }
       }
 
+      // Exclude contacts carrying any excluded tag (e.g. EBN list)
+
+      const excludeTags: string[] = Array.isArray(filter.exclude_tags) ? filter.exclude_tags : [];
+      const excludedEmails = new Set<string>();
+      if (excludeTags.length > 0) {
+        let off = 0;
+        while (true) {
+          const { data: exRows } = await serviceClient
+            .from("broadcast_contacts")
+            .select("email")
+            .overlaps("tags", excludeTags)
+            .range(off, off + 999);
+          if (!exRows || exRows.length === 0) break;
+          for (const r of exRows) excludedEmails.add((r.email || "").toLowerCase());
+          if (exRows.length < 1000) break;
+          off += 1000;
+        }
+      }
+
       // Dedupe by lower(email); skip unsubs and already-sent-for-this-campaign
       const seen = new Set<string>();
       const recipients = contacts.filter((c) => {
         const e = (c.email || "").toLowerCase();
-        if (!e || seen.has(e) || unsubSet.has(e) || alreadySent.has(e)) return false;
+        if (!e || seen.has(e) || unsubSet.has(e) || alreadySent.has(e) || excludedEmails.has(e)) return false;
+
         seen.add(e);
         return true;
       });
