@@ -561,28 +561,12 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
               </CardHeader>
               <CardContent className="space-y-4">
                 {showSeqForm && (
-                  <Card className="border-accent/30 bg-accent/5">
-                    <CardContent className="pt-4 space-y-3">
-                      <div>
-                        <Label>Sequence Name</Label>
-                        <Input value={seqForm.name} onChange={(e) => setSeqForm({ ...seqForm, name: e.target.value })} placeholder="Webinar Follow-Up (21 days)" />
-                      </div>
-                      <div>
-                        <Label>Trigger Type</Label>
-                        <Select value={seqForm.trigger_type} onValueChange={(v) => setSeqForm({ ...seqForm, trigger_type: v })}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="webinar_registration">Webinar Registration</SelectItem>
-                            <SelectItem value="event_attendance">Event Attendance</SelectItem>
-                            <SelectItem value="signup">Signup / Welcome</SelectItem>
-                            <SelectItem value="manual">Manual Enrollment</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <Button onClick={handleCreateSequence}>Create Sequence</Button>
-                    </CardContent>
-                  </Card>
+                  <SequenceWizard
+                    onCancel={() => setShowSeqForm(false)}
+                    onDone={() => { setShowSeqForm(false); fetchAll(); }}
+                  />
                 )}
+
 
                 {sequences.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">No sequences yet</p>
