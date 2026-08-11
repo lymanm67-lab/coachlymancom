@@ -8,9 +8,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine } from "lucide-react";
+import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine, Braces } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
+
+// Tokens supported by the broadcast-send personalize() step.
+const MERGE_TAGS = [
+  { label: "First name", token: "{{first_name}}", fallback: "there" },
+  { label: "Full name", token: "{{name}}", fallback: "there" },
+  { label: "Agency", token: "{{agency}}", fallback: "your agency" },
+  { label: "Email", token: "{{email}}", fallback: "their email address" },
+];
 
 const AUDIENCE_PRESETS = [
   { label: "Growth Tools", tags: "growth-tools" },
@@ -18,6 +26,7 @@ const AUDIENCE_PRESETS = [
   { label: "EBN members", tags: "ebn" },
   { label: "Webinar leads", tags: "webinar-lead" },
 ];
+
 
 type PastCampaign = {
   id: string;
