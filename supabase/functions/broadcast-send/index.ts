@@ -236,11 +236,8 @@ serve(async (req) => {
         }
       }
 
-      // Dedupe by lower(email); skip unsubs and already-sent-for-this-campaign
-      const seen = new Set<string>();
-      const recipients = contacts.filter((c) => {
-        const e = (c.email || "").toLowerCase();
       // Exclude contacts carrying any excluded tag (e.g. EBN list)
+
       const excludeTags: string[] = Array.isArray(filter.exclude_tags) ? filter.exclude_tags : [];
       const excludedEmails = new Set<string>();
       if (excludeTags.length > 0) {
