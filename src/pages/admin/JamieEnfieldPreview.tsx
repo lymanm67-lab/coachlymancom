@@ -5,10 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, TestTube2 } from "lucide-react";
+import { Loader2, Send, TestTube2, BarChart3 } from "lucide-react";
 
-const CAMPAIGN_ID = "abc00e76-e6c4-4685-948e-9f9ffb70a978";
+const AB_TEST_ID = "jamie-enfield-swap";
 const PREVIEW_RECIPIENTS = ["info@focuseddriven.com"];
 const EBN_TAGS = ["ebn-akron-canton", "ebn-out-of-state"];
 
@@ -18,28 +19,35 @@ interface Campaign {
   subject: string;
   html_body: string;
   status: string;
+  total_sent: number | null;
+  total_opens: number | null;
+  total_clicks: number | null;
+  segment_filter: Record<string, unknown> | null;
 }
+
+const pct = (n: number, d: number) => (d > 0 ? `${((n / d) * 100).toFixed(1)}%` : "—");
 
 export default function JamieEnfieldPreview() {
   useRequireAdmin();
   const { toast } = useToast();
-  const [campaign, setCampaign] = useState<Campaign | null>(null);
+  const [variants, setVariants] = useState<Campaign[]>([]);
   const [counts, setCounts] = useState<{ total: number; ebn: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = async () => {
     const { data } = await supabase
       .from("broadcast_campaigns")
-      .select("id, name, subject, html_body, status")
-      .eq("id", CAMPAIGN_ID)
-      .maybeSingle();
-    setCampaign(data as any);
+      .select("id, name, subject, html_body, status, total_sent, total_opens, total_clicks, segment_filter")
+      .order("name");
+    const rows = ((data || []) as any[]).filter(
+      (c) => (c.segment_filter || {}).ab_test_id === AB_TEST_ID,
+    );
+    setVariants(rows as Campaign[]);
 
     const { count: total } = await supabase
       .from("broadcast_contacts")
       .select("id", { count: "exact", head: true })
-      .eq("status", "active")
-      .or("is_unsubscribed.is.null,is_unsubscribed.eq.false");
+      .eq("status", "active");
     const { count: ebn } = await supabase
       .from("broadcast_contacts")
       .select("id", { count: "exact", head: true })
@@ -52,58 +60,56 @@ export default function JamieEnfieldPreview() {
     load();
   }, []);
 
-  const sendTest = async () => {
-    setBusy("test");
-    try {
-      const { error } = await supabase.functions.invoke("broadcast-send", {
-        body: { action: "send_campaign", campaign_id: CAMPAIGN_ID, test_recipients: PREVIEW_RECIPIENTS },
-      });
-      if (error) throw error;
-      toast({ title: "Test sent", description: PREVIEW_RECIPIENTS.join(", ") });
-    } catch (e) {
-      toast({ title: "Test failed", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const sendNow = async () => {
-    const recipients = (counts?.total ?? 0) - (counts?.ebn ?? 0);
-    if (!confirm(`Send "Meet Jamie" to about ${recipients} recipients now?\n\nEBN contacts are excluded. This cannot be undone.`)) return;
-    setBusy("send");
+  const invoke = async (campaignId: string, test: boolean, label: string) => {
+    setBusy(campaignId + label);
     try {
       const { data, error } = await supabase.functions.invoke("broadcast-send", {
-        body: { action: "send_campaign", campaign_id: CAMPAIGN_ID },
+        body: {
+          action: "send_campaign",
+          campaign_id: campaignId,
+          ...(test ? { test_recipients: PREVIEW_RECIPIENTS } : {}),
+        },
       });
       if (error) throw error;
-      toast({ title: "Broadcast started", description: JSON.stringify(data) });
-      await load();
+      toast({ title: test ? "Test sent" : "Broadcast started", description: JSON.stringify(data) });
+      if (!test) await load();
     } catch (e) {
-      toast({ title: "Send failed", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
+      toast({
+        title: "Failed",
+        description: e instanceof Error ? e.message : String(e),
+        variant: "destructive",
+      });
     } finally {
       setBusy(null);
     }
   };
 
-  const previewHtml = (campaign?.html_body || "").replace(/\{\{\s*first_name\s*\}\}/gi, "Sharon");
+  const eligible = counts ? counts.total - counts.ebn : 0;
+  const perVariant = Math.round(eligible / 2);
+  const groupOf = (c: Campaign) => String((c.segment_filter || {}).ab_group || "?");
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
-      <Helmet><title>Jamie Enfield Swap · Broadcast Preview</title></Helmet>
+    <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+      <Helmet><title>Jamie Enfield A/B Test · Broadcast</title></Helmet>
 
       <div>
-        <h1 className="text-2xl font-bold">Jamie Enfield — Newsletter Swap</h1>
+        <h1 className="text-2xl font-bold">Jamie Enfield Swap — A/B Test</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Review the email below, send yourself a test, then release it to the full list. EBN contacts are excluded automatically.
+          Two subject lines and two story angles, split 50/50 across the list. Each contact receives exactly one
+          version. EBN contacts are excluded from both.
         </p>
       </div>
 
       {counts && (
         <Card>
-          <CardContent className="pt-6 grid grid-cols-3 gap-4 text-center">
+          <CardContent className="pt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
-              <div className="text-3xl font-bold">{(counts.total - counts.ebn).toLocaleString()}</div>
-              <div className="text-xs text-muted-foreground">Will receive</div>
+              <div className="text-3xl font-bold">{eligible.toLocaleString()}</div>
+              <div className="text-xs text-muted-foreground">Eligible contacts</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold">{perVariant.toLocaleString()}</div>
+              <div className="text-xs text-muted-foreground">Approx. per variant</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-muted-foreground">{counts.total.toLocaleString()}</div>
@@ -117,40 +123,127 @@ export default function JamieEnfieldPreview() {
         </Card>
       )}
 
-      {!campaign ? (
-        <div className="p-8 text-muted-foreground">Loading…</div>
-      ) : (
+      {/* Results comparison */}
+      {variants.some((v) => (v.total_sent ?? 0) > 0) && (
         <Card>
           <CardHeader>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <CardTitle className="text-lg">{campaign.name}</CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">Subject: <strong>{campaign.subject}</strong></p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  From: Dr. Lyman Montgomery &lt;lyman@coachlyman.com&gt; · Reply-to: lymanm67@gmail.com
-                </p>
-              </div>
-              <Badge variant={campaign.status === "sent" ? "default" : "outline"}>{campaign.status}</Badge>
-            </div>
+            <CardTitle className="text-base flex items-center gap-2">
+              <BarChart3 className="w-4 h-4" /> Results
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" disabled={busy === "test"} onClick={sendTest}>
-                {busy === "test" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <TestTube2 className="w-4 h-4 mr-2" />}
-                Send test to info@focuseddriven.com
-              </Button>
-              <Button size="sm" disabled={busy === "send" || campaign.status !== "draft"} onClick={sendNow}>
-                {busy === "send" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
-                Send NOW (excludes EBN)
-              </Button>
-            </div>
-
-            <div className="border rounded-md overflow-hidden bg-white">
-              <div className="px-3 py-2 text-xs bg-muted border-b">Live preview (first_name = "Sharon")</div>
-              <div className="p-4" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-muted-foreground border-b">
+                    <th className="py-2">Variant</th>
+                    <th className="py-2">Subject</th>
+                    <th className="py-2 text-right">Sent</th>
+                    <th className="py-2 text-right">Opens</th>
+                    <th className="py-2 text-right">Open rate</th>
+                    <th className="py-2 text-right">Clicks</th>
+                    <th className="py-2 text-right">Click rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {variants.map((v) => (
+                    <tr key={v.id} className="border-b last:border-0">
+                      <td className="py-2 font-semibold">{groupOf(v)}</td>
+                      <td className="py-2">{v.subject}</td>
+                      <td className="py-2 text-right">{(v.total_sent ?? 0).toLocaleString()}</td>
+                      <td className="py-2 text-right">{(v.total_opens ?? 0).toLocaleString()}</td>
+                      <td className="py-2 text-right">{pct(v.total_opens ?? 0, v.total_sent ?? 0)}</td>
+                      <td className="py-2 text-right">{(v.total_clicks ?? 0).toLocaleString()}</td>
+                      <td className="py-2 text-right">{pct(v.total_clicks ?? 0, v.total_sent ?? 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {variants.length === 0 ? (
+        <div className="p-8 text-muted-foreground">Loading…</div>
+      ) : (
+        <Tabs defaultValue={variants[0].id}>
+          <TabsList>
+            {variants.map((v) => (
+              <TabsTrigger key={v.id} value={v.id}>
+                Variant {groupOf(v)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          {variants.map((v) => (
+            <TabsContent key={v.id} value={v.id} className="mt-4">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <CardTitle className="text-lg">{v.name}</CardTitle>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Subject: <strong>{v.subject}</strong>
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        From: Dr. Lyman Montgomery &lt;lyman@coachlyman.com&gt; · Reply-to: lymanm67@gmail.com
+                      </p>
+                    </div>
+                    <Badge variant={v.status === "sent" ? "default" : "outline"}>{v.status}</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy === v.id + "test"}
+                      onClick={() => invoke(v.id, true, "test")}
+                    >
+                      {busy === v.id + "test" ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <TestTube2 className="w-4 h-4 mr-2" />
+                      )}
+                      Send test to info@focuseddriven.com
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={busy === v.id + "send" || v.status !== "draft"}
+                      onClick={() => {
+                        if (
+                          !confirm(
+                            `Send Variant ${groupOf(v)} ("${v.subject}") to its 50% split (about ${perVariant} recipients)?\n\nEBN contacts are excluded and no one receives both variants. This cannot be undone.`,
+                          )
+                        )
+                          return;
+                        invoke(v.id, false, "send");
+                      }}
+                    >
+                      {busy === v.id + "send" ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4 mr-2" />
+                      )}
+                      Send Variant {groupOf(v)} to its 50% split
+                    </Button>
+                  </div>
+
+                  <div className="border rounded-md overflow-hidden bg-white">
+                    <div className="px-3 py-2 text-xs bg-muted border-b">Live preview (first_name = "Sharon")</div>
+                    <div
+                      className="p-4"
+                      dangerouslySetInnerHTML={{
+                        __html: (v.html_body || "").replace(/\{\{\s*first_name\s*\}\}/gi, "Sharon"),
+                      }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          ))}
+        </Tabs>
       )}
     </div>
   );
