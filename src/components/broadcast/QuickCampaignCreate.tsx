@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,8 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2 } from "lucide-react";
+import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLine } from "lucide-react";
 import { BRANDS } from "@/components/marketing/constants";
+import { CAMPAIGN_STARTERS } from "./campaignStarters";
 
 const AUDIENCE_PRESETS = [
   { label: "Growth Tools", tags: "growth-tools" },
@@ -17,6 +18,23 @@ const AUDIENCE_PRESETS = [
   { label: "EBN members", tags: "ebn" },
   { label: "Webinar leads", tags: "webinar-lead" },
 ];
+
+type PastCampaign = {
+  id: string;
+  name: string;
+  subject: string | null;
+  html_body: string | null;
+  brand: string | null;
+  segment_filter: unknown;
+  created_at: string;
+};
+
+function filterToTags(filter: unknown, key: "tags" | "exclude_tags"): string {
+  const f = (filter ?? {}) as Record<string, unknown>;
+  const v = f[key];
+  return Array.isArray(v) ? v.join(", ") : "";
+}
+
 
 function wrapPlainText(body: string, subject: string) {
   const paragraphs = body
@@ -43,6 +61,61 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
 
+  const [source, setSource] = useState<"scratch" | "template" | "clone">("scratch");
+  const [starterId, setStarterId] = useState("");
+  const [cloneId, setCloneId] = useState("");
+  const [past, setPast] = useState<PastCampaign[]>([]);
+  const [loadingPast, setLoadingPast] = useState(false);
+
+  useEffect(() => {
+    if (source !== "clone" || past.length || loadingPast) return;
+    setLoadingPast(true);
+    (async () => {
+      const { data, error } = await supabase
+        .from("broadcast_campaigns")
+        .select("id,name,subject,html_body,brand,segment_filter,created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) toast.error(error.message);
+      setPast((data ?? []) as PastCampaign[]);
+      setLoadingPast(false);
+    })();
+  }, [source, past.length, loadingPast]);
+
+  const applyStarter = (id: string) => {
+    setStarterId(id);
+    const s = CAMPAIGN_STARTERS.find((x) => x.id === id);
+    if (!s) return;
+    setMode("text");
+    setSubject(s.subject);
+    setBody(s.body);
+    setTags(s.tags ?? "");
+    setExcludeTags(s.excludeTags ?? "");
+    if (!name.trim()) setName(s.label);
+    toast.success(`Loaded the ${s.label} template`);
+  };
+
+  const applyClone = (id: string) => {
+    setCloneId(id);
+    const c = past.find((x) => x.id === id);
+    if (!c) return;
+    setMode("html");
+    setSubject(c.subject ?? "");
+    setBody(c.html_body ?? "");
+    setBrand(c.brand ?? "");
+    setTags(filterToTags(c.segment_filter, "tags"));
+    setExcludeTags(filterToTags(c.segment_filter, "exclude_tags"));
+    setName(`${c.name} (copy)`);
+    toast.success("Copied that campaign — edit anything before saving");
+  };
+
+  const startFresh = () => {
+    setSource("scratch");
+    setStarterId(""); setCloneId("");
+    setName(""); setSubject(""); setBody(""); setTags(""); setExcludeTags(""); setBrand("");
+    setMode("text");
+  };
+
   const html = useMemo(() => (mode === "html" ? body : wrapPlainText(body, subject)), [mode, body, subject]);
   const ready = name.trim() && subject.trim() && body.trim();
 
@@ -67,20 +140,85 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
     if (error) { toast.error(error.message); return; }
     toast.success("Draft campaign created — open the Campaigns tab to preview and send");
     setName(""); setSubject(""); setBody(""); setTags(""); setExcludeTags(""); setBrand("");
+    setStarterId(""); setCloneId("");
     onCreated?.();
   };
 
   return (
     <Card className="border-accent/30">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Rocket className="h-5 w-5 text-accent" /> Create a campaign in 3 steps</CardTitle>
-        <CardDescription>Name it, pick who gets it, paste your copy. It saves as a draft so nothing sends until you approve it.</CardDescription>
+        <CardTitle className="flex items-center gap-2"><Rocket className="h-5 w-5 text-accent" /> Create a campaign</CardTitle>
+        <CardDescription>Start from scratch, a template, or a copy of a past campaign. It saves as a draft so nothing sends until you approve it.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Step 1 */}
+        {/* Step 0: start from */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="rounded-full">1</Badge>
+            <h3 className="font-semibold text-sm">Start from</h3>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[
+              { key: "scratch" as const, label: "From scratch", icon: PenLine, hint: "Blank canvas" },
+              { key: "template" as const, label: "Use a template", icon: FileText, hint: "Proven layouts" },
+              { key: "clone" as const, label: "Clone a campaign", icon: Copy, hint: "Reuse a past send" },
+            ].map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                onClick={() => (o.key === "scratch" ? startFresh() : setSource(o.key))}
+                className={`text-left rounded-lg border p-3 transition-colors ${source === o.key ? "border-accent bg-accent/10" : "border-border hover:border-accent/40"}`}
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <o.icon className="h-4 w-4 text-accent" /> {o.label}
+                </span>
+                <span className="block text-xs text-muted-foreground mt-1">{o.hint}</span>
+              </button>
+            ))}
+          </div>
+
+          {source === "template" && (
+            <div>
+              <Label className="text-xs">Choose a template</Label>
+              <Select value={starterId} onValueChange={applyStarter}>
+                <SelectTrigger className="mt-1"><SelectValue placeholder="Pick a template" /></SelectTrigger>
+                <SelectContent>
+                  {CAMPAIGN_STARTERS.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>{s.label} — {s.description}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {source === "clone" && (
+            <div>
+              <Label className="text-xs">Choose a past campaign</Label>
+              <Select value={cloneId} onValueChange={applyClone} disabled={loadingPast}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder={loadingPast ? "Loading campaigns…" : "Pick a campaign to copy"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {past.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name} · {new Date(c.created_at).toLocaleDateString()}
+                    </SelectItem>
+                  ))}
+                  {!loadingPast && past.length === 0 && (
+                    <SelectItem value="__none" disabled>No past campaigns yet</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground mt-1">Copies the subject, HTML, brand, and audience tags. The original is untouched.</p>
+            </div>
+          )}
+        </section>
+
+        {/* Step 1 */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+
+            <Badge variant="outline" className="rounded-full">2</Badge>
             <h3 className="font-semibold text-sm">Name and subject</h3>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -98,7 +236,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
         {/* Step 2 */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="rounded-full">2</Badge>
+            <Badge variant="outline" className="rounded-full">3</Badge>
             <h3 className="font-semibold text-sm">Who gets it</h3>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -142,7 +280,7 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="rounded-full">3</Badge>
+              <Badge variant="outline" className="rounded-full">4</Badge>
               <h3 className="font-semibold text-sm">Your copy</h3>
             </div>
             <div className="flex gap-1">
