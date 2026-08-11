@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Send, TestTube2, BarChart3, Monitor, Smartphone } from "lucide-react";
 
-const AB_TEST_ID = "jamie-enfield-swap";
+const AB_TEST_IDS = ["jamie-enfield-swap", "jamie-followup"];
 const PREVIEW_RECIPIENTS = ["info@focuseddriven.com"];
 const EBN_TAGS = ["ebn-akron-canton", "ebn-out-of-state"];
 
@@ -40,8 +40,8 @@ export default function JamieEnfieldPreview() {
       .from("broadcast_campaigns")
       .select("id, name, subject, html_body, status, total_sent, total_opens, total_clicks, segment_filter")
       .order("name");
-    const rows = ((data || []) as any[]).filter(
-      (c) => (c.segment_filter || {}).ab_test_id === AB_TEST_ID,
+    const rows = ((data || []) as any[]).filter((c) =>
+      AB_TEST_IDS.includes(String((c.segment_filter || {}).ab_test_id)),
     );
     setVariants(rows as Campaign[]);
 
