@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
+import SequenceWizard from "@/components/broadcast/SequenceWizard";
 import EmailAnalyticsDashboard from "@/components/broadcast/EmailAnalyticsDashboard";
 import ABTestManager from "@/components/broadcast/ABTestManager";
 import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";

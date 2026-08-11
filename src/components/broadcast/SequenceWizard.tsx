@@ -95,7 +95,7 @@ export default function SequenceWizard({ onDone, onCancel }: Props) {
         step_order: i + 1,
         delay_hours: toHours(s),
         subject: s.subject.trim(),
-        html_body: wrapPlainText(s.subject.trim(), s.body),
+        html_body: wrapPlainText(s.body, s.subject.trim()),
       }));
       const { error: stepErr } = await supabase.from("broadcast_sequence_steps").insert(rows);
       if (stepErr) throw stepErr;
