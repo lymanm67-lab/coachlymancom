@@ -410,6 +410,7 @@ const AdminDashboard = () => {
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                           {[
                             { to: "/admin/broadcasts", icon: Mail, label: "Broadcasts" },
+                            { to: "/admin/campaigns/jamie/preview", icon: Mail, label: "Campaign A/B" },
                             { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
                             { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
                             { to: "/network/communities", icon: Users, label: "Communities" },
