@@ -43,6 +43,12 @@ const LOWER_THIRD_TRANSITIONS = [
   { value: "cut", label: "Cut" },
 ];
 
+const LOUDNESS_TARGETS = [
+  { value: -16, label: "-16 LUFS (podcast standard)" },
+  { value: -14, label: "-14 LUFS (Spotify and YouTube)" },
+  { value: -19, label: "-19 LUFS (quiet spoken word)" },
+];
+
 type MusicPresetValues = Pick<
   PosShowFlow,
   | "transition_style"
