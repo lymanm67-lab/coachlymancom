@@ -1,0 +1,96 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
+import { pickProvider } from "../_shared/posTranscribe.ts";
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: posCors });
+
+  const userId = await requireUser(req);
+  if (!userId) return posJson({ error: "Sign in required" }, 401);
+
+  let body: { project_id?: string; provider?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return posJson({ error: "Invalid request body" }, 400);
+  }
+  const projectId = body.project_id;
+  if (!projectId || typeof projectId !== "string") {
+    return posJson({ error: "project_id is required" }, 400);
+  }
+
+  const db = adminClient();
+  const project = await ownedProject(userId, projectId);
+  if (!project) return posJson({ error: "Project not found" }, 404);
+  if (!project.media_path) return posJson({ error: "Upload a recording first" }, 400);
+
+  await db.from("pos_projects").update({
+    transcript_status: "processing",
+    status: "transcribing",
+    error_message: null,
+  }).eq("id", projectId);
+
+  try {
+    const { data: signed } = await db.storage
+      .from("podcastos-media")
+      .createSignedUrl(project.media_path, 60 * 60 * 3);
+    if (!signed?.signedUrl) throw new Error("Could not access the uploaded recording.");
+
+    const provider = pickProvider(body.provider);
+    const segments = await provider.transcribe({
+      mediaUrl: signed.signedUrl,
+      mimeType: project.media_type ?? "audio/mpeg",
+      fileName: project.media_name ?? "recording.mp3",
+      durationSeconds: project.duration ? Number(project.duration) : null,
+    });
+    if (!segments.length) throw new Error("No speech was detected in this recording.");
+
+    // Reset any prior transcript for this project.
+    await db.from("pos_transcript_segments").delete().eq("project_id", projectId);
+    await db.from("pos_speakers").delete().eq("project_id", projectId);
+
+    const labels = [...new Set(segments.map((s) => s.speaker_label))];
+    const { data: speakers } = await db.from("pos_speakers").insert(
+      labels.map((label) => ({ project_id: projectId, label, name: label })),
+    ).select("id,label");
+    const speakerId = new Map((speakers ?? []).map((s) => [s.label, s.id]));
+
+    const rows = segments.map((s, i) => ({
+      project_id: projectId,
+      speaker_id: speakerId.get(s.speaker_label) ?? null,
+      seq: i,
+      start_time: s.start_time,
+      end_time: s.end_time,
+      text: s.text,
+      confidence: s.confidence,
+    }));
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await db.from("pos_transcript_segments").insert(rows.slice(i, i + 500));
+      if (error) throw new Error(error.message);
+    }
+
+    const lastEnd = segments[segments.length - 1].end_time;
+    await db.from("pos_projects").update({
+      transcript_status: segments[0].estimated ? "ready_estimated" : "ready",
+      status: "ready",
+      duration: project.duration ?? lastEnd,
+    }).eq("id", projectId);
+
+    return posJson({
+      ok: true,
+      provider: provider.name,
+      segments: rows.length,
+      speakers: labels.length,
+      estimated_timestamps: segments[0].estimated,
+    });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Transcription failed";
+    console.error("podcastos-transcribe:", message);
+    await db.from("pos_projects").update({
+      transcript_status: "failed",
+      status: "failed",
+      error_message: message,
+    }).eq("id", projectId);
+    return posJson({ error: message }, 500);
+  }
+});

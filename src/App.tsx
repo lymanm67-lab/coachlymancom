@@ -23,6 +23,7 @@ import { MarketingRoutes } from "./routes/marketingRoutes";
 import { redirectRoutes } from "./routes/redirectRoutes";
 import { portalRoutes } from "./routes/portalRoutes";
 import { onboardingRoutes } from "./routes/onboardingRoutes";
+import { podcastosRoutes } from "./routes/podcastosRoutes";
 
 // Lazy-load non-critical shells
 const AppLayout = lazy(() => import("./components/AppLayout"));
@@ -43,6 +44,7 @@ const allRoutes = [
   ...redirectRoutes,
   ...portalRoutes,
   ...onboardingRoutes,
+  ...podcastosRoutes,
 ];
 
 const AnimatedRoutes = () => (
@@ -60,7 +62,7 @@ const AnimatedRoutes = () => (
 const queryClient = new QueryClient();
 
 const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget", "/prism-budget/dashboard", "/ebn/video"];
-const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/", "/portal", "/onboarding"];
+const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/", "/portal", "/onboarding", "/podcastos"];
 
 const AppShell = () => {
   const location = useLocation();

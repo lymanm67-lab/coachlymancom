@@ -9310,6 +9310,376 @@ export type Database = {
         }
         Relationships: []
       }
+      pos_brands: {
+        Row: {
+          audience: string | null
+          avoid: string | null
+          brand_name: string
+          created_at: string
+          default_cta: string | null
+          default_intro_url: string | null
+          default_outro_url: string | null
+          description: string | null
+          id: string
+          logo_url: string | null
+          primary_color: string | null
+          secondary_color: string | null
+          show_name: string | null
+          topics: string | null
+          updated_at: string
+          user_id: string
+          voice: string | null
+          website: string | null
+        }
+        Insert: {
+          audience?: string | null
+          avoid?: string | null
+          brand_name: string
+          created_at?: string
+          default_cta?: string | null
+          default_intro_url?: string | null
+          default_outro_url?: string | null
+          description?: string | null
+          id?: string
+          logo_url?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          show_name?: string | null
+          topics?: string | null
+          updated_at?: string
+          user_id: string
+          voice?: string | null
+          website?: string | null
+        }
+        Update: {
+          audience?: string | null
+          avoid?: string | null
+          brand_name?: string
+          created_at?: string
+          default_cta?: string | null
+          default_intro_url?: string | null
+          default_outro_url?: string | null
+          description?: string | null
+          id?: string
+          logo_url?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          show_name?: string | null
+          topics?: string | null
+          updated_at?: string
+          user_id?: string
+          voice?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      pos_edit_decisions: {
+        Row: {
+          action: string
+          created_at: string
+          end_time: number
+          id: string
+          metadata: Json
+          project_id: string
+          start_time: number
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          end_time: number
+          id?: string
+          metadata?: Json
+          project_id: string
+          start_time: number
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          end_time?: number
+          id?: string
+          metadata?: Json
+          project_id?: string
+          start_time?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_edit_decisions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_exports: {
+        Row: {
+          created_at: string
+          edl: Json
+          error_message: string | null
+          export_type: string
+          format: string
+          id: string
+          options: Json
+          output_url: string | null
+          progress: number
+          project_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          edl?: Json
+          error_message?: string | null
+          export_type: string
+          format: string
+          id?: string
+          options?: Json
+          output_url?: string | null
+          progress?: number
+          project_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          edl?: Json
+          error_message?: string | null
+          export_type?: string
+          format?: string
+          id?: string
+          options?: Json
+          output_url?: string | null
+          progress?: number
+          project_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_exports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_generated_content: {
+        Row: {
+          content: Json
+          content_type: string
+          created_at: string
+          id: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          content?: Json
+          content_type: string
+          created_at?: string
+          id?: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          content?: Json
+          content_type?: string
+          created_at?: string
+          id?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_generated_content_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_projects: {
+        Row: {
+          brand_id: string | null
+          created_at: string
+          description: string | null
+          duration: number | null
+          error_message: string | null
+          guest_bio: string | null
+          guest_email: string | null
+          guest_headshot_url: string | null
+          guest_name: string | null
+          guest_org: string | null
+          guest_title: string | null
+          guest_website: string | null
+          id: string
+          media_name: string | null
+          media_path: string | null
+          media_size: number | null
+          media_type: string | null
+          notes: string | null
+          status: string
+          thumbnail_url: string | null
+          title: string
+          transcript_status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          brand_id?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: number | null
+          error_message?: string | null
+          guest_bio?: string | null
+          guest_email?: string | null
+          guest_headshot_url?: string | null
+          guest_name?: string | null
+          guest_org?: string | null
+          guest_title?: string | null
+          guest_website?: string | null
+          id?: string
+          media_name?: string | null
+          media_path?: string | null
+          media_size?: number | null
+          media_type?: string | null
+          notes?: string | null
+          status?: string
+          thumbnail_url?: string | null
+          title?: string
+          transcript_status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          brand_id?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: number | null
+          error_message?: string | null
+          guest_bio?: string | null
+          guest_email?: string | null
+          guest_headshot_url?: string | null
+          guest_name?: string | null
+          guest_org?: string | null
+          guest_title?: string | null
+          guest_website?: string | null
+          id?: string
+          media_name?: string | null
+          media_path?: string | null
+          media_size?: number | null
+          media_type?: string | null
+          notes?: string | null
+          status?: string
+          thumbnail_url?: string | null
+          title?: string
+          transcript_status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_projects_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "pos_brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_speakers: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          name: string
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          name: string
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          name?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_speakers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_transcript_segments: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          edited_text: string | null
+          end_time: number
+          highlighted: boolean
+          id: string
+          project_id: string
+          removed: boolean
+          seq: number
+          speaker_id: string | null
+          start_time: number
+          text: string
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          edited_text?: string | null
+          end_time?: number
+          highlighted?: boolean
+          id?: string
+          project_id: string
+          removed?: boolean
+          seq?: number
+          speaker_id?: string | null
+          start_time?: number
+          text?: string
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          edited_text?: string | null
+          end_time?: number
+          highlighted?: boolean
+          id?: string
+          project_id?: string
+          removed?: boolean
+          seq?: number
+          speaker_id?: string | null
+          start_time?: number
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_transcript_segments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_transcript_segments_speaker_id_fkey"
+            columns: ["speaker_id"]
+            isOneToOne: false
+            referencedRelation: "pos_speakers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_comments: {
         Row: {
           author_id: string
@@ -13906,6 +14276,7 @@ export type Database = {
       }
       lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
+      pos_owns_project: { Args: { _project_id: string }; Returns: boolean }
       set_social_group_approval: {
         Args: {
           _approver_email: string
