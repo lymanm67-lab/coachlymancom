@@ -87,7 +87,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [episodeNumber, setEpisodeNumber] = useState<string>("");
   const [status, setStatus] = useState<"published" | "draft">("published");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ episode_url: string; rss_url: string; status: string } | null>(null);
+  const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
 
   useEffect(() => {
     if (!showId && shows?.length) setShowId(shows[0].id);
@@ -152,7 +152,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
       });
       if (error) throw error;
       if ((data as { error?: string })?.error) throw new Error((data as { error?: string }).error);
-      setResult(data as { episode_url: string; rss_url: string; status: string });
+      setResult(data as { rss_url: string; status: string });
       toast({
         title: status === "published" ? "Episode published to your feed" : "Episode saved as draft",
         description:
@@ -274,8 +274,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" asChild>
-                  <a href={result.episode_url} target="_blank" rel="noreferrer">
-                    Episode page <ExternalLink className="ml-1 h-3 w-3" />
+                  <a href={result.rss_url} target="_blank" rel="noreferrer">
+                    View feed <ExternalLink className="ml-1 h-3 w-3" />
                   </a>
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => copy(result.rss_url, "RSS feed")}>
