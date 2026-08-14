@@ -139,3 +139,39 @@ export function subtractRanges(keep: RenderRange[], cuts: RenderRange[]): Render
 export function fillerSeconds(hits: FillerHit[]) {
   return hits.reduce((sum, h) => sum + (h.end - h.start), 0);
 }
+
+export interface PauseHit {
+  start: number;
+  end: number;
+  length: number;
+}
+
+/**
+ * Finds long silences between kept segments and returns the part that should be
+ * cut, leaving a short natural breath so the edit does not sound rushed.
+ */
+export function findLongPauses(
+  segments: PosSegment[],
+  maxPause = 1.5,
+  keepPause = 0.35,
+): PauseHit[] {
+  const kept = segments
+    .filter((s) => !s.removed)
+    .slice()
+    .sort((a, b) => Number(a.start_time) - Number(b.start_time));
+
+  const hits: PauseHit[] = [];
+  for (let i = 1; i < kept.length; i += 1) {
+    const prevEnd = Number(kept[i - 1].end_time);
+    const start = Number(kept[i].start_time);
+    const gap = start - prevEnd;
+    if (gap > maxPause) {
+      hits.push({ start: prevEnd + keepPause, end: start - keepPause, length: gap });
+    }
+  }
+  return hits.filter((h) => h.end - h.start > 0.1);
+}
+
+export function pauseSeconds(hits: PauseHit[]) {
+  return hits.reduce((sum, h) => sum + (h.end - h.start), 0);
+}
