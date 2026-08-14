@@ -201,53 +201,69 @@ export async function diarizeChunks(
   { hostName, guestName }: DiarizeNames,
 ): Promise<PosSegment[]> {
   const apiKey = Deno.env.get("LOVABLE_API_KEY") ?? "";
-  const out: PosSegment[] = [];
+  const usable = chunks.filter((c) => (c.text ?? "").trim().length);
 
-  for (const chunk of chunks) {
+  const systemPrompt =
+    `You split a raw podcast interview transcript into speaker turns. ` +
+    `The host is ${hostName}: he welcomes listeners, asks the questions, and reacts. ` +
+    (guestName
+      ? `The guest is ${guestName}: he answers the questions and tells his own story. `
+      : `There is one guest who answers the questions. `) +
+    `Return JSON: {"turns":[{"speaker":"host","text":"..."},{"speaker":"guest","text":"..."}]}. ` +
+    `Keep the wording exactly as given, in order, and never add, remove, or rewrite words. ` +
+    `Start a new turn every time the person speaking changes, including short back and forth exchanges.`;
+
+  async function splitOne(text: string): Promise<{ speaker?: string; text?: string }[]> {
+    if (!apiKey) return [];
+    try {
+      const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "google/gemini-3.6-flash",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: text },
+          ],
+          response_format: { type: "json_object" },
+        }),
+      });
+      if (!res.ok) return [];
+      const parsed = JSON.parse((await res.json())?.choices?.[0]?.message?.content ?? "{}");
+      const list = Array.isArray(parsed?.turns)
+        ? parsed.turns
+        : Array.isArray(parsed?.segments)
+        ? parsed.segments
+        : [];
+      return list.filter((t: RawChunk) => (t.text ?? "").trim().length);
+    } catch {
+      return [];
+    }
+  }
+
+  // Diarize windows concurrently: one sequential AI call per window blows past
+  // the 150 second edge-function idle timeout on a long episode.
+  const CONCURRENCY = 6;
+  const results: { speaker?: string; text?: string }[][] = new Array(usable.length).fill(null).map(
+    () => [],
+  );
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, usable.length) }, async () => {
+      for (;;) {
+        const i = next++;
+        if (i >= usable.length) return;
+        results[i] = await splitOne((usable[i].text ?? "").trim());
+      }
+    }),
+  );
+
+  const out: PosSegment[] = [];
+  usable.forEach((chunk, index) => {
     const text = (chunk.text ?? "").trim();
-    if (!text) continue;
     const start = Number(chunk.start_time ?? 0);
     const end = Number(chunk.end_time ?? start);
-
-    let turns: { speaker?: string; text?: string }[] = [];
-    if (apiKey) {
-      try {
-        const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "google/gemini-3.6-flash",
-            messages: [
-              {
-                role: "system",
-                content:
-                  `You split a raw podcast interview transcript into speaker turns. ` +
-                  `The host is ${hostName}: he welcomes listeners, asks the questions, and reacts. ` +
-                  (guestName
-                    ? `The guest is ${guestName}: he answers the questions and tells his own story. `
-                    : `There is one guest who answers the questions. `) +
-                  `Return JSON: {"turns":[{"speaker":"host","text":"..."},{"speaker":"guest","text":"..."}]}. ` +
-                  `Keep the wording exactly as given, in order, and never add, remove, or rewrite words. ` +
-                  `Start a new turn every time the person speaking changes, including short back and forth exchanges.`,
-              },
-              { role: "user", content: text },
-            ],
-            response_format: { type: "json_object" },
-          }),
-        });
-        if (res.ok) {
-          const parsed = JSON.parse((await res.json())?.choices?.[0]?.message?.content ?? "{}");
-          const list = Array.isArray(parsed?.turns)
-            ? parsed.turns
-            : Array.isArray(parsed?.segments)
-            ? parsed.segments
-            : [];
-          turns = list.filter((t: RawChunk) => (t.text ?? "").trim().length);
-        }
-      } catch {
-        turns = [];
-      }
-    }
+    let turns = results[index];
     if (!turns.length) turns = [{ speaker: "host", text }];
 
     const totalChars = turns.reduce((n, t) => n + (t.text ?? "").length, 0) || 1;
@@ -270,7 +286,8 @@ export async function diarizeChunks(
         estimated: true,
       });
     });
-  }
+  });
 
   return out;
 }
+
