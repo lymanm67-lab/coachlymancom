@@ -319,7 +319,12 @@ export default function PodcastOSWorkspace() {
               showFlow={showFlow}
             />
           </TabsContent>
+
+          <TabsContent value="team" className="pt-6">
+            <TeamPanel projectId={project.id} />
+          </TabsContent>
         </Tabs>
+
       </StudioShell>
     </PodcastOSGate>
   );
