@@ -395,6 +395,7 @@ export default function ShowFlowPanel({
                       </Button>
                     </div>
                   </div>
+                  </div>
                 </div>
               ))}
             </div>
