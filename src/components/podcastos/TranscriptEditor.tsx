@@ -201,20 +201,36 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
                 </div>
                 {editingId === seg.id ? (
                   <div className="mt-1 space-y-2">
-                    <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} />
-                    <div className="flex gap-2">
+                    <Textarea
+                      value={draft}
+                      onChange={(e) => {
+                        setDraft(e.target.value);
+                        saveDraft(seg.id, e.target.value);
+                      }}
+                      rows={3}
+                    />
+                    <div className="flex items-center gap-2">
                       <Button
                         size="sm"
                         onClick={() => {
                           update.mutate({ id: seg.id, patch: { edited_text: draft } });
+                          clearDraft(seg.id);
                           setEditingId(null);
                         }}
                       >
                         Save
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          clearDraft(seg.id);
+                          setEditingId(null);
+                        }}
+                      >
                         Cancel
                       </Button>
+                      <span className="text-xs text-muted-foreground">Draft kept in this browser until you save.</span>
                       {seg.edited_text && (
                         <Button
                           size="sm"
