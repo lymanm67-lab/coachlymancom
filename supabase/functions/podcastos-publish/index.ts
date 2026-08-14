@@ -93,7 +93,7 @@ serve(async (req) => {
     duration_seconds: body.duration_seconds ?? null,
     explicit: Boolean(body.explicit),
     cover_url: show.cover_url ?? null,
-    source_type: "podcastos",
+    source_type: "upload",
     source_input: { project_id, source_path } as unknown as never,
     status,
     published_at: status === "published" ? new Date().toISOString() : null,
