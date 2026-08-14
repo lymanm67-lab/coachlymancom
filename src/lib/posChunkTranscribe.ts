@@ -1,0 +1,100 @@
+import { supabase } from "@/integrations/supabase/client";
+import { signStorageUrl } from "@/lib/storageSign";
+
+/**
+ * Browser-side chunked transcription for long recordings.
+ *
+ * The built-in transcriber accepts files up to 24 MB, so anything longer than
+ * roughly 25 minutes of audio has to be split. We decode the uploaded track in
+ * the browser, slice it into windows, encode each window as 16 kHz mono WAV
+ * (well under the limit), transcribe them one at a time, then store the
+ * assembled transcript with real per-window timestamps.
+ */
+
+const WINDOW_SECONDS = 8 * 60;
+const TARGET_RATE = 16000;
+
+function encodeWav(samples: Float32Array, rate: number): Blob {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const str = (offset: number, s: string) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+  };
+  str(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  str(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  str(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([buffer], { type: "audio/wav" });
+}
+
+export interface ChunkProgress {
+  (done: number, total: number): void;
+}
+
+export async function transcribeInBrowserChunks(
+  projectId: string,
+  audioPathOrUrl: string,
+  onProgress?: ChunkProgress,
+) {
+  const signed = await signStorageUrl("podcastos-media", audioPathOrUrl, 60 * 60 * 3);
+  if (!signed) throw new Error("Could not read the recording from storage.");
+
+  const res = await fetch(signed);
+  if (!res.ok) throw new Error("Could not download the recording.");
+  const bytes = await res.arrayBuffer();
+
+  const ctx = new AudioContext();
+  const decoded = await ctx.decodeAudioData(bytes.slice(0));
+  await ctx.close();
+
+  const total = Math.max(1, Math.ceil(decoded.duration / WINDOW_SECONDS));
+  const chunks: { start_time: number; end_time: number; text: string }[] = [];
+
+  for (let i = 0; i < total; i++) {
+    const start = i * WINDOW_SECONDS;
+    const end = Math.min(decoded.duration, start + WINDOW_SECONDS);
+    const length = Math.floor((end - start) * TARGET_RATE);
+    if (length < TARGET_RATE) break;
+
+    // Downmix + resample this window to 16 kHz mono.
+    const offline = new OfflineAudioContext(1, length, TARGET_RATE);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0, start, end - start);
+    const rendered = await offline.startRendering();
+    const wav = encodeWav(rendered.getChannelData(0), TARGET_RATE);
+
+    const form = new FormData();
+    form.append("project_id", projectId);
+    form.append("file", wav, `chunk-${i}.wav`);
+    const { data, error } = await supabase.functions.invoke("podcastos-transcribe-chunk", {
+      body: form,
+    });
+    if (error) throw new Error(`Chunk ${i + 1} of ${total} failed to transcribe.`);
+    const text = (data as { text?: string })?.text?.trim();
+    if (text) chunks.push({ start_time: start, end_time: end, text });
+    onProgress?.(i + 1, total);
+  }
+
+  if (!chunks.length) throw new Error("No speech was detected in this recording.");
+
+  const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
+    body: { project_id: projectId, chunks },
+  });
+  if (error) throw new Error("Could not save the transcript.");
+  return data;
+}
