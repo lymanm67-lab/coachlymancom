@@ -489,9 +489,24 @@ async function handle(claim) {
       const bodyNorm = await normalize(output, path.join(dir, `body-norm.${ext}`), withVideo, width, height);
       const bodyParts = await splitBody(bodyNorm, ads.map((a) => Number(a.at) || 0), dir, ext);
 
+      const fadeSeconds = Math.max(0.2, Number(flow.music_fade_seconds ?? 2));
+      const introOverlap = Math.max(0, Number(flow.intro_overlap_seconds ?? 3));
+      const outroOverlap = Math.max(0, Number(flow.outro_overlap_seconds ?? 4));
+      const duckDb = Number(flow.music_duck_db ?? -14);
+
+      const prepMusic = async (storagePath, label) => {
+        const clip = await prep(storagePath, label);
+        if (!clip) return null;
+        return fadeMusic(clip, path.join(dir, `${label}-fade.${ext}`), withVideo, fadeSeconds);
+      };
+
       const clips = [];
-      const intro = flow.intro_path ? await prep(flow.intro_path, "intro") : null;
-      if (intro) clips.push(intro);
+      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro") : null;
+      const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
+      // Audio masters blend the music under the first and last words; video keeps sequential clips.
+      const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
+
+      if (intro && !blendAudio) clips.push(intro);
 
       for (let i = 0; i < bodyParts.length; i += 1) {
         clips.push(bodyParts[i]);
@@ -502,10 +517,9 @@ async function handle(claim) {
         }
       }
 
-      const outro = flow.outro_path ? await prep(flow.outro_path, "outro") : null;
-      if (outro) clips.push(outro);
+      if (outro && !blendAudio) clips.push(outro);
 
-      const joined = await joinClips(
+      let joined = await joinClips(
         clips,
         path.join(dir, `joined.${ext}`),
         flow.transition_style === "wipe" ? "wipe" : flow.transition_style || "crossfade",
@@ -513,6 +527,15 @@ async function handle(claim) {
         withVideo,
         dir,
       );
+
+      if (blendAudio) {
+        joined = await blendMusicBed(joined, intro, outro, path.join(dir, `blended.${ext}`), dir, {
+          introOverlap,
+          outroOverlap,
+          fadeSeconds,
+          duckDb,
+        });
+      }
 
       if (joined !== output) {
         finalFile = path.join(dir, `final.${job.format}`);
