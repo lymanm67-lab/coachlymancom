@@ -226,7 +226,7 @@ export default function PodcastOSWorkspace() {
 
 
         <Tabs defaultValue="transcript">
-          <TabsList>
+          <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
             <TabsTrigger value="insights">2. Episode insights</TabsTrigger>
             <TabsTrigger value="producer">3. AI producer</TabsTrigger>
