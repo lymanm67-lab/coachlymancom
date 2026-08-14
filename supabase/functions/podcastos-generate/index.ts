@@ -1,7 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
 
-const KINDS = ["titles", "description", "show_notes", "chapters", "keywords", "quotes", "clips", "social"] as const;
+const KINDS = [
+  "titles",
+  "description",
+  "show_notes",
+  "chapters",
+  "keywords",
+  "quotes",
+  "clips",
+  "social",
+  "review",
+  "newsletter",
+  "blog",
+  "youtube",
+] as const;
 type Kind = typeof KINDS[number];
 
 const INSTRUCTIONS: Record<Kind, string> = {
@@ -19,6 +32,14 @@ const INSTRUCTIONS: Record<Kind, string> = {
     'Return {"clips":[{"title":"...","start":"MM:SS","end":"MM:SS","hook":"...","why":"...","score":1-100}]} with 6 self-contained clips of 20 to 90 seconds, using only the timestamps given.',
   social:
     'Return {"posts":[{"platform":"linkedin|x|instagram","text":"..."}]} with 6 posts written in the brand voice.',
+  review:
+    'Act as an honest editorial reviewer. Return {"overall":1-100,"scores":[{"area":"hook|structure|storytelling|guest_value|pacing|clarity|call_to_action","score":1-100,"note":"..."}],"strengths":["..."],"fixes":[{"issue":"...","fix":"...","time":"MM:SS"}],"weak_spots":[{"time":"MM:SS","why":"..."}],"audience_fit":"..."} using only timestamps present in the transcript.',
+  newsletter:
+    'Return {"subject":"...","preview":"...","body":"...","cta":"..."} for one email newsletter issue about this episode. Body is plain text with short paragraphs and a bulleted takeaway list, under 500 words.',
+  blog:
+    'Return {"title":"...","slug":"...","meta_description":"...","body":"...","faq":[{"q":"...","a":"..."}]} for an SEO article of 900 to 1200 words. Body uses markdown headings and only facts from the transcript.',
+  youtube:
+    'Return {"title":"...","description":"...","tags":["..."],"chapters":[{"start":"MM:SS","title":"..."}],"pinned_comment":"...","thumbnail_ideas":["..."]} for the YouTube upload, with the description under 4500 characters.',
 };
 
 function mmss(seconds: number) {

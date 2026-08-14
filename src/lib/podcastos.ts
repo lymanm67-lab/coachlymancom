@@ -82,6 +82,10 @@ export const CONTENT_KINDS = [
   { kind: "quotes", label: "Pull quotes" },
   { kind: "clips", label: "Clip suggestions" },
   { kind: "social", label: "Social posts" },
+  { kind: "review", label: "Episode review and scores" },
+  { kind: "newsletter", label: "Newsletter issue" },
+  { kind: "blog", label: "Blog article" },
+  { kind: "youtube", label: "YouTube package" },
 ] as const;
 
 export type PosContentKind = (typeof CONTENT_KINDS)[number]["kind"];
