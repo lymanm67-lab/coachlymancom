@@ -14108,6 +14108,48 @@ export type Database = {
         }
         Relationships: []
       }
+      public_testimonials: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          is_featured: boolean | null
+          name: string | null
+          photo_url: string | null
+          rating: number | null
+          role: string | null
+          service_type: string | null
+          source: string | null
+          testimonial: string | null
+          video_url: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          is_featured?: boolean | null
+          name?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          role?: string | null
+          service_type?: string | null
+          source?: string | null
+          testimonial?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          is_featured?: boolean | null
+          name?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          role?: string | null
+          service_type?: string | null
+          source?: string | null
+          testimonial?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       scheduling_hosts_public: {
         Row: {
           active: boolean | null
