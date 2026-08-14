@@ -63,17 +63,48 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Speakers:</span>
             {speakers.map((s) => (
-              <Input
-                key={s.id}
-                defaultValue={s.name}
-                className="h-8 w-40"
-                onBlur={(e) => {
-                  const name = e.target.value.trim();
-                  if (name && name !== s.name) rename.mutate({ id: s.id, name });
-                }}
-              />
+              <div key={s.id} className="flex items-center gap-1">
+                <Input
+                  defaultValue={s.name}
+                  className="h-8 w-40"
+                  aria-label={`Speaker name for ${s.name}`}
+                  onBlur={(e) => {
+                    const name = e.target.value.trim();
+                    if (name && name !== s.name) rename.mutate({ id: s.id, name });
+                  }}
+                />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 text-muted-foreground"
+                  aria-label={`Delete speaker ${s.name}`}
+                  title={`Delete ${s.name}`}
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Delete "${s.name}"? Their lines stay in the transcript but become unassigned.`)) {
+                      remove.mutate(s.id);
+                    }
+                  }}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
             ))}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={reset.isPending}
+              onClick={() => {
+                if (window.confirm("Delete all speakers and start over? The transcript text is kept, only speaker labels are cleared.")) {
+                  reset.mutate();
+                }
+              }}
+            >
+              <RotateCcw className="mr-1 h-4 w-4" />
+              Clear all speakers
+            </Button>
           </div>
+
           {speakers.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-foreground">Same voice split in two? Merge</span>
