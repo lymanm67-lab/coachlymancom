@@ -47,7 +47,7 @@ const STARTER_ADS: AdDraft[] = [
     length: "About 15 seconds",
     goal: "Quick promo to run before the episode or on social",
     script:
-      "This is Doctor Lyman Montgomery. Most leaders do not burn out. They get burned up carrying what was never theirs to hold. On the From I CANT to I WILL Podcast, we trade excuses for execution. New episodes every week. Follow now, and bring a friend who needs the push.",
+      "Most leaders do not burn out. They get burned up carrying what was never theirs to hold. On the From I CANT to I WILL Podcast, Doctor Lyman Montgomery helps you trade excuses for execution. New episodes every week. Follow now, and bring a friend who needs the push.",
   },
   {
     id: "midroll",
@@ -55,7 +55,7 @@ const STARTER_ADS: AdDraft[] = [
     length: "About 30 seconds",
     goal: "Commercial break inside the episode",
     script:
-      "Quick pause. If today is hitting close to home, you are exactly who this show was built for. I am Doctor Lyman Montgomery, and every week on the From I CANT to I WILL Podcast I sit down with leaders, founders, and faith driven builders who turned a hard no into a clear next step. You will get the framework, the language, and the first move you can make before the week is over. Subscribe wherever you listen, then grab the free resources at coach lyman dot com. Now, back to the conversation.",
+      "Quick pause. If today is hitting close to home, you are exactly who this show was built for. Every week on the From I CANT to I WILL Podcast, Doctor Lyman Montgomery sits down with leaders, founders, and faith driven builders who turned a hard no into a clear next step. You will get the framework, the language, and the first move you can make before the week is over. Subscribe wherever you listen, then grab your free resources at coach lyman dot com. Now, back to the conversation.",
   },
   {
     id: "book",
@@ -63,9 +63,10 @@ const STARTER_ADS: AdDraft[] = [
     length: "About 60 seconds",
     goal: "Drives pre orders for From I CANT to I WILL",
     script:
-      "There is a sentence that quietly runs most lives. I cant. I cant start it. I cant lead it. I cant afford to try again. I spent years watching that one word cost good people their calling, their business, and their peace. So I wrote the book I needed. From I CANT to I WILL is coming November 2026, and it is not another motivation talk. It is a step by step path out of hesitation, built from real coaching with real leaders who had every reason to quit and chose to move anyway. You will learn how to name the fear, shrink the decision, and take the one action that changes the story. Pre order it today at coach lyman dot com slash pre order I will, and you will get early access resources before the book ships. This is Doctor Lyman Montgomery. Stop negotiating with I cant. Go say I will.",
+      "There is a sentence that quietly runs most lives. I cant. You cant start it. You cant lead it. You cant afford to try again. Doctor Lyman Montgomery spent years watching that one word cost good people their calling, their business, and their peace. So he wrote the book you need. From I CANT to I WILL arrives November 2026, and it is not another motivation talk. It is a step by step path out of hesitation, built from real coaching with real leaders who had every reason to quit and chose to move anyway. You will learn how to name the fear, shrink the decision, and take the one action that changes your story. Pre order your copy today at coach lyman dot com slash pre order I will, and you will get early access resources before the book ships. Stop negotiating with I cant. Go say I will.",
   },
 ];
+
 
 /** Generates podcast ads in the host's cloned voice and files them as commercial assets. */
 export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) {
