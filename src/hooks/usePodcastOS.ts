@@ -147,6 +147,28 @@ export function useRenameSpeaker(projectId?: string) {
   });
 }
 
+/**
+ * Moves every line from one detected speaker onto another, then deletes the
+ * emptied speaker. Used to clean up diarization that split one voice in two.
+ */
+export function useMergeSpeakers(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ fromId, intoId }: { fromId: string; intoId: string }) => {
+      if (fromId === intoId) return;
+      const { error: moveErr } = await supabase
+        .from("pos_transcript_segments")
+        .update({ speaker_id: intoId })
+        .eq("project_id", projectId!)
+        .eq("speaker_id", fromId);
+      if (moveErr) throw moveErr;
+      const { error: delErr } = await supabase.from("pos_speakers").delete().eq("id", fromId);
+      if (delErr) throw delErr;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] }),
+  });
+}
+
 export function useTranscribe(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
