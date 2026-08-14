@@ -354,7 +354,129 @@ export function useRestoreVersion(projectId?: string) {
   });
 }
 
+/** "MM:SS" or "HH:MM:SS" to seconds. Returns null when unparsable. */
+function parseTimecode(value: unknown): number | null {
+  const raw = String(value ?? "").trim();
+  const m = raw.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const [, h, mm, ss] = m;
+  return Number(h ?? 0) * 3600 + Number(mm) * 60 + Number(ss);
+}
+
+export interface ApplyReviewResult {
+  applied: number;
+  skipped: number;
+  versionId: string | null;
+}
+
+/**
+ * Applies the timestamped notes from an AI episode review onto the transcript:
+ * every line covering a fix or weak-spot timestamp gets highlighted so the
+ * creator can jump straight to it. A snapshot is taken first so the whole
+ * batch can be undone in one click.
+ */
+export function useApplyReviewFixes(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (review: Record<string, unknown>): Promise<ApplyReviewResult> => {
+      if (!projectId) throw new Error("No episode selected");
+      const items = [
+        ...(Array.isArray(review.fixes) ? (review.fixes as Record<string, unknown>[]) : []),
+        ...(Array.isArray(review.weak_spots) ? (review.weak_spots as Record<string, unknown>[]) : []),
+      ];
+      const times = items.map((i) => parseTimecode(i.time)).filter((t): t is number => t !== null);
+      if (!times.length) throw new Error("This review has no usable timestamps");
+
+      const { data: segs, error: segErr } = await supabase
+        .from("pos_transcript_segments")
+        .select("*")
+        .eq("project_id", projectId)
+        .order("seq");
+      if (segErr) throw segErr;
+      const segments = (segs ?? []) as PosSegment[];
+      if (!segments.length) throw new Error("Transcribe the episode first");
+
+      const targets = new Set<string>();
+      for (const t of times) {
+        const hit =
+          segments.find((s) => t >= s.start_time && t <= s.end_time) ??
+          segments.reduce<PosSegment | null>((best, s) => {
+            if (!best) return s;
+            return Math.abs(s.start_time - t) < Math.abs(best.start_time - t) ? s : best;
+          }, null);
+        if (hit) targets.add(hit.id);
+      }
+
+      const { data: speakers } = await supabase.from("pos_speakers").select("*").eq("project_id", projectId);
+      const { data: snap } = await supabase
+        .from("pos_transcript_versions")
+        .insert({
+          project_id: projectId,
+          label: `Before review fixes ${new Date().toLocaleString()}`,
+          segments: segments as never,
+          speakers: (speakers ?? []) as never,
+          segment_count: segments.length,
+        })
+        .select("id")
+        .maybeSingle();
+
+      const ids = [...targets];
+      if (ids.length) {
+        const { error } = await supabase
+          .from("pos_transcript_segments")
+          .update({ highlighted: true })
+          .in("id", ids);
+        if (error) throw error;
+      }
+      return { applied: ids.length, skipped: times.length - ids.length, versionId: snap?.id ?? null };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
+      qc.invalidateQueries({ queryKey: ["pos-versions", projectId] });
+    },
+    onError: (e: Error) =>
+      toast({ title: "Could not apply fixes", description: e.message, variant: "destructive" }),
+  });
+}
+
+/** Restores a snapshot by id, used to undo an applied batch of review fixes. */
+export function useUndoReviewFixes(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (versionId: string) => {
+      if (!projectId) throw new Error("No episode selected");
+      const { data, error } = await supabase
+        .from("pos_transcript_versions")
+        .select("*")
+        .eq("id", versionId)
+        .maybeSingle();
+      if (error) throw error;
+      const version = data as unknown as PosVersion | null;
+      if (!version) throw new Error("Snapshot no longer available");
+
+      await supabase.from("pos_transcript_segments").delete().eq("project_id", projectId);
+      await supabase.from("pos_speakers").delete().eq("project_id", projectId);
+      const speakerRows = (version.speakers ?? []).map((s) => ({ ...s, project_id: projectId }));
+      if (speakerRows.length) {
+        const { error: spErr } = await supabase.from("pos_speakers").insert(speakerRows as never);
+        if (spErr) throw spErr;
+      }
+      const segRows = (version.segments ?? []).map((s) => ({ ...s, project_id: projectId }));
+      if (segRows.length) {
+        const { error: sgErr } = await supabase.from("pos_transcript_segments").insert(segRows as never);
+        if (sgErr) throw sgErr;
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
+      toast({ title: "Fixes undone" });
+    },
+    onError: (e: Error) => toast({ title: "Undo failed", description: e.message, variant: "destructive" }),
+  });
+}
+
 export function useDeleteVersion(projectId?: string) {
+
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
