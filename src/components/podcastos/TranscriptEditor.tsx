@@ -66,10 +66,15 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
         <Badge variant="outline">{segments.filter((s) => s.removed).length} removed</Badge>
       </div>
 
-      {speakers.length > 0 && (
+      {segments.length > 0 && (
         <div className="space-y-3 rounded-lg border p-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Speakers:</span>
+            {speakers.length === 0 && (
+              <span className="text-sm text-muted-foreground">
+                None detected yet. Run "Transcribe and split speakers" in the AI producer tab to detect the host and guest.
+              </span>
+            )}
             {speakers.map((s) => (
               <div key={s.id} className="flex items-center gap-1">
                 <Input
