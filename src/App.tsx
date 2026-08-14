@@ -23,6 +23,7 @@ import { MarketingRoutes } from "./routes/marketingRoutes";
 import { redirectRoutes } from "./routes/redirectRoutes";
 import { portalRoutes } from "./routes/portalRoutes";
 import { onboardingRoutes } from "./routes/onboardingRoutes";
+import { podcastosRoutes } from "./routes/podcastosRoutes";
 
 // Lazy-load non-critical shells
 const AppLayout = lazy(() => import("./components/AppLayout"));
