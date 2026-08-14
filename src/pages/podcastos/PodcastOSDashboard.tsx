@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Mic, ArrowRight, Clock } from "lucide-react";
+import { Mic, ArrowRight, Clock, Rss } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,10 +10,23 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePosBrands, usePosProjects } from "@/hooks/usePodcastOS";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function PodcastOSDashboard() {
   const { data: projects, isLoading } = usePosProjects();
   const { data: brands } = usePosBrands();
+  const { data: legacyEpisodes } = useQuery({
+    queryKey: ["podcastos", "legacy-episodes"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("podcast_episodes")
+        .select("id, title, slug, status, duration_seconds, episode_number, created_at, audio_url")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+
 
   return (
     <PodcastOSGate>
