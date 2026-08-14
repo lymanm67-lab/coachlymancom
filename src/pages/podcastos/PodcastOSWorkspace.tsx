@@ -13,6 +13,8 @@ import PublishPanel from "@/components/podcastos/PublishPanel";
 import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import EpisodeInsightsPanel from "@/components/podcastos/EpisodeInsightsPanel";
 import ClipsStudioPanel from "@/components/podcastos/ClipsStudioPanel";
+import TeamPanel from "@/components/podcastos/TeamPanel";
+
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -227,6 +229,8 @@ export default function PodcastOSWorkspace() {
             <TabsTrigger value="export">6. Export</TabsTrigger>
             <TabsTrigger value="publish">7. Publish</TabsTrigger>
             <TabsTrigger value="checks">8. Checks and history</TabsTrigger>
+            <TabsTrigger value="team">9. Team</TabsTrigger>
+
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
@@ -317,7 +321,12 @@ export default function PodcastOSWorkspace() {
               showFlow={showFlow}
             />
           </TabsContent>
+
+          <TabsContent value="team" className="pt-6">
+            <TeamPanel projectId={project.id} />
+          </TabsContent>
         </Tabs>
+
       </StudioShell>
     </PodcastOSGate>
   );

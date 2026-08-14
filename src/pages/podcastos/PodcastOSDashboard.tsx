@@ -9,12 +9,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePosBrands, usePosProjects } from "@/hooks/usePodcastOS";
+import { usePosAcceptInvites } from "@/hooks/usePosTeam";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function PodcastOSDashboard() {
+  usePosAcceptInvites();
   const { data: projects, isLoading } = usePosProjects();
   const { data: brands } = usePosBrands();
+
   const { data: legacyEpisodes } = useQuery({
     queryKey: ["podcastos", "legacy-episodes"],
     queryFn: async () => {
