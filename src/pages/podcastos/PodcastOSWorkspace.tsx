@@ -12,6 +12,7 @@ import ExportPanel from "@/components/podcastos/ExportPanel";
 import PublishPanel from "@/components/podcastos/PublishPanel";
 import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import EpisodeInsightsPanel from "@/components/podcastos/EpisodeInsightsPanel";
+import ClipsStudioPanel from "@/components/podcastos/ClipsStudioPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -221,10 +222,11 @@ export default function PodcastOSWorkspace() {
             <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
             <TabsTrigger value="insights">2. Episode insights</TabsTrigger>
             <TabsTrigger value="producer">3. AI producer</TabsTrigger>
-            <TabsTrigger value="showflow">4. Music and ads</TabsTrigger>
-            <TabsTrigger value="export">5. Export</TabsTrigger>
-            <TabsTrigger value="publish">6. Publish</TabsTrigger>
-            <TabsTrigger value="checks">7. Checks and history</TabsTrigger>
+            <TabsTrigger value="clips">4. Social clips</TabsTrigger>
+            <TabsTrigger value="showflow">5. Music and ads</TabsTrigger>
+            <TabsTrigger value="export">6. Export</TabsTrigger>
+            <TabsTrigger value="publish">7. Publish</TabsTrigger>
+            <TabsTrigger value="checks">8. Checks and history</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
@@ -262,6 +264,17 @@ export default function PodcastOSWorkspace() {
 
           <TabsContent value="producer" className="pt-6">
             <ProducerPanel projectId={project.id} disabled={!hasTranscript} />
+          </TabsContent>
+
+          <TabsContent value="clips" className="pt-6">
+            <ClipsStudioPanel
+              projectId={project.id}
+              title={project.title}
+              segments={transcript?.segments ?? []}
+              speakers={transcript?.speakers ?? []}
+              hasVideo={isVideo}
+              onSeek={seek}
+            />
           </TabsContent>
 
           <TabsContent value="showflow" className="pt-6">

@@ -17,7 +17,7 @@ import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_sh
  *      or 'failed' with `error_message`. Report progress 0-100.
  */
 
-const TYPES = ["audio", "video", "clip", "transcript", "assets"];
+const TYPES = ["audio", "video", "clip", "social_clip", "transcript", "assets"];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: posCors });
@@ -25,7 +25,13 @@ serve(async (req) => {
   const userId = await requireUser(req);
   if (!userId) return posJson({ error: "Sign in required" }, 401);
 
-  let body: { project_id?: string; export_type?: string; format?: string; options?: Record<string, unknown> };
+  let body: {
+    project_id?: string;
+    export_type?: string;
+    format?: string;
+    options?: Record<string, unknown>;
+    ranges?: { start?: number; end?: number }[];
+  };
   try {
     body = await req.json();
   } catch {
@@ -47,21 +53,33 @@ serve(async (req) => {
     .order("seq");
 
   const edl: { start: number; end: number }[] = [];
-  for (const s of segments ?? []) {
-    if (s.removed) continue;
-    const start = Number(s.start_time);
-    const end = Number(s.end_time);
-    const last = edl[edl.length - 1];
-    if (last && Math.abs(start - last.end) < 0.35) last.end = end;
-    else edl.push({ start, end });
+  // Social clips render one explicit window instead of the whole kept edit.
+  const explicit = (body.ranges ?? [])
+    .map((r) => ({ start: Number(r.start), end: Number(r.end) }))
+    .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start);
+  if (explicit.length) {
+    edl.push(...explicit);
+  } else {
+    for (const s of segments ?? []) {
+      if (s.removed) continue;
+      const start = Number(s.start_time);
+      const end = Number(s.end_time);
+      const last = edl[edl.length - 1];
+      if (last && Math.abs(start - last.end) < 0.35) last.end = end;
+      else edl.push({ start, end });
+    }
+  }
+  if (!edl.length && body.export_type !== "transcript" && body.export_type !== "assets") {
+    return posJson({ error: "Nothing to render. Transcribe the episode or pick a clip range." }, 400);
   }
 
+  const isVideoOut = body.export_type === "video" || body.export_type === "social_clip";
   const { data: job, error } = await db
     .from("pos_exports")
     .insert({
       project_id: body.project_id,
       export_type: body.export_type,
-      format: body.format ?? (body.export_type === "video" ? "mp4" : "mp3"),
+      format: body.format ?? (isVideoOut ? "mp4" : "mp3"),
       status: body.export_type === "transcript" || body.export_type === "assets" ? "complete" : "queued",
       progress: body.export_type === "transcript" || body.export_type === "assets" ? 100 : 0,
       edl,
