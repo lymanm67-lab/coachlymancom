@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Download, FileText, Music, Scissors, Video, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Download, FileText, Music, Scissors, Video, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +7,10 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
 import { useBrowserRender, useCreateExport, usePosExports, signExportUrl } from "@/hooks/usePodcastOS";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
+import { findFillers, fillerSeconds, subtractRanges } from "@/lib/posCleanup";
 
 function download(filename: string, text: string, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -53,6 +56,10 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const render = useBrowserRender(projectId, mediaPath);
   const { toast } = useToast();
   const [opening, setOpening] = useState<string | null>(null);
+  const [cutFillers, setCutFillers] = useState(true);
+  const [aggressive, setAggressive] = useState(false);
+  const [denoise, setDenoise] = useState(true);
+  const [polish, setPolish] = useState(true);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "episode";
   const nameOf = new Map(speakers.map((s) => [s.id, s.name]));
 
@@ -65,13 +72,25 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
     .map((s) => `[${formatTime(Number(s.start_time))}] ${nameOf.get(s.speaker_id ?? "") ?? "Speaker"}: ${s.edited_text ?? s.text}`)
     .join("\n\n");
 
+  const fillers = useMemo(
+    () => findFillers(segments, { fillers: cutFillers, aggressive }),
+    [segments, cutFillers, aggressive],
+  );
+  const fillerCuts = useMemo<RenderRange[]>(
+    () => fillers.map((f) => ({ start: f.start, end: f.end })),
+    [fillers],
+  );
+
+  /** Applies filler removal to a keep list before it reaches the renderer. */
+  const cleanRanges = (ranges: RenderRange[]) => (fillerCuts.length ? subtractRanges(ranges, fillerCuts) : ranges);
+
   const runRender = async (input: { ranges: RenderRange[]; label: string; exportType: "audio" | "clip" }) => {
     if (!mediaPath) {
       toast({ title: "No media file", description: "Upload the recording first.", variant: "destructive" });
       return;
     }
     try {
-      const res = await render.run(input);
+      const res = await render.run({ ...input, polish: { denoise, polish } });
       toast({
         title: "Render finished",
         description: `${formatTime(res.seconds)} of audio downloaded${res.savedToLibrary ? " and saved to your library" : ""}.`,
@@ -115,6 +134,51 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
         </Card>
       )}
 
+      <Card className="border-primary/30">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Sparkles className="h-4 w-4 text-primary" /> Studio cleanup
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="cut-fillers" className="text-sm font-medium">Remove filler words</Label>
+                <p className="text-xs text-muted-foreground">Cuts um, uh, er, and hmm out of the audio.</p>
+              </div>
+              <Switch id="cut-fillers" checked={cutFillers} onCheckedChange={setCutFillers} />
+            </div>
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="aggressive" className="text-sm font-medium">Also cut crutch phrases</Label>
+                <p className="text-xs text-muted-foreground">You know, I mean, basically, literally, sort of.</p>
+              </div>
+              <Switch id="aggressive" checked={aggressive} onCheckedChange={setAggressive} />
+            </div>
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="denoise" className="text-sm font-medium">Reduce background noise</Label>
+                <p className="text-xs text-muted-foreground">Pushes down room tone, hiss, and fan noise between phrases.</p>
+              </div>
+              <Switch id="denoise" checked={denoise} onCheckedChange={setDenoise} />
+            </div>
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="polish" className="text-sm font-medium">Studio polish</Label>
+                <p className="text-xs text-muted-foreground">Voice EQ, gentle compression, and even loudness.</p>
+              </div>
+              <Switch id="polish" checked={polish} onCheckedChange={setPolish} />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {fillers.length
+              ? `Found ${fillers.length} filler moments, about ${formatTime(fillerSeconds(fillers))} that will be cut from every render.`
+              : "No filler words detected in the kept segments."}
+          </p>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader className="pb-3">
@@ -149,7 +213,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             <Button
               size="sm"
               disabled={render.busy || !kept.length}
-              onClick={() => runRender({ ranges: rangesFrom(kept), label: `${slug}-edited`, exportType: "audio" })}
+              onClick={() => runRender({ ranges: cleanRanges(rangesFrom(kept)), label: `${slug}-edited`, exportType: "audio" })}
             >
               {render.busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Render in browser
@@ -172,7 +236,11 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
               variant="secondary"
               disabled={render.busy || !highlighted.length}
               onClick={() =>
-                runRender({ ranges: rangesFrom(highlighted), label: `${slug}-highlights`, exportType: "clip" })
+                runRender({
+                  ranges: cleanRanges(rangesFrom(highlighted)),
+                  label: `${slug}-highlights`,
+                  exportType: "clip",
+                })
               }
             >
               {render.busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -197,7 +265,8 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
               Queue MP4 render
             </Button>
             <p className="text-xs text-muted-foreground">
-              Video still needs an external render worker. The edit decision list is saved so it can run later.
+              Video still needs an external render worker, so picture sharpening and upscaling are not available here.
+              The edit decision list and cleanup settings are saved so it can run later.
             </p>
           </CardContent>
         </Card>
