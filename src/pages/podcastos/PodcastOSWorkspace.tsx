@@ -227,6 +227,8 @@ export default function PodcastOSWorkspace() {
             <TabsTrigger value="export">6. Export</TabsTrigger>
             <TabsTrigger value="publish">7. Publish</TabsTrigger>
             <TabsTrigger value="checks">8. Checks and history</TabsTrigger>
+            <TabsTrigger value="team">9. Team</TabsTrigger>
+
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
