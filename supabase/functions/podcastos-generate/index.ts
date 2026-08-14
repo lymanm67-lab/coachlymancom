@@ -1,7 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
 
-const KINDS = ["titles", "description", "show_notes", "chapters", "keywords", "quotes", "clips", "social"] as const;
+const KINDS = [
+  "titles",
+  "description",
+  "show_notes",
+  "chapters",
+  "keywords",
+  "quotes",
+  "clips",
+  "social",
+  "review",
+  "newsletter",
+  "blog",
+  "youtube",
+] as const;
 type Kind = typeof KINDS[number];
 
 const INSTRUCTIONS: Record<Kind, string> = {
