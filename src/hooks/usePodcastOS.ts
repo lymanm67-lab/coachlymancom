@@ -225,6 +225,20 @@ export function useDeleteTranscript(projectId?: string) {
   return useMutation({
     mutationFn: async () => {
       if (!projectId) throw new Error("No episode selected");
+      // Snapshot first so a wipe is recoverable from version history.
+      const [{ data: liveSegs }, { data: liveSpeakers }] = await Promise.all([
+        supabase.from("pos_transcript_segments").select("*").eq("project_id", projectId).order("seq"),
+        supabase.from("pos_speakers").select("*").eq("project_id", projectId),
+      ]);
+      if ((liveSegs ?? []).length) {
+        await supabase.from("pos_transcript_versions").insert({
+          project_id: projectId,
+          label: `Before delete ${new Date().toLocaleString()}`,
+          segments: (liveSegs ?? []) as never,
+          speakers: (liveSpeakers ?? []) as never,
+          segment_count: (liveSegs ?? []).length,
+        });
+      }
       const { error: segErr } = await supabase
         .from("pos_transcript_segments")
         .delete()
