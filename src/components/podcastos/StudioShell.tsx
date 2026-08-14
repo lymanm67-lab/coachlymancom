@@ -6,8 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/podcastos", label: "Episodes", icon: LayoutDashboard },
-  { to: "/podcastos/shows", label: "Shows and RSS", icon: Rss },
   { to: "/podcastos/brands", label: "Brand profiles", icon: Palette },
+  { to: "/podcastos/shows", label: "Shows and RSS", icon: Rss },
   { to: "/podcastos/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/podcastos/guide", label: "How to", icon: BookOpen },
 ];
