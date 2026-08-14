@@ -178,8 +178,23 @@ export function useTranscribe(projectId?: string) {
       const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
         body: { project_id: projectId },
       });
-      if (error) throw new Error(await readInvokeError(error));
-      if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
+      const message = error ? await readInvokeError(error) : (data as { error?: string })?.error;
+      if (message) {
+        // Long recordings exceed the transcriber's file-size limit: split the
+        // audio in the browser and transcribe it window by window instead.
+        if (/larger than|too large|24 MB|25 MiB|413/i.test(message) && projectId) {
+          const { data: project } = await supabase
+            .from("pos_projects")
+            .select("audio_path,media_path")
+            .eq("id", projectId)
+            .maybeSingle();
+          const source = project?.audio_path || project?.media_path;
+          if (!source) throw new Error(message);
+          const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
+          return await transcribeInBrowserChunks(projectId, source);
+        }
+        throw new Error(message);
+      }
       return data;
     },
     onSuccess: () => {
@@ -188,6 +203,7 @@ export function useTranscribe(projectId?: string) {
     },
   });
 }
+
 
 export function useGenerate(projectId?: string) {
   const qc = useQueryClient();
