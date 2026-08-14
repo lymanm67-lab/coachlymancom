@@ -62,7 +62,7 @@ const AnimatedRoutes = () => (
 const queryClient = new QueryClient();
 
 const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget", "/prism-budget/dashboard", "/ebn/video"];
-const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/", "/portal", "/onboarding"];
+const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/", "/portal", "/onboarding", "/podcastos"];
 
 const AppShell = () => {
   const location = useLocation();
