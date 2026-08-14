@@ -19,6 +19,7 @@ import {
   type PosLowerThird,
   type PosShowFlow,
 } from "@/hooks/usePosShowFlow";
+import { DEFAULT_ACCENT, LowerThirdDesigner } from "@/components/podcastos/LowerThirdTemplates";
 
 const KIND_COPY: Record<PosAssetKind, { label: string; hint: string }> = {
   intro: { label: "Intro music", hint: "Plays before the first word of the episode." },
@@ -124,6 +125,8 @@ export default function ShowFlowPanel({
       start: role === "host" ? 5 : 20,
       duration: 6,
       transition: "fade",
+      template: role === "guest" ? "glass" : "bar",
+      accent: DEFAULT_ACCENT[role],
     };
     patch({ lower_thirds: [...draft.lower_thirds, next] });
   };
@@ -324,7 +327,17 @@ export default function ShowFlowPanel({
           {draft.lower_thirds.length ? (
             <div className="space-y-3">
               {draft.lower_thirds.map((l) => (
-                <div key={l.id} className="grid gap-3 rounded-lg border p-3 md:grid-cols-5">
+                <div key={l.id} className="space-y-4 rounded-lg border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="outline" className="capitalize">
+                      {l.role} card
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {formatTime(l.start)} for {l.duration}s
+                    </span>
+                  </div>
+                  <LowerThirdDesigner card={l} onChange={(changes) => updateLowerThird(l.id, changes)} />
+                  <div className="grid gap-3 md:grid-cols-5">
                   <div className="space-y-1">
                     <Label className="text-xs">Name</Label>
                     <Input
@@ -382,6 +395,7 @@ export default function ShowFlowPanel({
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
+                  </div>
                   </div>
                 </div>
               ))}
