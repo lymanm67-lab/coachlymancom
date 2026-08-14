@@ -7,7 +7,9 @@ import {
   decodeAudio,
   fetchMedia,
   renderRanges,
+  polishAudio,
   saveBlob,
+  type PolishOptions,
   type RenderProgress,
   type RenderRange,
 } from "@/lib/posRender";
@@ -262,6 +264,8 @@ export interface BrowserRenderInput {
   exportType: "audio" | "clip";
   /** Save a copy into the studio library, not just the local download. */
   saveToLibrary?: boolean;
+  /** Noise reduction and studio polish steps to apply after cutting. */
+  polish?: PolishOptions;
 }
 
 /**
@@ -275,7 +279,7 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
   const [busy, setBusy] = useState(false);
 
   const run = useCallback(
-    async ({ ranges, label, exportType, saveToLibrary = true }: BrowserRenderInput) => {
+    async ({ ranges, label, exportType, saveToLibrary = true, polish }: BrowserRenderInput) => {
       if (!projectId || !mediaPath) throw new Error("This episode has no media file to render");
       setBusy(true);
       setProgress({ stage: "downloading", percent: 0 });
@@ -288,7 +292,8 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
         const raw = await fetchMedia(signed.signedUrl, setProgress);
         setProgress({ stage: "decoding", percent: 30 });
         const source = await decodeAudio(raw);
-        const rendered = await renderRanges(source, ranges, setProgress);
+        const cut = await renderRanges(source, ranges, setProgress);
+        const rendered = polish ? await polishAudio(cut, polish, setProgress) : cut;
         setProgress({ stage: "encoding", percent: 80 });
         const blob = audioBufferToWav(rendered);
 
@@ -317,7 +322,13 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
           progress: 100,
           edl: ranges as unknown as never,
           output_url: storagePath,
-          options: { rendered_in: "browser", label, seconds: rendered.duration } as unknown as never,
+          options: {
+            rendered_in: "browser",
+            label,
+            seconds: rendered.duration,
+            denoise: Boolean(polish?.denoise),
+            polish: Boolean(polish?.polish),
+          } as unknown as never,
         });
 
         setProgress({ stage: "done", percent: 100 });
