@@ -10,8 +10,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-/** Cloned voice for Dr. Lyman Montgomery. */
-const CLONE_VOICE = "gyXGf6WExgNvq2dyemv3";
+/** Free built-in female voices (no voice cloning plan required). */
+const FEMALE_VOICES = [
+  { id: "shimmer", label: "Shimmer (warm announcer)" },
+  { id: "nova", label: "Nova (bright and upbeat)" },
+  { id: "coral", label: "Coral (friendly host)" },
+  { id: "sage", label: "Sage (calm and steady)" },
+];
+const DEFAULT_VOICE = "shimmer";
 
 interface AdDraft {
   id: string;
