@@ -39,19 +39,45 @@ serve(async (req) => {
   }).eq("id", projectId);
 
   try {
-    const { data: signed } = await db.storage
-      .from("podcastos-media")
-      .createSignedUrl(sourcePath, 60 * 60 * 3);
-    if (!signed?.signedUrl) throw new Error("Could not access the uploaded recording.");
+    let providerName = "browser-chunks";
+    let segments: {
+      speaker_label: string;
+      start_time: number;
+      end_time: number;
+      text: string;
+      confidence: number | null;
+      estimated: boolean;
+    }[];
 
-    const provider = pickProvider(body.provider);
-    const segments = await provider.transcribe({
-      mediaUrl: signed.signedUrl,
-      mimeType: (project.audio_path ? project.audio_type : project.media_type) ?? "audio/mpeg",
-      fileName: (project.audio_path ? project.audio_name : project.media_name) ?? "recording.mp3",
-      durationSeconds: project.duration ? Number(project.duration) : null,
-    });
+    if (body.chunks?.length) {
+      // Browser already transcribed each window; just normalize and store.
+      segments = body.chunks
+        .filter((c) => (c.text ?? "").trim().length)
+        .map((c) => ({
+          speaker_label: "Speaker 1",
+          start_time: Number(c.start_time ?? 0),
+          end_time: Number(c.end_time ?? 0),
+          text: (c.text ?? "").trim(),
+          confidence: null,
+          estimated: true,
+        }));
+    } else {
+      const { data: signed } = await db.storage
+        .from("podcastos-media")
+        .createSignedUrl(sourcePath, 60 * 60 * 3);
+      if (!signed?.signedUrl) throw new Error("Could not access the uploaded recording.");
+
+      const provider = pickProvider(body.provider);
+      providerName = provider.name;
+      segments = await provider.transcribe({
+        mediaUrl: signed.signedUrl,
+        mimeType: (project.audio_path ? project.audio_type : project.media_type) ?? "audio/mpeg",
+        fileName: (project.audio_path ? project.audio_name : project.media_name) ?? "recording.mp3",
+        durationSeconds: project.duration ? Number(project.duration) : null,
+      });
+    }
     if (!segments.length) throw new Error("No speech was detected in this recording.");
+
 
     // Reset any prior transcript for this project.
     await db.from("pos_transcript_segments").delete().eq("project_id", projectId);
