@@ -17,7 +17,7 @@ import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_sh
  *      or 'failed' with `error_message`. Report progress 0-100.
  */
 
-const TYPES = ["audio", "video", "clip", "transcript", "assets"];
+const TYPES = ["audio", "video", "clip", "social_clip", "transcript", "assets"];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: posCors });
