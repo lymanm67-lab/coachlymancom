@@ -115,7 +115,24 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
               }}
             >
               <RotateCcw className="mr-1 h-4 w-4" />
-              Clear all speakers
+              Clear speaker labels
+            </Button>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={wipe.isPending}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Delete the entire transcript? Every line of text and every speaker is removed. You will need to transcribe again.",
+                  )
+                ) {
+                  wipe.mutate();
+                }
+              }}
+            >
+              <Trash2 className="mr-1 h-4 w-4" />
+              {wipe.isPending ? "Deleting..." : "Delete transcript"}
             </Button>
           </div>
 
