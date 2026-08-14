@@ -470,9 +470,16 @@ export function useCreateExport(projectId?: string) {
       export_type,
       format,
       options,
-    }: { export_type: string; format?: string; options?: Record<string, unknown> }) => {
+      ranges,
+    }: {
+      export_type: string;
+      format?: string;
+      options?: Record<string, unknown>;
+      /** Optional explicit render window, used by social clips. */
+      ranges?: { start: number; end: number }[];
+    }) => {
       const { data, error } = await supabase.functions.invoke("podcastos-export", {
-        body: { project_id: projectId, export_type, format, options },
+        body: { project_id: projectId, export_type, format, options, ranges },
       });
       if (error) throw new Error(await readInvokeError(error));
       if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
