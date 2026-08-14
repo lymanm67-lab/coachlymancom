@@ -1,0 +1,98 @@
+import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { Mic, ArrowRight, Clock } from "lucide-react";
+import StudioShell from "@/components/podcastos/StudioShell";
+import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { usePosBrands, usePosProjects } from "@/hooks/usePodcastOS";
+import { formatTime, STATUS_COPY } from "@/lib/podcastos";
+
+export default function PodcastOSDashboard() {
+  const { data: projects, isLoading } = usePosProjects();
+  const { data: brands } = usePosBrands();
+
+  return (
+    <PodcastOSGate>
+      <Helmet>
+        <title>PodcastOS Studio | Episode workspace</title>
+        <meta
+          name="description"
+          content="Upload an episode, transcribe it, edit by transcript, and generate show notes, chapters, and clips in one workspace."
+        />
+      </Helmet>
+      <StudioShell>
+        <div className="mb-8">
+          <h1 className="font-heading text-heading-lg">Episodes</h1>
+          <p className="text-muted-foreground">
+            Upload a recording, edit it by reading the transcript, then let the AI producer write everything around it.
+          </p>
+        </div>
+
+        {!brands?.length && (
+          <Card className="mb-6 border-primary/40">
+            <CardContent className="flex flex-wrap items-center gap-4 py-4">
+              <p className="text-sm">
+                Set up a brand profile first so every draft sounds like your show.
+              </p>
+              <Button size="sm" variant="outline" asChild className="ml-auto">
+                <Link to="/podcastos/brands">Create brand profile</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {isLoading ? (
+          <div className="grid gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-32" />)}
+          </div>
+        ) : projects?.length ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {projects.map((p) => (
+              <Card key={p.id} className="transition-shadow hover:shadow-md">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-base leading-snug">{p.title}</CardTitle>
+                    <Badge variant={p.status === "failed" ? "destructive" : "secondary"}>
+                      {STATUS_COPY[p.transcript_status] ?? p.transcript_status}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {p.duration ? formatTime(p.duration) : "Unknown length"}
+                    </span>
+                    <span>{new Date(p.created_at).toLocaleDateString()}</span>
+                  </p>
+                  {p.guest_name && <p className="text-sm">Guest: {p.guest_name}</p>}
+                  <Button size="sm" variant="outline" asChild>
+                    <Link to={`/podcastos/project/${p.id}`}>
+                      Open workspace <ArrowRight className="ml-1 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card>
+            <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+              <Mic className="h-10 w-10 text-primary" />
+              <div>
+                <p className="font-medium">No episodes yet</p>
+                <p className="text-sm text-muted-foreground">Upload your first recording to get started.</p>
+              </div>
+              <Button asChild>
+                <Link to="/podcastos/new">New episode</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </StudioShell>
+    </PodcastOSGate>
+  );
+}

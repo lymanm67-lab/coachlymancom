@@ -1,0 +1,129 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
+
+const KINDS = ["titles", "description", "show_notes", "chapters", "keywords", "quotes", "clips", "social"] as const;
+type Kind = typeof KINDS[number];
+
+const INSTRUCTIONS: Record<Kind, string> = {
+  titles:
+    'Return {"titles":[{"text":"...","style":"curiosity|direct|listicle|quote","reason":"..."}]} with 8 episode titles under 70 characters.',
+  description:
+    'Return {"short":"...","long":"..."} where short is under 200 characters and long is 2 short paragraphs.',
+  show_notes:
+    'Return {"summary":"...","takeaways":["..."],"timestamps":[{"time":"MM:SS","label":"..."}],"resources":[{"label":"...","url":"..."}],"cta":"..."} using only links actually mentioned in the transcript.',
+  chapters:
+    'Return {"chapters":[{"start":"MM:SS","title":"..."}]} using the timestamps provided in the transcript lines. Never invent times.',
+  keywords: 'Return {"keywords":["..."],"hashtags":["#..."]} with 15 keywords and 10 hashtags.',
+  quotes: 'Return {"quotes":[{"text":"...","speaker":"...","time":"MM:SS"}]} with 6 verbatim pull quotes.',
+  clips:
+    'Return {"clips":[{"title":"...","start":"MM:SS","end":"MM:SS","hook":"...","why":"...","score":1-100}]} with 6 self-contained clips of 20 to 90 seconds, using only the timestamps given.',
+  social:
+    'Return {"posts":[{"platform":"linkedin|x|instagram","text":"..."}]} with 6 posts written in the brand voice.',
+};
+
+function mmss(seconds: number) {
+  const s = Math.max(0, Math.round(seconds));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: posCors });
+
+  const userId = await requireUser(req);
+  if (!userId) return posJson({ error: "Sign in required" }, 401);
+
+  let body: { project_id?: string; kind?: string; extra?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return posJson({ error: "Invalid request body" }, 400);
+  }
+  const kind = body.kind as Kind;
+  if (!body.project_id || !KINDS.includes(kind)) {
+    return posJson({ error: "project_id and a valid kind are required" }, 400);
+  }
+
+  const db = adminClient();
+  const project = await ownedProject(userId, body.project_id);
+  if (!project) return posJson({ error: "Project not found" }, 404);
+
+  const { data: segments } = await db
+    .from("pos_transcript_segments")
+    .select("start_time,end_time,text,edited_text,removed,pos_speakers(name)")
+    .eq("project_id", body.project_id)
+    .order("seq");
+  const kept = (segments ?? []).filter((s) => !s.removed);
+  if (!kept.length) return posJson({ error: "Transcribe the episode first" }, 400);
+
+  const transcript = kept
+    .map((s) => {
+      const speaker = (s as { pos_speakers?: { name?: string } }).pos_speakers?.name ?? "Speaker";
+      return `[${mmss(Number(s.start_time))}] ${speaker}: ${s.edited_text ?? s.text}`;
+    })
+    .join("\n")
+    .slice(0, 120_000);
+
+  const brand = project.brand as Record<string, string> | null;
+  const brandBlock = brand
+    ? `Brand: ${brand.brand_name ?? ""}\nShow: ${brand.show_name ?? ""}\nAbout: ${brand.description ?? ""}\nAudience: ${brand.audience ?? ""}\nVoice: ${brand.voice ?? ""}\nTopics: ${brand.topics ?? ""}\nAvoid: ${brand.avoid ?? ""}\nCall to action: ${brand.default_cta ?? ""}`
+    : "No brand profile set.";
+
+  const guest = [project.guest_name, project.guest_title, project.guest_org].filter(Boolean).join(", ");
+
+  const apiKey = Deno.env.get("LOVABLE_API_KEY");
+  if (!apiKey) return posJson({ error: "AI is not configured for this project" }, 500);
+
+  try {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-3-flash",
+        messages: [
+          {
+            role: "system",
+            content:
+              `You are a senior podcast producer. Write in the brand voice. Never use em dashes or en dashes. Never invent facts, links, or timestamps that are not in the transcript. Respond with JSON only.\n\n${brandBlock}`,
+          },
+          {
+            role: "user",
+            content: `Episode: ${project.title}${guest ? `\nGuest: ${guest}` : ""}${
+              body.extra ? `\nExtra direction: ${String(body.extra).slice(0, 1000)}` : ""
+            }\n\nTask: ${INSTRUCTIONS[kind]}\n\nTranscript:\n${transcript}`,
+          },
+        ],
+        response_format: { type: "json_object" },
+      }),
+    });
+
+    if (!res.ok) {
+      const details = await res.text();
+      console.error(`podcastos-generate gateway [${res.status}]: ${details}`);
+      return posJson({ error: "AI request failed", status: res.status, details }, res.status);
+    }
+
+    const raw = (await res.json())?.choices?.[0]?.message?.content ?? "{}";
+    let content: unknown;
+    try {
+      content = JSON.parse(raw);
+    } catch {
+      return posJson({ error: "The AI returned an unreadable response. Try again." }, 502);
+    }
+
+    const { data: saved, error } = await db
+      .from("pos_generated_content")
+      .upsert(
+        { project_id: body.project_id, content_type: kind, content },
+        { onConflict: "project_id,content_type" },
+      )
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+
+    return posJson({ ok: true, record: saved });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Generation failed";
+    console.error("podcastos-generate:", message);
+    return posJson({ error: message }, 500);
+  }
+});
