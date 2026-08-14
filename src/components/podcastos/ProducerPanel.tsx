@@ -1,11 +1,84 @@
 import { useState } from "react";
-import { Sparkles, Copy, RefreshCw } from "lucide-react";
+import { Sparkles, Copy, RefreshCw, Wand2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CONTENT_KINDS, type PosContentKind } from "@/lib/podcastos";
-import { useGenerate, usePosContent } from "@/hooks/usePodcastOS";
+import {
+  useGenerate,
+  usePosContent,
+  useApplyReviewFixes,
+  useUndoReviewFixes,
+} from "@/hooks/usePodcastOS";
+
+/**
+ * Applies every timestamped fix and weak spot from an AI episode review onto
+ * the transcript in one click, with a one-click undo backed by a snapshot.
+ */
+function ApplyFixesBar({
+  projectId,
+  review,
+  disabled,
+}: {
+  projectId: string;
+  review: Record<string, unknown>;
+  disabled: boolean;
+}) {
+  const apply = useApplyReviewFixes(projectId);
+  const undo = useUndoReviewFixes(projectId);
+  const { toast } = useToast();
+  const [undoId, setUndoId] = useState<string | null>(null);
+  const [applied, setApplied] = useState(0);
+
+  const count =
+    (Array.isArray(review.fixes) ? review.fixes.length : 0) +
+    (Array.isArray(review.weak_spots) ? review.weak_spots.length : 0);
+  if (!count) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-2">
+      <Button
+        size="sm"
+        disabled={disabled || apply.isPending}
+        onClick={async () => {
+          const res = await apply.mutateAsync(review);
+          setUndoId(res.versionId);
+          setApplied(res.applied);
+          toast({
+            title: `Highlighted ${res.applied} transcript line${res.applied === 1 ? "" : "s"}`,
+            description: res.skipped
+              ? `${res.skipped} timestamp${res.skipped === 1 ? "" : "s"} had no matching line.`
+              : "Open the transcript tab to work through them.",
+          });
+        }}
+      >
+        {apply.isPending ? <RefreshCw className="mr-1 h-4 w-4 animate-spin" /> : <Wand2 className="mr-1 h-4 w-4" />}
+        Apply all fixes ({count})
+      </Button>
+      {undoId && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={undo.isPending}
+          onClick={async () => {
+            await undo.mutateAsync(undoId);
+            setUndoId(null);
+          }}
+        >
+          <Undo2 className="mr-1 h-4 w-4" />
+          Undo
+        </Button>
+      )}
+      <p className="text-xs text-muted-foreground">
+        {undoId
+          ? `${applied} line${applied === 1 ? "" : "s"} marked in the transcript.`
+          : "Marks each flagged moment in the transcript so you can jump to it."}
+      </p>
+    </div>
+  );
+}
+
 
 function renderContent(kind: string, content: Record<string, unknown>) {
   const list = (key: string) => (Array.isArray(content[key]) ? (content[key] as unknown[]) : []);
@@ -311,13 +384,19 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-3">
                 {saved ? (
-                  renderContent(kind, saved.content)
+                  <>
+                    {kind === "review" && (
+                      <ApplyFixesBar projectId={projectId} review={saved.content} disabled={disabled} />
+                    )}
+                    {renderContent(kind, saved.content)}
+                  </>
                 ) : (
                   <p className="text-sm text-muted-foreground">Nothing generated yet.</p>
                 )}
               </CardContent>
+
             </Card>
           );
         })}
