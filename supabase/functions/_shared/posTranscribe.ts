@@ -90,7 +90,7 @@ const lovable: TranscriptionProvider = {
     const blob = await media.blob();
     if (blob.size > 24 * 1024 * 1024) {
       throw new Error(
-        "This recording is larger than 24 MB, which is the limit for the built-in transcriber. Upload an audio-only file (MP3 or M4A), or add a Deepgram key to transcribe long video files.",
+        "This recording is too large for a single transcription request, so it will be split automatically in the studio. Recordings up to 100 MB and beyond are supported through window by window transcription.",
       );
     }
 
