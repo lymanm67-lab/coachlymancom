@@ -231,3 +231,90 @@ export function usePosMediaUrl(mediaPath?: string | null) {
   }, [mediaPath]);
   return url;
 }
+
+export interface BrowserRenderInput {
+  /** Ordered ranges of the source media, in seconds. */
+  ranges: RenderRange[];
+  /** Used for the file name and the export row. */
+  label: string;
+  exportType: "audio" | "clip";
+  /** Save a copy into the studio library, not just the local download. */
+  saveToLibrary?: boolean;
+}
+
+/**
+ * Renders kept segments into a WAV file inside the browser, downloads it, and
+ * optionally stores a copy in the studio library. This is the fallback for the
+ * FFmpeg render worker.
+ */
+export function useBrowserRender(projectId?: string, mediaPath?: string | null) {
+  const qc = useQueryClient();
+  const [progress, setProgress] = useState<RenderProgress | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = useCallback(
+    async ({ ranges, label, exportType, saveToLibrary = true }: BrowserRenderInput) => {
+      if (!projectId || !mediaPath) throw new Error("This episode has no media file to render");
+      setBusy(true);
+      setProgress({ stage: "downloading", percent: 0 });
+      try {
+        const { data: signed, error: signError } = await supabase.storage
+          .from("podcastos-media")
+          .createSignedUrl(mediaPath, 60 * 60);
+        if (signError || !signed?.signedUrl) throw new Error("Could not open the media file");
+
+        const raw = await fetchMedia(signed.signedUrl, setProgress);
+        setProgress({ stage: "decoding", percent: 30 });
+        const source = await decodeAudio(raw);
+        const rendered = await renderRanges(source, ranges, setProgress);
+        setProgress({ stage: "encoding", percent: 80 });
+        const blob = audioBufferToWav(rendered);
+
+        const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "episode";
+        saveBlob(`${slug}.wav`, blob);
+
+        let storagePath: string | null = null;
+        if (saveToLibrary) {
+          setProgress({ stage: "uploading", percent: 90 });
+          const { data: session } = await supabase.auth.getSession();
+          const userId = session.session?.user?.id;
+          if (userId) {
+            const path = `${userId}/exports/${projectId}-${Date.now()}.wav`;
+            const { error: upErr } = await supabase.storage
+              .from("podcastos-media")
+              .upload(path, blob, { contentType: "audio/wav", upsert: true });
+            if (!upErr) storagePath = path;
+          }
+        }
+
+        await supabase.from("pos_exports").insert({
+          project_id: projectId,
+          export_type: exportType,
+          format: "wav",
+          status: "complete",
+          progress: 100,
+          edl: ranges as unknown as never,
+          output_url: storagePath,
+          options: { rendered_in: "browser", label, seconds: rendered.duration } as unknown as never,
+        });
+
+        setProgress({ stage: "done", percent: 100 });
+        qc.invalidateQueries({ queryKey: ["pos-exports", projectId] });
+        return { seconds: rendered.duration, savedToLibrary: Boolean(storagePath) };
+      } finally {
+        setBusy(false);
+        setTimeout(() => setProgress(null), 1500);
+      }
+    },
+    [projectId, mediaPath, qc],
+  );
+
+  return { run, progress, busy };
+}
+
+/** Resolves an export's stored path into a temporary download link. */
+export async function signExportUrl(output: string) {
+  if (/^https?:\/\//.test(output)) return output;
+  const { data } = await supabase.storage.from("podcastos-media").createSignedUrl(output, 60 * 10);
+  return data?.signedUrl ?? null;
+}
