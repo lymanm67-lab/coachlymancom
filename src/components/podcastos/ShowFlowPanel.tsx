@@ -19,6 +19,7 @@ import {
   type PosLowerThird,
   type PosShowFlow,
 } from "@/hooks/usePosShowFlow";
+import { DEFAULT_ACCENT, LowerThirdDesigner } from "@/components/podcastos/LowerThirdTemplates";
 
 const KIND_COPY: Record<PosAssetKind, { label: string; hint: string }> = {
   intro: { label: "Intro music", hint: "Plays before the first word of the episode." },
