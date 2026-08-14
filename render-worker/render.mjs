@@ -238,10 +238,54 @@ async function splitBody(body, cuts, dir, ext) {
   return parts;
 }
 
+
+const ASPECTS = {
+  "9:16": { w: 1080, h: 1920 },
+  "1:1": { w: 1080, h: 1080 },
+  "4:5": { w: 1080, h: 1350 },
+  "16:9": { w: 1920, h: 1080 },
+};
+
+/** Escapes a caption line for the ASS subtitle format. */
+function assText(text) {
+  return String(text || "").replace(/[\r\n]+/g, " ").replace(/\{/g, "(").replace(/\}/g, ")").trim();
+}
+
+function assTime(seconds) {
+  const s = Math.max(0, seconds);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = (s % 60).toFixed(2).padStart(5, "0");
+  return `${h}:${String(m).padStart(2, "0")}:${sec}`;
+}
+
+/** Builds a big, centered caption track sized for the output frame. */
+function buildAss(captions, width, height) {
+  const fontSize = Math.round(height * 0.055);
+  const margin = Math.round(height * 0.12);
+  const head = [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    `PlayResX: ${width}`,
+    `PlayResY: ${height}`,
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
+    `Style: Pos,DejaVu Sans,${fontSize},&H00FFFFFF,&H00000000,&H80000000,-1,1,4,1,2,60,60,${margin}`,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Text",
+  ];
+  const lines = captions
+    .filter((c) => Number.isFinite(Number(c.start)) && Number(c.end) > Number(c.start) && assText(c.text))
+    .map((c) => `Dialogue: 0,${assTime(Number(c.start))},${assTime(Number(c.end))},Pos,,${assText(c.text)}`);
+  return [...head, ...lines].join("\n");
+}
+
 const HEIGHTS = { "1080p": 1080, "1440p": 1440, "2160p": 2160 };
 
 /** Builds the trim/concat filter graph plus the cleanup and picture chains. */
-function buildFilters(ranges, options, withVideo) {
+function buildFilters(ranges, options, withVideo, social) {
   const audioChain = [];
   if (options.denoise !== false) audioChain.push("afftdn=nr=12:nf=-25");
   if (options.polish !== false) {
@@ -249,7 +293,18 @@ function buildFilters(ranges, options, withVideo) {
   }
 
   const videoChain = [];
-  if (withVideo) {
+  if (withVideo && social) {
+    const frame = ASPECTS[options.aspect] || ASPECTS["9:16"];
+    if (options.video_denoise !== false) videoChain.push("hqdn3d=1.5:1.5:6:6");
+    // Fill the frame from a blurred copy so no source ratio gets letterbox bars.
+    videoChain.push(
+      `scale=${frame.w}:${frame.h}:force_original_aspect_ratio=increase`,
+      `crop=${frame.w}:${frame.h}`,
+      "unsharp=5:5:0.8:5:5:0.0",
+      "format=yuv420p",
+    );
+    if (social.subtitlePath) videoChain.push(`subtitles='${social.subtitlePath.replace(/'/g, "\\'")}'`);
+  } else if (withVideo) {
     if (options.video_denoise) videoChain.push("hqdn3d=1.5:1.5:6:6");
     const height = HEIGHTS[options.upscale];
     if (height) videoChain.push(`scale=-2:${height}:flags=lanczos`);
@@ -316,7 +371,8 @@ async function handle(claim) {
   const kept = subtractRanges(ranges, cuts);
   if (!kept.length) throw new Error("Cleanup removed every range");
 
-  const withVideo = job.export_type === "video";
+  const isSocial = job.export_type === "social_clip";
+  const withVideo = job.export_type === "video" || isSocial;
   const dir = await mkdtemp(path.join(process.env.WORK_DIR || tmpdir(), "pos-"));
   const input = path.join(dir, "source");
   const output = path.join(dir, `output.${job.format}`);
@@ -329,7 +385,18 @@ async function handle(claim) {
     await control({ action: "progress", export_id: job.id, progress: 10 });
 
     const totalSeconds = kept.reduce((sum, r) => sum + (r.end - r.start), 0);
-    const { filter, maps } = buildFilters(kept, options, withVideo);
+    let social = null;
+    if (isSocial) {
+      social = { subtitlePath: null };
+      const captions = options.captions || [];
+      if (captions.length) {
+        const frame = ASPECTS[options.aspect] || ASPECTS["9:16"];
+        const assPath = path.join(dir, "captions.ass");
+        await writeFile(assPath, buildAss(captions, frame.w, frame.h));
+        social.subtitlePath = assPath;
+      }
+    }
+    const { filter, maps } = buildFilters(kept, options, withVideo, social);
     let lastReport = 0;
 
     console.log(`[${job.id}] rendering ${kept.length} ranges (${Math.round(totalSeconds)}s)`);
@@ -350,7 +417,7 @@ async function handle(claim) {
     let finalFile = output;
     const flow = options.show_flow || null;
     const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
-    const hasFlow = Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
+    const hasFlow = !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
 
     if (hasFlow) {
       console.log(`[${job.id}] adding intro/outro music and ${ads.length} ad break(s)`);
