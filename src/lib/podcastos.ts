@@ -27,6 +27,10 @@ export interface PosProject {
   media_name: string | null;
   media_size: number | null;
   media_type: string | null;
+  audio_path: string | null;
+  audio_name: string | null;
+  audio_size: number | null;
+  audio_type: string | null;
   guest_name: string | null;
   guest_title: string | null;
   guest_org: string | null;

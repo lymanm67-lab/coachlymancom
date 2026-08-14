@@ -199,7 +199,7 @@ export default function PodcastOSWorkspace() {
               title={project.title}
               segments={transcript?.segments ?? []}
               speakers={transcript?.speakers ?? []}
-              mediaPath={project.media_path}
+              mediaPath={project.audio_path ?? project.media_path}
             />
 
           </TabsContent>

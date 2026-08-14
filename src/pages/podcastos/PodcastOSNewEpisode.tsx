@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { UploadCloud, Loader2 } from "lucide-react";
+import { UploadCloud, Loader2, Music, Video, X } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePosBrands, usePosUser } from "@/hooks/usePodcastOS";
 import { formatBytes } from "@/lib/podcastos";
 
-const ACCEPT = "audio/*,video/*";
+const ACCEPT_VIDEO = "video/*";
+const ACCEPT_AUDIO = "audio/*";
 
 /** Reads a media file's duration in the browser so timing stays accurate. */
 function readDuration(file: File): Promise<number | null> {
@@ -43,9 +44,11 @@ export default function PodcastOSNewEpisode() {
   const userId = usePosUser();
   const { data: brands } = usePosBrands();
   const { toast } = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLInputElement>(null);
 
-  const [file, setFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [brandId, setBrandId] = useState<string>("");
   const [guestName, setGuestName] = useState("");
@@ -56,26 +59,37 @@ export default function PodcastOSNewEpisode() {
   const [progress, setProgress] = useState(0);
   const [autopilot, setAutopilot] = useState(true);
 
-  const pick = (f: File | null) => {
+  const pick = (track: "video" | "audio", f: File | null) => {
     if (!f) return;
-    setFile(f);
+    if (track === "video") setVideoFile(f);
+    else setAudioFile(f);
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
   };
 
+  /** Uploads one track and returns its storage path. */
+  const uploadTrack = async (f: File) => {
+    const safeName = f.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+    const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
+    const { error } = await supabase.storage
+      .from("podcastos-media")
+      .upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false });
+    if (error) throw new Error(error.message);
+    return path;
+  };
+
   const submit = async () => {
-    if (!file || !userId) return;
+    const primary = videoFile ?? audioFile;
+    if (!primary || !userId) return;
     setBusy(true);
     setProgress(10);
     try {
-      const duration = await readDuration(file);
-      const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-      const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
+      const duration = (await readDuration(audioFile ?? primary)) ?? (await readDuration(primary));
+      const safeName = primary.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
       setProgress(25);
 
-      const { error: upErr } = await supabase.storage
-        .from("podcastos-media")
-        .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-      if (upErr) throw new Error(upErr.message);
+      const path = await uploadTrack(primary);
+      setProgress(videoFile && audioFile ? 55 : 75);
+      const audioPath = audioFile && audioFile !== primary ? await uploadTrack(audioFile) : null;
       setProgress(75);
 
       const { data: project, error } = await supabase
@@ -88,9 +102,13 @@ export default function PodcastOSNewEpisode() {
           transcript_status: "pending",
           duration,
           media_path: path,
-          media_name: file.name,
-          media_size: file.size,
-          media_type: file.type,
+          media_name: primary.name,
+          media_size: primary.size,
+          media_type: primary.type,
+          audio_path: audioPath ?? (audioFile ? path : null),
+          audio_name: audioFile?.name ?? null,
+          audio_size: audioFile?.size ?? null,
+          audio_type: audioFile?.type ?? null,
           guest_name: guestName.trim() || null,
           guest_title: guestTitle.trim() || null,
           guest_org: guestOrg.trim() || null,
@@ -124,35 +142,95 @@ export default function PodcastOSNewEpisode() {
               <CardTitle className="text-base">Recording</CardTitle>
             </CardHeader>
             <CardContent>
-              <div
-                onClick={() => inputRef.current?.click()}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  pick(e.dataTransfer.files?.[0] ?? null);
-                }}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-10 text-center hover:border-primary"
-              >
-                <UploadCloud className="h-8 w-8 text-primary" />
-                {file ? (
-                  <>
-                    <p className="font-medium">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="font-medium">Drop an audio or video file here</p>
-                    <p className="text-xs text-muted-foreground">MP3, M4A, WAV, MP4, or MOV</p>
-                  </>
-                )}
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept={ACCEPT}
-                  className="hidden"
-                  onChange={(e) => pick(e.target.files?.[0] ?? null)}
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div
+                  onClick={() => videoRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    pick("video", e.dataTransfer.files?.[0] ?? null);
+                  }}
+                  className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center hover:border-primary"
+                >
+                  <Video className="h-7 w-7 text-primary" />
+                  {videoFile ? (
+                    <>
+                      <p className="break-all text-sm font-medium">{videoFile.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatBytes(videoFile.size)}</p>
+                      <button
+                        type="button"
+                        aria-label="Remove video track"
+                        className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setVideoFile(null);
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium">Video track</p>
+                      <p className="text-xs text-muted-foreground">MP4 or MOV from Zoom</p>
+                    </>
+                  )}
+                  <input
+                    ref={videoRef}
+                    type="file"
+                    accept={ACCEPT_VIDEO}
+                    className="hidden"
+                    onChange={(e) => pick("video", e.target.files?.[0] ?? null)}
+                  />
+                </div>
+
+                <div
+                  onClick={() => audioRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    pick("audio", e.dataTransfer.files?.[0] ?? null);
+                  }}
+                  className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center hover:border-primary"
+                >
+                  <Music className="h-7 w-7 text-primary" />
+                  {audioFile ? (
+                    <>
+                      <p className="break-all text-sm font-medium">{audioFile.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatBytes(audioFile.size)}</p>
+                      <button
+                        type="button"
+                        aria-label="Remove audio track"
+                        className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setAudioFile(null);
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium">Audio track</p>
+                      <p className="text-xs text-muted-foreground">M4A, MP3, or WAV from Zoom</p>
+                    </>
+                  )}
+                  <input
+                    ref={audioRef}
+                    type="file"
+                    accept={ACCEPT_AUDIO}
+                    className="hidden"
+                    onChange={(e) => pick("audio", e.target.files?.[0] ?? null)}
+                  />
+                </div>
               </div>
+              <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+                <UploadCloud className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                Zoom splits recordings into separate files. Drop both here. The audio track is used for transcription,
+                cleanup, and audio exports, and the video track is kept for the video cut.
+              </p>
+
               <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border p-3">
                 <div>
                   <Label htmlFor="autopilot" className="text-sm font-medium">
@@ -210,7 +288,7 @@ export default function PodcastOSNewEpisode() {
                 <Label htmlFor="notes">Production notes</Label>
                 <Textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
-              <Button className="w-full" disabled={!file || busy} onClick={submit}>
+              <Button className="w-full" disabled={(!videoFile && !audioFile) || busy} onClick={submit}>
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Upload episode
               </Button>
