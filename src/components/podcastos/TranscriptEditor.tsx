@@ -100,6 +100,37 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
         <Badge variant="outline">{segments.filter((s) => s.removed).length} removed</Badge>
       </div>
 
+      {recovered.length > 0 && !dismissedRecovery && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          <span className="font-medium">
+            {recovered.length} unsaved line edit{recovered.length === 1 ? "" : "s"} recovered from your last session.
+          </span>
+          <Button
+            size="sm"
+            disabled={update.isPending}
+            onClick={async () => {
+              for (const r of recovered) {
+                await update.mutateAsync({ id: r.id, patch: { edited_text: r.value } });
+                clearDraft(r.id);
+              }
+              setDismissedRecovery(true);
+            }}
+          >
+            Apply all
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              recovered.forEach((r) => clearDraft(r.id));
+              setDismissedRecovery(true);
+            }}
+          >
+            Discard
+          </Button>
+        </div>
+      )}
+
       {segments.length > 0 && (
         <div className="space-y-3 rounded-lg border p-3">
           <div className="flex flex-wrap items-center gap-2">
