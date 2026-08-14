@@ -1,0 +1,324 @@
+import { useMemo, useState } from "react";
+import { Loader2, Play, Scissors, Sparkles, Video, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
+import {
+  useCreateExport,
+  useGenerate,
+  usePosContent,
+  usePosExports,
+  signExportUrl,
+} from "@/hooks/usePodcastOS";
+
+const ASPECTS = [
+  { value: "9:16", label: "Vertical 9:16 (Reels, Shorts, TikTok)" },
+  { value: "4:5", label: "Portrait 4:5 (Instagram feed)" },
+  { value: "1:1", label: "Square 1:1" },
+  { value: "16:9", label: "Wide 16:9 (LinkedIn, YouTube)" },
+];
+
+interface ClipPick {
+  id: string;
+  title: string;
+  start: number;
+  end: number;
+  hook?: string;
+  why?: string;
+  score?: number;
+  source: "ai" | "highlight";
+}
+
+/** Turns "MM:SS" or "HH:MM:SS" into seconds. */
+function parseStamp(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  const parts = text.split(":").map((p) => Number(p));
+  if (parts.some((p) => !Number.isFinite(p))) return null;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0];
+}
+
+/** Groups highlighted lines that sit next to each other into one clip. */
+function highlightClips(segments: PosSegment[]): ClipPick[] {
+  const picks: ClipPick[] = [];
+  let current: { start: number; end: number } | null = null;
+  for (const s of segments) {
+    if (s.removed || !s.highlighted) {
+      if (current) {
+        picks.push({ id: `h-${current.start}`, title: "Highlighted moment", start: current.start, end: current.end, source: "highlight" });
+        current = null;
+      }
+      continue;
+    }
+    const start = Number(s.start_time);
+    const end = Number(s.end_time);
+    if (current && start - current.end < 1.5) current.end = end;
+    else {
+      if (current) picks.push({ id: `h-${current.start}`, title: "Highlighted moment", start: current.start, end: current.end, source: "highlight" });
+      current = { start, end };
+    }
+  }
+  if (current) picks.push({ id: `h-${current.start}`, title: "Highlighted moment", start: current.start, end: current.end, source: "highlight" });
+  return picks;
+}
+
+/** Builds caption cues inside a clip window, timed from the clip start. */
+function captionsFor(segments: PosSegment[], start: number, end: number) {
+  const cues: { start: number; end: number; text: string }[] = [];
+  for (const s of segments) {
+    if (s.removed) continue;
+    const segStart = Number(s.start_time);
+    const segEnd = Number(s.end_time);
+    if (segEnd <= start || segStart >= end) continue;
+    const text = (s.edited_text ?? s.text ?? "").trim();
+    if (!text) continue;
+    const from = Math.max(segStart, start) - start;
+    const to = Math.min(segEnd, end) - start;
+    const span = Math.max(0.4, to - from);
+    // Split long lines into readable chunks spread evenly across the segment.
+    const words = text.split(/\s+/);
+    const chunks: string[] = [];
+    let buffer = "";
+    for (const word of words) {
+      if ((buffer + " " + word).trim().length > 42) {
+        chunks.push(buffer.trim());
+        buffer = word;
+      } else buffer = `${buffer} ${word}`;
+    }
+    if (buffer.trim()) chunks.push(buffer.trim());
+    const each = span / chunks.length;
+    chunks.forEach((chunk, i) => {
+      cues.push({ start: Number((from + i * each).toFixed(2)), end: Number((from + (i + 1) * each).toFixed(2)), text: chunk });
+    });
+  }
+  return cues;
+}
+
+interface Props {
+  projectId: string;
+  title: string;
+  segments: PosSegment[];
+  speakers: PosSpeaker[];
+  hasVideo: boolean;
+  onSeek: (seconds: number) => void;
+}
+
+export default function ClipsStudioPanel({ projectId, title, segments, hasVideo, onSeek }: Props) {
+  const { data: content } = usePosContent(projectId);
+  const { data: jobs } = usePosExports(projectId);
+  const createExport = useCreateExport(projectId);
+  const generate = useGenerate(projectId);
+  const { toast } = useToast();
+  const [aspect, setAspect] = useState("9:16");
+  const [captions, setCaptions] = useState(true);
+  const [queueing, setQueueing] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+
+  const aiClips = useMemo<ClipPick[]>(() => {
+    const raw = (content?.clips?.content?.clips ?? []) as Record<string, unknown>[];
+    return raw
+      .map((c, i) => {
+        const start = parseStamp(c.start);
+        const end = parseStamp(c.end);
+        if (start === null || end === null || end <= start) return null;
+        return {
+          id: `ai-${i}`,
+          title: String(c.title ?? `Clip ${i + 1}`),
+          start,
+          end,
+          hook: c.hook ? String(c.hook) : undefined,
+          why: c.why ? String(c.why) : undefined,
+          score: Number(c.score) || undefined,
+          source: "ai" as const,
+        };
+      })
+      .filter(Boolean) as ClipPick[];
+  }, [content]);
+
+  const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
+  const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
+
+  const queue = async (clip: ClipPick) => {
+    setQueueing(clip.id);
+    try {
+      const res = await createExport.mutateAsync({
+        export_type: "social_clip",
+        format: "mp4",
+        ranges: [{ start: clip.start, end: clip.end }],
+        options: {
+          aspect,
+          clip_title: clip.title,
+          burn_captions: captions,
+          captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
+          video_denoise: true,
+        },
+      });
+      toast({ title: "Clip queued", description: res?.note ?? "The render worker will pick it up shortly." });
+    } catch (e) {
+      toast({ title: "Could not queue the clip", description: (e as Error).message, variant: "destructive" });
+    } finally {
+      setQueueing(null);
+    }
+  };
+
+  const queueAll = async () => {
+    for (const clip of picks.slice(0, 6)) await queue(clip);
+  };
+
+  const open = async (id: string, output: string) => {
+    setOpening(id);
+    try {
+      const url = await signExportUrl(output);
+      if (url) window.open(url, "_blank", "noreferrer");
+      else toast({ title: "That file is no longer available", variant: "destructive" });
+    } finally {
+      setOpening(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card className="border-primary/30">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Scissors className="h-4 w-4 text-primary" /> Social clip settings
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="clip-aspect" className="text-xs font-medium">Frame shape</Label>
+              <Select value={aspect} onValueChange={setAspect}>
+                <SelectTrigger id="clip-aspect" className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ASPECTS.map((a) => (
+                    <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="clip-captions" className="text-sm font-medium">Burn in captions</Label>
+                <p className="text-xs text-muted-foreground">Big centered subtitles taken from your edited transcript.</p>
+              </div>
+              <Switch id="clip-captions" checked={captions} onCheckedChange={setCaptions} />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={generate.isPending || !segments.length}
+              onClick={async () => {
+                try {
+                  await generate.mutateAsync({ kind: "clips" });
+                  toast({ title: "Clip picks ready" });
+                } catch (e) {
+                  toast({ title: "Could not pick clips", description: (e as Error).message, variant: "destructive" });
+                }
+              }}
+            >
+              {generate.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              Find clip-worthy moments
+            </Button>
+            <Button size="sm" disabled={!picks.length || Boolean(queueing)} onClick={queueAll}>
+              Queue top {Math.min(6, picks.length) || 0} clips
+            </Button>
+          </div>
+          {!hasVideo && (
+            <p className="text-xs text-muted-foreground">
+              This episode has no video track, so clips render as a picture-free MP4. Upload the video track for full social clips.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {picks.map((clip) => (
+          <Card key={clip.id}>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-start gap-2 text-sm">
+                <span className="flex-1">{clip.title}</span>
+                {clip.score ? <Badge variant="secondary">{clip.score}</Badge> : null}
+                {clip.source === "highlight" ? <Badge variant="outline">Highlight</Badge> : null}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-xs text-muted-foreground">
+                {formatTime(clip.start)} to {formatTime(clip.end)} · {Math.round(clip.end - clip.start)} seconds
+              </p>
+              {clip.hook && <p className="text-sm">{clip.hook}</p>}
+              {clip.why && <p className="text-xs text-muted-foreground">{clip.why}</p>}
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" onClick={() => onSeek(clip.start)}>
+                  <Play className="mr-1 h-4 w-4" /> Preview
+                </Button>
+                <Button size="sm" variant="secondary" disabled={queueing === clip.id} onClick={() => queue(clip)}>
+                  {queueing === clip.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Video className="mr-2 h-4 w-4" />}
+                  Render clip
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+        {!picks.length && (
+          <Card className="md:col-span-2">
+            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+              No clip picks yet. Run "Find clip-worthy moments" or highlight lines in the transcript editor.
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Clip renders</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {clipJobs.length ? (
+            clipJobs.map((job) => (
+              <div key={job.id} className="rounded-lg border p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">
+                    {String((job.options as Record<string, unknown>)?.clip_title ?? title)}
+                  </span>
+                  <Badge variant="outline">{String((job.options as Record<string, unknown>)?.aspect ?? "9:16")}</Badge>
+                  <Badge variant={job.status === "failed" ? "destructive" : "secondary"}>{job.status}</Badge>
+                  {job.output_url && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="ml-auto"
+                      disabled={opening === job.id}
+                      onClick={() => open(job.id, job.output_url!)}
+                    >
+                      <ExternalLink className="mr-1 h-4 w-4" /> Open
+                    </Button>
+                  )}
+                </div>
+                {job.status !== "complete" && job.status !== "failed" && (
+                  <Progress className="mt-2" value={job.progress} />
+                )}
+                {job.error_message && <p className="mt-2 text-xs text-destructive">{job.error_message}</p>}
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground">No clip renders queued yet.</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
