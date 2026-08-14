@@ -93,8 +93,13 @@ export async function transcribeInBrowserChunks(
     const length = Math.floor((end - start) * TARGET_RATE);
     if (length < TARGET_RATE) break;
 
+    onProgress?.(
+      i,
+      total,
+      `Window ${i + 1} of ${total} (${clock(start)} to ${clock(end)}): preparing audio`,
+    );
 
-    // Downmix + resample this window to 16 kHz mono.
+    // Downmix this window to mono at the transcription rate.
     const offline = new OfflineAudioContext(1, length, TARGET_RATE);
     const src = offline.createBufferSource();
     src.buffer = decoded;
@@ -102,6 +107,12 @@ export async function transcribeInBrowserChunks(
     src.start(0, start, end - start);
     const rendered = await offline.startRendering();
     const wav = encodeWav(rendered.getChannelData(0), TARGET_RATE);
+
+    onProgress?.(
+      i,
+      total,
+      `Window ${i + 1} of ${total} (${clock(start)} to ${clock(end)}): transcribing ${Math.round(wav.size / 1024)} KB`,
+    );
 
     const form = new FormData();
     form.append("project_id", projectId);
@@ -115,10 +126,20 @@ export async function transcribeInBrowserChunks(
     }
     const text = (data as { text?: string })?.text?.trim();
     if (text) chunks.push({ start_time: start, end_time: end, text });
-    onProgress?.(i + 1, total);
+
+    const elapsed = (Date.now() - startedAt) / 1000;
+    const remaining = ((total - (i + 1)) * elapsed) / (i + 1);
+    onProgress?.(
+      i + 1,
+      total,
+      `${i + 1} of ${total} windows done, ${chunks.length} with speech, about ${clock(remaining)} left`,
+    );
   }
 
   if (!chunks.length) throw new Error("No speech was detected in this recording.");
+
+  onProgress?.(total, total, "Saving the assembled transcript");
+
 
   const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
     body: { project_id: projectId, chunks },
