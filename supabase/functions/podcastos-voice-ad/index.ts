@@ -12,8 +12,17 @@ serve(async (req) => {
     const userId = await requireUser(req);
     if (!userId) return posJson({ error: "Not signed in" }, 401);
 
-    const apiKey = Deno.env.get("ELEVENLABS_API_KEY");
+    const apiKey = Deno.env.get("ELEVENLABS_API_KEY")?.trim();
     if (!apiKey) return posJson({ error: "Voice cloning is not connected yet." }, 400);
+    if (!apiKey.startsWith("sk_")) {
+      return posJson(
+        {
+          error:
+            "The saved ElevenLabs key looks like a key ID, not a key. Open ElevenLabs, create or rotate an API key, and save the value that starts with sk_.",
+        },
+        400,
+      );
+    }
 
     const body = await req.json().catch(() => ({}));
     const script = String(body.script ?? "").trim();
