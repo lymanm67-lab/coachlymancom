@@ -42,6 +42,12 @@ serve(async (req) => {
     if (!tts.ok) {
       const details = await tts.text().catch(() => "");
       console.error(`AI voice failed [${tts.status}]: ${details}`);
+      if (tts.status === 403 && details.includes("credit_limit_reached")) {
+        return posJson(
+          { error: "AI voice credits are currently paused by the workspace spending limit. Increase the AI limit, then try again." },
+          402,
+        );
+      }
       return posJson({ error: "Voice generation failed", status: tts.status, details }, tts.status);
     }
 
