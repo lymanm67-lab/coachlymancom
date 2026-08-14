@@ -329,17 +329,24 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
   const [extra, setExtra] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
-  const run = async (kind: PosContentKind) => {
+  const run = async (kind: PosContentKind, force = false) => {
     setBusy(kind);
     try {
-      await generate.mutateAsync({ kind, extra: extra.trim() || undefined });
-      toast({ title: "Draft ready" });
+      const res = (await generate.mutateAsync({
+        kind,
+        extra: extra.trim() || undefined,
+        force,
+      })) as { cached?: boolean } | undefined;
+      toast({
+        title: res?.cached ? "Draft ready (reused, no AI cost)" : "Draft ready",
+      });
     } catch (e) {
       toast({ title: "Could not generate", description: (e as Error).message, variant: "destructive" });
     } finally {
       setBusy(null);
     }
   };
+
 
   return (
     <div className="space-y-4">
@@ -374,7 +381,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
                       <Copy className="h-4 w-4" />
                     </Button>
                   )}
-                  <Button size="sm" variant={saved ? "outline" : "default"} disabled={disabled || busy === kind} onClick={() => run(kind)}>
+                  <Button size="sm" variant={saved ? "outline" : "default"} disabled={disabled || busy === kind} onClick={() => run(kind, Boolean(saved))}>
                     {busy === kind ? (
                       <RefreshCw className="mr-1 h-4 w-4 animate-spin" />
                     ) : (
