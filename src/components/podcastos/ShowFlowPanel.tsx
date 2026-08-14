@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Music, Plus, Trash2, Upload, Megaphone, Captions } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import VoiceAdsPanel from "@/components/podcastos/VoiceAdsPanel";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -238,6 +239,8 @@ export default function ShowFlowPanel({
 
   return (
     <div className="space-y-6">
+      <VoiceAdsPanel brandId={brandId} />
+
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
