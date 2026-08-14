@@ -1,6 +1,19 @@
 import { supabase } from "@/integrations/supabase/client";
 import { signStorageUrl } from "@/lib/storageSign";
 
+async function readChunkError(error: unknown): Promise<string> {
+  const context = (error as { context?: { text?: () => Promise<string> } })?.context;
+  if (context?.text) {
+    try {
+      const body = await context.text();
+      return (JSON.parse(body) as { error?: string }).error ?? body;
+    } catch {
+      // Fall through to the client error message.
+    }
+  }
+  return (error as Error)?.message ?? "Transcription failed";
+}
+
 /**
  * Browser-side chunked transcription for long recordings.
  *
@@ -84,7 +97,10 @@ export async function transcribeInBrowserChunks(
     const { data, error } = await supabase.functions.invoke("podcastos-transcribe-chunk", {
       body: form,
     });
-    if (error) throw new Error(`Chunk ${i + 1} of ${total} failed to transcribe.`);
+    if (error) {
+      const detail = await readChunkError(error);
+      throw new Error(`Chunk ${i + 1} of ${total} failed: ${detail}`);
+    }
     const text = (data as { text?: string })?.text?.trim();
     if (text) chunks.push({ start_time: start, end_time: end, text });
     onProgress?.(i + 1, total);
@@ -95,6 +111,9 @@ export async function transcribeInBrowserChunks(
   const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
     body: { project_id: projectId, chunks },
   });
-  if (error) throw new Error("Could not save the transcript.");
+  if (error) throw new Error(`Could not save the transcript: ${await readChunkError(error)}`);
+  if ((data as { error?: string })?.error) {
+    throw new Error((data as { error: string }).error);
+  }
   return data;
 }

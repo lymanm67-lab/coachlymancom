@@ -31,12 +31,12 @@ serve(async (req) => {
   if (!project) return posJson({ error: "Project not found" }, 404);
 
   const upstream = new FormData();
-  upstream.append("model", "openai/gpt-4o-transcribe");
+  upstream.append("model", "openai/gpt-4o-mini-transcribe");
   upstream.append("file", file, file.name || "chunk.wav");
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/transcriptions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}` },
+    headers: { "Lovable-API-Key": Deno.env.get("LOVABLE_API_KEY") ?? "" },
     body: upstream,
   });
   if (!res.ok) {
