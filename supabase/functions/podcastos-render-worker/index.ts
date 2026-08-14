@@ -14,7 +14,7 @@ import { adminClient, posCors, posJson } from "../_shared/posAuth.ts";
  */
 
 const BUCKET = "podcastos-media";
-const RENDER_TYPES = ["audio", "video", "clip"];
+const RENDER_TYPES = ["audio", "video", "clip", "social_clip"];
 const LEASE_MINUTES = 30;
 
 async function sha256(value: string) {
@@ -108,7 +108,7 @@ serve(async (req) => {
         continue;
       }
 
-      const ext = job.format || (job.export_type === "video" ? "mp4" : "mp3");
+      const ext = job.format || (job.export_type === "video" || job.export_type === "social_clip" ? "mp4" : "mp3");
       const outputPath = `${userId}/exports/${job.id}.${ext}`;
       const { data: signedIn } = await db.storage.from(BUCKET).createSignedUrl(mediaPath, 60 * 60 * 6);
       await db.storage.from(BUCKET).remove([outputPath]);
