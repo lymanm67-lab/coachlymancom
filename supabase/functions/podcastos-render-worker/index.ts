@@ -40,6 +40,10 @@ serve(async (req) => {
     return posJson({ error: "Invalid request body" }, 400);
   }
 
+  if (body.action === "claim") {
+    console.info(`Authorized render worker poll: ${body.worker_id || "worker"}`);
+  }
+
   const db = adminClient();
 
   if (body.action === "claim") {
