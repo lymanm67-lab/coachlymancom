@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, Star, Search, Pencil, X, RotateCcw } from "lucide-react";
+import { Eye, EyeOff, Star, Search, Pencil, X, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,7 @@ import {
   useMergeSpeakers,
   useRenameSpeaker,
   useResetSpeakers,
+  useDeleteTranscript,
   useUpdateSegment,
 } from "@/hooks/usePodcastOS";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -32,6 +33,7 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
   const merge = useMergeSpeakers(projectId);
   const remove = useDeleteSpeaker(projectId);
   const reset = useResetSpeakers(projectId);
+  const wipe = useDeleteTranscript(projectId);
   const [mergeFrom, setMergeFrom] = useState<string>("");
   const [mergeInto, setMergeInto] = useState<string>("");
 
@@ -114,7 +116,24 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
               }}
             >
               <RotateCcw className="mr-1 h-4 w-4" />
-              Clear all speakers
+              Clear speaker labels
+            </Button>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={wipe.isPending}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Delete the entire transcript? Every line of text and every speaker is removed. You will need to transcribe again.",
+                  )
+                ) {
+                  wipe.mutate();
+                }
+              }}
+            >
+              <Trash2 className="mr-1 h-4 w-4" />
+              {wipe.isPending ? "Deleting..." : "Delete transcript"}
             </Button>
           </div>
 

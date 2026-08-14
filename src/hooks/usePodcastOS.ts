@@ -216,6 +216,31 @@ export function useResetSpeakers(projectId?: string) {
   });
 }
 
+/**
+ * Wipes the whole transcript for the project: every line of text and every
+ * speaker. Used when the creator wants to re-transcribe from scratch.
+ */
+export function useDeleteTranscript(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!projectId) throw new Error("No episode selected");
+      const { error: segErr } = await supabase
+        .from("pos_transcript_segments")
+        .delete()
+        .eq("project_id", projectId);
+      if (segErr) throw segErr;
+      const { error } = await supabase.from("pos_speakers").delete().eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
+      qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
+    },
+  });
+}
+
+
 export function useTranscribe(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
