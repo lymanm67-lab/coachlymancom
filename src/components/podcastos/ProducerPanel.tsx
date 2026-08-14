@@ -329,17 +329,24 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
   const [extra, setExtra] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
-  const run = async (kind: PosContentKind) => {
+  const run = async (kind: PosContentKind, force = false) => {
     setBusy(kind);
     try {
-      await generate.mutateAsync({ kind, extra: extra.trim() || undefined });
-      toast({ title: "Draft ready" });
+      const res = (await generate.mutateAsync({
+        kind,
+        extra: extra.trim() || undefined,
+        force,
+      })) as { cached?: boolean } | undefined;
+      toast({
+        title: res?.cached ? "Draft ready (reused, no AI cost)" : "Draft ready",
+      });
     } catch (e) {
       toast({ title: "Could not generate", description: (e as Error).message, variant: "destructive" });
     } finally {
       setBusy(null);
     }
   };
+
 
   return (
     <div className="space-y-4">
