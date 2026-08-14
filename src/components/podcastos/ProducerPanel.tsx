@@ -381,7 +381,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
                       <Copy className="h-4 w-4" />
                     </Button>
                   )}
-                  <Button size="sm" variant={saved ? "outline" : "default"} disabled={disabled || busy === kind} onClick={() => run(kind)}>
+                  <Button size="sm" variant={saved ? "outline" : "default"} disabled={disabled || busy === kind} onClick={() => run(kind, Boolean(saved))}>
                     {busy === kind ? (
                       <RefreshCw className="mr-1 h-4 w-4 animate-spin" />
                     ) : (
