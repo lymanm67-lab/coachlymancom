@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Copy, RefreshCw, Wand2, Undo2 } from "lucide-react";
+import { Sparkles, Copy, RefreshCw, Wand2, Undo2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,8 @@ import {
   usePosContent,
   useApplyReviewFixes,
   useUndoReviewFixes,
+  useSetProjectTitle,
+  usePosProject,
 } from "@/hooks/usePodcastOS";
 
 /**
@@ -80,24 +82,86 @@ function ApplyFixesBar({
 }
 
 
-function renderContent(kind: string, content: Record<string, unknown>) {
+/** Title suggestions with a one click "use this title" action per option. */
+function TitleOptions({
+  projectId,
+  titles,
+}: {
+  projectId: string;
+  titles: { text?: string; style?: string; reason?: string }[];
+}) {
+  const setTitle = useSetProjectTitle(projectId);
+  const { data: project } = usePosProject(projectId);
+  const { toast } = useToast();
+  const current = project?.title ?? "";
+
+  return (
+    <ul className="space-y-2">
+      {titles.map((item, i) => {
+        const text = item.text ?? "";
+        const active = Boolean(text) && text === current;
+        return (
+          <li
+            key={i}
+            className={`rounded-md border p-2 ${active ? "border-primary bg-primary/5" : ""}`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-medium">{text}</p>
+                <p className="text-xs text-muted-foreground">
+                  {item.style} {item.reason ? `· ${item.reason}` : ""}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title="Copy title"
+                  onClick={() => {
+                    navigator.clipboard.writeText(text);
+                    toast({ title: "Title copied" });
+                  }}
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant={active ? "secondary" : "outline"}
+                  disabled={!text || active || setTitle.isPending}
+                  onClick={async () => {
+                    try {
+                      await setTitle.mutateAsync(text);
+                      toast({ title: "Episode title updated", description: text });
+                    } catch (e) {
+                      toast({
+                        title: "Could not set the title",
+                        description: (e as Error).message,
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                >
+                  {active ? <Check className="mr-1 h-4 w-4" /> : null}
+                  {active ? "In use" : "Use this title"}
+                </Button>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function renderContent(kind: string, content: Record<string, unknown>, projectId: string) {
   const list = (key: string) => (Array.isArray(content[key]) ? (content[key] as unknown[]) : []);
 
   if (kind === "titles") {
     return (
-      <ul className="space-y-2">
-        {list("titles").map((t, i) => {
-          const item = t as { text?: string; style?: string; reason?: string };
-          return (
-            <li key={i} className="rounded-md border p-2">
-              <p className="font-medium">{item.text}</p>
-              <p className="text-xs text-muted-foreground">
-                {item.style} {item.reason ? `· ${item.reason}` : ""}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+      <TitleOptions
+        projectId={projectId}
+        titles={list("titles") as { text?: string; style?: string; reason?: string }[]}
+      />
     );
   }
   if (kind === "description") {
@@ -397,7 +461,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
                     {kind === "review" && (
                       <ApplyFixesBar projectId={projectId} review={saved.content} disabled={disabled} />
                     )}
-                    {renderContent(kind, saved.content)}
+                    {renderContent(kind, saved.content, projectId)}
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground">Nothing generated yet.</p>
