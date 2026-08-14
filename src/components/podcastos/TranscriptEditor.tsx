@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
-import { useRenameSpeaker, useUpdateSegment } from "@/hooks/usePodcastOS";
+import { useMergeSpeakers, useRenameSpeaker, useUpdateSegment } from "@/hooks/usePodcastOS";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Props {
   projectId: string;
@@ -22,6 +23,9 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
   const [draft, setDraft] = useState("");
   const update = useUpdateSegment(projectId);
   const rename = useRenameSpeaker(projectId);
+  const merge = useMergeSpeakers(projectId);
+  const [mergeFrom, setMergeFrom] = useState<string>("");
+  const [mergeInto, setMergeInto] = useState<string>("");
 
   const speakerName = useMemo(
     () => new Map(speakers.map((s) => [s.id, s.name])),
@@ -55,19 +59,55 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
       </div>
 
       {speakers.length > 0 && (
-        <div className="flex flex-wrap gap-2 rounded-lg border p-3">
-          <span className="text-sm text-muted-foreground">Speakers:</span>
-          {speakers.map((s) => (
-            <Input
-              key={s.id}
-              defaultValue={s.name}
-              className="h-8 w-40"
-              onBlur={(e) => {
-                const name = e.target.value.trim();
-                if (name && name !== s.name) rename.mutate({ id: s.id, name });
-              }}
-            />
-          ))}
+        <div className="space-y-3 rounded-lg border p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted-foreground">Speakers:</span>
+            {speakers.map((s) => (
+              <Input
+                key={s.id}
+                defaultValue={s.name}
+                className="h-8 w-40"
+                onBlur={(e) => {
+                  const name = e.target.value.trim();
+                  if (name && name !== s.name) rename.mutate({ id: s.id, name });
+                }}
+              />
+            ))}
+          </div>
+          {speakers.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Same voice split in two? Merge</span>
+              <Select value={mergeFrom} onValueChange={setMergeFrom}>
+                <SelectTrigger className="h-8 w-40"><SelectValue placeholder="Speaker" /></SelectTrigger>
+                <SelectContent>
+                  {speakers.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <span className="text-muted-foreground">into</span>
+              <Select value={mergeInto} onValueChange={setMergeInto}>
+                <SelectTrigger className="h-8 w-40"><SelectValue placeholder="Speaker" /></SelectTrigger>
+                <SelectContent>
+                  {speakers.filter((s) => s.id !== mergeFrom).map((s) => (
+                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!mergeFrom || !mergeInto || mergeFrom === mergeInto || merge.isPending}
+                onClick={() => {
+                  merge.mutate({ fromId: mergeFrom, intoId: mergeInto });
+                  setMergeFrom("");
+                  setMergeInto("");
+                }}
+              >
+                Merge
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

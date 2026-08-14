@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,6 +54,7 @@ export default function PodcastOSNewEpisode() {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [autopilot, setAutopilot] = useState(true);
 
   const pick = (f: File | null) => {
     if (!f) return;
@@ -100,7 +102,7 @@ export default function PodcastOSNewEpisode() {
 
       setProgress(100);
       toast({ title: "Episode uploaded" });
-      navigate(`/podcastos/project/${project.id}`);
+      navigate(`/podcastos/project/${project.id}${autopilot ? "?autopilot=1" : ""}`);
     } catch (e) {
       toast({ title: "Upload failed", description: (e as Error).message, variant: "destructive" });
     } finally {
@@ -150,6 +152,17 @@ export default function PodcastOSNewEpisode() {
                   className="hidden"
                   onChange={(e) => pick(e.target.files?.[0] ?? null)}
                 />
+              </div>
+              <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border p-3">
+                <div>
+                  <Label htmlFor="autopilot" className="text-sm font-medium">
+                    Run autopilot after upload
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Transcribes the recording, then writes titles, show notes, chapters, clips, and social posts.
+                  </p>
+                </div>
+                <Switch id="autopilot" checked={autopilot} onCheckedChange={setAutopilot} />
               </div>
               {busy && <Progress value={progress} className="mt-4" />}
             </CardContent>

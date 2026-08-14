@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Loader2, Sparkles, AlertTriangle } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
@@ -7,6 +7,7 @@ import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
 import ProducerPanel from "@/components/podcastos/ProducerPanel";
 import ExportPanel from "@/components/podcastos/ExportPanel";
+import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,6 +24,8 @@ import { formatTime, STATUS_COPY } from "@/lib/podcastos";
 
 export default function PodcastOSWorkspace() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const autoStart = searchParams.get("autopilot") === "1";
   const { data: project, isLoading } = usePosProject(id);
   const { data: transcript } = usePosTranscript(id);
   const mediaUrl = usePosMediaUrl(project?.media_path);
@@ -125,6 +128,15 @@ export default function PodcastOSWorkspace() {
             </CardContent>
           </Card>
         )}
+
+        <div className="mb-6">
+          <AutopilotCard
+            projectId={project.id}
+            hasTranscript={hasTranscript}
+            hasMedia={Boolean(project.media_path)}
+            autoStart={autoStart}
+          />
+        </div>
 
         <Card className="mb-6">
           <CardContent className="py-4">
