@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Mic, LayoutDashboard, Palette, Plus, LogOut, Rss } from "lucide-react";
+import { Mic, LayoutDashboard, Palette, Plus, LogOut, Rss, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,7 @@ const NAV = [
   { to: "/podcastos", label: "Episodes", icon: LayoutDashboard },
   { to: "/podcastos/shows", label: "Shows and RSS", icon: Rss },
   { to: "/podcastos/brands", label: "Brand profiles", icon: Palette },
+  { to: "/podcastos/analytics", label: "Analytics", icon: BarChart3 },
 ];
 
 export default function StudioShell({ children }: { children: React.ReactNode }) {
