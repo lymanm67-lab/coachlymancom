@@ -113,11 +113,18 @@ export function usePosAutopilot(projectId?: string) {
           patch("transcribe", "running");
           try {
             const res = await runTranscription();
+            const skipped = Number(res?.failed_windows ?? 0);
             patch(
               "transcribe",
               "done",
-              `${res?.segments ?? 0} lines, ${res?.speakers ?? 0} speakers`,
+              `${res?.segments ?? 0} lines, ${res?.speakers ?? 0} speakers` +
+                (skipped
+                  ? `, ${skipped} window${skipped === 1 ? "" : "s"} could not be transcribed (${
+                      (res?.gaps as string[] | undefined)?.join(", ") ?? ""
+                    })`
+                  : ""),
             );
+
           } catch (e) {
             patch("transcribe", "failed", (e as Error).message);
             return { ok: false, failedAt: "transcribe" as const };

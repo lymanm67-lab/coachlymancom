@@ -57,11 +57,19 @@ export interface ChunkProgress {
   (done: number, total: number, detail?: string): void;
 }
 
+/** How many times one window is attempted before it is skipped. */
+const CHUNK_ATTEMPTS = 3;
+/** How many times the final transcript save is attempted. */
+const SAVE_ATTEMPTS = 3;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 function clock(seconds: number) {
   const s = Math.max(0, Math.round(seconds));
   const m = Math.floor(s / 60);
   return m > 0 ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
 }
+
 
 export async function transcribeInBrowserChunks(
   projectId: string,
@@ -85,7 +93,10 @@ export async function transcribeInBrowserChunks(
 
   const total = Math.max(1, Math.ceil(decoded.duration / WINDOW_SECONDS));
   const chunks: { start_time: number; end_time: number; text: string }[] = [];
+  const failed: { index: number; start: number; end: number; detail: string }[] = [];
   const startedAt = Date.now();
+
+
 
   for (let i = 0; i < total; i++) {
     const start = i * WINDOW_SECONDS;
@@ -114,39 +125,94 @@ export async function transcribeInBrowserChunks(
       `Window ${i + 1} of ${total} (${clock(start)} to ${clock(end)}): transcribing ${Math.round(wav.size / 1024)} KB`,
     );
 
-    const form = new FormData();
-    form.append("project_id", projectId);
-    form.append("file", wav, `chunk-${i}.wav`);
-    const { data, error } = await supabase.functions.invoke("podcastos-transcribe-chunk", {
-      body: form,
-    });
-    if (error) {
-      const detail = await readChunkError(error);
-      throw new Error(`Chunk ${i + 1} of ${total} failed: ${detail}`);
+    // Transcribe this window, retrying transient failures before giving up on it.
+    let text = "";
+    let lastError = "";
+    for (let attempt = 1; attempt <= CHUNK_ATTEMPTS; attempt++) {
+      const form = new FormData();
+      form.append("project_id", projectId);
+      form.append("file", wav, `chunk-${i}.wav`);
+      const { data, error } = await supabase.functions.invoke("podcastos-transcribe-chunk", {
+        body: form,
+      });
+      if (!error) {
+        text = (data as { text?: string })?.text?.trim() ?? "";
+        lastError = "";
+        break;
+      }
+      lastError = await readChunkError(error);
+      if (attempt < CHUNK_ATTEMPTS) {
+        const wait = 2000 * attempt;
+        onProgress?.(
+          i,
+          total,
+          `Window ${i + 1} of ${total} failed (${lastError}). Retrying in ${clock(wait / 1000)}`,
+        );
+        await sleep(wait);
+        onProgress?.(
+          i,
+          total,
+          `Window ${i + 1} of ${total}: retry ${attempt + 1} of ${CHUNK_ATTEMPTS}`,
+        );
+      }
     }
-    const text = (data as { text?: string })?.text?.trim();
-    if (text) chunks.push({ start_time: start, end_time: end, text });
+
+    if (lastError) {
+      // Keep going: one bad window should not throw away the rest of the show.
+      failed.push({ index: i + 1, start, end, detail: lastError });
+    } else if (text) {
+      chunks.push({ start_time: start, end_time: end, text });
+    }
 
     const elapsed = (Date.now() - startedAt) / 1000;
     const remaining = ((total - (i + 1)) * elapsed) / (i + 1);
     onProgress?.(
       i + 1,
       total,
-      `${i + 1} of ${total} windows done, ${chunks.length} with speech, about ${clock(remaining)} left`,
+      `${i + 1} of ${total} windows done, ${chunks.length} with speech` +
+        (failed.length ? `, ${failed.length} skipped` : "") +
+        `, about ${clock(remaining)} left`,
     );
   }
 
-  if (!chunks.length) throw new Error("No speech was detected in this recording.");
+  if (!chunks.length) {
+    if (failed.length) {
+      throw new Error(
+        `Transcription failed for all ${failed.length} windows. Last error: ${failed[failed.length - 1].detail}`,
+      );
+    }
+    throw new Error("No speech was detected in this recording.");
+  }
 
   onProgress?.(total, total, "Saving the assembled transcript");
 
-
-  const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
-    body: { project_id: projectId, chunks },
-  });
-  if (error) throw new Error(`Could not save the transcript: ${await readChunkError(error)}`);
-  if ((data as { error?: string })?.error) {
-    throw new Error((data as { error: string }).error);
+  // Saving is a single short request, so retry it too rather than losing the work.
+  let saved: unknown;
+  let saveError = "";
+  for (let attempt = 1; attempt <= SAVE_ATTEMPTS; attempt++) {
+    const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
+      body: { project_id: projectId, chunks },
+    });
+    const inlineError = (data as { error?: string })?.error;
+    if (!error && !inlineError) {
+      saved = data;
+      saveError = "";
+      break;
+    }
+    saveError = inlineError ?? (await readChunkError(error));
+    if (attempt < SAVE_ATTEMPTS) {
+      onProgress?.(total, total, `Saving failed (${saveError}). Retrying`);
+      await sleep(2000 * attempt);
+    }
   }
-  return data;
+  if (saveError) throw new Error(`Could not save the transcript: ${saveError}`);
+
+  return {
+    ...(saved as Record<string, unknown>),
+    windows: total,
+    failed_windows: failed.length,
+    // Human readable gap list so the studio can tell the user what to re-run.
+    gaps: failed.map((f) => `${clock(f.start)} to ${clock(f.end)}`),
+  };
 }
+
