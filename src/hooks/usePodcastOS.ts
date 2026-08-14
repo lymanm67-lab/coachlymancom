@@ -207,9 +207,13 @@ export function useGenerate(projectId?: string) {
 export function useCreateExport(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ export_type, format }: { export_type: string; format?: string }) => {
+    mutationFn: async ({
+      export_type,
+      format,
+      options,
+    }: { export_type: string; format?: string; options?: Record<string, unknown> }) => {
       const { data, error } = await supabase.functions.invoke("podcastos-export", {
-        body: { project_id: projectId, export_type, format },
+        body: { project_id: projectId, export_type, format, options },
       });
       if (error) throw new Error(await readInvokeError(error));
       if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
@@ -218,6 +222,7 @@ export function useCreateExport(projectId?: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-exports", projectId] }),
   });
 }
+
 
 /** Pulls the real message out of a Supabase functions error. */
 export async function readInvokeError(error: unknown): Promise<string> {

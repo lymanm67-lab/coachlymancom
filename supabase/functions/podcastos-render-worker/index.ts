@@ -1,0 +1,164 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { adminClient, posCors, posJson } from "../_shared/posAuth.ts";
+
+/**
+ * Control plane for the external FFmpeg render worker.
+ *
+ * The worker authenticates with the shared secret POS_RENDER_WORKER_TOKEN in
+ * the `x-worker-token` header (no user JWT), then:
+ *   claim    -> leases the oldest queued render job, returns a signed source
+ *               download URL and a signed upload target for the output
+ *   progress -> reports 0-100 while FFmpeg runs
+ *   complete -> marks the job complete with the stored output path
+ *   fail     -> marks the job failed with an error message
+ */
+
+const BUCKET = "podcastos-media";
+const RENDER_TYPES = ["audio", "video", "clip"];
+const LEASE_MINUTES = 30;
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: { ...posCors, "Access-Control-Allow-Headers": `${posCors["Access-Control-Allow-Headers"]}, x-worker-token` } });
+  }
+
+  const secret = Deno.env.get("POS_RENDER_WORKER_TOKEN");
+  if (!secret) return posJson({ error: "Render worker is not configured" }, 503);
+  if (req.headers.get("x-worker-token") !== secret) return posJson({ error: "Unauthorized" }, 401);
+
+  let body: {
+    action?: string;
+    worker_id?: string;
+    export_id?: string;
+    progress?: number;
+    output_path?: string;
+    error?: string;
+  };
+  try {
+    body = await req.json();
+  } catch {
+    return posJson({ error: "Invalid request body" }, 400);
+  }
+
+  const db = adminClient();
+
+  if (body.action === "claim") {
+    const workerId = body.worker_id || "worker";
+    const stale = new Date(Date.now() - LEASE_MINUTES * 60_000).toISOString();
+
+    // Recover jobs whose worker died mid-render before looking for new work.
+    await db
+      .from("pos_exports")
+      .update({ status: "queued", worker_id: null, claimed_at: null })
+      .eq("status", "processing")
+      .lt("claimed_at", stale);
+
+    const { data: candidates, error } = await db
+      .from("pos_exports")
+      .select("id, project_id, export_type, format, edl, options, attempts")
+      .eq("status", "queued")
+      .in("export_type", RENDER_TYPES)
+      .lt("attempts", 3)
+      .order("created_at", { ascending: true })
+      .limit(5);
+    if (error) return posJson({ error: error.message }, 500);
+
+    for (const job of candidates ?? []) {
+      const { data: leased } = await db
+        .from("pos_exports")
+        .update({
+          status: "processing",
+          progress: 1,
+          worker_id: workerId,
+          claimed_at: new Date().toISOString(),
+          attempts: (job.attempts ?? 0) + 1,
+          error_message: null,
+        })
+        .eq("id", job.id)
+        .eq("status", "queued")
+        .select("id")
+        .maybeSingle();
+      if (!leased) continue; // another worker won the race
+
+      const options = (job.options ?? {}) as Record<string, unknown>;
+      const mediaPath = String(options.media_path ?? "");
+      const userId = String(options.user_id ?? "");
+      if (!mediaPath) {
+        await db
+          .from("pos_exports")
+          .update({ status: "failed", error_message: "Job has no source media path" })
+          .eq("id", job.id);
+        continue;
+      }
+
+      const ext = job.format || (job.export_type === "video" ? "mp4" : "mp3");
+      const outputPath = `${userId}/exports/${job.id}.${ext}`;
+      const { data: signedIn } = await db.storage.from(BUCKET).createSignedUrl(mediaPath, 60 * 60 * 6);
+      await db.storage.from(BUCKET).remove([outputPath]);
+      const { data: signedUp, error: upErr } = await db.storage.from(BUCKET).createSignedUploadUrl(outputPath);
+      if (!signedIn?.signedUrl || upErr) {
+        await db
+          .from("pos_exports")
+          .update({ status: "failed", error_message: upErr?.message ?? "Could not sign source media" })
+          .eq("id", job.id);
+        continue;
+      }
+
+      return posJson({
+        job: {
+          id: job.id,
+          project_id: job.project_id,
+          export_type: job.export_type,
+          format: ext,
+          edl: job.edl ?? [],
+          options,
+        },
+        source_url: signedIn.signedUrl,
+        upload: { url: signedUp.signedUrl, token: signedUp.token, path: outputPath, bucket: BUCKET },
+      });
+    }
+
+    return posJson({ job: null });
+  }
+
+  if (!body.export_id) return posJson({ error: "export_id is required" }, 400);
+
+  if (body.action === "progress") {
+    const pct = Math.max(1, Math.min(99, Math.round(Number(body.progress ?? 1))));
+    await db
+      .from("pos_exports")
+      .update({ progress: pct, updated_at: new Date().toISOString() })
+      .eq("id", body.export_id);
+    return posJson({ ok: true });
+  }
+
+  if (body.action === "complete") {
+    if (!body.output_path) return posJson({ error: "output_path is required" }, 400);
+    const { error } = await db
+      .from("pos_exports")
+      .update({
+        status: "complete",
+        progress: 100,
+        output_url: body.output_path,
+        error_message: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", body.export_id);
+    if (error) return posJson({ error: error.message }, 500);
+    return posJson({ ok: true });
+  }
+
+  if (body.action === "fail") {
+    await db
+      .from("pos_exports")
+      .update({
+        status: "failed",
+        error_message: String(body.error ?? "Render failed").slice(0, 500),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", body.export_id);
+    return posJson({ ok: true });
+  }
+
+  return posJson({ error: "Unknown action" }, 400);
+});
