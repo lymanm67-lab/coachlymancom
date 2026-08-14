@@ -15,7 +15,14 @@ export interface RenderRange {
   end: number;
 }
 
-export type RenderStage = "downloading" | "decoding" | "cutting" | "encoding" | "uploading" | "done";
+export type RenderStage =
+  | "downloading"
+  | "decoding"
+  | "cutting"
+  | "polishing"
+  | "encoding"
+  | "uploading"
+  | "done";
 
 export interface RenderProgress {
   stage: RenderStage;
