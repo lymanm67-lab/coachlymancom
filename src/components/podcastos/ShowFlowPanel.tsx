@@ -429,6 +429,61 @@ export default function ShowFlowPanel({
               Audio masters blend the music bed under speech instead of playing it back to back.
             </p>
           </div>
+          <div className="space-y-2 md:col-span-3 rounded-lg border p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label>Match loudness across episodes</Label>
+                <p className="text-xs text-muted-foreground">
+                  Measures the finished mix and your music beds, then lifts or lowers them to the same broadcast level
+                  so no episode plays louder than another.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant={draft.normalize_loudness ? "default" : "outline"}
+                onClick={() => patch({ normalize_loudness: !draft.normalize_loudness })}
+              >
+                {draft.normalize_loudness ? "On" : "Off"}
+              </Button>
+            </div>
+            {draft.normalize_loudness && (
+              <div className="grid gap-4 pt-2 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Episode target</Label>
+                  <Select
+                    value={String(draft.loudness_target_lufs)}
+                    onValueChange={(v) => patch({ loudness_target_lufs: Number(v) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LOUDNESS_TARGETS.map((t) => (
+                        <SelectItem key={t.value} value={String(t.value)}>
+                          {t.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Music bed target: {draft.music_target_lufs} LUFS</Label>
+                  <Slider
+                    min={-30}
+                    max={-12}
+                    step={1}
+                    value={[draft.music_target_lufs]}
+                    onValueChange={([v]) => setDraft({ ...draft, music_target_lufs: v })}
+                    onValueCommit={([v]) => patch({ music_target_lufs: v })}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Keep this a few points below the episode target so theme music never overpowers your voice.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
         </CardContent>
       </Card>
 
