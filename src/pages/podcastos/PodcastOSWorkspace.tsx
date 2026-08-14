@@ -37,6 +37,20 @@ export default function PodcastOSWorkspace() {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
 
+  /** Show flow settings for this episode, with defaults for older projects. */
+  const showFlow: PosShowFlow = {
+    intro_asset_id: (project as never as Record<string, string | null>)?.intro_asset_id ?? null,
+    outro_asset_id: (project as never as Record<string, string | null>)?.outro_asset_id ?? null,
+    transition_style:
+      ((project as never as Record<string, string>)?.transition_style as PosShowFlow["transition_style"]) ??
+      "crossfade",
+    transition_seconds: Number((project as never as Record<string, number>)?.transition_seconds ?? 0.8),
+    music_duck_db: Number((project as never as Record<string, number>)?.music_duck_db ?? -14),
+    host_name: (project as never as Record<string, string | null>)?.host_name ?? null,
+    lower_thirds: ((project as never as Record<string, unknown>)?.lower_thirds as PosShowFlow["lower_thirds"]) ?? [],
+    ad_breaks: ((project as never as Record<string, unknown>)?.ad_breaks as PosShowFlow["ad_breaks"]) ?? [],
+  };
+
   useEffect(() => {
     const el = mediaRef.current;
     if (!el) return;
