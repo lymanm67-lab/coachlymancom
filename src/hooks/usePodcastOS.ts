@@ -173,6 +173,49 @@ export function useMergeSpeakers(projectId?: string) {
   });
 }
 
+/**
+ * Deletes one detected speaker. Its lines stay in the transcript but become
+ * unassigned, so the creator can relabel or re-run speaker detection.
+ */
+export function useDeleteSpeaker(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (speakerId: string) => {
+      const { error: clearErr } = await supabase
+        .from("pos_transcript_segments")
+        .update({ speaker_id: null })
+        .eq("project_id", projectId!)
+        .eq("speaker_id", speakerId);
+      if (clearErr) throw clearErr;
+      const { error } = await supabase.from("pos_speakers").delete().eq("id", speakerId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] }),
+  });
+}
+
+/**
+ * Clears every speaker on the project so speaker detection can start over.
+ * Transcript text is preserved; only the speaker assignments are removed.
+ */
+export function useResetSpeakers(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!projectId) throw new Error("No episode selected");
+      const { error: clearErr } = await supabase
+        .from("pos_transcript_segments")
+        .update({ speaker_id: null })
+        .eq("project_id", projectId)
+        .not("speaker_id", "is", null);
+      if (clearErr) throw clearErr;
+      const { error } = await supabase.from("pos_speakers").delete().eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] }),
+  });
+}
+
 export function useTranscribe(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
