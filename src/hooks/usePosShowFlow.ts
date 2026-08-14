@@ -27,6 +27,10 @@ export interface PosLowerThird {
   start: number;
   duration: number;
   transition: "fade" | "slide" | "wipe" | "cut";
+  /** Visual design template burned into the video. */
+  template?: "bar" | "glass" | "block" | "minimal" | "spotlight";
+  /** Accent color hex used by the template. */
+  accent?: string;
 }
 
 /** A commercial inserted at a segment boundary. */
