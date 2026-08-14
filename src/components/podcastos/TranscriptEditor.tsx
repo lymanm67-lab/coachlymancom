@@ -30,6 +30,8 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
   const update = useUpdateSegment(projectId);
   const rename = useRenameSpeaker(projectId);
   const merge = useMergeSpeakers(projectId);
+  const remove = useDeleteSpeaker(projectId);
+  const reset = useResetSpeakers(projectId);
   const [mergeFrom, setMergeFrom] = useState<string>("");
   const [mergeInto, setMergeInto] = useState<string>("");
 
