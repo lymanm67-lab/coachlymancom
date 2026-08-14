@@ -744,3 +744,19 @@ export async function signExportUrl(output: string) {
   const { data } = await supabase.storage.from("podcastos-media").createSignedUrl(output, 60 * 10);
   return data?.signedUrl ?? null;
 }
+
+/** Sets the episode title from an AI suggested option. */
+export function useSetProjectTitle(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (title: string) => {
+      const { error } = await supabase.from("pos_projects").update({ title }).eq("id", projectId);
+      if (error) throw error;
+      return title;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
+      qc.invalidateQueries({ queryKey: ["pos-projects"] });
+    },
+  });
+}
