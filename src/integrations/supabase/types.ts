@@ -9501,6 +9501,10 @@ export type Database = {
       }
       pos_projects: {
         Row: {
+          audio_name: string | null
+          audio_path: string | null
+          audio_size: number | null
+          audio_type: string | null
           brand_id: string | null
           created_at: string
           description: string | null
@@ -9527,6 +9531,10 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          audio_name?: string | null
+          audio_path?: string | null
+          audio_size?: number | null
+          audio_type?: string | null
           brand_id?: string | null
           created_at?: string
           description?: string | null
@@ -9553,6 +9561,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          audio_name?: string | null
+          audio_path?: string | null
+          audio_size?: number | null
+          audio_type?: string | null
           brand_id?: string | null
           created_at?: string
           description?: string | null
