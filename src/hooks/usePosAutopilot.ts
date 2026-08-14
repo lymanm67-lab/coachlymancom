@@ -1,0 +1,118 @@
+import { useCallback, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { readInvokeError } from "@/hooks/usePodcastOS";
+import { CONTENT_KINDS, type PosContentKind } from "@/lib/podcastos";
+
+export type AutopilotStepState = "waiting" | "running" | "done" | "failed" | "skipped";
+
+export interface AutopilotStep {
+  key: string;
+  label: string;
+  state: AutopilotStepState;
+  detail?: string;
+}
+
+/** Content the autopilot produces by default, in the order it runs. */
+export const AUTOPILOT_KINDS: PosContentKind[] = [
+  "titles",
+  "description",
+  "show_notes",
+  "chapters",
+  "keywords",
+  "quotes",
+  "clips",
+  "social",
+];
+
+function kindLabel(kind: PosContentKind) {
+  return CONTENT_KINDS.find((k) => k.kind === kind)?.label ?? kind;
+}
+
+function initialSteps(withTranscription: boolean, kinds: PosContentKind[]): AutopilotStep[] {
+  return [
+    {
+      key: "transcribe",
+      label: "Transcribe and split speakers",
+      state: withTranscription ? "waiting" : "skipped",
+      detail: withTranscription ? undefined : "Transcript already exists",
+    },
+    ...kinds.map((kind) => ({ key: kind, label: kindLabel(kind), state: "waiting" as AutopilotStepState })),
+  ];
+}
+
+export interface RunAutopilotInput {
+  /** Skip transcription when the episode already has a transcript. */
+  transcribe: boolean;
+  kinds?: PosContentKind[];
+}
+
+/**
+ * Runs the whole production pipeline for one episode: transcription, then every
+ * AI producer output, one call at a time so nothing times out. Each step
+ * reports its own state so the UI can show live progress.
+ */
+export function usePosAutopilot(projectId?: string) {
+  const qc = useQueryClient();
+  const [steps, setSteps] = useState<AutopilotStep[]>([]);
+  const [running, setRunning] = useState(false);
+
+  const patch = useCallback((key: string, state: AutopilotStepState, detail?: string) => {
+    setSteps((prev) => prev.map((s) => (s.key === key ? { ...s, state, detail } : s)));
+  }, []);
+
+  const run = useCallback(
+    async ({ transcribe, kinds = AUTOPILOT_KINDS }: RunAutopilotInput) => {
+      if (!projectId) throw new Error("No episode selected");
+      setRunning(true);
+      setSteps(initialSteps(transcribe, kinds));
+
+      const invoke = async (name: string, body: Record<string, unknown>) => {
+        const { data, error } = await supabase.functions.invoke(name, { body });
+        if (error) throw new Error(await readInvokeError(error));
+        if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
+        return data as Record<string, unknown>;
+      };
+
+      try {
+        if (transcribe) {
+          patch("transcribe", "running");
+          try {
+            const res = await invoke("podcastos-transcribe", { project_id: projectId });
+            patch(
+              "transcribe",
+              "done",
+              `${res?.segments ?? 0} lines, ${res?.speakers ?? 0} speakers`,
+            );
+          } catch (e) {
+            patch("transcribe", "failed", (e as Error).message);
+            return { ok: false, failedAt: "transcribe" as const };
+          }
+          qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
+          qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
+        }
+
+        let failures = 0;
+        for (const kind of kinds) {
+          patch(kind, "running");
+          try {
+            await invoke("podcastos-generate", { project_id: projectId, kind });
+            patch(kind, "done");
+          } catch (e) {
+            failures += 1;
+            patch(kind, "failed", (e as Error).message);
+          }
+          qc.invalidateQueries({ queryKey: ["pos-content", projectId] });
+        }
+        return { ok: failures === 0, failures };
+      } finally {
+        setRunning(false);
+      }
+    },
+    [projectId, qc, patch],
+  );
+
+  const reset = useCallback(() => setSteps([]), []);
+
+  return { run, reset, steps, running };
+}
