@@ -304,6 +304,45 @@ export default function ShowFlowPanel({
               onValueCommit={([v]) => patch({ music_duck_db: v })}
             />
           </div>
+          <div className="space-y-2">
+            <Label>Music fade in / out: {draft.music_fade_seconds.toFixed(1)}s</Label>
+            <Slider
+              min={0.2}
+              max={6}
+              step={0.1}
+              value={[draft.music_fade_seconds]}
+              onValueChange={([v]) => setDraft({ ...draft, music_fade_seconds: v })}
+              onValueCommit={([v]) => patch({ music_fade_seconds: v })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Keeps intro and outro music from starting or stopping abruptly.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label>Intro rides under first words: {draft.intro_overlap_seconds.toFixed(1)}s</Label>
+            <Slider
+              min={0}
+              max={12}
+              step={0.5}
+              value={[draft.intro_overlap_seconds]}
+              onValueChange={([v]) => setDraft({ ...draft, intro_overlap_seconds: v })}
+              onValueCommit={([v]) => patch({ intro_overlap_seconds: v })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Outro rises under closing words: {draft.outro_overlap_seconds.toFixed(1)}s</Label>
+            <Slider
+              min={0}
+              max={15}
+              step={0.5}
+              value={[draft.outro_overlap_seconds]}
+              onValueChange={([v]) => setDraft({ ...draft, outro_overlap_seconds: v })}
+              onValueCommit={([v]) => patch({ outro_overlap_seconds: v })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Audio masters blend the music bed under speech instead of playing it back to back.
+            </p>
+          </div>
         </CardContent>
       </Card>
 
