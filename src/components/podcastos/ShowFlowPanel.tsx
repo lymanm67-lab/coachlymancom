@@ -124,6 +124,8 @@ export default function ShowFlowPanel({
       start: role === "host" ? 5 : 20,
       duration: 6,
       transition: "fade",
+      template: role === "guest" ? "glass" : "bar",
+      accent: DEFAULT_ACCENT[role],
     };
     patch({ lower_thirds: [...draft.lower_thirds, next] });
   };
