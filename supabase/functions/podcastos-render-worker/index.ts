@@ -121,7 +121,23 @@ serve(async (req) => {
         continue;
       }
 
+      // Sign every intro/outro/commercial the show flow references.
+      const flow = (options.show_flow ?? null) as
+        | { intro_path?: string | null; outro_path?: string | null; ad_breaks?: { path?: string | null }[] }
+        | null;
+      const assetPaths = new Set<string>();
+      if (flow?.intro_path) assetPaths.add(flow.intro_path);
+      if (flow?.outro_path) assetPaths.add(flow.outro_path);
+      for (const ad of flow?.ad_breaks ?? []) if (ad?.path) assetPaths.add(ad.path);
+
+      const assetUrls: Record<string, string> = {};
+      for (const p of assetPaths) {
+        const { data: signed } = await db.storage.from(BUCKET).createSignedUrl(p, 60 * 60 * 6);
+        if (signed?.signedUrl) assetUrls[p] = signed.signedUrl;
+      }
+
       return posJson({
+        asset_urls: assetUrls,
         job: {
           id: job.id,
           project_id: job.project_id,
