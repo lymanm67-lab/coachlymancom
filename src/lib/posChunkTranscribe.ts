@@ -57,11 +57,19 @@ export interface ChunkProgress {
   (done: number, total: number, detail?: string): void;
 }
 
+/** How many times one window is attempted before it is skipped. */
+const CHUNK_ATTEMPTS = 3;
+/** How many times the final transcript save is attempted. */
+const SAVE_ATTEMPTS = 3;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 function clock(seconds: number) {
   const s = Math.max(0, Math.round(seconds));
   const m = Math.floor(s / 60);
   return m > 0 ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
 }
+
 
 export async function transcribeInBrowserChunks(
   projectId: string,
