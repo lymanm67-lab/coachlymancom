@@ -89,9 +89,10 @@ export function usePosAutopilot(projectId?: string) {
           if (!source) throw new Error("Could not find the episode recording.");
           patch("transcribe", "running", "Large file: splitting in your browser");
           const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
-          return (await transcribeInBrowserChunks(projectId, source, (done, total) =>
-            patch("transcribe", "running", `Transcribing window ${done} of ${total}`),
+          return (await transcribeInBrowserChunks(projectId, source, (done, total, detail) =>
+            patch("transcribe", "running", detail ?? `Transcribing window ${done} of ${total}`),
           )) as Record<string, unknown>;
+
         };
 
         if (sourceSize && sourceSize >= 24 * 1024 * 1024) {
