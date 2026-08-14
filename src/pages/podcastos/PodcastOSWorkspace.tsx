@@ -10,6 +10,7 @@ import ShowFlowPanel from "@/components/podcastos/ShowFlowPanel";
 import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 import ExportPanel from "@/components/podcastos/ExportPanel";
 import PublishPanel from "@/components/podcastos/PublishPanel";
+import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
