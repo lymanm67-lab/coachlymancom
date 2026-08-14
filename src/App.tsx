@@ -44,6 +44,7 @@ const allRoutes = [
   ...redirectRoutes,
   ...portalRoutes,
   ...onboardingRoutes,
+  ...podcastosRoutes,
 ];
 
 const AnimatedRoutes = () => (
