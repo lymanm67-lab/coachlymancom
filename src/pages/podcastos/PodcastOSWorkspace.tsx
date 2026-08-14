@@ -6,6 +6,8 @@ import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
 import ProducerPanel from "@/components/podcastos/ProducerPanel";
+import ShowFlowPanel from "@/components/podcastos/ShowFlowPanel";
+import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 import ExportPanel from "@/components/podcastos/ExportPanel";
 import PublishPanel from "@/components/podcastos/PublishPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
@@ -163,8 +165,9 @@ export default function PodcastOSWorkspace() {
           <TabsList>
             <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
             <TabsTrigger value="producer">2. AI producer</TabsTrigger>
-            <TabsTrigger value="export">3. Export</TabsTrigger>
-            <TabsTrigger value="publish">4. Publish</TabsTrigger>
+            <TabsTrigger value="showflow">3. Music and ads</TabsTrigger>
+            <TabsTrigger value="export">4. Export</TabsTrigger>
+            <TabsTrigger value="publish">5. Publish</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
@@ -196,6 +199,18 @@ export default function PodcastOSWorkspace() {
             <ProducerPanel projectId={project.id} disabled={!hasTranscript} />
           </TabsContent>
 
+          <TabsContent value="showflow" className="pt-6">
+            <ShowFlowPanel
+              projectId={project.id}
+              brandId={project.brand_id}
+              guestName={project.guest_name}
+              guestTitle={project.guest_title}
+              guestOrg={project.guest_org}
+              segments={transcript?.segments ?? []}
+              flow={showFlow}
+            />
+          </TabsContent>
+
           <TabsContent value="export" className="pt-6">
             <ExportPanel
               projectId={project.id}
@@ -203,6 +218,7 @@ export default function PodcastOSWorkspace() {
               segments={transcript?.segments ?? []}
               speakers={transcript?.speakers ?? []}
               mediaPath={project.audio_path ?? project.media_path}
+              showFlow={showFlow}
             />
 
           </TabsContent>
