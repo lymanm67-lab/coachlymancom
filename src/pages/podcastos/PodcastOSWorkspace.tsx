@@ -130,15 +130,6 @@ export default function PodcastOSWorkspace() {
           </Card>
         )}
 
-        <div className="mb-6">
-          <AutopilotCard
-            projectId={project.id}
-            hasTranscript={hasTranscript}
-            hasMedia={Boolean(project.media_path)}
-            autoStart={autoStart}
-          />
-        </div>
-
         <Card className="mb-6">
           <CardContent className="py-4">
             {mediaUrl ? (
@@ -158,12 +149,22 @@ export default function PodcastOSWorkspace() {
           </CardContent>
         </Card>
 
+        <div className="mb-6">
+          <AutopilotCard
+            projectId={project.id}
+            hasTranscript={hasTranscript}
+            hasMedia={Boolean(project.media_path)}
+            autoStart={autoStart}
+          />
+        </div>
+
+
         <Tabs defaultValue="transcript">
           <TabsList>
-            <TabsTrigger value="transcript">Transcript editor</TabsTrigger>
-            <TabsTrigger value="producer">AI producer</TabsTrigger>
-            <TabsTrigger value="export">Export</TabsTrigger>
-            <TabsTrigger value="publish">Publish</TabsTrigger>
+            <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
+            <TabsTrigger value="producer">2. AI producer</TabsTrigger>
+            <TabsTrigger value="export">3. Export</TabsTrigger>
+            <TabsTrigger value="publish">4. Publish</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
