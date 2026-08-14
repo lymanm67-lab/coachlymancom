@@ -9839,6 +9839,44 @@ export type Database = {
           },
         ]
       }
+      pos_transcript_versions: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          project_id: string
+          segment_count: number
+          segments: Json
+          speakers: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label?: string
+          project_id: string
+          segment_count?: number
+          segments?: Json
+          speakers?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          project_id?: string
+          segment_count?: number
+          segments?: Json
+          speakers?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_transcript_versions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_comments: {
         Row: {
           author_id: string

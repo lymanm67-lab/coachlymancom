@@ -37,6 +37,38 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
   const [mergeFrom, setMergeFrom] = useState<string>("");
   const [mergeInto, setMergeInto] = useState<string>("");
 
+  // Unsaved wording edits survive a refresh or crash by living in this browser
+  // until the creator saves or cancels them.
+  const draftKey = (segmentId: string) => `pos-draft:${projectId}:${segmentId}`;
+  const saveDraft = (segmentId: string, value: string) => {
+    try {
+      localStorage.setItem(draftKey(segmentId), value);
+    } catch {
+      /* storage full or blocked, editing still works */
+    }
+  };
+  const clearDraft = (segmentId: string) => {
+    try {
+      localStorage.removeItem(draftKey(segmentId));
+    } catch {
+      /* ignore */
+    }
+  };
+  const recovered = useMemo(() => {
+    const out: { id: string; value: string }[] = [];
+    for (const seg of segments) {
+      try {
+        const v = localStorage.getItem(draftKey(seg.id));
+        if (v !== null && v !== (seg.edited_text ?? seg.text)) out.push({ id: seg.id, value: v });
+      } catch {
+        /* ignore */
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [segments, projectId]);
+  const [dismissedRecovery, setDismissedRecovery] = useState(false);
+
   const speakerName = useMemo(
     () => new Map(speakers.map((s) => [s.id, s.name])),
     [speakers],
@@ -67,6 +99,37 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
         <Badge variant="secondary">{formatTime(keptSeconds)} kept</Badge>
         <Badge variant="outline">{segments.filter((s) => s.removed).length} removed</Badge>
       </div>
+
+      {recovered.length > 0 && !dismissedRecovery && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          <span className="font-medium">
+            {recovered.length} unsaved line edit{recovered.length === 1 ? "" : "s"} recovered from your last session.
+          </span>
+          <Button
+            size="sm"
+            disabled={update.isPending}
+            onClick={async () => {
+              for (const r of recovered) {
+                await update.mutateAsync({ id: r.id, patch: { edited_text: r.value } });
+                clearDraft(r.id);
+              }
+              setDismissedRecovery(true);
+            }}
+          >
+            Apply all
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              recovered.forEach((r) => clearDraft(r.id));
+              setDismissedRecovery(true);
+            }}
+          >
+            Discard
+          </Button>
+        </div>
+      )}
 
       {segments.length > 0 && (
         <div className="space-y-3 rounded-lg border p-3">
@@ -201,20 +264,36 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
                 </div>
                 {editingId === seg.id ? (
                   <div className="mt-1 space-y-2">
-                    <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} />
-                    <div className="flex gap-2">
+                    <Textarea
+                      value={draft}
+                      onChange={(e) => {
+                        setDraft(e.target.value);
+                        saveDraft(seg.id, e.target.value);
+                      }}
+                      rows={3}
+                    />
+                    <div className="flex items-center gap-2">
                       <Button
                         size="sm"
                         onClick={() => {
                           update.mutate({ id: seg.id, patch: { edited_text: draft } });
+                          clearDraft(seg.id);
                           setEditingId(null);
                         }}
                       >
                         Save
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          clearDraft(seg.id);
+                          setEditingId(null);
+                        }}
+                      >
                         Cancel
                       </Button>
+                      <span className="text-xs text-muted-foreground">Draft kept in this browser until you save.</span>
                       {seg.edited_text && (
                         <Button
                           size="sm"

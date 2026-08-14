@@ -10,6 +10,7 @@ import ShowFlowPanel from "@/components/podcastos/ShowFlowPanel";
 import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 import ExportPanel from "@/components/podcastos/ExportPanel";
 import PublishPanel from "@/components/podcastos/PublishPanel";
+import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -221,6 +222,7 @@ export default function PodcastOSWorkspace() {
             <TabsTrigger value="showflow">3. Music and ads</TabsTrigger>
             <TabsTrigger value="export">4. Export</TabsTrigger>
             <TabsTrigger value="publish">5. Publish</TabsTrigger>
+            <TabsTrigger value="checks">6. Checks and history</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
@@ -281,6 +283,15 @@ export default function PodcastOSWorkspace() {
               projectId={project.id}
               title={project.title}
               mediaPath={project.audio_path ?? project.media_path}
+            />
+          </TabsContent>
+
+          <TabsContent value="checks" className="pt-6">
+            <ProductionCheckPanel
+              project={project}
+              segments={transcript?.segments ?? []}
+              speakers={transcript?.speakers ?? []}
+              showFlow={showFlow}
             />
           </TabsContent>
         </Tabs>
