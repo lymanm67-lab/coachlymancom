@@ -227,22 +227,24 @@ export default function PodcastOSGuide() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm leading-relaxed">
           <p>
-            Not yet. PodcastOS Studio is a post production studio today. It takes finished
-            recordings and turns them into a published episode with clips. It does not host the
-            live conversation or capture separate guest tracks.
+            Yes. Open <strong>Record</strong> in the studio nav. Pick your sources (microphone,
+            camera, screen share), choose the mic and camera you want, then press Set up devices and
+            Start recording. You can pause and resume, and the timer plus mic meter show you are
+            live.
           </p>
           <p>
-            Keep recording in Riverside or Zoom, then upload here. Riverside records each person
-            locally, so the tracks stay sharp even when the internet is not. That link is already
-            attached to your podcast reminders, so guests get it automatically 7 days, 3 days, the
-            day of, and 1 hour before the taping.
+            Every source is captured as its own track, so the microphone file stays clean for the
+            transcript while the camera and screen files carry the picture. When you stop, you can
+            play each track back, then Save as episode. The tracks upload, a new episode is created,
+            and autopilot can transcribe and draft show notes right away.
           </p>
           <p>
-            In browser recording is possible to build later. It would capture your microphone and
-            camera locally and drop the file straight into a new episode. It would be a solo and
-            single track recorder first, since multi guest recording with separate tracks needs a
-            media server. Say the word when you want it scoped.
+            One thing it does not do yet: remote guests joining a link with their own local
+            recording. For interviews with a guest on the other end, keep using Riverside, then
+            upload both files. That Riverside link is already attached to your podcast reminders, so
+            guests get it 7 days, 3 days, the day of, and 1 hour before the taping.
           </p>
+
         </CardContent>
       </Card>
 
