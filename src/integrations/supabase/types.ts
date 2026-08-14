@@ -9413,6 +9413,8 @@ export type Database = {
       }
       pos_exports: {
         Row: {
+          attempts: number
+          claimed_at: string | null
           created_at: string
           edl: Json
           error_message: string | null
@@ -9425,8 +9427,11 @@ export type Database = {
           project_id: string
           status: string
           updated_at: string
+          worker_id: string | null
         }
         Insert: {
+          attempts?: number
+          claimed_at?: string | null
           created_at?: string
           edl?: Json
           error_message?: string | null
@@ -9439,8 +9444,11 @@ export type Database = {
           project_id: string
           status?: string
           updated_at?: string
+          worker_id?: string | null
         }
         Update: {
+          attempts?: number
+          claimed_at?: string | null
           created_at?: string
           edl?: Json
           error_message?: string | null
@@ -9453,6 +9461,7 @@ export type Database = {
           project_id?: string
           status?: string
           updated_at?: string
+          worker_id?: string | null
         }
         Relationships: [
           {
