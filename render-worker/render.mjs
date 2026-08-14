@@ -284,9 +284,10 @@ async function normalizeLoudness(input, output, targetLufs, withVideo, label) {
   const filter =
     `loudnorm=I=${targetLufs}:TP=-1.5:LRA=11:measured_I=${m.i}:measured_TP=${m.tp}` +
     `:measured_LRA=${m.lra}:measured_thresh=${m.thresh}:offset=${m.offset}:linear=true`;
+  const audioCodec = output.endsWith(".mp3") ? ["-c:a", "libmp3lame", "-b:a", "192k"] : ["-c:a", "pcm_s16le"];
   const args = withVideo
     ? ["-y", "-i", input, "-af", filter, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", output]
-    : ["-y", "-i", input, "-af", filter, "-c:a", "pcm_s16le", output];
+    : ["-y", "-i", input, "-af", filter, ...audioCodec, output];
   try {
     await run(args);
     console.log(`loudness ${label}: ${m.i.toFixed(1)} -> ${targetLufs} LUFS`);
