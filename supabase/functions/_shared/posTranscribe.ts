@@ -174,3 +174,103 @@ export function pickProvider(preferred?: string): TranscriptionProvider {
   }
   return providers[0];
 }
+
+/* ------------------------------------------------------------------ */
+/* Speaker splitting for browser-chunked transcripts                  */
+/* ------------------------------------------------------------------ */
+
+export interface DiarizeNames {
+  hostName: string;
+  guestName: string | null;
+}
+
+interface RawChunk {
+  start_time?: number;
+  end_time?: number;
+  text?: string;
+}
+
+/**
+ * Splits each browser-transcribed window into host / guest turns with an AI
+ * pass, then spreads timestamps proportionally inside that window. Speaker 1 is
+ * always the host, Speaker 2 the guest. A window that cannot be split falls
+ * back to a single host-labelled segment so nothing is lost.
+ */
+export async function diarizeChunks(
+  chunks: RawChunk[],
+  { hostName, guestName }: DiarizeNames,
+): Promise<PosSegment[]> {
+  const apiKey = Deno.env.get("LOVABLE_API_KEY") ?? "";
+  const out: PosSegment[] = [];
+
+  for (const chunk of chunks) {
+    const text = (chunk.text ?? "").trim();
+    if (!text) continue;
+    const start = Number(chunk.start_time ?? 0);
+    const end = Number(chunk.end_time ?? start);
+
+    let turns: { speaker?: string; text?: string }[] = [];
+    if (apiKey) {
+      try {
+        const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "google/gemini-3.6-flash",
+            messages: [
+              {
+                role: "system",
+                content:
+                  `You split a raw podcast interview transcript into speaker turns. ` +
+                  `The host is ${hostName}: he welcomes listeners, asks the questions, and reacts. ` +
+                  (guestName
+                    ? `The guest is ${guestName}: he answers the questions and tells his own story. `
+                    : `There is one guest who answers the questions. `) +
+                  `Return JSON: {"turns":[{"speaker":"host","text":"..."},{"speaker":"guest","text":"..."}]}. ` +
+                  `Keep the wording exactly as given, in order, and never add, remove, or rewrite words. ` +
+                  `Start a new turn every time the person speaking changes, including short back and forth exchanges.`,
+              },
+              { role: "user", content: text },
+            ],
+            response_format: { type: "json_object" },
+          }),
+        });
+        if (res.ok) {
+          const parsed = JSON.parse((await res.json())?.choices?.[0]?.message?.content ?? "{}");
+          const list = Array.isArray(parsed?.turns)
+            ? parsed.turns
+            : Array.isArray(parsed?.segments)
+            ? parsed.segments
+            : [];
+          turns = list.filter((t: RawChunk) => (t.text ?? "").trim().length);
+        }
+      } catch {
+        turns = [];
+      }
+    }
+    if (!turns.length) turns = [{ speaker: "host", text }];
+
+    const totalChars = turns.reduce((n, t) => n + (t.text ?? "").length, 0) || 1;
+    const span = Math.max(0, end - start);
+    let cursor = start;
+    turns.forEach((t, i) => {
+      const body = (t.text ?? "").trim();
+      if (!body) return;
+      const width = (body.length / totalChars) * span;
+      const segStart = cursor;
+      cursor = i === turns.length - 1 ? end : cursor + width;
+      const isGuest = /guest|speaker\s*2|2/i.test(String(t.speaker ?? "")) &&
+        !/host|speaker\s*1/i.test(String(t.speaker ?? ""));
+      out.push({
+        speaker_label: isGuest ? "Speaker 2" : "Speaker 1",
+        start_time: Number(segStart.toFixed(2)),
+        end_time: Number(cursor.toFixed(2)),
+        text: body,
+        confidence: null,
+        estimated: true,
+      });
+    });
+  }
+
+  return out;
+}

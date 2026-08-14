@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
-import { pickProvider } from "../_shared/posTranscribe.ts";
+import { diarizeChunks, pickProvider } from "../_shared/posTranscribe.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: posCors });
@@ -50,17 +50,11 @@ serve(async (req) => {
     }[];
 
     if (body.chunks?.length) {
-      // Browser already transcribed each window; just normalize and store.
-      segments = body.chunks
-        .filter((c) => (c.text ?? "").trim().length)
-        .map((c) => ({
-          speaker_label: "Speaker 1",
-          start_time: Number(c.start_time ?? 0),
-          end_time: Number(c.end_time ?? 0),
-          text: (c.text ?? "").trim(),
-          confidence: null,
-          estimated: true,
-        }));
+      // Browser already transcribed each window; split it into host/guest turns.
+      segments = await diarizeChunks(body.chunks, {
+        hostName: project.host_name || "Lyman Montgomery",
+        guestName: project.guest_name ?? null,
+      });
     } else {
       const { data: signed } = await db.storage
         .from("podcastos-media")
@@ -84,8 +78,12 @@ serve(async (req) => {
     await db.from("pos_speakers").delete().eq("project_id", projectId);
 
     const labels = [...new Set(segments.map((s) => s.speaker_label))];
+    const hostName = project.host_name || "Lyman Montgomery";
+    const guestName = project.guest_name || "Guest";
+    const nameFor = (label: string) =>
+      label === "Speaker 1" ? hostName : label === "Speaker 2" ? guestName : label;
     const { data: speakers } = await db.from("pos_speakers").insert(
-      labels.map((label) => ({ project_id: projectId, label, name: label })),
+      labels.map((label) => ({ project_id: projectId, label, name: nameFor(label) })),
     ).select("id,label");
     const speakerId = new Map((speakers ?? []).map((s) => [s.label, s.id]));
 
