@@ -79,7 +79,7 @@ const BrandVoiceAdmin = lazy(() => import("@/pages/admin/BrandVoiceAdmin"));
 const SEOCommandCenter = lazy(() => import("@/pages/SEOCommandCenter"));
 const DevPoolReporterPage = lazy(() => import("@/pages/admin/DevPoolReporterPage"));
 const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
-const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
+
 const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
 const WeeklyNewsletterPreview = lazy(() => import("@/pages/WeeklyNewsletterPreview"));
