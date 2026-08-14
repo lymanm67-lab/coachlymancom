@@ -112,7 +112,7 @@ serve(async (req) => {
 
     return posJson({
       ok: true,
-      provider: provider.name,
+      provider: providerName,
       segments: rows.length,
       speakers: labels.length,
       estimated_timestamps: segments[0].estimated,
