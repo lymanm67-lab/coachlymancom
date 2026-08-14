@@ -1,0 +1,1 @@
+update public.podcast_shows set cover_url = 'https://auth.jellypod.ai/storage/v1/object/public/CoverImages/org_01K7DD3T8HE9G98T395DHKP48K/resized_podcast-cover.jpg' where slug = 'i-cant-to-i-will' and (cover_url is null or cover_url = '');

@@ -62,7 +62,7 @@ serve(async (req) => {
       .order("published_at", { ascending: false });
 
     const showLink = show.link || `${SITE}/podcast/${show.slug}`;
-    const rssSelf = `${SITE}/podcast/${show.slug}/rss.xml`;
+    const rssSelf = `${Deno.env.get("SUPABASE_URL")}/functions/v1/podcast-rss?slug=${show.slug}`;
     const cover = show.cover_url || `${SITE}/og-image.jpg`;
     const lastBuild = new Date(
       episodes?.[0]?.published_at || show.updated_at || show.created_at || Date.now(),
