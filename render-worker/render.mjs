@@ -102,9 +102,16 @@ function esc(text) {
     .replace(/%/g, "\\%");
 }
 
+/** Converts #RRGGBB to FFmpeg 0xRRGGBB, falling back to white. */
+function hexColor(value, fallback = "0xFFFFFF") {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(String(value ?? ""));
+  return m ? `0x${m[1].toUpperCase()}` : fallback;
+}
+
 /**
- * Builds drawtext filters for the host / guest lower thirds.
- * Each card animates in with the transition the user picked.
+ * Builds drawbox/drawtext filters for the host / guest lower thirds.
+ * Each card uses the design template the user picked in the studio and
+ * animates in with their chosen transition.
  */
 function lowerThirdFilters(cards, height) {
   const base = Math.max(24, Math.round(height / 30));
@@ -116,26 +123,71 @@ function lowerThirdFilters(cards, height) {
       const end = start + dur;
       const enable = `between(t,${start},${end})`;
       const fade = `if(lt(t-${start},0.4),(t-${start})/0.4,if(gt(${end}-t,0.4),1,(${end}-t)/0.4))`;
-      const alpha =
-        c.transition === "cut" ? "1" : c.transition === "wipe" ? fade : fade;
+      const alpha = c.transition === "cut" ? "1" : fade;
+      const template = c.template || "bar";
+      const accent = hexColor(c.accent, c.role === "guest" ? "0x14B8A6" : "0xF5B301");
+      const left = base * 2;
       const slide =
         c.transition === "slide"
-          ? `if(lt(t-${start},0.4),-w*(1-(t-${start})/0.4)+${base * 2},${base * 2})`
-          : `${base * 2}`;
-      const nameY = `h-${Math.round(base * 4.2)}`;
-      const subY = `h-${Math.round(base * 2.4)}`;
-      const common = `:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=${Math.round(base / 2)}:enable='${enable}':alpha='${alpha}'`;
-      const out = [
-        `drawtext=text='${esc(c.name)}':fontsize=${base}:x='${slide}':y=${nameY}${common}`,
-      ];
+          ? `if(lt(t-${start},0.4),-w*(1-(t-${start})/0.4)+${left},${left})`
+          : `${left}`;
+      const nameSize = template === "spotlight" ? Math.round(base * 1.15) : base;
+      const subSize = Math.round(base * 0.6);
+      const nameY = Math.round(base * 4.2);
+      const subY = Math.round(base * 2.4);
+      const pad = Math.round(base / 2);
+      const out = [];
+
+      // Background plates per template.
+      if (template === "bar") {
+        out.push(
+          `drawbox=x=0:y=h-${nameY + pad}:w=iw:h=${nameY - subY + subSize + pad * 2}:color=black@0.82:t=fill:enable='${enable}'`,
+          `drawbox=x=${Math.round(left - pad * 1.6)}:y=h-${nameY + pad}:w=${Math.max(4, Math.round(base / 6))}:h=${nameY - subY + subSize + pad * 2}:color=${accent}@1:t=fill:enable='${enable}'`,
+        );
+      } else if (template === "spotlight") {
+        out.push(
+          `drawbox=x=0:y=h-${Math.round(base * 6)}:w=iw:h=${Math.round(base * 6)}:color=black@0.5:t=fill:enable='${enable}'`,
+        );
+      }
+
+      const shadow = template === "minimal" || template === "spotlight" ? ":shadowcolor=black@0.9:shadowx=2:shadowy=2" : "";
+      const nameBox =
+        template === "glass"
+          ? `:box=1:boxcolor=white@0.16:boxborderw=${pad}`
+          : template === "block"
+            ? `:box=1:boxcolor=${accent}@1:boxborderw=${pad}`
+            : "";
+      const subBox =
+        template === "glass"
+          ? `:box=1:boxcolor=white@0.16:boxborderw=${pad}`
+          : template === "block"
+            ? `:box=1:boxcolor=black@0.88:boxborderw=${Math.round(pad * 0.8)}`
+            : "";
+      const nameColor = template === "block" ? "0x0B1118" : template === "spotlight" ? accent : "white";
+      const subColor = template === "glass" ? accent : "white";
+
+      out.push(
+        `drawtext=text='${esc(c.name)}':fontsize=${nameSize}:fontcolor=${nameColor}:x='${slide}':y=h-${nameY}${nameBox}${shadow}:enable='${enable}':alpha='${alpha}'`,
+      );
       if (c.subtitle) {
         out.push(
-          `drawtext=text='${esc(c.subtitle)}':fontsize=${Math.round(base * 0.62)}:x='${slide}':y=${subY}${common}`,
+          `drawtext=text='${esc(c.subtitle)}':fontsize=${subSize}:fontcolor=${subColor}:x='${slide}':y=h-${subY}${subBox}${shadow}:enable='${enable}':alpha='${alpha}'`,
+        );
+      }
+      if (template === "minimal") {
+        out.push(
+          `drawbox=x=${left}:y=h-${subY + Math.round(base * 0.7)}:w=${Math.round(base * 1.6)}:h=${Math.max(2, Math.round(base / 12))}:color=${accent}@1:t=fill:enable='${enable}'`,
+        );
+      }
+      if (template === "glass") {
+        out.push(
+          `drawbox=x=${left - pad}:y=h-${subY - subSize - pad}:w=${Math.round(base * 9)}:h=${Math.max(2, Math.round(base / 10))}:color=${accent}@1:t=fill:enable='${enable}'`,
         );
       }
       return out;
     });
 }
+
 
 /** Downloads a signed asset URL to disk. */
 async function download(url, dest) {
