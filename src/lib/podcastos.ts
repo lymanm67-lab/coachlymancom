@@ -69,6 +69,7 @@ export interface PosExport {
   output_url: string | null;
   error_message: string | null;
   edl: { start: number; end: number }[];
+  options?: Record<string, unknown> | null;
   created_at: string;
 }
 

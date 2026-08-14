@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
 
 const SITE = "https://www.coachlyman.com";
-const PUBLIC_BUCKET = "podcast-audio";
+const PUBLIC_BUCKET = "ai-images";
 
 function slugify(input: string) {
   return (input || "episode")
@@ -70,7 +70,7 @@ serve(async (req) => {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const ext = source_path.split(".").pop()?.toLowerCase() || "wav";
   const slug = slugify(title);
-  const publicPath = `${show.slug}/${slug}-${Date.now()}.${ext}`;
+  const publicPath = `podcast/${show.slug}/${slug}-${Date.now()}.${ext}`;
 
   const { error: upErr } = await admin.storage
     .from(PUBLIC_BUCKET)
@@ -126,7 +126,7 @@ serve(async (req) => {
     episode_id: episodeId,
     status,
     audio_url: audioUrl,
-    episode_url: `${SITE}/podcast/${show.slug}/${slug}`,
-    rss_url: `${SITE}/podcast/${show.slug}/rss.xml`,
+    episode_url: `${SITE}/podcast`,
+    rss_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/podcast-rss?slug=${show.slug}`,
   });
 });

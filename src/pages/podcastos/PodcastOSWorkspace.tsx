@@ -7,6 +7,7 @@ import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
 import ProducerPanel from "@/components/podcastos/ProducerPanel";
 import ExportPanel from "@/components/podcastos/ExportPanel";
+import PublishPanel from "@/components/podcastos/PublishPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -162,6 +163,7 @@ export default function PodcastOSWorkspace() {
             <TabsTrigger value="transcript">Transcript editor</TabsTrigger>
             <TabsTrigger value="producer">AI producer</TabsTrigger>
             <TabsTrigger value="export">Export</TabsTrigger>
+            <TabsTrigger value="publish">Publish</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
@@ -202,6 +204,14 @@ export default function PodcastOSWorkspace() {
               mediaPath={project.audio_path ?? project.media_path}
             />
 
+          </TabsContent>
+
+          <TabsContent value="publish" className="pt-6">
+            <PublishPanel
+              projectId={project.id}
+              title={project.title}
+              mediaPath={project.audio_path ?? project.media_path}
+            />
           </TabsContent>
         </Tabs>
       </StudioShell>
