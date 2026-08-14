@@ -43,6 +43,61 @@ const LOWER_THIRD_TRANSITIONS = [
   { value: "cut", label: "Cut" },
 ];
 
+type MusicPresetValues = Pick<
+  PosShowFlow,
+  | "transition_style"
+  | "transition_seconds"
+  | "music_duck_db"
+  | "music_fade_seconds"
+  | "intro_overlap_seconds"
+  | "outro_overlap_seconds"
+>;
+
+const MUSIC_PRESETS: { id: string; label: string; hint: string; values: MusicPresetValues }[] = [
+  {
+    id: "subtle",
+    label: "Subtle Blend",
+    hint: "long fades, music rides softly under the first and last words",
+    values: {
+      transition_style: "crossfade" as PosShowFlow["transition_style"],
+      transition_seconds: 2,
+      music_duck_db: -20,
+      music_fade_seconds: 3,
+      intro_overlap_seconds: 6,
+      outro_overlap_seconds: 8,
+    },
+  },
+  {
+    id: "hard",
+    label: "Hard Cut",
+    hint: "no overlap, music stops before speech starts",
+    values: {
+      transition_style: "cut" as PosShowFlow["transition_style"],
+      transition_seconds: 0,
+      music_duck_db: -6,
+      music_fade_seconds: 0.2,
+      intro_overlap_seconds: 0,
+      outro_overlap_seconds: 0,
+    },
+  },
+  {
+    id: "radio",
+    label: "Radio Ramp",
+    hint: "punchy short fades with a quick duck, broadcast feel",
+    values: {
+      transition_style: "fade" as PosShowFlow["transition_style"],
+      transition_seconds: 1,
+      music_duck_db: -14,
+      music_fade_seconds: 1.2,
+      intro_overlap_seconds: 3,
+      outro_overlap_seconds: 4,
+    },
+  },
+];
+
+const isPresetActive = (flow: PosShowFlow, values: MusicPresetValues) =>
+  (Object.keys(values) as (keyof MusicPresetValues)[]).every((k) => flow[k] === values[k]);
+
 interface Props {
   projectId: string;
   brandId?: string | null;
@@ -267,9 +322,37 @@ export default function ShowFlowPanel({
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Transitions and music levels</CardTitle>
-          <CardDescription>Applied where music meets speech and at every ad break.</CardDescription>
+          <CardDescription>
+            Applied where music meets speech and at every ad break. These settings, and the intro and outro tracks you
+            mark as Using, are saved for this episode only.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-5 md:grid-cols-3">
+          <div className="space-y-2 md:col-span-3">
+            <Label>Quick presets</Label>
+            <div className="flex flex-wrap gap-2">
+              {MUSIC_PRESETS.map((p) => {
+                const active = isPresetActive(draft, p.values);
+                return (
+                  <Button
+                    key={p.id}
+                    size="sm"
+                    variant={active ? "default" : "outline"}
+                    onClick={() => {
+                      patch(p.values);
+                      toast({ title: `${p.label} applied` });
+                    }}
+                  >
+                    {p.label}
+                  </Button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {MUSIC_PRESETS.map((p) => `${p.label}: ${p.hint}`).join(" · ")}
+            </p>
+          </div>
+
           <div className="space-y-2">
             <Label>Transition style</Label>
             <Select value={draft.transition_style} onValueChange={(v) => patch({ transition_style: v as never })}>
