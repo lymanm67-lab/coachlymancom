@@ -37,6 +37,38 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
   const [mergeFrom, setMergeFrom] = useState<string>("");
   const [mergeInto, setMergeInto] = useState<string>("");
 
+  // Unsaved wording edits survive a refresh or crash by living in this browser
+  // until the creator saves or cancels them.
+  const draftKey = (segmentId: string) => `pos-draft:${projectId}:${segmentId}`;
+  const saveDraft = (segmentId: string, value: string) => {
+    try {
+      localStorage.setItem(draftKey(segmentId), value);
+    } catch {
+      /* storage full or blocked, editing still works */
+    }
+  };
+  const clearDraft = (segmentId: string) => {
+    try {
+      localStorage.removeItem(draftKey(segmentId));
+    } catch {
+      /* ignore */
+    }
+  };
+  const recovered = useMemo(() => {
+    const out: { id: string; value: string }[] = [];
+    for (const seg of segments) {
+      try {
+        const v = localStorage.getItem(draftKey(seg.id));
+        if (v !== null && v !== (seg.edited_text ?? seg.text)) out.push({ id: seg.id, value: v });
+      } catch {
+        /* ignore */
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [segments, projectId]);
+  const [dismissedRecovery, setDismissedRecovery] = useState(false);
+
   const speakerName = useMemo(
     () => new Map(speakers.map((s) => [s.id, s.name])),
     [speakers],
