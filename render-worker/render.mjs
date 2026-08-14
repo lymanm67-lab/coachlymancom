@@ -237,6 +237,67 @@ async function probeDuration(file) {
   });
 }
 
+/** Reads the loudness target for this job, defaulting to the podcast standard. */
+function loudnessTarget(options) {
+  const t = Number(options?.show_flow?.loudness_target_lufs);
+  return Number.isFinite(t) && t <= -8 && t >= -30 ? t : -16;
+}
+
+/** First loudnorm pass: measures a file so the second pass can hit the target exactly. */
+async function measureLoudness(file) {
+  return new Promise((resolve) => {
+    const proc = spawn("ffmpeg", ["-hide_banner", "-i", file, "-af", "loudnorm=print_format=json", "-f", "null", "-"]);
+    let err = "";
+    proc.stderr.on("data", (c) => (err += c.toString()));
+    proc.on("close", () => {
+      const start = err.lastIndexOf("{");
+      const end = err.lastIndexOf("}");
+      if (start === -1 || end <= start) return resolve(null);
+      try {
+        const m = JSON.parse(err.slice(start, end + 1));
+        const nums = {
+          i: Number(m.input_i),
+          tp: Number(m.input_tp),
+          lra: Number(m.input_lra),
+          thresh: Number(m.input_thresh),
+          offset: Number(m.target_offset),
+        };
+        resolve(Object.values(nums).every((n) => Number.isFinite(n)) ? nums : null);
+      } catch {
+        resolve(null);
+      }
+    });
+    proc.on("error", () => resolve(null));
+  });
+}
+
+/**
+ * Two pass loudness normalization: measure, then apply the measured values so every episode
+ * and every music bed lands on the same perceived level instead of drifting per recording.
+ */
+async function normalizeLoudness(input, output, targetLufs, withVideo, label) {
+  const m = await measureLoudness(input);
+  if (!m) {
+    console.log(`loudness measure failed for ${label}, leaving levels as recorded`);
+    return input;
+  }
+  const filter =
+    `loudnorm=I=${targetLufs}:TP=-1.5:LRA=11:measured_I=${m.i}:measured_TP=${m.tp}` +
+    `:measured_LRA=${m.lra}:measured_thresh=${m.thresh}:offset=${m.offset}:linear=true`;
+  const audioCodec = output.endsWith(".mp3") ? ["-c:a", "libmp3lame", "-b:a", "192k"] : ["-c:a", "pcm_s16le"];
+  const args = withVideo
+    ? ["-y", "-i", input, "-af", filter, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", output]
+    : ["-y", "-i", input, "-af", filter, ...audioCodec, output];
+  try {
+    await run(args);
+    console.log(`loudness ${label}: ${m.i.toFixed(1)} -> ${targetLufs} LUFS`);
+    return output;
+  } catch (err) {
+    console.log(`loudness normalize failed for ${label}: ${err.message}`);
+    return input;
+  }
+}
+
 /** Adds a gentle fade in and out to a music clip so it never starts or stops abruptly. */
 async function fadeMusic(input, output, withVideo, fadeSeconds) {
   const dur = await probeDuration(input);
@@ -430,7 +491,8 @@ function buildFilters(ranges, options, withVideo, social) {
   const audioChain = [];
   if (options.denoise !== false) audioChain.push("afftdn=nr=12:nf=-25");
   if (options.polish !== false) {
-    audioChain.push("highpass=f=80", "equalizer=f=3000:t=q:w=1.4:g=2", "acompressor=threshold=-18dB:ratio=3:attack=8:release=180", "loudnorm=I=-16:TP=-1.5:LRA=11");
+    const target = loudnessTarget(options);
+    audioChain.push("highpass=f=80", "equalizer=f=3000:t=q:w=1.4:g=2", "acompressor=threshold=-18dB:ratio=3:attack=8:release=180", `loudnorm=I=${target}:TP=-1.5:LRA=11`);
   }
 
   const videoChain = [];
@@ -583,9 +645,15 @@ async function handle(claim) {
       const outroOverlap = Math.max(0, Number(flow.outro_overlap_seconds ?? 4));
       const duckDb = Number(flow.music_duck_db ?? -14);
 
+      const matchLoudness = flow.normalize_loudness !== false;
+      const musicTarget = Number.isFinite(Number(flow.music_target_lufs)) ? Number(flow.music_target_lufs) : -18;
+
       const prepMusic = async (storagePath, label) => {
-        const clip = await prep(storagePath, label);
+        let clip = await prep(storagePath, label);
         if (!clip) return null;
+        if (matchLoudness) {
+          clip = await normalizeLoudness(clip, path.join(dir, `${label}-lufs.${ext}`), musicTarget, withVideo, label);
+        }
         return fadeMusic(clip, path.join(dir, `${label}-fade.${ext}`), withVideo, fadeSeconds);
       };
 
@@ -601,7 +669,10 @@ async function handle(claim) {
         clips.push(bodyParts[i]);
         const ad = ads[i];
         if (ad && i < bodyParts.length - 1) {
-          const adClip = await prep(ad.path, `ad-${i}`);
+          let adClip = await prep(ad.path, `ad-${i}`);
+          if (adClip && matchLoudness) {
+            adClip = await normalizeLoudness(adClip, path.join(dir, `ad-${i}-lufs.${ext}`), musicTarget, withVideo, `ad ${i + 1}`);
+          }
           if (adClip) clips.push(adClip);
         }
       }
@@ -630,6 +701,18 @@ async function handle(claim) {
         finalFile = path.join(dir, `final.${job.format}`);
         await run(["-y", "-i", joined, ...encodeArgs(job.format, withVideo, options), finalFile]);
       }
+    }
+
+    if (!isSocial && options.polish !== false && flow?.normalize_loudness !== false) {
+      const target = loudnessTarget(options);
+      const matched = await normalizeLoudness(
+        finalFile,
+        path.join(dir, `master.${job.format}`),
+        target,
+        withVideo,
+        "episode master",
+      );
+      if (matched !== finalFile) finalFile = matched;
     }
 
     const contentType = withVideo ? "video/mp4" : job.format === "wav" ? "audio/wav" : "audio/mpeg";

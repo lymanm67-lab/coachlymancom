@@ -9575,6 +9575,7 @@ export type Database = {
           id: string
           intro_asset_id: string | null
           intro_overlap_seconds: number
+          loudness_target_lufs: number
           lower_thirds: Json
           media_name: string | null
           media_path: string | null
@@ -9582,6 +9583,8 @@ export type Database = {
           media_type: string | null
           music_duck_db: number
           music_fade_seconds: number
+          music_target_lufs: number
+          normalize_loudness: boolean
           notes: string | null
           outro_asset_id: string | null
           outro_overlap_seconds: number
@@ -9616,6 +9619,7 @@ export type Database = {
           id?: string
           intro_asset_id?: string | null
           intro_overlap_seconds?: number
+          loudness_target_lufs?: number
           lower_thirds?: Json
           media_name?: string | null
           media_path?: string | null
@@ -9623,6 +9627,8 @@ export type Database = {
           media_type?: string | null
           music_duck_db?: number
           music_fade_seconds?: number
+          music_target_lufs?: number
+          normalize_loudness?: boolean
           notes?: string | null
           outro_asset_id?: string | null
           outro_overlap_seconds?: number
@@ -9657,6 +9663,7 @@ export type Database = {
           id?: string
           intro_asset_id?: string | null
           intro_overlap_seconds?: number
+          loudness_target_lufs?: number
           lower_thirds?: Json
           media_name?: string | null
           media_path?: string | null
@@ -9664,6 +9671,8 @@ export type Database = {
           media_type?: string | null
           music_duck_db?: number
           music_fade_seconds?: number
+          music_target_lufs?: number
+          normalize_loudness?: boolean
           notes?: string | null
           outro_asset_id?: string | null
           outro_overlap_seconds?: number
