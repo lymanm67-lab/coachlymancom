@@ -1,11 +1,12 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Mic, LayoutDashboard, Palette, Plus, LogOut, Rss, BarChart3, BookOpen } from "lucide-react";
+import { Mic, LayoutDashboard, Palette, Plus, LogOut, Rss, BarChart3, BookOpen, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/podcastos", label: "Episodes", icon: LayoutDashboard },
+  { to: "/podcastos/record", label: "Record", icon: Circle },
   { to: "/podcastos/brands", label: "Brand profiles", icon: Palette },
   { to: "/podcastos/shows", label: "Shows and RSS", icon: Rss },
   { to: "/podcastos/analytics", label: "Analytics", icon: BarChart3 },
@@ -41,6 +42,15 @@ export default function StudioShell({ children }: { children: React.ReactNode })
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-white/20 bg-transparent text-dark-section-foreground hover:bg-white/10"
+              onClick={() => navigate("/podcastos/record")}
+            >
+              <Circle className="mr-1 h-3 w-3 fill-destructive text-destructive" />
+              Record
+            </Button>
             <Button size="sm" onClick={() => navigate("/podcastos/new")}>
               <Plus className="mr-1 h-4 w-4" />
               New episode
