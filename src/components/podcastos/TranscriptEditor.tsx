@@ -11,6 +11,7 @@ import {
   useMergeSpeakers,
   useRenameSpeaker,
   useResetSpeakers,
+  useDeleteTranscript,
   useUpdateSegment,
 } from "@/hooks/usePodcastOS";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
