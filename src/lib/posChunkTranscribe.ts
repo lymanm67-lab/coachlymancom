@@ -93,7 +93,8 @@ export async function transcribeInBrowserChunks(
 
   const total = Math.max(1, Math.ceil(decoded.duration / WINDOW_SECONDS));
   const chunks: { start_time: number; end_time: number; text: string }[] = [];
-  const startedAt = Date.now();
+  const failed: { index: number; start: number; end: number; detail: string }[] = [];
+
 
   for (let i = 0; i < total; i++) {
     const start = i * WINDOW_SECONDS;
