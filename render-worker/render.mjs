@@ -304,7 +304,7 @@ async function upload(uploadInfo, filePath, contentType) {
 }
 
 async function handle(claim) {
-  const { job, source_url: sourceUrl, upload: uploadInfo } = claim;
+  const { job, source_url: sourceUrl, upload: uploadInfo, asset_urls: assetUrls = {} } = claim;
   const options = job.options || {};
   const ranges = (job.edl || [])
     .map((r) => ({ start: Number(r.start), end: Number(r.end) }))
@@ -347,9 +347,63 @@ async function handle(claim) {
       },
     );
 
+    let finalFile = output;
+    const flow = options.show_flow || null;
+    const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
+    const hasFlow = Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
+
+    if (hasFlow) {
+      console.log(`[${job.id}] adding intro/outro music and ${ads.length} ad break(s)`);
+      await control({ action: "progress", export_id: job.id, progress: 92 }).catch(() => {});
+      const ext = withVideo ? "mp4" : "wav";
+      const width = 1920;
+      const height = HEIGHTS[options.upscale] || 1080;
+
+      const prep = async (storagePath, label) => {
+        const url = assetUrls[storagePath];
+        if (!url) return null;
+        const raw = path.join(dir, `${label}-raw`);
+        await download(url, raw);
+        return normalize(raw, path.join(dir, `${label}.${ext}`), withVideo, width, height);
+      };
+
+      const bodyNorm = await normalize(output, path.join(dir, `body-norm.${ext}`), withVideo, width, height);
+      const bodyParts = await splitBody(bodyNorm, ads.map((a) => Number(a.at) || 0), dir, ext);
+
+      const clips = [];
+      const intro = flow.intro_path ? await prep(flow.intro_path, "intro") : null;
+      if (intro) clips.push(intro);
+
+      for (let i = 0; i < bodyParts.length; i += 1) {
+        clips.push(bodyParts[i]);
+        const ad = ads[i];
+        if (ad && i < bodyParts.length - 1) {
+          const adClip = await prep(ad.path, `ad-${i}`);
+          if (adClip) clips.push(adClip);
+        }
+      }
+
+      const outro = flow.outro_path ? await prep(flow.outro_path, "outro") : null;
+      if (outro) clips.push(outro);
+
+      const joined = await joinClips(
+        clips,
+        path.join(dir, `joined.${ext}`),
+        flow.transition_style === "wipe" ? "wipe" : flow.transition_style || "crossfade",
+        Number(flow.transition_seconds ?? 0.8),
+        withVideo,
+        dir,
+      );
+
+      if (joined !== output) {
+        finalFile = path.join(dir, `final.${job.format}`);
+        await run(["-y", "-i", joined, ...encodeArgs(job.format, withVideo, options), finalFile]);
+      }
+    }
+
     const contentType = withVideo ? "video/mp4" : job.format === "wav" ? "audio/wav" : "audio/mpeg";
     console.log(`[${job.id}] uploading result`);
-    await upload(uploadInfo, output, contentType);
+    await upload(uploadInfo, finalFile, contentType);
     await control({ action: "complete", export_id: job.id, output_path: uploadInfo.path });
     console.log(`[${job.id}] complete -> ${uploadInfo.path}`);
   } finally {
