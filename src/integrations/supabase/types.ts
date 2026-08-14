@@ -9373,6 +9373,50 @@ export type Database = {
         }
         Relationships: []
       }
+      pos_collaborators: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          invited_by: string
+          project_id: string
+          role: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          invited_by: string
+          project_id: string
+          role?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string
+          project_id?: string
+          role?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_collaborators_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pos_edit_decisions: {
         Row: {
           action: string
@@ -14515,7 +14559,11 @@ export type Database = {
       }
       lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
+      pos_accept_invites: { Args: never; Returns: number }
+      pos_can_view_project: { Args: { _project_id: string }; Returns: boolean }
+      pos_is_project_owner: { Args: { _project_id: string }; Returns: boolean }
       pos_owns_project: { Args: { _project_id: string }; Returns: boolean }
+      pos_project_role: { Args: { _project_id: string }; Returns: string }
       set_social_group_approval: {
         Args: {
           _approver_email: string
