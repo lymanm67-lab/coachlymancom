@@ -1,0 +1,323 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Check, Copy, ExternalLink, Loader2, Radio, Rss } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
+
+const SITE = "https://www.coachlyman.com";
+
+const DIRECTORIES = [
+  {
+    name: "Apple Podcasts",
+    url: "https://podcastsconnect.apple.com/my-podcasts/new-show?submitfeed=",
+    note: "Paste the RSS feed under Add Show, then Add a show with an RSS feed.",
+  },
+  {
+    name: "Spotify for Creators",
+    url: "https://creators.spotify.com/",
+    note: "Choose Add your podcast, then paste the same RSS feed.",
+  },
+  {
+    name: "YouTube Music",
+    url: "https://podcasters.youtube.com/",
+    note: "Deliver by RSS so new episodes appear automatically.",
+  },
+];
+
+interface Props {
+  projectId: string;
+  title: string;
+  mediaPath?: string | null;
+}
+
+export default function PublishPanel({ projectId, title, mediaPath }: Props) {
+  const { toast } = useToast();
+  const { data: exportJobs } = usePosExports(projectId);
+  const { data: generated } = usePosContent(projectId);
+
+  const { data: shows } = useQuery({
+    queryKey: ["podcast-shows-publish"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("podcast_shows")
+        .select("id, slug, title")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: episodeCount } = useQuery({
+    queryKey: ["podcast-episode-count"],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("podcast_episodes")
+        .select("id", { count: "exact", head: true });
+      return count ?? 0;
+    },
+  });
+
+  const audioOptions = useMemo(
+    () =>
+      (exportJobs ?? [])
+        .filter((job) => job.output_url && job.format !== "json")
+        .map((job) => ({
+          path: job.output_url as string,
+          label:
+            (job.options as Record<string, unknown> | null)?.label?.toString() ||
+            `${job.export_type} export`,
+          created: job.created_at,
+        })),
+    [exportJobs],
+  );
+
+  const [showId, setShowId] = useState<string>("");
+  const [sourcePath, setSourcePath] = useState<string>("");
+  const [epTitle, setEpTitle] = useState(title);
+  const [description, setDescription] = useState("");
+  const [notes, setNotes] = useState("");
+  const [episodeNumber, setEpisodeNumber] = useState<string>("");
+  const [status, setStatus] = useState<"published" | "draft">("published");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ episode_url: string; rss_url: string; status: string } | null>(null);
+
+  useEffect(() => {
+    if (!showId && shows?.length) setShowId(shows[0].id);
+  }, [shows, showId]);
+
+  useEffect(() => {
+    if (!sourcePath && audioOptions.length) setSourcePath(audioOptions[0].path);
+    if (!sourcePath && !audioOptions.length && mediaPath) setSourcePath(mediaPath);
+  }, [audioOptions, mediaPath, sourcePath]);
+
+  useEffect(() => {
+    if (description) return;
+    const desc = generated?.description?.content as { short?: string; long?: string } | undefined;
+    if (desc?.long || desc?.short) setDescription(desc.long || desc.short || "");
+  }, [generated, description]);
+
+  useEffect(() => {
+    if (notes) return;
+    const sn = generated?.show_notes?.content as
+      | { summary?: string; takeaways?: string[]; timestamps?: { time: string; label: string }[]; cta?: string }
+      | undefined;
+    if (!sn) return;
+    const parts: string[] = [];
+    if (sn.summary) parts.push(sn.summary);
+    if (sn.takeaways?.length) parts.push(["## Takeaways", ...sn.takeaways.map((t) => `- ${t}`)].join("\n"));
+    if (sn.timestamps?.length)
+      parts.push(["## Chapters", ...sn.timestamps.map((t) => `- ${t.time} ${t.label}`)].join("\n"));
+    if (sn.cta) parts.push(sn.cta);
+    if (parts.length) setNotes(parts.join("\n\n"));
+  }, [generated, notes]);
+
+  const activeShow = shows?.find((s) => s.id === showId);
+  const rssUrl = activeShow ? `${SITE}/podcast/${activeShow.slug}/rss.xml` : "";
+
+  const copy = async (value: string, label: string) => {
+    await navigator.clipboard.writeText(value);
+    toast({ title: `${label} copied` });
+  };
+
+  const publish = async () => {
+    if (!showId || !sourcePath || !epTitle.trim()) {
+      toast({
+        title: "Missing details",
+        description: "Choose a show, an audio file, and an episode title.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-publish", {
+        body: {
+          project_id: projectId,
+          show_id: showId,
+          source_path: sourcePath,
+          title: epTitle.trim(),
+          description,
+          show_notes_md: notes,
+          episode_number: episodeNumber ? Number(episodeNumber) : null,
+          status,
+        },
+      });
+      if (error) throw error;
+      if ((data as { error?: string })?.error) throw new Error((data as { error?: string }).error);
+      setResult(data as { episode_url: string; rss_url: string; status: string });
+      toast({
+        title: status === "published" ? "Episode published to your feed" : "Episode saved as draft",
+        description:
+          status === "published"
+            ? "Apple Podcasts and Spotify pull the feed automatically, usually within a few hours."
+            : "Publish it when you are ready and the feed will update.",
+      });
+    } catch (e) {
+      toast({
+        title: "Publish failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Radio className="h-4 w-4" /> Publish to Apple Podcasts and Spotify
+          </CardTitle>
+          <CardDescription>
+            Publishing adds the episode to your podcast RSS feed. Apple Podcasts, Spotify, and YouTube Music read that
+            feed and pick up new episodes automatically once your show is submitted one time.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>Show</Label>
+              <Select value={showId} onValueChange={setShowId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a show" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(shows ?? []).map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Audio file</Label>
+              <Select value={sourcePath} onValueChange={setSourcePath}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a rendered export" />
+                </SelectTrigger>
+                <SelectContent>
+                  {audioOptions.map((o) => (
+                    <SelectItem key={o.path} value={o.path}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                  {mediaPath && (
+                    <SelectItem value={mediaPath}>Original recording (uncut)</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              {!audioOptions.length && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Render a full episode in the Export tab first for the edited and cleaned version.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <Label>Episode title</Label>
+              <Input value={epTitle} onChange={(e) => setEpTitle(e.target.value)} />
+            </div>
+            <div>
+              <Label>Episode number</Label>
+              <Input
+                type="number"
+                value={episodeNumber}
+                onChange={(e) => setEpisodeNumber(e.target.value)}
+                placeholder={episodeCount ? String(episodeCount + 1) : "1"}
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label>Description</Label>
+            <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+
+          <div>
+            <Label>Show notes</Label>
+            <Textarea rows={8} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Select value={status} onValueChange={(v) => setStatus(v as "published" | "draft")}>
+              <SelectTrigger className="w-56">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="published">Publish to feed now</SelectItem>
+                <SelectItem value="draft">Save as draft (not in feed)</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button onClick={publish} disabled={busy}>
+              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Rss className="mr-2 h-4 w-4" />}
+              {status === "published" ? "Publish episode" : "Save draft"}
+            </Button>
+          </div>
+
+          {result && (
+            <div className="rounded-md border bg-muted/40 p-4 text-sm">
+              <p className="flex items-center gap-2 font-medium">
+                <Check className="h-4 w-4" /> {result.status === "published" ? "Live in your feed" : "Draft saved"}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" asChild>
+                  <a href={result.episode_url} target="_blank" rel="noreferrer">
+                    Episode page <ExternalLink className="ml-1 h-3 w-3" />
+                  </a>
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => copy(result.rss_url, "RSS feed")}>
+                  <Copy className="mr-1 h-3 w-3" /> Copy RSS feed
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">One time directory setup</CardTitle>
+          <CardDescription>Submit the feed once per platform. After that, every publish shows up on its own.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="rounded-md border p-3">
+            <p className="text-xs font-medium text-muted-foreground">Your RSS feed</p>
+            <p className="break-all text-sm">{rssUrl || "Choose a show"}</p>
+            {rssUrl && (
+              <Button size="sm" variant="outline" className="mt-2" onClick={() => copy(rssUrl, "RSS feed")}>
+                <Copy className="mr-1 h-3 w-3" /> Copy
+              </Button>
+            )}
+          </div>
+          {DIRECTORIES.map((d) => (
+            <div key={d.name} className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium">{d.name}</span>
+                <Badge variant="outline">RSS</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">{d.note}</p>
+              <Button size="sm" variant="ghost" asChild className="px-0">
+                <a href={d.url} target="_blank" rel="noreferrer">
+                  Open submission page <ExternalLink className="ml-1 h-3 w-3" />
+                </a>
+              </Button>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
