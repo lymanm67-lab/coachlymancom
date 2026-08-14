@@ -1,7 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { PosBrand, PosExport, PosProject, PosSegment, PosSpeaker, PosContentKind } from "@/lib/podcastos";
+import {
+  audioBufferToWav,
+  decodeAudio,
+  fetchMedia,
+  renderRanges,
+  saveBlob,
+  type RenderProgress,
+  type RenderRange,
+} from "@/lib/posRender";
+
 
 /** Current signed-in user id, or null once auth has resolved. */
 export function usePosUser() {
