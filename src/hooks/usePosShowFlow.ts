@@ -47,6 +47,12 @@ export interface PosShowFlow {
   transition_style: "crossfade" | "fade" | "cut" | "stinger";
   transition_seconds: number;
   music_duck_db: number;
+  /** Seconds the intro music keeps playing under the first words. */
+  intro_overlap_seconds: number;
+  /** Seconds the outro music plays under the closing words. */
+  outro_overlap_seconds: number;
+  /** Fade in / fade out length applied to intro and outro music. */
+  music_fade_seconds: number;
   host_name: string | null;
   lower_thirds: PosLowerThird[];
   ad_breaks: PosAdBreak[];

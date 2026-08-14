@@ -237,6 +237,95 @@ async function probeDuration(file) {
   });
 }
 
+/** Adds a gentle fade in and out to a music clip so it never starts or stops abruptly. */
+async function fadeMusic(input, output, withVideo, fadeSeconds) {
+  const dur = await probeDuration(input);
+  if (!dur) return input;
+  const d = Math.max(0.2, Math.min(fadeSeconds, dur / 2));
+  const audio = `afade=t=in:st=0:d=${d.toFixed(2)},afade=t=out:st=${Math.max(0, dur - d).toFixed(2)}:d=${d.toFixed(2)}`;
+  const args = withVideo
+    ? ["-y", "-i", input, "-af", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", output]
+    : ["-y", "-i", input, "-af", audio, "-c:a", "pcm_s16le", output];
+  try {
+    await run(args);
+    return output;
+  } catch {
+    return input;
+  }
+}
+
+/**
+ * Mixes intro and outro music as a bed that overlaps the episode: the music holds full volume,
+ * ducks under the first and last words, then fades away. Audio-only masters.
+ */
+async function blendMusicBed(body, intro, outro, output, dir, opts) {
+  const bodyDur = await probeDuration(body);
+  if (!bodyDur) return body;
+  const introDur = intro ? await probeDuration(intro) : 0;
+  const outroDur = outro ? await probeDuration(outro) : 0;
+  const introOverlap = intro ? Math.min(opts.introOverlap, Math.max(0, introDur - 0.5), bodyDur / 3) : 0;
+  const outroOverlap = outro ? Math.min(opts.outroOverlap, Math.max(0, outroDur - 0.5), bodyDur / 3) : 0;
+  const bodyStart = Math.max(0, introDur - introOverlap);
+  const outroStart = Math.max(0, bodyStart + bodyDur - outroOverlap);
+  const duck = Math.max(0.02, Math.pow(10, Number(opts.duckDb || -14) / 20));
+
+  const inputs = [];
+  const filters = [];
+  const labels = [];
+  const add = (file) => {
+    inputs.push("-i", file);
+    return inputs.length / 2 - 1;
+  };
+
+  if (intro) {
+    const idx = add(intro);
+    const start = Math.max(0, introDur - introOverlap);
+    const ramp = Math.max(0.3, introOverlap);
+    // Hold the bed, then slide down to the duck level while the host starts talking.
+    const vol = `volume='if(lt(t,${start.toFixed(2)}),1,max(${duck.toFixed(3)},1-(1-${duck.toFixed(3)})*(t-${start.toFixed(2)})/${ramp.toFixed(2)}))':eval=frame`;
+    filters.push(`[${idx}:a]${vol},aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[m0]`);
+    labels.push("[m0]");
+  }
+
+  const bodyIdx = add(body);
+  filters.push(
+    `[${bodyIdx}:a]adelay=${Math.round(bodyStart * 1000)}|${Math.round(bodyStart * 1000)},aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[b0]`,
+  );
+  labels.push("[b0]");
+
+  if (outro) {
+    const idx = add(outro);
+    const ramp = Math.max(0.3, outroOverlap);
+    // Come in quietly under the closing words, then rise to full once speech ends.
+    const vol = `volume='min(1,${duck.toFixed(3)}+(1-${duck.toFixed(3)})*t/${ramp.toFixed(2)})':eval=frame`;
+    filters.push(
+      `[${idx}:a]${vol},adelay=${Math.round(outroStart * 1000)}|${Math.round(outroStart * 1000)},aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[m1]`,
+    );
+    labels.push("[m1]");
+  }
+
+  filters.push(`${labels.join("")}amix=inputs=${labels.length}:duration=longest:normalize=0[mix]`);
+  const out = output || path.join(dir, "blended.wav");
+  try {
+    await run([
+      "-y",
+      ...inputs,
+      "-filter_complex",
+      filters.join(";"),
+      "-map",
+      "[mix]",
+      "-c:a",
+      "pcm_s16le",
+      out,
+    ]);
+    return out;
+  } catch (err) {
+    console.log(`music blend failed, falling back to sequential audio: ${err.message}`);
+    return body;
+  }
+}
+
+
 /** Joins normalized clips with either hard cuts or crossfades. */
 async function joinClips(clips, output, style, seconds, withVideo, dir) {
   if (clips.length === 1) return clips[0];
@@ -489,9 +578,24 @@ async function handle(claim) {
       const bodyNorm = await normalize(output, path.join(dir, `body-norm.${ext}`), withVideo, width, height);
       const bodyParts = await splitBody(bodyNorm, ads.map((a) => Number(a.at) || 0), dir, ext);
 
+      const fadeSeconds = Math.max(0.2, Number(flow.music_fade_seconds ?? 2));
+      const introOverlap = Math.max(0, Number(flow.intro_overlap_seconds ?? 3));
+      const outroOverlap = Math.max(0, Number(flow.outro_overlap_seconds ?? 4));
+      const duckDb = Number(flow.music_duck_db ?? -14);
+
+      const prepMusic = async (storagePath, label) => {
+        const clip = await prep(storagePath, label);
+        if (!clip) return null;
+        return fadeMusic(clip, path.join(dir, `${label}-fade.${ext}`), withVideo, fadeSeconds);
+      };
+
       const clips = [];
-      const intro = flow.intro_path ? await prep(flow.intro_path, "intro") : null;
-      if (intro) clips.push(intro);
+      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro") : null;
+      const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
+      // Audio masters blend the music under the first and last words; video keeps sequential clips.
+      const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
+
+      if (intro && !blendAudio) clips.push(intro);
 
       for (let i = 0; i < bodyParts.length; i += 1) {
         clips.push(bodyParts[i]);
@@ -502,10 +606,9 @@ async function handle(claim) {
         }
       }
 
-      const outro = flow.outro_path ? await prep(flow.outro_path, "outro") : null;
-      if (outro) clips.push(outro);
+      if (outro && !blendAudio) clips.push(outro);
 
-      const joined = await joinClips(
+      let joined = await joinClips(
         clips,
         path.join(dir, `joined.${ext}`),
         flow.transition_style === "wipe" ? "wipe" : flow.transition_style || "crossfade",
@@ -513,6 +616,15 @@ async function handle(claim) {
         withVideo,
         dir,
       );
+
+      if (blendAudio) {
+        joined = await blendMusicBed(joined, intro, outro, path.join(dir, `blended.${ext}`), dir, {
+          introOverlap,
+          outroOverlap,
+          fadeSeconds,
+          duckDb,
+        });
+      }
 
       if (joined !== output) {
         finalFile = path.join(dir, `final.${job.format}`);

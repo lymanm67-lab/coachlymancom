@@ -9574,14 +9574,17 @@ export type Database = {
           host_name: string | null
           id: string
           intro_asset_id: string | null
+          intro_overlap_seconds: number
           lower_thirds: Json
           media_name: string | null
           media_path: string | null
           media_size: number | null
           media_type: string | null
           music_duck_db: number
+          music_fade_seconds: number
           notes: string | null
           outro_asset_id: string | null
+          outro_overlap_seconds: number
           status: string
           thumbnail_url: string | null
           title: string
@@ -9612,14 +9615,17 @@ export type Database = {
           host_name?: string | null
           id?: string
           intro_asset_id?: string | null
+          intro_overlap_seconds?: number
           lower_thirds?: Json
           media_name?: string | null
           media_path?: string | null
           media_size?: number | null
           media_type?: string | null
           music_duck_db?: number
+          music_fade_seconds?: number
           notes?: string | null
           outro_asset_id?: string | null
+          outro_overlap_seconds?: number
           status?: string
           thumbnail_url?: string | null
           title?: string
@@ -9650,14 +9656,17 @@ export type Database = {
           host_name?: string | null
           id?: string
           intro_asset_id?: string | null
+          intro_overlap_seconds?: number
           lower_thirds?: Json
           media_name?: string | null
           media_path?: string | null
           media_size?: number | null
           media_type?: string | null
           music_duck_db?: number
+          music_fade_seconds?: number
           notes?: string | null
           outro_asset_id?: string | null
+          outro_overlap_seconds?: number
           status?: string
           thumbnail_url?: string | null
           title?: string

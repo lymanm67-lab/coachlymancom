@@ -127,6 +127,9 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
       transition_style: showFlow.transition_style,
       transition_seconds: showFlow.transition_seconds,
       music_duck_db: showFlow.music_duck_db,
+      intro_overlap_seconds: showFlow.intro_overlap_seconds,
+      outro_overlap_seconds: showFlow.outro_overlap_seconds,
+      music_fade_seconds: showFlow.music_fade_seconds,
       lower_thirds: showFlow.lower_thirds,
       ad_breaks: showFlow.ad_breaks
         .map((a) => ({ at: a.at_seconds, label: a.label, path: pathOf(a.asset_id) }))
