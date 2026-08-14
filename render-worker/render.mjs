@@ -70,6 +70,25 @@ function run(args, onStderr) {
   });
 }
 
+/** Removes filler-word ranges from the keep list. */
+function subtractRanges(ranges, cuts) {
+  if (!cuts?.length) return ranges;
+  let out = ranges.map((r) => ({ ...r }));
+  for (const cut of cuts) {
+    const next = [];
+    for (const r of out) {
+      if (cut.end <= r.start || cut.start >= r.end) {
+        next.push(r);
+        continue;
+      }
+      if (cut.start > r.start) next.push({ start: r.start, end: Math.min(cut.start, r.end) });
+      if (cut.end < r.end) next.push({ start: Math.max(cut.end, r.start), end: r.end });
+    }
+    out = next.filter((r) => r.end - r.start > 0.02);
+  }
+  return out;
+}
+
 const HEIGHTS = { "1080p": 1080, "1440p": 1440, "2160p": 2160 };
 
 /** Builds the trim/concat filter graph plus the cleanup and picture chains. */
@@ -140,6 +159,11 @@ async function handle(claim) {
     .map((r) => ({ start: Number(r.start), end: Number(r.end) }))
     .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start);
   if (!ranges.length) throw new Error("Job has an empty edit decision list");
+  const cuts = (options.filler_cuts || [])
+    .map((r) => ({ start: Number(r.start), end: Number(r.end) }))
+    .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start);
+  const kept = subtractRanges(ranges, cuts);
+  if (!kept.length) throw new Error("Cleanup removed every range");
 
   const withVideo = job.export_type === "video";
   const dir = await mkdtemp(path.join(process.env.WORK_DIR || tmpdir(), "pos-"));
@@ -153,11 +177,11 @@ async function handle(claim) {
     await writeFile(input, Buffer.from(await src.arrayBuffer()));
     await control({ action: "progress", export_id: job.id, progress: 10 });
 
-    const totalSeconds = ranges.reduce((sum, r) => sum + (r.end - r.start), 0);
-    const { filter, maps } = buildFilters(ranges, options, withVideo);
+    const totalSeconds = kept.reduce((sum, r) => sum + (r.end - r.start), 0);
+    const { filter, maps } = buildFilters(kept, options, withVideo);
     let lastReport = 0;
 
-    console.log(`[${job.id}] rendering ${ranges.length} ranges (${Math.round(totalSeconds)}s)`);
+    console.log(`[${job.id}] rendering ${kept.length} ranges (${Math.round(totalSeconds)}s)`);
     await run(
       ["-y", "-i", input, "-filter_complex", filter, ...maps, ...encodeArgs(job.format, withVideo, options), output],
       (line) => {
