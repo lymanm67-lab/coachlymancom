@@ -54,7 +54,13 @@ function encodeWav(samples: Float32Array, rate: number): Blob {
 }
 
 export interface ChunkProgress {
-  (done: number, total: number): void;
+  (done: number, total: number, detail?: string): void;
+}
+
+function clock(seconds: number) {
+  const s = Math.max(0, Math.round(seconds));
+  const m = Math.floor(s / 60);
+  return m > 0 ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
 }
 
 export async function transcribeInBrowserChunks(
@@ -65,22 +71,28 @@ export async function transcribeInBrowserChunks(
   const signed = await signStorageUrl("podcastos-media", audioPathOrUrl, 60 * 60 * 3);
   if (!signed) throw new Error("Could not read the recording from storage.");
 
+  onProgress?.(0, 1, "Downloading the recording");
   const res = await fetch(signed);
   if (!res.ok) throw new Error("Could not download the recording.");
   const bytes = await res.arrayBuffer();
 
-  const ctx = new AudioContext();
+  // Decode straight to 16 kHz so a long recording stays inside browser memory
+  // (a 70 minute file decoded at 48 kHz would need well over a gigabyte).
+  onProgress?.(0, 1, "Decoding audio");
+  const ctx = new AudioContext({ sampleRate: TARGET_RATE });
   const decoded = await ctx.decodeAudioData(bytes.slice(0));
   await ctx.close();
 
   const total = Math.max(1, Math.ceil(decoded.duration / WINDOW_SECONDS));
   const chunks: { start_time: number; end_time: number; text: string }[] = [];
+  const startedAt = Date.now();
 
   for (let i = 0; i < total; i++) {
     const start = i * WINDOW_SECONDS;
     const end = Math.min(decoded.duration, start + WINDOW_SECONDS);
     const length = Math.floor((end - start) * TARGET_RATE);
     if (length < TARGET_RATE) break;
+
 
     // Downmix + resample this window to 16 kHz mono.
     const offline = new OfflineAudioContext(1, length, TARGET_RATE);
