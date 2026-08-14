@@ -13,6 +13,8 @@ import PublishPanel from "@/components/podcastos/PublishPanel";
 import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import EpisodeInsightsPanel from "@/components/podcastos/EpisodeInsightsPanel";
 import ClipsStudioPanel from "@/components/podcastos/ClipsStudioPanel";
+import TeamPanel from "@/components/podcastos/TeamPanel";
+
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
