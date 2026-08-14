@@ -3,15 +3,20 @@ import { Loader2, Mic, Sparkles, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-/** Cloned voice for Dr. Lyman Montgomery. */
-const CLONE_VOICE = "gyXGf6WExgNvq2dyemv3";
+/** Free built-in female voices (no voice cloning plan required). */
+const FEMALE_VOICES = [
+  { id: "shimmer", label: "Shimmer (warm announcer)" },
+  { id: "nova", label: "Nova (bright and upbeat)" },
+  { id: "coral", label: "Coral (friendly host)" },
+  { id: "sage", label: "Sage (calm and steady)" },
+];
+const DEFAULT_VOICE = "shimmer";
 
 interface AdDraft {
   id: string;
@@ -52,7 +57,7 @@ const STARTER_ADS: AdDraft[] = [
 export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) {
   const { toast } = useToast();
   const qc = useQueryClient();
-  const [voiceId, setVoiceId] = useState(CLONE_VOICE);
+  const [voice, setVoice] = useState(DEFAULT_VOICE);
   const [ads, setAds] = useState<AdDraft[]>(STARTER_ADS);
   const [busy, setBusy] = useState<string | null>(null);
   const [previews, setPreviews] = useState<Record<string, string>>({});
@@ -64,7 +69,7 @@ export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) 
     setBusy(ad.id);
     try {
       const { data, error } = await supabase.functions.invoke("podcastos-voice-ad", {
-        body: { script: ad.script, name: ad.name, voice_id: voiceId, brand_id: brandId ?? null },
+        body: { script: ad.script, name: ad.name, voice, brand_id: brandId ?? null },
       });
       if (error) throw error;
       const path = (data as { asset?: { storage_path?: string } })?.asset?.storage_path;
@@ -75,7 +80,7 @@ export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) 
         if (signed?.signedUrl) setPreviews((p) => ({ ...p, [ad.id]: signed.signedUrl }));
       }
       qc.invalidateQueries({ queryKey: ["pos-show-assets"] });
-      toast({ title: "Ad recorded in your voice", description: `${ad.name} is now in your commercial library.` });
+      toast({ title: "Ad recorded", description: `${ad.name} is now in your commercial library.` });
     } catch (e) {
       toast({
         title: "Could not generate the ad",
@@ -98,15 +103,25 @@ export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) 
           <Mic className="h-4 w-4 text-primary" /> Podcast ads in your voice
         </CardTitle>
         <CardDescription>
-          Three ready to run promos read by your cloned voice. Generated ads land in the commercial library so you can
+          Three ready to run promos read by a free built-in female voice. Generated ads land in the commercial library so you can
           drop them into ad breaks or download them for social.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="space-y-2">
-            <Label>Voice clone ID</Label>
-            <Input value={voiceId} onChange={(e) => setVoiceId(e.target.value)} placeholder="ElevenLabs voice ID" />
+            <Label>Ad voice</Label>
+            <select
+              value={voice}
+              onChange={(e) => setVoice(e.target.value)}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {FEMALE_VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
           </div>
           <Button onClick={generateAll} disabled={Boolean(busy)}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
