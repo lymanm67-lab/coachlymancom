@@ -125,6 +125,24 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
     };
   };
 
+  const queueAudioMaster = async () => {
+    try {
+      const res = await createExport.mutateAsync({
+        export_type: "audio",
+        format: "mp3",
+        options: {
+          denoise,
+          polish,
+          filler_cuts: fillerCuts,
+          show_flow: showFlowOption(),
+        },
+      });
+      toast({ title: "Audio master queued", description: res?.note });
+    } catch (e) {
+      toast({ title: "Could not queue export", description: (e as Error).message, variant: "destructive" });
+    }
+  };
+
   const queueVideo = async () => {
     try {
       const res = await createExport.mutateAsync({
@@ -322,6 +340,9 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             </div>
             <Button size="sm" variant="outline" onClick={queueVideo} disabled={createExport.isPending}>
               Queue MP4 render
+            </Button>
+            <Button size="sm" variant="secondary" onClick={queueAudioMaster} disabled={createExport.isPending}>
+              Queue MP3 with music and ads
             </Button>
             <p className="text-xs text-muted-foreground">
               The render worker cuts the video, cleans the audio, then denoises, sharpens, and upscales the picture.
