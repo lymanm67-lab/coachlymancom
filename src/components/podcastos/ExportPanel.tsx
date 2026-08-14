@@ -260,16 +260,39 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
               <Video className="h-4 w-4" /> Video cut
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="upscale" className="text-xs font-medium">Picture size</Label>
+              <Select value={upscale} onValueChange={setUpscale}>
+                <SelectTrigger id="upscale" className="h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="source">Keep original size</SelectItem>
+                  <SelectItem value="1080p">Upscale to 1080p</SelectItem>
+                  <SelectItem value="1440p">Upscale to 1440p</SelectItem>
+                  <SelectItem value="2160p">Upscale to 4K</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="sharpen" className="text-xs">Sharpen picture</Label>
+              <Switch id="sharpen" checked={sharpen} onCheckedChange={setSharpen} />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="video-denoise" className="text-xs">Clean video grain</Label>
+              <Switch id="video-denoise" checked={videoDenoise} onCheckedChange={setVideoDenoise} />
+            </div>
             <Button size="sm" variant="outline" onClick={queueVideo} disabled={createExport.isPending}>
               Queue MP4 render
             </Button>
             <p className="text-xs text-muted-foreground">
-              Video still needs an external render worker, so picture sharpening and upscaling are not available here.
-              The edit decision list and cleanup settings are saved so it can run later.
+              The render worker cuts the video, cleans the audio, then denoises, sharpens, and upscales the picture.
+              Progress shows in the history below.
             </p>
           </CardContent>
         </Card>
+
       </div>
 
       <Card>
