@@ -126,7 +126,7 @@ serve(async (req) => {
     episode_id: episodeId,
     status,
     audio_url: audioUrl,
-    episode_url: `${SITE}/podcast/${show.slug}/${slug}`,
-    rss_url: `${SITE}/podcast/${show.slug}/rss.xml`,
+    episode_url: `${SITE}/podcast`,
+    rss_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/podcast-rss?slug=${show.slug}`,
   });
 });

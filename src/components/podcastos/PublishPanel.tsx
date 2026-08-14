@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
 
-const SITE = "https://www.coachlyman.com";
+const RSS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/podcast-rss`;
 
 const DIRECTORIES = [
   {
@@ -120,7 +120,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   }, [generated, notes]);
 
   const activeShow = shows?.find((s) => s.id === showId);
-  const rssUrl = activeShow ? `${SITE}/podcast/${activeShow.slug}/rss.xml` : "";
+  const rssUrl = activeShow ? `${RSS_BASE}?slug=${activeShow.slug}` : "";
 
   const copy = async (value: string, label: string) => {
     await navigator.clipboard.writeText(value);
