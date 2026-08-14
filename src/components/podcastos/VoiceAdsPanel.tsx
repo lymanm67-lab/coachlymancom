@@ -26,6 +26,20 @@ interface AdDraft {
   script: string;
 }
 
+const getFunctionErrorMessage = async (error: unknown): Promise<string> => {
+  const fallback = error instanceof Error ? error.message : "Voice generation failed";
+  const context = (error as { context?: Response } | null)?.context;
+  if (!context || typeof context.clone !== "function") return fallback;
+
+  try {
+    const payload = (await context.clone().json()) as { error?: string; details?: string };
+    if (payload.error) return payload.error;
+    return payload.details || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 const STARTER_ADS: AdDraft[] = [
   {
     id: "teaser",
@@ -65,7 +79,7 @@ export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) 
   const update = (id: string, script: string) =>
     setAds((prev) => prev.map((a) => (a.id === id ? { ...a, script } : a)));
 
-  const generate = async (ad: AdDraft) => {
+  const generate = async (ad: AdDraft): Promise<boolean> => {
     setBusy(ad.id);
     try {
       const { data, error } = await supabase.functions.invoke("podcastos-voice-ad", {
@@ -81,19 +95,24 @@ export default function VoiceAdsPanel({ brandId }: { brandId?: string | null }) 
       }
       qc.invalidateQueries({ queryKey: ["pos-show-assets"] });
       toast({ title: "Ad recorded", description: `${ad.name} is now in your commercial library.` });
+      return true;
     } catch (e) {
       toast({
         title: "Could not generate the ad",
-        description: (e as Error).message,
+        description: await getFunctionErrorMessage(e),
         variant: "destructive",
       });
+      return false;
     } finally {
       setBusy(null);
     }
   };
 
   const generateAll = async () => {
-    for (const ad of ads) await generate(ad);
+    for (const ad of ads) {
+      const succeeded = await generate(ad);
+      if (!succeeded) break;
+    }
   };
 
   return (
