@@ -311,13 +311,19 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-3">
                 {saved ? (
-                  renderContent(kind, saved.content)
+                  <>
+                    {kind === "review" && (
+                      <ApplyFixesBar projectId={projectId} review={saved.content} disabled={disabled} />
+                    )}
+                    {renderContent(kind, saved.content)}
+                  </>
                 ) : (
                   <p className="text-sm text-muted-foreground">Nothing generated yet.</p>
                 )}
               </CardContent>
+
             </Card>
           );
         })}
