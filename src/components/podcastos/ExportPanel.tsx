@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
-import { findFillers, fillerSeconds, subtractRanges } from "@/lib/posCleanup";
+import { findFillers, fillerSeconds, subtractRanges, findLongPauses, pauseSeconds } from "@/lib/posCleanup";
 import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
 
 function download(filename: string, text: string, type = "text/plain") {
@@ -62,6 +62,8 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const [opening, setOpening] = useState<string | null>(null);
   const [cutFillers, setCutFillers] = useState(true);
   const [aggressive, setAggressive] = useState(false);
+  const [trimPauses, setTrimPauses] = useState(true);
+  const [maxPause, setMaxPause] = useState("1.5");
   const [denoise, setDenoise] = useState(true);
   const [polish, setPolish] = useState(true);
   const [upscale, setUpscale] = useState("1080p");
@@ -83,12 +85,19 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
     () => findFillers(segments, { fillers: cutFillers, aggressive }),
     [segments, cutFillers, aggressive],
   );
+  const pauses = useMemo(
+    () => (trimPauses ? findLongPauses(segments, Number(maxPause)) : []),
+    [segments, trimPauses, maxPause],
+  );
   const fillerCuts = useMemo<RenderRange[]>(
-    () => fillers.map((f) => ({ start: f.start, end: f.end })),
-    [fillers],
+    () => [
+      ...fillers.map((f) => ({ start: f.start, end: f.end })),
+      ...pauses.map((p) => ({ start: p.start, end: p.end })),
+    ],
+    [fillers, pauses],
   );
 
-  /** Applies filler removal to a keep list before it reaches the renderer. */
+  /** Applies filler and long pause removal to a keep list before it reaches the renderer. */
   const cleanRanges = (ranges: RenderRange[]) => (fillerCuts.length ? subtractRanges(ranges, fillerCuts) : ranges);
 
   const runRender = async (input: { ranges: RenderRange[]; label: string; exportType: "audio" | "clip" }) => {
@@ -213,6 +222,26 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             </div>
             <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
               <div>
+                <Label htmlFor="trim-pauses" className="text-sm font-medium">Trim long pauses</Label>
+                <p className="text-xs text-muted-foreground">Shortens dead air between phrases, keeping a short breath.</p>
+                <div className="mt-2 w-32">
+                  <Select value={maxPause} onValueChange={setMaxPause} disabled={!trimPauses}>
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">Over 1 second</SelectItem>
+                      <SelectItem value="1.5">Over 1.5 seconds</SelectItem>
+                      <SelectItem value="2">Over 2 seconds</SelectItem>
+                      <SelectItem value="3">Over 3 seconds</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <Switch id="trim-pauses" checked={trimPauses} onCheckedChange={setTrimPauses} />
+            </div>
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
                 <Label htmlFor="denoise" className="text-sm font-medium">Reduce background noise</Label>
                 <p className="text-xs text-muted-foreground">Pushes down room tone, hiss, and fan noise between phrases.</p>
               </div>
@@ -230,6 +259,13 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             {fillers.length
               ? `Found ${fillers.length} filler moments, about ${formatTime(fillerSeconds(fillers))} that will be cut from every render.`
               : "No filler words detected in the kept segments."}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {pauses.length
+              ? `Found ${pauses.length} long pauses, about ${formatTime(pauseSeconds(pauses))} of dead air that will be trimmed.`
+              : trimPauses
+                ? "No pauses longer than your threshold in the current cut."
+                : "Pause trimming is off, so silences stay as recorded."}
           </p>
         </CardContent>
       </Card>
