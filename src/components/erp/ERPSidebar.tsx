@@ -146,14 +146,14 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
           {!collapsed && <span className="truncate">Approvals</span>}
         </Link>
         <Link
-          to="/admin/podcast-studio"
+          to="/podcastos"
           className={cn(
             "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all",
           )}
-          title={collapsed ? "Podcast Studio" : undefined}
+          title={collapsed ? "PodcastOS Studio" : undefined}
         >
           <Mic className="w-4.5 h-4.5 shrink-0" />
-          {!collapsed && <span className="truncate">Podcast Studio</span>}
+          {!collapsed && <span className="truncate">PodcastOS Studio</span>}
         </Link>
       </div>
 
