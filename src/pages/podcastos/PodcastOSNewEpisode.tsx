@@ -248,7 +248,15 @@ export default function PodcastOSNewEpisode() {
                 </div>
                 <Switch id="autopilot" checked={autopilot} onCheckedChange={setAutopilot} />
               </div>
-              {busy && <Progress value={progress} className="mt-4" />}
+              {busy && (
+                <div className="mt-4 space-y-2">
+                  <Progress value={progress} />
+                  <p className="text-xs text-muted-foreground">
+                    Uploading {progress}%. Large recordings resume automatically if the
+                    connection drops, so keep this tab open.
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
