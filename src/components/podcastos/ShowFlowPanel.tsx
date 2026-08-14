@@ -326,7 +326,17 @@ export default function ShowFlowPanel({
           {draft.lower_thirds.length ? (
             <div className="space-y-3">
               {draft.lower_thirds.map((l) => (
-                <div key={l.id} className="grid gap-3 rounded-lg border p-3 md:grid-cols-5">
+                <div key={l.id} className="space-y-4 rounded-lg border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="outline" className="capitalize">
+                      {l.role} card
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {formatTime(l.start)} for {l.duration}s
+                    </span>
+                  </div>
+                  <LowerThirdDesigner card={l} onChange={(changes) => updateLowerThird(l.id, changes)} />
+                  <div className="grid gap-3 md:grid-cols-5">
                   <div className="space-y-1">
                     <Label className="text-xs">Name</Label>
                     <Input
