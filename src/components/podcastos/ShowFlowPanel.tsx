@@ -43,6 +43,61 @@ const LOWER_THIRD_TRANSITIONS = [
   { value: "cut", label: "Cut" },
 ];
 
+type MusicPresetValues = Pick<
+  PosShowFlow,
+  | "transition_style"
+  | "transition_seconds"
+  | "music_duck_db"
+  | "music_fade_seconds"
+  | "intro_overlap_seconds"
+  | "outro_overlap_seconds"
+>;
+
+const MUSIC_PRESETS: { id: string; label: string; hint: string; values: MusicPresetValues }[] = [
+  {
+    id: "subtle",
+    label: "Subtle Blend",
+    hint: "long fades, music rides softly under the first and last words",
+    values: {
+      transition_style: "crossfade" as PosShowFlow["transition_style"],
+      transition_seconds: 2,
+      music_duck_db: -20,
+      music_fade_seconds: 3,
+      intro_overlap_seconds: 6,
+      outro_overlap_seconds: 8,
+    },
+  },
+  {
+    id: "hard",
+    label: "Hard Cut",
+    hint: "no overlap, music stops before speech starts",
+    values: {
+      transition_style: "cut" as PosShowFlow["transition_style"],
+      transition_seconds: 0,
+      music_duck_db: -6,
+      music_fade_seconds: 0.2,
+      intro_overlap_seconds: 0,
+      outro_overlap_seconds: 0,
+    },
+  },
+  {
+    id: "radio",
+    label: "Radio Ramp",
+    hint: "punchy short fades with a quick duck, broadcast feel",
+    values: {
+      transition_style: "fade" as PosShowFlow["transition_style"],
+      transition_seconds: 1,
+      music_duck_db: -14,
+      music_fade_seconds: 1.2,
+      intro_overlap_seconds: 3,
+      outro_overlap_seconds: 4,
+    },
+  },
+];
+
+const isPresetActive = (flow: PosShowFlow, values: MusicPresetValues) =>
+  (Object.keys(values) as (keyof MusicPresetValues)[]).every((k) => flow[k] === values[k]);
+
 interface Props {
   projectId: string;
   brandId?: string | null;
