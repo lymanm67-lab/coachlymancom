@@ -89,6 +89,155 @@ function subtractRanges(ranges, cuts) {
   return out;
 }
 
+
+const TARGET_FPS = 30;
+const TARGET_AR = 48000;
+
+/** Escapes text for FFmpeg drawtext. */
+function esc(text) {
+  return String(text ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/:/g, "\\:")
+    .replace(/'/g, "\u2019")
+    .replace(/%/g, "\\%");
+}
+
+/**
+ * Builds drawtext filters for the host / guest lower thirds.
+ * Each card animates in with the transition the user picked.
+ */
+function lowerThirdFilters(cards, height) {
+  const base = Math.max(24, Math.round(height / 30));
+  return (cards || [])
+    .filter((c) => c && c.name)
+    .flatMap((c) => {
+      const start = Math.max(0, Number(c.start) || 0);
+      const dur = Math.max(1, Number(c.duration) || 6);
+      const end = start + dur;
+      const enable = `between(t,${start},${end})`;
+      const fade = `if(lt(t-${start},0.4),(t-${start})/0.4,if(gt(${end}-t,0.4),1,(${end}-t)/0.4))`;
+      const alpha =
+        c.transition === "cut" ? "1" : c.transition === "wipe" ? fade : fade;
+      const slide =
+        c.transition === "slide"
+          ? `if(lt(t-${start},0.4),-w*(1-(t-${start})/0.4)+${base * 2},${base * 2})`
+          : `${base * 2}`;
+      const nameY = `h-${Math.round(base * 4.2)}`;
+      const subY = `h-${Math.round(base * 2.4)}`;
+      const common = `:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=${Math.round(base / 2)}:enable='${enable}':alpha='${alpha}'`;
+      const out = [
+        `drawtext=text='${esc(c.name)}':fontsize=${base}:x='${slide}':y=${nameY}${common}`,
+      ];
+      if (c.subtitle) {
+        out.push(
+          `drawtext=text='${esc(c.subtitle)}':fontsize=${Math.round(base * 0.62)}:x='${slide}':y=${subY}${common}`,
+        );
+      }
+      return out;
+    });
+}
+
+/** Downloads a signed asset URL to disk. */
+async function download(url, dest) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Asset download failed (${res.status})`);
+  await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+  return dest;
+}
+
+/** Normalizes any clip to the target size, fps, and audio rate so clips can be joined. */
+async function normalize(input, output, withVideo, width, height) {
+  if (!withVideo) {
+    await run(["-y", "-i", input, "-vn", "-ac", "2", "-ar", String(TARGET_AR), "-c:a", "pcm_s16le", output]);
+    return output;
+  }
+  await run([
+    "-y",
+    "-f", "lavfi", "-i", `color=c=black:s=${width}x${height}:r=${TARGET_FPS}`,
+    "-i", input,
+    "-filter_complex",
+    `[1:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:-1:-1:color=black,fps=${TARGET_FPS},setsar=1,format=yuv420p[vin];[0:v][vin]overlay=shortest=1[vout];[1:a]aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[aout]`,
+    "-map", "[vout]", "-map", "[aout]", "-shortest",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
+    output,
+  ]).catch(async () => {
+    // Audio-only asset: pair it with a black background of the same length.
+    await run([
+      "-y",
+      "-f", "lavfi", "-i", `color=c=black:s=${width}x${height}:r=${TARGET_FPS}`,
+      "-i", input,
+      "-map", "0:v", "-map", "1:a", "-shortest",
+      "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+      "-c:a", "aac", "-b:a", "192k", "-ar", String(TARGET_AR), "-ac", "2",
+      output,
+    ]);
+  });
+  return output;
+}
+
+async function probeDuration(file) {
+  return new Promise((resolve) => {
+    const proc = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
+    let out = "";
+    proc.stdout.on("data", (c) => (out += c.toString()));
+    proc.on("close", () => resolve(Number(out.trim()) || 0));
+    proc.on("error", () => resolve(0));
+  });
+}
+
+/** Joins normalized clips with either hard cuts or crossfades. */
+async function joinClips(clips, output, style, seconds, withVideo, dir) {
+  if (clips.length === 1) return clips[0];
+  const xfade = style !== "cut" && seconds > 0.05;
+
+  if (!xfade) {
+    const listFile = path.join(dir, "concat.txt");
+    await writeFile(listFile, clips.map((c) => `file '${c.replace(/'/g, "'\\''")}'`).join("\n"));
+    const args = ["-y", "-f", "concat", "-safe", "0", "-i", listFile];
+    args.push(...(withVideo
+      ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k"]
+      : ["-c:a", "pcm_s16le"]));
+    await run([...args, output]);
+    return output;
+  }
+
+  let current = clips[0];
+  for (let i = 1; i < clips.length; i += 1) {
+    const next = clips[i];
+    const step = path.join(dir, `join-${i}.${withVideo ? "mp4" : "wav"}`);
+    const d = Math.min(seconds, Math.max(0.1, (await probeDuration(current)) / 2));
+    const offset = Math.max(0, (await probeDuration(current)) - d);
+    const filter = withVideo
+      ? `[0:v][1:v]xfade=transition=${style === "wipe" ? "wipeleft" : "fade"}:duration=${d}:offset=${offset}[v];[0:a][1:a]acrossfade=d=${d}[a]`
+      : `[0:a][1:a]acrossfade=d=${d}[a]`;
+    const maps = withVideo ? ["-map", "[v]", "-map", "[a]"] : ["-map", "[a]"];
+    const enc = withVideo
+      ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k"]
+      : ["-c:a", "pcm_s16le"];
+    await run(["-y", "-i", current, "-i", next, "-filter_complex", filter, ...maps, ...enc, step]);
+    current = step;
+  }
+  return current;
+}
+
+/** Splits the finished body at each ad break offset. */
+async function splitBody(body, cuts, dir, ext) {
+  if (!cuts.length) return [body];
+  const total = await probeDuration(body);
+  const points = [0, ...cuts.filter((c) => c > 0.5 && c < total - 0.5).sort((a, b) => a - b), total];
+  const parts = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const out = path.join(dir, `body-${i}.${ext}`);
+    await run(["-y", "-i", body, "-ss", String(points[i]), "-to", String(points[i + 1]), "-c", "copy", out]).catch(
+      async () => {
+        await run(["-y", "-i", body, "-ss", String(points[i]), "-to", String(points[i + 1]), out]);
+      },
+    );
+    parts.push(out);
+  }
+  return parts;
+}
+
 const HEIGHTS = { "1080p": 1080, "1440p": 1440, "2160p": 2160 };
 
 /** Builds the trim/concat filter graph plus the cleanup and picture chains. */
@@ -105,6 +254,8 @@ function buildFilters(ranges, options, withVideo) {
     const height = HEIGHTS[options.upscale];
     if (height) videoChain.push(`scale=-2:${height}:flags=lanczos`);
     if (options.sharpen) videoChain.push("unsharp=5:5:0.9:5:5:0.0");
+    const cards = lowerThirdFilters(options.show_flow?.lower_thirds, HEIGHTS[options.upscale] || 1080);
+    videoChain.push(...cards);
     videoChain.push("format=yuv420p");
   }
 
