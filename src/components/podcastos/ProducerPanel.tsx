@@ -139,6 +139,113 @@ function renderContent(kind: string, content: Record<string, unknown>) {
       </ul>
     );
   }
+  if (kind === "review") {
+    return (
+      <div className="space-y-3 text-sm">
+        <p className="text-2xl font-semibold">{String(content.overall ?? "")}/100</p>
+        {list("scores").map((s, i) => {
+          const item = s as { area?: string; score?: number; note?: string };
+          return (
+            <div key={i} className="rounded-md border p-2">
+              <div className="flex items-center justify-between">
+                <p className="font-medium capitalize">{String(item.area ?? "").replace(/_/g, " ")}</p>
+                <span className="text-xs text-muted-foreground">{item.score}/100</span>
+              </div>
+              {item.note ? <p className="text-xs text-muted-foreground">{item.note}</p> : null}
+            </div>
+          );
+        })}
+        {list("strengths").length > 0 && (
+          <div>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">Strengths</p>
+            <ul className="list-disc space-y-1 pl-5">
+              {list("strengths").map((s, i) => <li key={i}>{String(s)}</li>)}
+            </ul>
+          </div>
+        )}
+        {list("fixes").length > 0 && (
+          <div>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">Fixes</p>
+            <ul className="space-y-1">
+              {list("fixes").map((f, i) => {
+                const item = f as { issue?: string; fix?: string; time?: string };
+                return (
+                  <li key={i} className="rounded-md border p-2">
+                    <p className="font-medium">{item.issue}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.time ? <span className="font-mono">{item.time} </span> : null}
+                      {item.fix}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        {content.audience_fit ? (
+          <p className="text-xs text-muted-foreground">{String(content.audience_fit)}</p>
+        ) : null}
+      </div>
+    );
+  }
+  if (kind === "newsletter") {
+    return (
+      <div className="space-y-2 text-sm">
+        <p className="font-medium">{String(content.subject ?? "")}</p>
+        <p className="text-xs text-muted-foreground">{String(content.preview ?? "")}</p>
+        <p className="whitespace-pre-wrap">{String(content.body ?? "")}</p>
+        {content.cta ? <p className="font-medium">{String(content.cta)}</p> : null}
+      </div>
+    );
+  }
+  if (kind === "blog") {
+    return (
+      <div className="space-y-2 text-sm">
+        <p className="font-medium">{String(content.title ?? "")}</p>
+        <p className="font-mono text-xs text-muted-foreground">/{String(content.slug ?? "")}</p>
+        <p className="text-xs text-muted-foreground">{String(content.meta_description ?? "")}</p>
+        <p className="whitespace-pre-wrap">{String(content.body ?? "")}</p>
+        {list("faq").map((f, i) => {
+          const item = f as { q?: string; a?: string };
+          return (
+            <div key={i} className="rounded-md border p-2">
+              <p className="font-medium">{item.q}</p>
+              <p className="text-xs text-muted-foreground">{item.a}</p>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  if (kind === "youtube") {
+    return (
+      <div className="space-y-2 text-sm">
+        <p className="font-medium">{String(content.title ?? "")}</p>
+        <p className="whitespace-pre-wrap">{String(content.description ?? "")}</p>
+        {list("chapters").length > 0 && (
+          <ul className="space-y-1 font-mono text-xs text-muted-foreground">
+            {list("chapters").map((c, i) => {
+              const item = c as { start?: string; title?: string };
+              return <li key={i}>{item.start} {item.title}</li>;
+            })}
+          </ul>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {list("tags").map((t, i) => (
+            <span key={i} className="rounded-full bg-muted px-3 py-1 text-xs">{String(t)}</span>
+          ))}
+        </div>
+        {content.pinned_comment ? (
+          <p className="rounded-md border p-2 text-xs">{String(content.pinned_comment)}</p>
+        ) : null}
+        {list("thumbnail_ideas").length > 0 && (
+          <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+            {list("thumbnail_ideas").map((t, i) => <li key={i}>{String(t)}</li>)}
+          </ul>
+        )}
+      </div>
+    );
+  }
   return <pre className="overflow-x-auto text-xs">{JSON.stringify(content, null, 2)}</pre>;
 }
 
