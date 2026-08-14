@@ -77,23 +77,33 @@ export function usePosAutopilot(projectId?: string) {
       // Long recordings exceed the transcriber's file-size limit, so fall back
       // to splitting the audio in the browser and transcribing window by window.
       const runTranscription = async () => {
-        try {
-          return await invoke("podcastos-transcribe", { project_id: projectId });
-        } catch (e) {
-          const message = (e as Error).message ?? "";
-          if (!/larger than|too large|24 MB|25 MiB|413/i.test(message)) throw e;
-          const { data: project } = await supabase
-            .from("pos_projects")
-            .select("audio_path,media_path")
-            .eq("id", projectId)
-            .maybeSingle();
-          const source = project?.audio_path || project?.media_path;
-          if (!source) throw e;
+        const { data: project } = await supabase
+          .from("pos_projects")
+          .select("audio_path,media_path,audio_size,media_size")
+          .eq("id", projectId)
+          .maybeSingle();
+        const source = project?.audio_path || project?.media_path;
+        const sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+
+        const transcribeLargeRecording = async () => {
+          if (!source) throw new Error("Could not find the episode recording.");
           patch("transcribe", "running", "Large file: splitting in your browser");
           const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
           return (await transcribeInBrowserChunks(projectId, source, (done, total) =>
             patch("transcribe", "running", `Transcribing window ${done} of ${total}`),
           )) as Record<string, unknown>;
+        };
+
+        if (sourceSize && sourceSize >= 24 * 1024 * 1024) {
+          return transcribeLargeRecording();
+        }
+
+        try {
+          return await invoke("podcastos-transcribe", { project_id: projectId });
+        } catch (e) {
+          const message = (e as Error).message ?? "";
+          if (!/larger than|too large|24 MB|25 MiB|413/i.test(message)) throw e;
+          return transcribeLargeRecording();
         }
       };
 

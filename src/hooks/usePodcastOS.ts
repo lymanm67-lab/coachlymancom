@@ -175,6 +175,22 @@ export function useTranscribe(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
+      if (!projectId) throw new Error("No episode selected");
+      const { data: project } = await supabase
+        .from("pos_projects")
+        .select("audio_path,media_path,audio_size,media_size")
+        .eq("id", projectId)
+        .maybeSingle();
+      const source = project?.audio_path || project?.media_path;
+      const sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+
+      // Route large recordings directly through complete 16 kHz WAV windows,
+      // rather than first sending an upload that the gateway must reject.
+      if (source && (sourceSize ?? 0) >= 24 * 1024 * 1024) {
+        const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
+        return await transcribeInBrowserChunks(projectId, source);
+      }
+
       const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
         body: { project_id: projectId },
       });
@@ -182,13 +198,7 @@ export function useTranscribe(projectId?: string) {
       if (message) {
         // Long recordings exceed the transcriber's file-size limit: split the
         // audio in the browser and transcribe it window by window instead.
-        if (/larger than|too large|24 MB|25 MiB|413/i.test(message) && projectId) {
-          const { data: project } = await supabase
-            .from("pos_projects")
-            .select("audio_path,media_path")
-            .eq("id", projectId)
-            .maybeSingle();
-          const source = project?.audio_path || project?.media_path;
+        if (/larger than|too large|24 MB|25 MiB|413/i.test(message)) {
           if (!source) throw new Error(message);
           const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
           return await transcribeInBrowserChunks(projectId, source);
