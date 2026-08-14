@@ -251,6 +251,14 @@ export default function PodcastOSWorkspace() {
             )}
           </TabsContent>
 
+          <TabsContent value="insights" className="pt-6">
+            <EpisodeInsightsPanel
+              segments={transcript?.segments ?? []}
+              speakers={transcript?.speakers ?? []}
+              onSeek={seek}
+            />
+          </TabsContent>
+
           <TabsContent value="producer" className="pt-6">
             <ProducerPanel projectId={project.id} disabled={!hasTranscript} />
           </TabsContent>
