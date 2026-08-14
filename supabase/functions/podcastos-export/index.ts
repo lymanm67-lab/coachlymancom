@@ -25,7 +25,13 @@ serve(async (req) => {
   const userId = await requireUser(req);
   if (!userId) return posJson({ error: "Sign in required" }, 401);
 
-  let body: { project_id?: string; export_type?: string; format?: string; options?: Record<string, unknown> };
+  let body: {
+    project_id?: string;
+    export_type?: string;
+    format?: string;
+    options?: Record<string, unknown>;
+    ranges?: { start?: number; end?: number }[];
+  };
   try {
     body = await req.json();
   } catch {
