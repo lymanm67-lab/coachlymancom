@@ -13,6 +13,8 @@ import PublishPanel from "@/components/podcastos/PublishPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,6 +23,7 @@ import {
   usePosMediaUrl,
   usePosProject,
   usePosTranscript,
+  useGenerate,
   useTranscribe,
 } from "@/hooks/usePodcastOS";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
@@ -33,6 +36,11 @@ export default function PodcastOSWorkspace() {
   const { data: transcript } = usePosTranscript(id);
   const mediaUrl = usePosMediaUrl(project?.media_path);
   const transcribe = useTranscribe(id);
+  const generate = useGenerate(id);
+  // Remembered per browser so the choice sticks between episodes.
+  const [autoNotes, setAutoNotes] = useState(
+    () => localStorage.getItem("pos-auto-notes") !== "0",
+  );
   const { toast } = useToast();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
@@ -75,6 +83,23 @@ export default function PodcastOSWorkspace() {
           ? "Timestamps are estimated because the transcriber does not report exact word times."
           : undefined,
       });
+      if (autoNotes) {
+        try {
+          toast({ title: "Writing the summary and show notes" });
+          await generate.mutateAsync({ kind: "description" });
+          await generate.mutateAsync({ kind: "show_notes" });
+          toast({
+            title: "Summary and show notes ready",
+            description: "Open the AI producer tab to review and edit them.",
+          });
+        } catch (e) {
+          toast({
+            title: "Could not write the show notes",
+            description: `${(e as Error).message}. The transcript is saved, so you can generate them in the AI producer tab.`,
+            variant: "destructive",
+          });
+        }
+      }
     } catch (e) {
       toast({ title: "Transcription failed", description: (e as Error).message, variant: "destructive" });
     }
@@ -131,8 +156,22 @@ export default function PodcastOSWorkspace() {
           {project.duration ? (
             <span className="text-sm text-muted-foreground">{formatTime(project.duration)}</span>
           ) : null}
-          <Button size="sm" className="ml-auto" disabled={working} onClick={run}>
-            {working ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+          <div className="ml-auto flex items-center gap-2">
+            <Checkbox
+              id="pos-auto-notes"
+              checked={autoNotes}
+              onCheckedChange={(v) => {
+                const on = v === true;
+                setAutoNotes(on);
+                localStorage.setItem("pos-auto-notes", on ? "1" : "0");
+              }}
+            />
+            <Label htmlFor="pos-auto-notes" className="text-sm font-normal text-muted-foreground">
+              Auto-write summary and show notes
+            </Label>
+          </div>
+          <Button size="sm" disabled={working || generate.isPending} onClick={run}>
+            {working || generate.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
             {hasTranscript ? "Re-transcribe" : "Transcribe"}
           </Button>
         </div>
