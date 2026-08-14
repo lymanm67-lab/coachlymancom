@@ -142,35 +142,95 @@ export default function PodcastOSNewEpisode() {
               <CardTitle className="text-base">Recording</CardTitle>
             </CardHeader>
             <CardContent>
-              <div
-                onClick={() => inputRef.current?.click()}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  pick(e.dataTransfer.files?.[0] ?? null);
-                }}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-10 text-center hover:border-primary"
-              >
-                <UploadCloud className="h-8 w-8 text-primary" />
-                {file ? (
-                  <>
-                    <p className="font-medium">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="font-medium">Drop an audio or video file here</p>
-                    <p className="text-xs text-muted-foreground">MP3, M4A, WAV, MP4, or MOV</p>
-                  </>
-                )}
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept={ACCEPT}
-                  className="hidden"
-                  onChange={(e) => pick(e.target.files?.[0] ?? null)}
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div
+                  onClick={() => videoRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    pick("video", e.dataTransfer.files?.[0] ?? null);
+                  }}
+                  className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center hover:border-primary"
+                >
+                  <Video className="h-7 w-7 text-primary" />
+                  {videoFile ? (
+                    <>
+                      <p className="break-all text-sm font-medium">{videoFile.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatBytes(videoFile.size)}</p>
+                      <button
+                        type="button"
+                        aria-label="Remove video track"
+                        className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setVideoFile(null);
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium">Video track</p>
+                      <p className="text-xs text-muted-foreground">MP4 or MOV from Zoom</p>
+                    </>
+                  )}
+                  <input
+                    ref={videoRef}
+                    type="file"
+                    accept={ACCEPT_VIDEO}
+                    className="hidden"
+                    onChange={(e) => pick("video", e.target.files?.[0] ?? null)}
+                  />
+                </div>
+
+                <div
+                  onClick={() => audioRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    pick("audio", e.dataTransfer.files?.[0] ?? null);
+                  }}
+                  className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center hover:border-primary"
+                >
+                  <Music className="h-7 w-7 text-primary" />
+                  {audioFile ? (
+                    <>
+                      <p className="break-all text-sm font-medium">{audioFile.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatBytes(audioFile.size)}</p>
+                      <button
+                        type="button"
+                        aria-label="Remove audio track"
+                        className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setAudioFile(null);
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium">Audio track</p>
+                      <p className="text-xs text-muted-foreground">M4A, MP3, or WAV from Zoom</p>
+                    </>
+                  )}
+                  <input
+                    ref={audioRef}
+                    type="file"
+                    accept={ACCEPT_AUDIO}
+                    className="hidden"
+                    onChange={(e) => pick("audio", e.target.files?.[0] ?? null)}
+                  />
+                </div>
               </div>
+              <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+                <UploadCloud className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                Zoom splits recordings into separate files. Drop both here. The audio track is used for transcription,
+                cleanup, and audio exports, and the video track is kept for the video cut.
+              </p>
+
               <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border p-3">
                 <div>
                   <Label htmlFor="autopilot" className="text-sm font-medium">
