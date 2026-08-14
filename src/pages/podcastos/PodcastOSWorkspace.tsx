@@ -1,0 +1,196 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { ArrowLeft, Loader2, Sparkles, AlertTriangle } from "lucide-react";
+import StudioShell from "@/components/podcastos/StudioShell";
+import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
+import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
+import ProducerPanel from "@/components/podcastos/ProducerPanel";
+import ExportPanel from "@/components/podcastos/ExportPanel";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import {
+  usePosMediaUrl,
+  usePosProject,
+  usePosTranscript,
+  useTranscribe,
+} from "@/hooks/usePodcastOS";
+import { formatTime, STATUS_COPY } from "@/lib/podcastos";
+
+export default function PodcastOSWorkspace() {
+  const { id } = useParams<{ id: string }>();
+  const { data: project, isLoading } = usePosProject(id);
+  const { data: transcript } = usePosTranscript(id);
+  const mediaUrl = usePosMediaUrl(project?.media_path);
+  const transcribe = useTranscribe(id);
+  const { toast } = useToast();
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const [currentTime, setCurrentTime] = useState(0);
+
+  useEffect(() => {
+    const el = mediaRef.current;
+    if (!el) return;
+    const onTime = () => setCurrentTime(el.currentTime);
+    el.addEventListener("timeupdate", onTime);
+    return () => el.removeEventListener("timeupdate", onTime);
+  }, [mediaUrl]);
+
+  const seek = (seconds: number) => {
+    if (mediaRef.current) {
+      mediaRef.current.currentTime = seconds;
+      void mediaRef.current.play();
+    }
+  };
+
+  const run = async () => {
+    try {
+      const res = (await transcribe.mutateAsync()) as { estimated_timestamps?: boolean } | undefined;
+      toast({
+        title: "Transcript ready",
+        description: res?.estimated_timestamps
+          ? "Timestamps are estimated because the transcriber does not report exact word times."
+          : undefined,
+      });
+    } catch (e) {
+      toast({ title: "Transcription failed", description: (e as Error).message, variant: "destructive" });
+    }
+  };
+
+  const isVideo = (project?.media_type ?? "").startsWith("video");
+  const working = ["processing", "transcribing"].includes(project?.transcript_status ?? "") || transcribe.isPending;
+  const hasTranscript = Boolean(transcript?.segments.length);
+
+  if (isLoading) {
+    return (
+      <PodcastOSGate>
+        <StudioShell>
+          <Skeleton className="h-64" />
+        </StudioShell>
+      </PodcastOSGate>
+    );
+  }
+
+  if (!project) {
+    return (
+      <PodcastOSGate>
+        <StudioShell>
+          <Card>
+            <CardContent className="py-16 text-center">
+              <p className="font-medium">Episode not found</p>
+              <Button variant="outline" className="mt-4" asChild>
+                <Link to="/podcastos">Back to episodes</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </StudioShell>
+      </PodcastOSGate>
+    );
+  }
+
+  return (
+    <PodcastOSGate>
+      <Helmet>
+        <title>{project.title} | PodcastOS Studio</title>
+        <meta name="description" content={`Edit, transcribe, and package the episode ${project.title}.`} />
+      </Helmet>
+      <StudioShell>
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <Button size="sm" variant="ghost" asChild>
+            <Link to="/podcastos">
+              <ArrowLeft className="mr-1 h-4 w-4" /> Episodes
+            </Link>
+          </Button>
+          <h1 className="font-heading text-heading">{project.title}</h1>
+          <Badge variant={project.status === "failed" ? "destructive" : "secondary"}>
+            {STATUS_COPY[project.transcript_status] ?? project.transcript_status}
+          </Badge>
+          {project.duration ? (
+            <span className="text-sm text-muted-foreground">{formatTime(project.duration)}</span>
+          ) : null}
+          <Button size="sm" className="ml-auto" disabled={working} onClick={run}>
+            {working ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+            {hasTranscript ? "Re-transcribe" : "Transcribe"}
+          </Button>
+        </div>
+
+        {project.error_message && (
+          <Card className="mb-6 border-destructive/50">
+            <CardContent className="flex items-start gap-2 py-4 text-sm">
+              <AlertTriangle className="mt-0.5 h-4 w-4 text-destructive" />
+              <span>{project.error_message}</span>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card className="mb-6">
+          <CardContent className="py-4">
+            {mediaUrl ? (
+              isVideo ? (
+                <video
+                  ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                  src={mediaUrl}
+                  controls
+                  className="max-h-[360px] w-full rounded-md bg-black"
+                />
+              ) : (
+                <audio ref={mediaRef as React.RefObject<HTMLAudioElement>} src={mediaUrl} controls className="w-full" />
+              )
+            ) : (
+              <p className="text-sm text-muted-foreground">Preparing playback.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Tabs defaultValue="transcript">
+          <TabsList>
+            <TabsTrigger value="transcript">Transcript editor</TabsTrigger>
+            <TabsTrigger value="producer">AI producer</TabsTrigger>
+            <TabsTrigger value="export">Export</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="transcript" className="pt-6">
+            {hasTranscript ? (
+              <TranscriptEditor
+                projectId={project.id}
+                segments={transcript!.segments}
+                speakers={transcript!.speakers}
+                currentTime={currentTime}
+                onSeek={seek}
+              />
+            ) : (
+              <Card>
+                <CardContent className="py-14 text-center">
+                  <p className="font-medium">No transcript yet</p>
+                  <p className="mb-4 text-sm text-muted-foreground">
+                    Transcribe the recording to edit it by reading, remove sections, and unlock the AI producer.
+                  </p>
+                  <Button disabled={working} onClick={run}>
+                    {working && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Transcribe now
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="producer" className="pt-6">
+            <ProducerPanel projectId={project.id} disabled={!hasTranscript} />
+          </TabsContent>
+
+          <TabsContent value="export" className="pt-6">
+            <ExportPanel
+              projectId={project.id}
+              title={project.title}
+              segments={transcript?.segments ?? []}
+              speakers={transcript?.speakers ?? []}
+            />
+          </TabsContent>
+        </Tabs>
+      </StudioShell>
+    </PodcastOSGate>
+  );
+}
