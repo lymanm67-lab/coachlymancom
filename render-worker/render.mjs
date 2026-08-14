@@ -19,7 +19,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
+import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { tmpdir, hostname } from "node:os";
 import path from "node:path";
@@ -150,7 +150,6 @@ async function handle(claim) {
     console.log(`[${job.id}] downloading source`);
     const src = await fetch(sourceUrl);
     if (!src.ok) throw new Error(`Source download failed (${src.status})`);
-    const { writeFile } = await import("node:fs/promises");
     await writeFile(input, Buffer.from(await src.arrayBuffer()));
     await control({ action: "progress", export_id: job.id, progress: 10 });
 
