@@ -9,6 +9,7 @@ import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
 import { useBrowserRender, useCreateExport, usePosExports, signExportUrl } from "@/hooks/usePodcastOS";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
 import { findFillers, fillerSeconds, subtractRanges } from "@/lib/posCleanup";
 
@@ -60,6 +61,9 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const [aggressive, setAggressive] = useState(false);
   const [denoise, setDenoise] = useState(true);
   const [polish, setPolish] = useState(true);
+  const [upscale, setUpscale] = useState("1080p");
+  const [sharpen, setSharpen] = useState(true);
+  const [videoDenoise, setVideoDenoise] = useState(true);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "episode";
   const nameOf = new Map(speakers.map((s) => [s.id, s.name]));
 
@@ -102,7 +106,18 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
 
   const queueVideo = async () => {
     try {
-      const res = await createExport.mutateAsync({ export_type: "video", format: "mp4" });
+      const res = await createExport.mutateAsync({
+        export_type: "video",
+        format: "mp4",
+        options: {
+          upscale,
+          sharpen,
+          video_denoise: videoDenoise,
+          denoise,
+          polish,
+          filler_cuts: fillerCuts,
+        },
+      });
       toast({ title: "Video export queued", description: res?.note });
     } catch (e) {
       toast({ title: "Could not queue export", description: (e as Error).message, variant: "destructive" });
