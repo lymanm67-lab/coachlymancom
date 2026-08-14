@@ -236,9 +236,147 @@ export function useDeleteTranscript(projectId?: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
       qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
+      qc.invalidateQueries({ queryKey: ["pos-versions", projectId] });
     },
   });
 }
+
+export interface PosVersion {
+  id: string;
+  label: string;
+  segment_count: number;
+  created_at: string;
+  segments: PosSegment[];
+  speakers: PosSpeaker[];
+}
+
+/** Saved transcript snapshots for an episode, newest first. */
+export function usePosVersions(projectId?: string) {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["pos-versions", projectId],
+    queryFn: async (): Promise<PosVersion[]> => {
+      const { data, error } = await supabase
+        .from("pos_transcript_versions")
+        .select("*")
+        .eq("project_id", projectId!)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      return (data ?? []) as unknown as PosVersion[];
+    },
+  });
+}
+
+/** Stores the current transcript and speakers as a restorable snapshot. */
+export function useSaveVersion(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (label?: string) => {
+      if (!projectId) throw new Error("No episode selected");
+      const [{ data: segs }, { data: speakers }] = await Promise.all([
+        supabase.from("pos_transcript_segments").select("*").eq("project_id", projectId).order("seq"),
+        supabase.from("pos_speakers").select("*").eq("project_id", projectId),
+      ]);
+      const { error } = await supabase.from("pos_transcript_versions").insert({
+        project_id: projectId,
+        label: label?.trim() || `Snapshot ${new Date().toLocaleString()}`,
+        segments: (segs ?? []) as never,
+        speakers: (speakers ?? []) as never,
+        segment_count: (segs ?? []).length,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-versions", projectId] });
+      toast({ title: "Snapshot saved" });
+    },
+    onError: (e: Error) => toast({ title: "Could not save snapshot", description: e.message, variant: "destructive" }),
+  });
+}
+
+/**
+ * Replaces the live transcript with a snapshot. The current state is snapshotted
+ * first so a restore can itself be undone.
+ */
+export function useRestoreVersion(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (version: PosVersion) => {
+      if (!projectId) throw new Error("No episode selected");
+      const [{ data: liveSegs }, { data: liveSpeakers }] = await Promise.all([
+        supabase.from("pos_transcript_segments").select("*").eq("project_id", projectId).order("seq"),
+        supabase.from("pos_speakers").select("*").eq("project_id", projectId),
+      ]);
+      await supabase.from("pos_transcript_versions").insert({
+        project_id: projectId,
+        label: `Before restore ${new Date().toLocaleString()}`,
+        segments: (liveSegs ?? []) as never,
+        speakers: (liveSpeakers ?? []) as never,
+        segment_count: (liveSegs ?? []).length,
+      });
+
+      await supabase.from("pos_transcript_segments").delete().eq("project_id", projectId);
+      await supabase.from("pos_speakers").delete().eq("project_id", projectId);
+
+      // Speakers first so segments can point at the restored rows.
+      const speakerRows = (version.speakers ?? []).map((s) => ({ ...s, project_id: projectId }));
+      if (speakerRows.length) {
+        const { error } = await supabase.from("pos_speakers").insert(speakerRows as never);
+        if (error) throw error;
+      }
+      const segRows = (version.segments ?? []).map((s) => ({ ...s, project_id: projectId }));
+      if (segRows.length) {
+        const { error } = await supabase.from("pos_transcript_segments").insert(segRows as never);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
+      qc.invalidateQueries({ queryKey: ["pos-versions", projectId] });
+      toast({ title: "Snapshot restored" });
+    },
+    onError: (e: Error) => toast({ title: "Restore failed", description: e.message, variant: "destructive" }),
+  });
+}
+
+export function useDeleteVersion(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("pos_transcript_versions").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-versions", projectId] }),
+  });
+}
+
+/** Puts a failed or stalled render job back in the worker queue. */
+export function useRetryExport(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (exportId: string) => {
+      const { error } = await supabase
+        .from("pos_exports")
+        .update({
+          status: "queued",
+          progress: 0,
+          error_message: null,
+          worker_id: null,
+          claimed_at: null,
+        })
+        .eq("id", exportId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-exports", projectId] });
+      toast({ title: "Job re-queued", description: "The render worker will pick it up on its next poll." });
+    },
+    onError: (e: Error) => toast({ title: "Retry failed", description: e.message, variant: "destructive" }),
+  });
+}
+
+
 
 
 export function useTranscribe(projectId?: string) {
