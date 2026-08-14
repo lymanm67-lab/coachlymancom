@@ -466,7 +466,7 @@ export default function PodcastOSRecord() {
                     <SelectContent>
                       {(brands ?? []).map((b) => (
                         <SelectItem key={b.id} value={b.id}>
-                          {b.name}
+                          {b.brand_name}
                         </SelectItem>
                       ))}
                     </SelectContent>
