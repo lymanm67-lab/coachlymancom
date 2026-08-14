@@ -6,7 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
-import { useMergeSpeakers, useRenameSpeaker, useUpdateSegment } from "@/hooks/usePodcastOS";
+import {
+  useDeleteSpeaker,
+  useMergeSpeakers,
+  useRenameSpeaker,
+  useResetSpeakers,
+  useUpdateSegment,
+} from "@/hooks/usePodcastOS";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Props {
