@@ -22,7 +22,9 @@ serve(async (req) => {
   const db = adminClient();
   const project = await ownedProject(userId, projectId);
   if (!project) return posJson({ error: "Project not found" }, 404);
-  if (!project.media_path) return posJson({ error: "Upload a recording first" }, 400);
+  // Prefer the audio-only track when the episode was uploaded as two files.
+  const sourcePath = project.audio_path ?? project.media_path;
+  if (!sourcePath) return posJson({ error: "Upload a recording first" }, 400);
 
   await db.from("pos_projects").update({
     transcript_status: "processing",
@@ -33,14 +35,14 @@ serve(async (req) => {
   try {
     const { data: signed } = await db.storage
       .from("podcastos-media")
-      .createSignedUrl(project.media_path, 60 * 60 * 3);
+      .createSignedUrl(sourcePath, 60 * 60 * 3);
     if (!signed?.signedUrl) throw new Error("Could not access the uploaded recording.");
 
     const provider = pickProvider(body.provider);
     const segments = await provider.transcribe({
       mediaUrl: signed.signedUrl,
-      mimeType: project.media_type ?? "audio/mpeg",
-      fileName: project.media_name ?? "recording.mp3",
+      mimeType: (project.audio_path ? project.audio_type : project.media_type) ?? "audio/mpeg",
+      fileName: (project.audio_path ? project.audio_name : project.media_name) ?? "recording.mp3",
       durationSeconds: project.duration ? Number(project.duration) : null,
     });
     if (!segments.length) throw new Error("No speech was detected in this recording.");
