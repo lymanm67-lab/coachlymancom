@@ -161,10 +161,10 @@ export default function PodcastOSWorkspace() {
 
         <Tabs defaultValue="transcript">
           <TabsList>
-            <TabsTrigger value="transcript">Transcript editor</TabsTrigger>
-            <TabsTrigger value="producer">AI producer</TabsTrigger>
-            <TabsTrigger value="export">Export</TabsTrigger>
-            <TabsTrigger value="publish">Publish</TabsTrigger>
+            <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
+            <TabsTrigger value="producer">2. AI producer</TabsTrigger>
+            <TabsTrigger value="export">3. Export</TabsTrigger>
+            <TabsTrigger value="publish">4. Publish</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
