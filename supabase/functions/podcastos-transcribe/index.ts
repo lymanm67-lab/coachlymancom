@@ -8,7 +8,12 @@ serve(async (req) => {
   const userId = await requireUser(req);
   if (!userId) return posJson({ error: "Sign in required" }, 401);
 
-  let body: { project_id?: string; provider?: string };
+  let body: {
+    project_id?: string;
+    provider?: string;
+    /** Pre-transcribed windows from the browser chunker (long recordings). */
+    chunks?: { start_time?: number; end_time?: number; text?: string }[];
+  };
   try {
     body = await req.json();
   } catch {
@@ -18,6 +23,7 @@ serve(async (req) => {
   if (!projectId || typeof projectId !== "string") {
     return posJson({ error: "project_id is required" }, 400);
   }
+
 
   const db = adminClient();
   const project = await ownedProject(userId, projectId);
