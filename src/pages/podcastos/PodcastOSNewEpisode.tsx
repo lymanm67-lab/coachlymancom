@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { uploadPodcastFile } from "@/lib/posUpload";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -67,13 +68,15 @@ export default function PodcastOSNewEpisode() {
   };
 
   /** Uploads one track and returns its storage path. */
-  const uploadTrack = async (f: File) => {
+  const uploadTrack = async (
+    f: File,
+    range: { from: number; to: number },
+  ) => {
     const safeName = f.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
     const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
-    const { error } = await supabase.storage
-      .from("podcastos-media")
-      .upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false });
-    if (error) throw new Error(error.message);
+    await uploadPodcastFile(f, path, (fraction) => {
+      setProgress(Math.round(range.from + (range.to - range.from) * fraction));
+    });
     return path;
   };
 
@@ -87,10 +90,13 @@ export default function PodcastOSNewEpisode() {
       const safeName = primary.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
       setProgress(25);
 
-      const path = await uploadTrack(primary);
-      setProgress(videoFile && audioFile ? 55 : 75);
-      const audioPath = audioFile && audioFile !== primary ? await uploadTrack(audioFile) : null;
-      setProgress(75);
+      const twoTracks = Boolean(videoFile && audioFile && audioFile !== videoFile);
+      const path = await uploadTrack(primary, { from: 25, to: twoTracks ? 60 : 85 });
+      const audioPath =
+        audioFile && audioFile !== primary
+          ? await uploadTrack(audioFile, { from: 60, to: 85 })
+          : null;
+      setProgress(88);
 
       const { data: project, error } = await supabase
         .from("pos_projects")
