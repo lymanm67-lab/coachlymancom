@@ -101,7 +101,7 @@ export function usePosAutopilot(projectId?: string) {
         if (transcribe) {
           patch("transcribe", "running");
           try {
-            const res = await invoke("podcastos-transcribe", { project_id: projectId });
+            const res = await runTranscription();
             patch(
               "transcribe",
               "done",
