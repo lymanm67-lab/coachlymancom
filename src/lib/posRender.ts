@@ -177,7 +177,168 @@ export const STAGE_COPY: Record<RenderStage, string> = {
   downloading: "Downloading the recording",
   decoding: "Decoding audio",
   cutting: "Cutting and stitching",
+  polishing: "Cleaning up the audio",
   encoding: "Writing the file",
   uploading: "Saving to your library",
   done: "Finished",
 };
+
+/* ------------------------------------------------------------------ *
+ * Studio polish: noise reduction, tone shaping, and level matching.
+ * ------------------------------------------------------------------ */
+
+export interface PolishOptions {
+  /** Gates and expands down the room tone between phrases. */
+  denoise: boolean;
+  /** Voice EQ, gentle compression, and peak normalisation. */
+  polish: boolean;
+}
+
+const WINDOW_SECONDS = 0.02;
+
+/**
+ * Downward expander driven by the measured noise floor.
+ *
+ * The quietest windows in the recording define the floor. Anything close to that
+ * floor is pushed further down, so hiss, fans, and room tone fall away while
+ * speech stays untouched. Gain moves are smoothed to avoid pumping.
+ */
+function denoiseInPlace(buffer: AudioBuffer) {
+  const rate = buffer.sampleRate;
+  const win = Math.max(64, Math.round(WINDOW_SECONDS * rate));
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+
+  // Mono energy per window, used so both channels gate together.
+  const windows = Math.ceil(buffer.length / win);
+  const rms = new Float32Array(windows);
+  for (let w = 0; w < windows; w += 1) {
+    const from = w * win;
+    const to = Math.min(buffer.length, from + win);
+    let sum = 0;
+    for (let i = from; i < to; i += 1) {
+      let mix = 0;
+      for (const data of channels) mix += data[i];
+      mix /= channels.length;
+      sum += mix * mix;
+    }
+    rms[w] = Math.sqrt(sum / Math.max(1, to - from));
+  }
+
+  const sorted = Float32Array.from(rms).sort();
+  const floor = Math.max(1e-5, sorted[Math.floor(sorted.length * 0.1)] || 1e-5);
+  const openAt = floor * 4.5;
+  const closeAt = floor * 2;
+
+  // Smooth the target gain across windows: fast to open, slower to close.
+  const gains = new Float32Array(windows);
+  let gain = 1;
+  for (let w = 0; w < windows; w += 1) {
+    let target: number;
+    if (rms[w] >= openAt) target = 1;
+    else if (rms[w] <= closeAt) target = 0.08;
+    else target = 0.08 + ((rms[w] - closeAt) / (openAt - closeAt)) * 0.92;
+    const coeff = target > gain ? 0.6 : 0.12;
+    gain += (target - gain) * coeff;
+    gains[w] = gain;
+  }
+
+  for (const data of channels) {
+    for (let w = 0; w < windows; w += 1) {
+      const from = w * win;
+      const to = Math.min(buffer.length, from + win);
+      const start = w === 0 ? gains[0] : gains[w - 1];
+      const end = gains[w];
+      const span = Math.max(1, to - from);
+      for (let i = from; i < to; i += 1) {
+        const t = (i - from) / span;
+        data[i] *= start + (end - start) * t;
+      }
+    }
+  }
+}
+
+/** Voice EQ plus gentle compression, rendered offline. */
+async function shapeVoice(buffer: AudioBuffer): Promise<AudioBuffer> {
+  const OfflineCtx: typeof OfflineAudioContext =
+    window.OfflineAudioContext ??
+    (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+  const ctx = new OfflineCtx(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  const rumble = ctx.createBiquadFilter();
+  rumble.type = "highpass";
+  rumble.frequency.value = 80;
+
+  const mud = ctx.createBiquadFilter();
+  mud.type = "peaking";
+  mud.frequency.value = 220;
+  mud.Q.value = 0.9;
+  mud.gain.value = -2.5;
+
+  const presence = ctx.createBiquadFilter();
+  presence.type = "peaking";
+  presence.frequency.value = 3200;
+  presence.Q.value = 0.8;
+  presence.gain.value = 3;
+
+  const air = ctx.createBiquadFilter();
+  air.type = "highshelf";
+  air.frequency.value = 8000;
+  air.gain.value = 1.5;
+
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -20;
+  comp.knee.value = 8;
+  comp.ratio.value = 3;
+  comp.attack.value = 0.005;
+  comp.release.value = 0.18;
+
+  const makeup = ctx.createGain();
+  makeup.gain.value = 1.4;
+
+  source.connect(rumble).connect(mud).connect(presence).connect(air).connect(comp).connect(makeup).connect(ctx.destination);
+  source.start(0);
+  return await ctx.startRendering();
+}
+
+/** Scales the loudest peak to just under full scale. */
+function normalizeInPlace(buffer: AudioBuffer, ceiling = 0.94) {
+  let peak = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c += 1) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < data.length; i += 1) {
+      const abs = Math.abs(data[i]);
+      if (abs > peak) peak = abs;
+    }
+  }
+  if (peak <= 0.0001) return;
+  const factor = ceiling / peak;
+  if (Math.abs(factor - 1) < 0.02) return;
+  for (let c = 0; c < buffer.numberOfChannels; c += 1) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < data.length; i += 1) data[i] = Math.max(-1, Math.min(1, data[i] * factor));
+  }
+}
+
+/** Runs the enabled cleanup steps over a rendered buffer. */
+export async function polishAudio(
+  buffer: AudioBuffer,
+  options: PolishOptions,
+  onProgress?: (p: RenderProgress) => void,
+): Promise<AudioBuffer> {
+  if (!options.denoise && !options.polish) return buffer;
+  let out = buffer;
+  if (options.denoise) {
+    onProgress?.({ stage: "polishing", percent: 30 });
+    denoiseInPlace(out);
+  }
+  if (options.polish) {
+    onProgress?.({ stage: "polishing", percent: 65 });
+    out = await shapeVoice(out);
+    normalizeInPlace(out);
+  }
+  onProgress?.({ stage: "polishing", percent: 100 });
+  return out;
+}
