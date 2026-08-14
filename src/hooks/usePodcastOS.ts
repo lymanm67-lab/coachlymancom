@@ -573,9 +573,9 @@ export function useTranscribe(projectId?: string) {
 export function useGenerate(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ kind, extra }: { kind: PosContentKind; extra?: string }) => {
+    mutationFn: async ({ kind, extra, force }: { kind: PosContentKind; extra?: string; force?: boolean }) => {
       const { data, error } = await supabase.functions.invoke("podcastos-generate", {
-        body: { project_id: projectId, kind, extra },
+        body: { project_id: projectId, kind, extra, force },
       });
       if (error) throw new Error(await readInvokeError(error));
       if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { adminClient, ownedProject, posCors, posJson, requireUser } from "../_shared/posAuth.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const KINDS = [
   "titles",
@@ -53,7 +54,7 @@ serve(async (req) => {
   const userId = await requireUser(req);
   if (!userId) return posJson({ error: "Sign in required" }, 401);
 
-  let body: { project_id?: string; kind?: string; extra?: string };
+  let body: { project_id?: string; kind?: string; extra?: string; force?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -94,12 +95,39 @@ serve(async (req) => {
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!apiKey) return posJson({ error: "AI is not configured for this project" }, 500);
 
+  const MODEL = "google/gemini-3.6-flash";
+  const guard = await createAIGuard({ req, functionName: "podcastos-generate", model: MODEL, allowAnon: false });
+  if (guard.quotaExceeded) return guard.quotaResponse!;
+
+  const cacheKeyPayload = { kind, brandBlock, guest, title: project.title, extra: body.extra ?? "", transcript };
+
+  async function persist(content: unknown, cached: boolean) {
+    const { data: saved, error } = await db
+      .from("pos_generated_content")
+      .upsert(
+        { project_id: body.project_id, content_type: kind, content },
+        { onConflict: "project_id,content_type" },
+      )
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return posJson({ ok: true, record: saved, cached });
+  }
+
   try {
+    if (!body.force) {
+      const cached = await guard.getCached(cacheKeyPayload);
+      if (cached) {
+        await guard.logUsage(true);
+        return await persist(cached, true);
+      }
+    }
+
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-3.6-flash",
+        model: MODEL,
         messages: [
           {
             role: "system",
@@ -131,17 +159,10 @@ serve(async (req) => {
       return posJson({ error: "The AI returned an unreadable response. Try again." }, 502);
     }
 
-    const { data: saved, error } = await db
-      .from("pos_generated_content")
-      .upsert(
-        { project_id: body.project_id, content_type: kind, content },
-        { onConflict: "project_id,content_type" },
-      )
-      .select()
-      .single();
-    if (error) throw new Error(error.message);
+    await guard.saveCache(cacheKeyPayload, content);
+    await guard.logUsage(false);
 
-    return posJson({ ok: true, record: saved });
+    return await persist(content, false);
   } catch (e) {
     const message = e instanceof Error ? e.message : "Generation failed";
     console.error("podcastos-generate:", message);
