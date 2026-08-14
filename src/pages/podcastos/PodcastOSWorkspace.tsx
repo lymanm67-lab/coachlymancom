@@ -284,6 +284,15 @@ export default function PodcastOSWorkspace() {
               mediaPath={project.audio_path ?? project.media_path}
             />
           </TabsContent>
+
+          <TabsContent value="checks" className="pt-6">
+            <ProductionCheckPanel
+              project={project}
+              segments={transcript?.segments ?? []}
+              speakers={transcript?.speakers ?? []}
+              showFlow={showFlow}
+            />
+          </TabsContent>
         </Tabs>
       </StudioShell>
     </PodcastOSGate>
