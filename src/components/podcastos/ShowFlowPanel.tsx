@@ -267,9 +267,37 @@ export default function ShowFlowPanel({
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Transitions and music levels</CardTitle>
-          <CardDescription>Applied where music meets speech and at every ad break.</CardDescription>
+          <CardDescription>
+            Applied where music meets speech and at every ad break. These settings, and the intro and outro tracks you
+            mark as Using, are saved for this episode only.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-5 md:grid-cols-3">
+          <div className="space-y-2 md:col-span-3">
+            <Label>Quick presets</Label>
+            <div className="flex flex-wrap gap-2">
+              {MUSIC_PRESETS.map((p) => {
+                const active = isPresetActive(draft, p.values);
+                return (
+                  <Button
+                    key={p.id}
+                    size="sm"
+                    variant={active ? "default" : "outline"}
+                    onClick={() => {
+                      patch(p.values);
+                      toast({ title: `${p.label} applied` });
+                    }}
+                  >
+                    {p.label}
+                  </Button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {MUSIC_PRESETS.map((p) => `${p.label}: ${p.hint}`).join(" · ")}
+            </p>
+          </div>
+
           <div className="space-y-2">
             <Label>Transition style</Label>
             <Select value={draft.transition_style} onValueChange={(v) => patch({ transition_style: v as never })}>
