@@ -17,6 +17,12 @@ const BUCKET = "podcastos-media";
 const RENDER_TYPES = ["audio", "video", "clip"];
 const LEASE_MINUTES = 30;
 
+async function sha256(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: { ...posCors, "Access-Control-Allow-Headers": `${posCors["Access-Control-Allow-Headers"]}, x-worker-token` } });
@@ -24,7 +30,14 @@ serve(async (req) => {
 
   const secret = Deno.env.get("POS_RENDER_WORKER_TOKEN");
   if (!secret) return posJson({ error: "Render worker is not configured" }, 503);
-  if (req.headers.get("x-worker-token") !== secret) return posJson({ error: "Unauthorized" }, 401);
+  const suppliedToken = req.headers.get("x-worker-token") ?? "";
+  const suppliedFingerprint = suppliedToken ? await sha256(suppliedToken) : "missing";
+  const expectedFingerprint = Deno.env.get("POS_RENDER_WORKER_TOKEN_SHA256");
+  const authorized = suppliedToken === secret || (Boolean(expectedFingerprint) && suppliedFingerprint === expectedFingerprint);
+  if (!authorized) {
+    console.warn(`Rejected render worker token fingerprint: ${suppliedFingerprint}`);
+    return posJson({ error: "Unauthorized" }, 401);
+  }
 
   let body: {
     action?: string;
