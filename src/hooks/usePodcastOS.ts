@@ -207,10 +207,21 @@ export function useTranscribe(projectId?: string) {
       }
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      const skipped = Number((data as { failed_windows?: number })?.failed_windows ?? 0);
+      if (skipped) {
+        const gaps = (data as { gaps?: string[] })?.gaps ?? [];
+        toast({
+          title: "Transcript saved with gaps",
+          description: `${skipped} window${skipped === 1 ? "" : "s"} could not be transcribed after 3 tries${
+            gaps.length ? `: ${gaps.join(", ")}` : ""
+          }. Run Transcribe again to retry those parts.`,
+        });
+      }
       qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
       qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
     },
+
   });
 }
 
