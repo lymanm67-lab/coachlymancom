@@ -74,6 +74,29 @@ export function usePosAutopilot(projectId?: string) {
         return data as Record<string, unknown>;
       };
 
+      // Long recordings exceed the transcriber's file-size limit, so fall back
+      // to splitting the audio in the browser and transcribing window by window.
+      const runTranscription = async () => {
+        try {
+          return await invoke("podcastos-transcribe", { project_id: projectId });
+        } catch (e) {
+          const message = (e as Error).message ?? "";
+          if (!/larger than|too large|24 MB|25 MiB|413/i.test(message)) throw e;
+          const { data: project } = await supabase
+            .from("pos_projects")
+            .select("audio_path,media_path")
+            .eq("id", projectId)
+            .maybeSingle();
+          const source = project?.audio_path || project?.media_path;
+          if (!source) throw e;
+          patch("transcribe", "running", "Large file: splitting in your browser");
+          const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
+          return (await transcribeInBrowserChunks(projectId, source, (done, total) =>
+            patch("transcribe", "running", `Transcribing window ${done} of ${total}`),
+          )) as Record<string, unknown>;
+        }
+      };
+
       try {
         if (transcribe) {
           patch("transcribe", "running");
