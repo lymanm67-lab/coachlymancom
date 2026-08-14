@@ -6,6 +6,7 @@ const PodcastOSBrands = lazy(() => import("@/pages/podcastos/PodcastOSBrands"));
 const PodcastOSWorkspace = lazy(() => import("@/pages/podcastos/PodcastOSWorkspace"));
 const PodcastOSShows = lazy(() => import("@/pages/podcastos/PodcastOSShows"));
 const PodcastOSAnalytics = lazy(() => import("@/pages/podcastos/PodcastOSAnalytics"));
+const PodcastOSGuide = lazy(() => import("@/pages/podcastos/PodcastOSGuide"));
 
 export const podcastosRoutes = [
   { path: "/podcastos", element: <PodcastOSDashboard /> },
@@ -13,5 +14,7 @@ export const podcastosRoutes = [
   { path: "/podcastos/shows", element: <PodcastOSShows /> },
   { path: "/podcastos/brands", element: <PodcastOSBrands /> },
   { path: "/podcastos/analytics", element: <PodcastOSAnalytics /> },
+  { path: "/podcastos/guide", element: <PodcastOSGuide /> },
   { path: "/podcastos/project/:id", element: <PodcastOSWorkspace /> },
 ];
+
