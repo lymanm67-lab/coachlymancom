@@ -1,0 +1,149 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { uploadPodcastFile } from "@/lib/posUpload";
+
+export type PosAssetKind = "intro" | "outro" | "commercial" | "stinger";
+
+export interface PosShowAsset {
+  id: string;
+  user_id: string;
+  brand_id: string | null;
+  kind: PosAssetKind;
+  name: string;
+  storage_path: string;
+  file_name: string | null;
+  file_size: number | null;
+  file_type: string | null;
+  duration: number | null;
+  created_at: string;
+}
+
+/** A name/title card burned over the video at a given timestamp. */
+export interface PosLowerThird {
+  id: string;
+  role: "host" | "guest";
+  name: string;
+  subtitle: string;
+  start: number;
+  duration: number;
+  transition: "fade" | "slide" | "wipe" | "cut";
+}
+
+/** A commercial inserted at a segment boundary. */
+export interface PosAdBreak {
+  id: string;
+  asset_id: string;
+  at_seconds: number;
+  label: string;
+}
+
+export interface PosShowFlow {
+  intro_asset_id: string | null;
+  outro_asset_id: string | null;
+  transition_style: "crossfade" | "fade" | "cut" | "stinger";
+  transition_seconds: number;
+  music_duck_db: number;
+  host_name: string | null;
+  lower_thirds: PosLowerThird[];
+  ad_breaks: PosAdBreak[];
+}
+
+/** Reads a media file's duration in the browser so ad timing math is exact. */
+async function readDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const el = document.createElement("audio");
+    el.preload = "metadata";
+    el.onloadedmetadata = () => {
+      resolve(Number.isFinite(el.duration) ? el.duration : null);
+      URL.revokeObjectURL(el.src);
+    };
+    el.onerror = () => resolve(null);
+    el.src = URL.createObjectURL(file);
+  });
+}
+
+export function usePosShowAssets() {
+  return useQuery({
+    queryKey: ["pos-show-assets"],
+    queryFn: async (): Promise<PosShowAsset[]> => {
+      const { data, error } = await supabase
+        .from("pos_show_assets")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as PosShowAsset[];
+    },
+  });
+}
+
+export function useUploadShowAsset() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      file: File;
+      kind: PosAssetKind;
+      name?: string;
+      brandId?: string | null;
+      onProgress?: (fraction: number) => void;
+    }) => {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) throw new Error("You must be signed in to upload.");
+
+      const safeName = input.file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+      const path = `${userId}/show-assets/${crypto.randomUUID()}-${safeName}`;
+      const duration = await readDuration(input.file);
+      await uploadPodcastFile(input.file, path, input.onProgress);
+
+      const { data, error } = await supabase
+        .from("pos_show_assets")
+        .insert({
+          user_id: userId,
+          brand_id: input.brandId ?? null,
+          kind: input.kind,
+          name: input.name?.trim() || input.file.name.replace(/\.[^.]+$/, ""),
+          storage_path: path,
+          file_name: input.file.name,
+          file_size: input.file.size,
+          file_type: input.file.type || null,
+          duration,
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      return data as PosShowAsset;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-show-assets"] }),
+  });
+}
+
+export function useDeleteShowAsset() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (asset: PosShowAsset) => {
+      await supabase.storage.from("podcastos-media").remove([asset.storage_path]);
+      const { error } = await supabase.from("pos_show_assets").delete().eq("id", asset.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-show-assets"] }),
+  });
+}
+
+/** Saves show flow settings on the project. */
+export function useSaveShowFlow(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: Partial<PosShowFlow>) => {
+      if (!projectId) throw new Error("No project selected");
+      const { error } = await supabase
+        .from("pos_projects")
+        .update(patch as never)
+        .eq("id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
+      qc.invalidateQueries({ queryKey: ["pos-projects"] });
+    },
+  });
+}

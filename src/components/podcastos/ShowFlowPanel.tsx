@@ -1,0 +1,472 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader2, Music, Plus, Trash2, Upload, Megaphone, Captions } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { formatTime, type PosSegment } from "@/lib/podcastos";
+import {
+  useDeleteShowAsset,
+  usePosShowAssets,
+  useSaveShowFlow,
+  useUploadShowAsset,
+  type PosAdBreak,
+  type PosAssetKind,
+  type PosLowerThird,
+  type PosShowFlow,
+} from "@/hooks/usePosShowFlow";
+
+const KIND_COPY: Record<PosAssetKind, { label: string; hint: string }> = {
+  intro: { label: "Intro music", hint: "Plays before the first word of the episode." },
+  outro: { label: "Outro music", hint: "Plays after the last word, under your call to action." },
+  commercial: { label: "Commercials", hint: "Sponsor reads or ads you drop between segments." },
+  stinger: { label: "Stingers", hint: "Short transition sounds between segments." },
+};
+
+const TRANSITIONS = [
+  { value: "crossfade", label: "Crossfade" },
+  { value: "fade", label: "Fade through silence" },
+  { value: "cut", label: "Hard cut" },
+  { value: "stinger", label: "Stinger sound" },
+];
+
+const LOWER_THIRD_TRANSITIONS = [
+  { value: "fade", label: "Fade" },
+  { value: "slide", label: "Slide in" },
+  { value: "wipe", label: "Wipe" },
+  { value: "cut", label: "Cut" },
+];
+
+interface Props {
+  projectId: string;
+  brandId?: string | null;
+  guestName?: string | null;
+  guestTitle?: string | null;
+  guestOrg?: string | null;
+  segments: PosSegment[];
+  flow: PosShowFlow;
+}
+
+/** Intro/outro music, lower thirds, transitions, and ad breaks for one episode. */
+export default function ShowFlowPanel({
+  projectId,
+  brandId,
+  guestName,
+  guestTitle,
+  guestOrg,
+  segments,
+  flow,
+}: Props) {
+  const { toast } = useToast();
+  const { data: assets = [], isLoading } = usePosShowAssets();
+  const upload = useUploadShowAsset();
+  const remove = useDeleteShowAsset();
+  const save = useSaveShowFlow(projectId);
+
+  const [uploadingKind, setUploadingKind] = useState<PosAssetKind | null>(null);
+  const [uploadPct, setUploadPct] = useState(0);
+  const inputs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const [draft, setDraft] = useState<PosShowFlow>(flow);
+  useEffect(() => setDraft(flow), [flow]);
+
+  const byKind = (kind: PosAssetKind) => assets.filter((a) => a.kind === kind);
+  const commercials = useMemo(() => byKind("commercial"), [assets]);
+
+  const boundaries = useMemo(
+    () =>
+      segments
+        .filter((s) => !s.removed)
+        .map((s) => Number(s.end_time))
+        .filter((n) => Number.isFinite(n)),
+    [segments],
+  );
+
+  const patch = (next: Partial<PosShowFlow>) => {
+    const merged = { ...draft, ...next };
+    setDraft(merged);
+    save.mutate(next, {
+      onError: (e) => toast({ title: "Could not save", description: (e as Error).message, variant: "destructive" }),
+    });
+  };
+
+  const pickFile = async (kind: PosAssetKind, file: File | null) => {
+    if (!file) return;
+    setUploadingKind(kind);
+    setUploadPct(0);
+    try {
+      const asset = await upload.mutateAsync({
+        file,
+        kind,
+        brandId,
+        onProgress: (f) => setUploadPct(Math.round(f * 100)),
+      });
+      if (kind === "intro") patch({ intro_asset_id: asset.id });
+      if (kind === "outro") patch({ outro_asset_id: asset.id });
+      toast({ title: `${KIND_COPY[kind].label} uploaded` });
+    } catch (e) {
+      toast({ title: "Upload failed", description: (e as Error).message, variant: "destructive" });
+    } finally {
+      setUploadingKind(null);
+    }
+  };
+
+  const addLowerThird = (role: "host" | "guest") => {
+    const next: PosLowerThird = {
+      id: crypto.randomUUID(),
+      role,
+      name: role === "guest" ? guestName ?? "" : draft.host_name ?? "Dr. Lyman Montgomery",
+      subtitle: role === "guest" ? [guestTitle, guestOrg].filter(Boolean).join(", ") : "Host",
+      start: role === "host" ? 5 : 20,
+      duration: 6,
+      transition: "fade",
+    };
+    patch({ lower_thirds: [...draft.lower_thirds, next] });
+  };
+
+  const updateLowerThird = (id: string, changes: Partial<PosLowerThird>) =>
+    patch({ lower_thirds: draft.lower_thirds.map((l) => (l.id === id ? { ...l, ...changes } : l)) });
+
+  const addAdBreak = () => {
+    if (!commercials.length) {
+      toast({ title: "Upload a commercial first", variant: "destructive" });
+      return;
+    }
+    const mid = boundaries.length ? boundaries[Math.floor(boundaries.length / 2)] : 0;
+    const next: PosAdBreak = {
+      id: crypto.randomUUID(),
+      asset_id: commercials[0].id,
+      at_seconds: mid,
+      label: "Mid-roll",
+    };
+    patch({ ad_breaks: [...draft.ad_breaks, next].sort((a, b) => a.at_seconds - b.at_seconds) });
+  };
+
+  const updateAdBreak = (id: string, changes: Partial<PosAdBreak>) =>
+    patch({
+      ad_breaks: draft.ad_breaks
+        .map((a) => (a.id === id ? { ...a, ...changes } : a))
+        .sort((a, b) => a.at_seconds - b.at_seconds),
+    });
+
+  const uploadRow = (kind: PosAssetKind) => (
+    <div className="space-y-3 rounded-lg border p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium">{KIND_COPY[kind].label}</p>
+          <p className="text-xs text-muted-foreground">{KIND_COPY[kind].hint}</p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={uploadingKind !== null}
+          onClick={() => inputs.current[kind]?.click()}
+        >
+          {uploadingKind === kind ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {uploadPct}%
+            </>
+          ) : (
+            <>
+              <Upload className="mr-2 h-4 w-4" /> Upload
+            </>
+          )}
+        </Button>
+        <input
+          ref={(el) => {
+            inputs.current[kind] = el;
+          }}
+          type="file"
+          accept="audio/*,video/*"
+          className="hidden"
+          onChange={(e) => {
+            pickFile(kind, e.target.files?.[0] ?? null);
+            e.currentTarget.value = "";
+          }}
+        />
+      </div>
+
+      {byKind(kind).length ? (
+        <ul className="space-y-2">
+          {byKind(kind).map((a) => {
+            const selected =
+              (kind === "intro" && draft.intro_asset_id === a.id) ||
+              (kind === "outro" && draft.outro_asset_id === a.id);
+            return (
+              <li key={a.id} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm">{a.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {a.duration ? formatTime(Number(a.duration)) : "Length unknown"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {(kind === "intro" || kind === "outro") &&
+                    (selected ? (
+                      <Badge>Using</Badge>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          patch(kind === "intro" ? { intro_asset_id: a.id } : { outro_asset_id: a.id })
+                        }
+                      >
+                        Use
+                      </Button>
+                    ))}
+                  <Button size="icon" variant="ghost" onClick={() => remove.mutate(a)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-xs text-muted-foreground">Nothing uploaded yet.</p>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Music className="h-4 w-4 text-primary" /> Music and sound library
+          </CardTitle>
+          <CardDescription>
+            Uploads are reused on every episode, so you only load your theme music once.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading your library.</p>
+          ) : (
+            <>
+              {uploadRow("intro")}
+              {uploadRow("outro")}
+              {uploadRow("commercial")}
+              {uploadRow("stinger")}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Transitions and music levels</CardTitle>
+          <CardDescription>Applied where music meets speech and at every ad break.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-5 md:grid-cols-3">
+          <div className="space-y-2">
+            <Label>Transition style</Label>
+            <Select value={draft.transition_style} onValueChange={(v) => patch({ transition_style: v as never })}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TRANSITIONS.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>
+                    {t.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Transition length: {draft.transition_seconds.toFixed(1)}s</Label>
+            <Slider
+              min={0}
+              max={4}
+              step={0.1}
+              value={[draft.transition_seconds]}
+              onValueChange={([v]) => setDraft({ ...draft, transition_seconds: v })}
+              onValueCommit={([v]) => patch({ transition_seconds: v })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Music under speech: {draft.music_duck_db} dB</Label>
+            <Slider
+              min={-30}
+              max={0}
+              step={1}
+              value={[draft.music_duck_db]}
+              onValueChange={([v]) => setDraft({ ...draft, music_duck_db: v })}
+              onValueCommit={([v]) => patch({ music_duck_db: v })}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Captions className="h-4 w-4 text-primary" /> Lower thirds
+          </CardTitle>
+          <CardDescription>Name cards burned into the video export for the host and the guest.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => addLowerThird("host")}>
+              <Plus className="mr-2 h-4 w-4" /> Host card
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => addLowerThird("guest")}>
+              <Plus className="mr-2 h-4 w-4" /> Guest card
+            </Button>
+          </div>
+
+          {draft.lower_thirds.length ? (
+            <div className="space-y-3">
+              {draft.lower_thirds.map((l) => (
+                <div key={l.id} className="grid gap-3 rounded-lg border p-3 md:grid-cols-5">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Name</Label>
+                    <Input
+                      value={l.name}
+                      onChange={(e) => setDraft({ ...draft, lower_thirds: draft.lower_thirds.map((x) => (x.id === l.id ? { ...x, name: e.target.value } : x)) })}
+                      onBlur={(e) => updateLowerThird(l.id, { name: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Title line</Label>
+                    <Input
+                      value={l.subtitle}
+                      onChange={(e) => setDraft({ ...draft, lower_thirds: draft.lower_thirds.map((x) => (x.id === l.id ? { ...x, subtitle: e.target.value } : x)) })}
+                      onBlur={(e) => updateLowerThird(l.id, { subtitle: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Starts at (s)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={l.start}
+                      onChange={(e) => updateLowerThird(l.id, { start: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Seconds on screen</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={l.duration}
+                      onChange={(e) => updateLowerThird(l.id, { duration: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Transition</Label>
+                    <div className="flex gap-2">
+                      <Select value={l.transition} onValueChange={(v) => updateLowerThird(l.id, { transition: v as never })}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LOWER_THIRD_TRANSITIONS.map((t) => (
+                            <SelectItem key={t.value} value={t.value}>
+                              {t.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => patch({ lower_thirds: draft.lower_thirds.filter((x) => x.id !== l.id) })}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No name cards yet.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Megaphone className="h-4 w-4 text-primary" /> Ad breaks
+          </CardTitle>
+          <CardDescription>
+            Commercials are stitched in at the segment boundary you choose, with the same transition style.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Button size="sm" variant="outline" onClick={addAdBreak}>
+            <Plus className="mr-2 h-4 w-4" /> Add ad break
+          </Button>
+
+          {draft.ad_breaks.length ? (
+            <div className="space-y-3">
+              {draft.ad_breaks.map((a) => (
+                <div key={a.id} className="grid gap-3 rounded-lg border p-3 md:grid-cols-4">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Label</Label>
+                    <Input
+                      value={a.label}
+                      onChange={(e) => updateAdBreak(a.id, { label: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Commercial</Label>
+                    <Select value={a.asset_id} onValueChange={(v) => updateAdBreak(a.id, { asset_id: v })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {commercials.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Insert after</Label>
+                    <Select
+                      value={String(a.at_seconds)}
+                      onValueChange={(v) => updateAdBreak(a.id, { at_seconds: Number(v) })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pick a spot" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">Start of episode (pre-roll)</SelectItem>
+                        {boundaries.map((b, i) => (
+                          <SelectItem key={`${b}-${i}`} value={String(b)}>
+                            {formatTime(b)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-end">
+                    <Button
+                      variant="ghost"
+                      onClick={() => patch({ ad_breaks: draft.ad_breaks.filter((x) => x.id !== a.id) })}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" /> Remove
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No commercials scheduled for this episode.</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

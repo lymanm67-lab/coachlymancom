@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
 import { findFillers, fillerSeconds, subtractRanges } from "@/lib/posCleanup";
+import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
 
 function download(filename: string, text: string, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -49,9 +50,11 @@ interface Props {
   segments: PosSegment[];
   speakers: PosSpeaker[];
   mediaPath?: string | null;
+  showFlow?: PosShowFlow;
 }
 
-export default function ExportPanel({ projectId, title, segments, speakers, mediaPath }: Props) {
+export default function ExportPanel({ projectId, title, segments, speakers, mediaPath, showFlow }: Props) {
+  const { data: showAssets = [] } = usePosShowAssets();
   const { data: jobs } = usePosExports(projectId);
   const createExport = useCreateExport(projectId);
   const render = useBrowserRender(projectId, mediaPath);
@@ -104,6 +107,42 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
     }
   };
 
+  /** Resolves show flow ids into storage paths the render worker can download. */
+  const showFlowOption = () => {
+    if (!showFlow) return undefined;
+    const pathOf = (id?: string | null) =>
+      id ? showAssets.find((a) => a.id === id)?.storage_path ?? null : null;
+    return {
+      intro_path: pathOf(showFlow.intro_asset_id),
+      outro_path: pathOf(showFlow.outro_asset_id),
+      transition_style: showFlow.transition_style,
+      transition_seconds: showFlow.transition_seconds,
+      music_duck_db: showFlow.music_duck_db,
+      lower_thirds: showFlow.lower_thirds,
+      ad_breaks: showFlow.ad_breaks
+        .map((a) => ({ at: a.at_seconds, label: a.label, path: pathOf(a.asset_id) }))
+        .filter((a) => Boolean(a.path)),
+    };
+  };
+
+  const queueAudioMaster = async () => {
+    try {
+      const res = await createExport.mutateAsync({
+        export_type: "audio",
+        format: "mp3",
+        options: {
+          denoise,
+          polish,
+          filler_cuts: fillerCuts,
+          show_flow: showFlowOption(),
+        },
+      });
+      toast({ title: "Audio master queued", description: res?.note });
+    } catch (e) {
+      toast({ title: "Could not queue export", description: (e as Error).message, variant: "destructive" });
+    }
+  };
+
   const queueVideo = async () => {
     try {
       const res = await createExport.mutateAsync({
@@ -116,6 +155,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
           denoise,
           polish,
           filler_cuts: fillerCuts,
+          show_flow: showFlowOption(),
         },
       });
       toast({ title: "Video export queued", description: res?.note });
@@ -300,6 +340,9 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             </div>
             <Button size="sm" variant="outline" onClick={queueVideo} disabled={createExport.isPending}>
               Queue MP4 render
+            </Button>
+            <Button size="sm" variant="secondary" onClick={queueAudioMaster} disabled={createExport.isPending}>
+              Queue MP3 with music and ads
             </Button>
             <p className="text-xs text-muted-foreground">
               The render worker cuts the video, cleans the audio, then denoises, sharpens, and upscales the picture.

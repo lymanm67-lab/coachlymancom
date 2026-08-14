@@ -9510,6 +9510,7 @@ export type Database = {
       }
       pos_projects: {
         Row: {
+          ad_breaks: Json
           audio_name: string | null
           audio_path: string | null
           audio_size: number | null
@@ -9526,20 +9527,28 @@ export type Database = {
           guest_org: string | null
           guest_title: string | null
           guest_website: string | null
+          host_name: string | null
           id: string
+          intro_asset_id: string | null
+          lower_thirds: Json
           media_name: string | null
           media_path: string | null
           media_size: number | null
           media_type: string | null
+          music_duck_db: number
           notes: string | null
+          outro_asset_id: string | null
           status: string
           thumbnail_url: string | null
           title: string
           transcript_status: string
+          transition_seconds: number
+          transition_style: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          ad_breaks?: Json
           audio_name?: string | null
           audio_path?: string | null
           audio_size?: number | null
@@ -9556,20 +9565,28 @@ export type Database = {
           guest_org?: string | null
           guest_title?: string | null
           guest_website?: string | null
+          host_name?: string | null
           id?: string
+          intro_asset_id?: string | null
+          lower_thirds?: Json
           media_name?: string | null
           media_path?: string | null
           media_size?: number | null
           media_type?: string | null
+          music_duck_db?: number
           notes?: string | null
+          outro_asset_id?: string | null
           status?: string
           thumbnail_url?: string | null
           title?: string
           transcript_status?: string
+          transition_seconds?: number
+          transition_style?: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          ad_breaks?: Json
           audio_name?: string | null
           audio_path?: string | null
           audio_size?: number | null
@@ -9586,22 +9603,96 @@ export type Database = {
           guest_org?: string | null
           guest_title?: string | null
           guest_website?: string | null
+          host_name?: string | null
           id?: string
+          intro_asset_id?: string | null
+          lower_thirds?: Json
           media_name?: string | null
           media_path?: string | null
           media_size?: number | null
           media_type?: string | null
+          music_duck_db?: number
           notes?: string | null
+          outro_asset_id?: string | null
           status?: string
           thumbnail_url?: string | null
           title?: string
           transcript_status?: string
+          transition_seconds?: number
+          transition_style?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "pos_projects_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "pos_brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_projects_intro_asset_id_fkey"
+            columns: ["intro_asset_id"]
+            isOneToOne: false
+            referencedRelation: "pos_show_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_projects_outro_asset_id_fkey"
+            columns: ["outro_asset_id"]
+            isOneToOne: false
+            referencedRelation: "pos_show_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_show_assets: {
+        Row: {
+          brand_id: string | null
+          created_at: string
+          duration: number | null
+          file_name: string | null
+          file_size: number | null
+          file_type: string | null
+          id: string
+          kind: string
+          name: string
+          storage_path: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          brand_id?: string | null
+          created_at?: string
+          duration?: number | null
+          file_name?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          id?: string
+          kind: string
+          name: string
+          storage_path: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          brand_id?: string | null
+          created_at?: string
+          duration?: number | null
+          file_name?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          storage_path?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_show_assets_brand_id_fkey"
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "pos_brands"

@@ -6,6 +6,8 @@ import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
 import ProducerPanel from "@/components/podcastos/ProducerPanel";
+import ShowFlowPanel from "@/components/podcastos/ShowFlowPanel";
+import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 import ExportPanel from "@/components/podcastos/ExportPanel";
 import PublishPanel from "@/components/podcastos/PublishPanel";
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
@@ -34,6 +36,20 @@ export default function PodcastOSWorkspace() {
   const { toast } = useToast();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+
+  /** Show flow settings for this episode, with defaults for older projects. */
+  const showFlow: PosShowFlow = {
+    intro_asset_id: (project as never as Record<string, string | null>)?.intro_asset_id ?? null,
+    outro_asset_id: (project as never as Record<string, string | null>)?.outro_asset_id ?? null,
+    transition_style:
+      ((project as never as Record<string, string>)?.transition_style as PosShowFlow["transition_style"]) ??
+      "crossfade",
+    transition_seconds: Number((project as never as Record<string, number>)?.transition_seconds ?? 0.8),
+    music_duck_db: Number((project as never as Record<string, number>)?.music_duck_db ?? -14),
+    host_name: (project as never as Record<string, string | null>)?.host_name ?? null,
+    lower_thirds: ((project as never as Record<string, unknown>)?.lower_thirds as PosShowFlow["lower_thirds"]) ?? [],
+    ad_breaks: ((project as never as Record<string, unknown>)?.ad_breaks as PosShowFlow["ad_breaks"]) ?? [],
+  };
 
   useEffect(() => {
     const el = mediaRef.current;
@@ -163,8 +179,9 @@ export default function PodcastOSWorkspace() {
           <TabsList>
             <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
             <TabsTrigger value="producer">2. AI producer</TabsTrigger>
-            <TabsTrigger value="export">3. Export</TabsTrigger>
-            <TabsTrigger value="publish">4. Publish</TabsTrigger>
+            <TabsTrigger value="showflow">3. Music and ads</TabsTrigger>
+            <TabsTrigger value="export">4. Export</TabsTrigger>
+            <TabsTrigger value="publish">5. Publish</TabsTrigger>
           </TabsList>
 
           <TabsContent value="transcript" className="pt-6">
@@ -196,6 +213,18 @@ export default function PodcastOSWorkspace() {
             <ProducerPanel projectId={project.id} disabled={!hasTranscript} />
           </TabsContent>
 
+          <TabsContent value="showflow" className="pt-6">
+            <ShowFlowPanel
+              projectId={project.id}
+              brandId={project.brand_id}
+              guestName={project.guest_name}
+              guestTitle={project.guest_title}
+              guestOrg={project.guest_org}
+              segments={transcript?.segments ?? []}
+              flow={showFlow}
+            />
+          </TabsContent>
+
           <TabsContent value="export" className="pt-6">
             <ExportPanel
               projectId={project.id}
@@ -203,6 +232,7 @@ export default function PodcastOSWorkspace() {
               segments={transcript?.segments ?? []}
               speakers={transcript?.speakers ?? []}
               mediaPath={project.audio_path ?? project.media_path}
+              showFlow={showFlow}
             />
 
           </TabsContent>
