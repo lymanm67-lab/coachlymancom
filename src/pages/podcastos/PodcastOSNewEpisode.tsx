@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { UploadCloud, Loader2 } from "lucide-react";
+import { UploadCloud, Loader2, Music, Video, X } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePosBrands, usePosUser } from "@/hooks/usePodcastOS";
 import { formatBytes } from "@/lib/podcastos";
 
-const ACCEPT = "audio/*,video/*";
+const ACCEPT_VIDEO = "video/*";
+const ACCEPT_AUDIO = "audio/*";
 
 /** Reads a media file's duration in the browser so timing stays accurate. */
 function readDuration(file: File): Promise<number | null> {
@@ -43,9 +44,11 @@ export default function PodcastOSNewEpisode() {
   const userId = usePosUser();
   const { data: brands } = usePosBrands();
   const { toast } = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLInputElement>(null);
 
-  const [file, setFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [brandId, setBrandId] = useState<string>("");
   const [guestName, setGuestName] = useState("");
@@ -56,26 +59,37 @@ export default function PodcastOSNewEpisode() {
   const [progress, setProgress] = useState(0);
   const [autopilot, setAutopilot] = useState(true);
 
-  const pick = (f: File | null) => {
+  const pick = (track: "video" | "audio", f: File | null) => {
     if (!f) return;
-    setFile(f);
+    if (track === "video") setVideoFile(f);
+    else setAudioFile(f);
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
   };
 
+  /** Uploads one track and returns its storage path. */
+  const uploadTrack = async (f: File) => {
+    const safeName = f.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+    const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
+    const { error } = await supabase.storage
+      .from("podcastos-media")
+      .upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false });
+    if (error) throw new Error(error.message);
+    return path;
+  };
+
   const submit = async () => {
-    if (!file || !userId) return;
+    const primary = videoFile ?? audioFile;
+    if (!primary || !userId) return;
     setBusy(true);
     setProgress(10);
     try {
-      const duration = await readDuration(file);
-      const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-      const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
+      const duration = (await readDuration(audioFile ?? primary)) ?? (await readDuration(primary));
+      const safeName = primary.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
       setProgress(25);
 
-      const { error: upErr } = await supabase.storage
-        .from("podcastos-media")
-        .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-      if (upErr) throw new Error(upErr.message);
+      const path = await uploadTrack(primary);
+      setProgress(videoFile && audioFile ? 55 : 75);
+      const audioPath = audioFile && audioFile !== primary ? await uploadTrack(audioFile) : null;
       setProgress(75);
 
       const { data: project, error } = await supabase
@@ -88,9 +102,13 @@ export default function PodcastOSNewEpisode() {
           transcript_status: "pending",
           duration,
           media_path: path,
-          media_name: file.name,
-          media_size: file.size,
-          media_type: file.type,
+          media_name: primary.name,
+          media_size: primary.size,
+          media_type: primary.type,
+          audio_path: audioPath ?? (audioFile ? path : null),
+          audio_name: audioFile?.name ?? null,
+          audio_size: audioFile?.size ?? null,
+          audio_type: audioFile?.type ?? null,
           guest_name: guestName.trim() || null,
           guest_title: guestTitle.trim() || null,
           guest_org: guestOrg.trim() || null,
@@ -210,7 +228,7 @@ export default function PodcastOSNewEpisode() {
                 <Label htmlFor="notes">Production notes</Label>
                 <Textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
-              <Button className="w-full" disabled={!file || busy} onClick={submit}>
+              <Button className="w-full" disabled={(!videoFile && !audioFile) || busy} onClick={submit}>
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Upload episode
               </Button>
