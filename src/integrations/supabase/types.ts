@@ -9641,6 +9641,53 @@ export type Database = {
           },
         ]
       }
+      pos_tracks: {
+        Row: {
+          created_at: string
+          duration: number | null
+          id: string
+          kind: string
+          label: string | null
+          mime_type: string | null
+          project_id: string
+          size_bytes: number | null
+          storage_path: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration?: number | null
+          id?: string
+          kind: string
+          label?: string | null
+          mime_type?: string | null
+          project_id: string
+          size_bytes?: number | null
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration?: number | null
+          id?: string
+          kind?: string
+          label?: string | null
+          mime_type?: string | null
+          project_id?: string
+          size_bytes?: number | null
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_tracks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pos_transcript_segments: {
         Row: {
           confidence: number | null
