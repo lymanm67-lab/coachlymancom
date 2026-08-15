@@ -90,6 +90,80 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
 
+  const videoOptions = useMemo(
+    () =>
+      (exportJobs ?? [])
+        .filter(
+          (job) =>
+            job.output_url &&
+            job.status === "completed" &&
+            (job.export_type === "video" || job.format === "mp4"),
+        )
+        .map((job) => ({
+          path: job.output_url as string,
+          label:
+            (job.options as Record<string, unknown> | null)?.label?.toString() ||
+            `${job.format?.toUpperCase() ?? "MP4"} render ${new Date(job.created_at).toLocaleDateString()}`,
+        })),
+    [exportJobs],
+  );
+
+  const [ytPath, setYtPath] = useState<string>("");
+  const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("unlisted");
+  const [ytBusy, setYtBusy] = useState(false);
+  const [ytVideoId, setYtVideoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!ytPath && videoOptions.length) setYtPath(videoOptions[0].path);
+  }, [videoOptions, ytPath]);
+
+  const uploadToYouTube = async () => {
+    if (!ytPath || !epTitle.trim()) {
+      toast({
+        title: "Missing details",
+        description: "Choose a rendered video and an episode title.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setYtBusy(true);
+    setYtVideoId(null);
+    try {
+      const { data: signed, error: signErr } = await supabase.storage
+        .from("podcastos-media")
+        .createSignedUrl(ytPath, 60 * 60 * 4);
+      if (signErr || !signed?.signedUrl) throw signErr ?? new Error("Could not read the rendered video");
+
+      const { data, error } = await supabase.functions.invoke("upload-youtube", {
+        body: {
+          video_url: signed.signedUrl,
+          title: epTitle.trim().slice(0, 100),
+          description: [description, notes].filter(Boolean).join("\n\n").slice(0, 4900),
+          tags: ["podcast", "leadership", "coachlyman"],
+          privacy_status: ytPrivacy,
+        },
+      });
+      if (error) throw error;
+      const payload = data as { error?: string; video_id?: string; videoId?: string };
+      if (payload?.error) throw new Error(payload.error);
+      const id = payload.video_id || payload.videoId || null;
+      setYtVideoId(id);
+      toast({
+        title: "Uploaded to YouTube",
+        description: ytPrivacy === "public" ? "The video is live." : `Uploaded as ${ytPrivacy}.`,
+      });
+    } catch (e) {
+      toast({
+        title: "YouTube upload failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setYtBusy(false);
+    }
+  };
+
+
   useEffect(() => {
     if (!showId && shows?.length) setShowId(shows[0].id);
   }, [shows, showId]);
