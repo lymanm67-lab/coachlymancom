@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, ExternalLink, Loader2, Radio, Rss } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, Radio, Rss, Youtube } from "lucide-react";
+
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -88,6 +89,80 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [status, setStatus] = useState<"published" | "draft">("published");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
+
+  const videoOptions = useMemo(
+    () =>
+      (exportJobs ?? [])
+        .filter(
+          (job) =>
+            job.output_url &&
+            job.status === "completed" &&
+            (job.export_type === "video" || job.format === "mp4"),
+        )
+        .map((job) => ({
+          path: job.output_url as string,
+          label:
+            (job.options as Record<string, unknown> | null)?.label?.toString() ||
+            `${job.format?.toUpperCase() ?? "MP4"} render ${new Date(job.created_at).toLocaleDateString()}`,
+        })),
+    [exportJobs],
+  );
+
+  const [ytPath, setYtPath] = useState<string>("");
+  const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("unlisted");
+  const [ytBusy, setYtBusy] = useState(false);
+  const [ytVideoId, setYtVideoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!ytPath && videoOptions.length) setYtPath(videoOptions[0].path);
+  }, [videoOptions, ytPath]);
+
+  const uploadToYouTube = async () => {
+    if (!ytPath || !epTitle.trim()) {
+      toast({
+        title: "Missing details",
+        description: "Choose a rendered video and an episode title.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setYtBusy(true);
+    setYtVideoId(null);
+    try {
+      const { data: signed, error: signErr } = await supabase.storage
+        .from("podcastos-media")
+        .createSignedUrl(ytPath, 60 * 60 * 4);
+      if (signErr || !signed?.signedUrl) throw signErr ?? new Error("Could not read the rendered video");
+
+      const { data, error } = await supabase.functions.invoke("upload-youtube", {
+        body: {
+          video_url: signed.signedUrl,
+          title: epTitle.trim().slice(0, 100),
+          description: [description, notes].filter(Boolean).join("\n\n").slice(0, 4900),
+          tags: ["podcast", "leadership", "coachlyman"],
+          privacy_status: ytPrivacy,
+        },
+      });
+      if (error) throw error;
+      const payload = data as { error?: string; video_id?: string; videoId?: string };
+      if (payload?.error) throw new Error(payload.error);
+      const id = payload.video_id || payload.videoId || null;
+      setYtVideoId(id);
+      toast({
+        title: "Uploaded to YouTube",
+        description: ytPrivacy === "public" ? "The video is live." : `Uploaded as ${ytPrivacy}.`,
+      });
+    } catch (e) {
+      toast({
+        title: "YouTube upload failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setYtBusy(false);
+    }
+  };
+
 
   useEffect(() => {
     if (!showId && shows?.length) setShowId(shows[0].id);
@@ -286,6 +361,69 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
           )}
         </CardContent>
       </Card>
+
+      <Card className="lg:col-span-2">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Youtube className="h-4 w-4" /> Upload video podcast to YouTube
+          </CardTitle>
+          <CardDescription>
+            Uses the rendered MP4 from the Export tab plus the title, description, and show notes above.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>Video file</Label>
+              <Select value={ytPath} onValueChange={setYtPath}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a rendered MP4" />
+                </SelectTrigger>
+                <SelectContent>
+                  {videoOptions.map((o) => (
+                    <SelectItem key={o.path} value={o.path}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {!videoOptions.length && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Queue an MP4 render in the Export tab first.
+                </p>
+              )}
+            </div>
+            <div>
+              <Label>Visibility</Label>
+              <Select value={ytPrivacy} onValueChange={(v) => setYtPrivacy(v as typeof ytPrivacy)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="public">Public</SelectItem>
+                  <SelectItem value="unlisted">Unlisted</SelectItem>
+                  <SelectItem value="private">Private</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={uploadToYouTube} disabled={ytBusy || !videoOptions.length}>
+              {ytBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Youtube className="mr-2 h-4 w-4" />}
+              {ytBusy ? "Uploading to YouTube" : "Upload to YouTube"}
+            </Button>
+            {ytVideoId && (
+              <Button size="sm" variant="outline" asChild>
+                <a href={`https://www.youtube.com/watch?v=${ytVideoId}`} target="_blank" rel="noreferrer">
+                  View on YouTube <ExternalLink className="ml-1 h-3 w-3" />
+                </a>
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+
 
       <Card>
         <CardHeader>
