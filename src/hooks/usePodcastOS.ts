@@ -121,6 +121,11 @@ export function usePosExports(projectId?: string) {
   return useQuery({
     enabled: Boolean(projectId),
     queryKey: ["pos-exports", projectId],
+    // Keeps the progress percentage and ETA moving while a worker renders.
+    refetchInterval: (query) => {
+      const rows = (query.state.data ?? []) as PosExport[];
+      return rows.some((r) => r.status === "queued" || r.status === "processing") ? 5000 : false;
+    },
     queryFn: async (): Promise<PosExport[]> => {
       const { data, error } = await supabase
         .from("pos_exports")
@@ -132,6 +137,7 @@ export function usePosExports(projectId?: string) {
     },
   });
 }
+
 
 export function useUpdateSegment(projectId?: string) {
   const qc = useQueryClient();
