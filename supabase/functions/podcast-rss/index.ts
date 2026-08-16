@@ -31,6 +31,21 @@ function fmtDuration(sec: number | null): string {
   return `${pad(h)}:${pad(m)}:${pad(ss)}`;
 }
 
+/**
+ * Apple and Spotify trust the declared enclosure type over the file contents,
+ * so an MP4 announced as audio/mpeg plays back silent. Derive it from the URL.
+ */
+function enclosureType(url: string | null): string {
+  const ext = (url || "").split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+  if (ext === "m4a" || ext === "mp4" || ext === "m4v") return "audio/mp4";
+  if (ext === "aac") return "audio/aac";
+  if (ext === "ogg" || ext === "oga") return "audio/ogg";
+  if (ext === "wav") return "audio/wav";
+  return "audio/mpeg";
+}
+
+
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -78,7 +93,7 @@ serve(async (req) => {
       <guid isPermaLink="false">${escAttr(ep.id)}</guid>
       <pubDate>${pub}</pubDate>
       <description>${esc(ep.description)}</description>
-      <enclosure url="${escAttr(ep.audio_url)}" length="${ep.file_size_bytes || 0}" type="audio/mpeg" />
+      <enclosure url="${escAttr(ep.audio_url)}" length="${ep.file_size_bytes || 0}" type="${enclosureType(ep.audio_url)}" />
       <itunes:author>${esc(show.author)}</itunes:author>
       <itunes:summary>${esc(ep.description)}</itunes:summary>
       <itunes:explicit>${ep.explicit ? "true" : "false"}</itunes:explicit>
