@@ -1,17 +1,31 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Mic, ArrowRight, Clock, Rss } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { Mic, ArrowRight, Clock, Rss, Trash2, Loader2 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 import { usePosBrands, usePosProjects } from "@/hooks/usePodcastOS";
 import { usePosAcceptInvites } from "@/hooks/usePosTeam";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
 import { supabase } from "@/integrations/supabase/client";
+
 
 export default function PodcastOSDashboard() {
   usePosAcceptInvites();
