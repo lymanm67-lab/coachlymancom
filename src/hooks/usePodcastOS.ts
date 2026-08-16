@@ -669,7 +669,10 @@ export interface BrowserRenderInput {
   saveToLibrary?: boolean;
   /** Noise reduction and studio polish steps to apply after cutting. */
   polish?: PolishOptions;
+  /** Intro music, mid roll commercials and outro music to wrap around the edit. */
+  showFlow?: { flow: PosShowFlow; assets: PosShowAsset[] };
 }
+
 
 /**
  * Renders kept segments into a WAV file inside the browser, downloads it, and
