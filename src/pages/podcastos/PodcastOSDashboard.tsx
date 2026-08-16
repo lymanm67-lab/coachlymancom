@@ -79,12 +79,29 @@ export default function PodcastOSDashboard() {
         />
       </Helmet>
       <StudioShell>
-        <div className="mb-8">
-          <h1 className="font-heading text-heading-lg">Episodes</h1>
-          <p className="text-muted-foreground">
-            Upload a recording, edit it by reading the transcript, then let the AI producer write everything around it.
-          </p>
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-heading-lg">Episodes</h1>
+            <p className="text-muted-foreground">
+              Upload a recording, edit it by reading the transcript, then let the AI producer write everything around it.
+            </p>
+          </div>
+          <Button asChild>
+            <Link to="/podcastos/record">Enter studio to record</Link>
+          </Button>
         </div>
+
+        <Card className="mb-8 border-primary/40">
+          <CardContent className="flex flex-wrap items-center gap-4 py-4">
+            <p className="text-sm">
+              New to a live session? Run the mock studio soundcheck first to test your mic, camera, and screen share.
+            </p>
+            <Button size="sm" variant="outline" asChild className="ml-auto">
+              <Link to="/podcastos/record">Run soundcheck</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
 
         {!brands?.length && (
           <Card className="mb-6 border-primary/40">
