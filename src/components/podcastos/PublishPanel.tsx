@@ -124,14 +124,24 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   }, [videoOptions, ytPath]);
 
   const uploadToYouTube = async () => {
-    if (!ytPath || !epTitle.trim()) {
+    if (!videoOptions.length) {
       toast({
-        title: "Missing details",
-        description: "Choose a rendered video and an episode title.",
+        title: "No video to upload yet",
+        description:
+          "This episode has audio only. Upload a video track in the Media tab or render an MP4 in the Export tab, then upload to YouTube.",
         variant: "destructive",
       });
       return;
     }
+    if (!ytPath || !epTitle.trim()) {
+      toast({
+        title: "Missing details",
+        description: "Choose a video file and an episode title.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setYtBusy(true);
     setYtVideoId(null);
     try {
