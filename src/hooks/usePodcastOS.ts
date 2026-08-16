@@ -689,7 +689,7 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
   const [busy, setBusy] = useState(false);
 
   const run = useCallback(
-    async ({ ranges, label, exportType, saveToLibrary = true, polish }: BrowserRenderInput) => {
+    async ({ ranges, label, exportType, saveToLibrary = true, polish, showFlow }: BrowserRenderInput) => {
       if (!projectId || !mediaPath) throw new Error("This episode has no media file to render");
       setBusy(true);
       setProgress({ stage: "downloading", percent: 0 });
@@ -703,9 +703,18 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
         setProgress({ stage: "decoding", percent: 30 });
         const source = await decodeAudio(raw);
         const cut = await renderRanges(source, ranges, setProgress);
-        const rendered = polish ? await polishAudio(cut, polish, setProgress) : cut;
+        const polished = polish ? await polishAudio(cut, polish, setProgress) : cut;
+        let rendered = polished;
+        let flowApplied = { intro: false, outro: false, ads: 0 };
+        if (showFlow) {
+          setProgress({ stage: "encoding", percent: 72 });
+          const assembled = await assembleShowFlow(polished, showFlow.flow, showFlow.assets);
+          rendered = assembled.buffer;
+          flowApplied = assembled.applied;
+        }
         setProgress({ stage: "encoding", percent: 80 });
         const blob = audioBufferToWav(rendered);
+
 
         const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "episode";
         saveBlob(`${slug}.wav`, blob);
