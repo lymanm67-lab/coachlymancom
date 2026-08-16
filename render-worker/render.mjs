@@ -697,23 +697,27 @@ async function handle(claim) {
         social.subtitlePath = assPath;
       }
     }
-    const { filter, maps } = buildFilters(kept, options, withVideo, social);
     let lastReport = 0;
+    const cutOptions = { ...options, format: job.format };
 
     console.log(`[${job.id}] rendering ${kept.length} ranges (${Math.round(totalSeconds)}s)`);
-    await run(
-      ["-y", "-i", input, "-filter_complex", filter, ...maps, ...encodeArgs(job.format, withVideo, options), output],
-      (line) => {
-        const m = /time=(\d+):(\d+):(\d+\.?\d*)/.exec(line);
-        if (!m || !totalSeconds) return;
-        const done = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
-        const pct = 10 + Math.min(85, Math.round((done / totalSeconds) * 85));
-        if (pct - lastReport >= 5) {
-          lastReport = pct;
-          control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
-        }
-      },
-    );
+    await cutRanges(input, kept, cutOptions, withVideo, social, dir, output, (arg, ratio) => {
+      if (typeof arg === "string") {
+        const pct = 10 + Math.round(Math.min(1, ratio || 0) * 80);
+        console.log(`[${job.id}] cut ${arg}`);
+        control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
+        return;
+      }
+      const m = /time=(\d+):(\d+):(\d+\.?\d*)/.exec(arg);
+      if (!m || !totalSeconds) return;
+      const done = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+      const pct = 10 + Math.min(85, Math.round((done / totalSeconds) * 85));
+      if (pct - lastReport >= 5) {
+        lastReport = pct;
+        control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
+      }
+    });
+
 
     let finalFile = output;
     const flow = options.show_flow || null;
