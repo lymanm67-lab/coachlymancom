@@ -44,6 +44,30 @@ export default function PodcastOSDashboard() {
     },
   });
 
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [deleting, setDeleting] = useState<string | null>(null);
+
+  const removeProject = async (id: string, title: string) => {
+    setDeleting(id);
+    try {
+      const { error } = await supabase.from("pos_projects").delete().eq("id", id);
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["pos-projects"] });
+      toast({ title: "Episode deleted", description: `${title} was removed.` });
+    } catch (e) {
+      toast({
+        title: "Could not delete episode",
+        description: (e as Error).message,
+        variant: "destructive",
+      });
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+
+
 
   return (
     <PodcastOSGate>
