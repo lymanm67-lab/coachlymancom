@@ -31,6 +31,21 @@ function fmtDuration(sec: number | null): string {
   return `${pad(h)}:${pad(m)}:${pad(ss)}`;
 }
 
+/**
+ * Apple and Spotify trust the declared enclosure type over the file contents,
+ * so an MP4 announced as audio/mpeg plays back silent. Derive it from the URL.
+ */
+function enclosureType(url: string | null): string {
+  const ext = (url || "").split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+  if (ext === "m4a" || ext === "mp4" || ext === "m4v") return "audio/mp4";
+  if (ext === "aac") return "audio/aac";
+  if (ext === "ogg" || ext === "oga") return "audio/ogg";
+  if (ext === "wav") return "audio/wav";
+  return "audio/mpeg";
+}
+
+
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
