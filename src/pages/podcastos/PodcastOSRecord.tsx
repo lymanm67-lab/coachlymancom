@@ -258,6 +258,12 @@ export default function PodcastOSRecord() {
 
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div className="space-y-6">
+            <SoundCheckPanel
+              sources={sources}
+              micId={micId}
+              camId={camId}
+              disabled={phase !== "idle" && phase !== "review"}
+            />
             <Card>
               <CardHeader className="flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-base">Studio</CardTitle>
