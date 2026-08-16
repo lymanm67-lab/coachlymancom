@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Circle, Loader2, Mic, MonitorUp, Pause, Play, Square, Video, AlertTriangle } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
+import SoundCheckPanel from "@/components/podcastos/SoundCheckPanel";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
