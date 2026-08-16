@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
 import { findFillers, fillerSeconds, subtractRanges, findLongPauses, pauseSeconds } from "@/lib/posCleanup";
 import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
+import { hasShowFlow } from "@/lib/posShowFlow";
+
 
 function download(filename: string, text: string, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -106,15 +108,27 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
       return;
     }
     try {
-      const res = await render.run({ ...input, polish: { denoise, polish } });
+      // Full episode exports get the intro, commercials and outro; short clips stay raw.
+      const withFlow = input.exportType === "audio" && showFlow && hasShowFlow(showFlow);
+      const res = await render.run({
+        ...input,
+        polish: { denoise, polish },
+        showFlow: withFlow ? { flow: showFlow!, assets: showAssets } : undefined,
+      });
+      const parts = res.showFlow
+        ? [res.showFlow.intro && "intro", res.showFlow.ads ? `${res.showFlow.ads} ad(s)` : null, res.showFlow.outro && "outro"].filter(Boolean)
+        : [];
       toast({
         title: "Render finished",
-        description: `${formatTime(res.seconds)} of audio downloaded${res.savedToLibrary ? " and saved to your library" : ""}.`,
+        description: `${formatTime(res.seconds)} of audio downloaded${res.savedToLibrary ? " and saved to your library" : ""}${
+          parts.length ? ` with ${parts.join(", ")}` : ""
+        }.`,
       });
     } catch (e) {
       toast({ title: "Render failed", description: (e as Error).message, variant: "destructive" });
     }
   };
+
 
   /** Resolves show flow ids into storage paths the render worker can download. */
   const showFlowOption = () => {

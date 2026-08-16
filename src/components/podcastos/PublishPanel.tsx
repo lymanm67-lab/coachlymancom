@@ -82,6 +82,25 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
     [exportJobs],
   );
 
+  // Warns before publishing a file that skips the show flow music and commercials.
+  const { data: flowInfo } = useQuery({
+    queryKey: ["pos-project-showflow", projectId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("pos_projects")
+        .select("intro_asset_id, outro_asset_id, ad_breaks")
+        .eq("id", projectId)
+        .maybeSingle();
+      return data;
+    },
+  });
+  const hasFlow = Boolean(
+    flowInfo?.intro_asset_id ||
+      flowInfo?.outro_asset_id ||
+      (Array.isArray(flowInfo?.ad_breaks) && flowInfo.ad_breaks.length),
+  );
+
+
   const [showId, setShowId] = useState<string>("");
   const [sourcePath, setSourcePath] = useState<string>("");
   const [epTitle, setEpTitle] = useState(title);
@@ -91,6 +110,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [status, setStatus] = useState<"published" | "draft">("published");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
+  const rawSelected = Boolean(mediaPath && sourcePath === mediaPath);
+
 
   const videoOptions = useMemo(() => {
     const rendered = (exportJobs ?? [])
@@ -313,7 +334,14 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
                   Render a full episode in the Export tab first for the edited and cleaned version.
                 </p>
               )}
+              {rawSelected && hasFlow && (
+                <p className="mt-1 text-xs text-destructive">
+                  This is the original recording, so your intro music, commercials and outro will not be
+                  heard. Render a full episode in the Export tab, then pick that file here.
+                </p>
+              )}
             </div>
+
           </div>
 
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}

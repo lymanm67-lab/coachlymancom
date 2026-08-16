@@ -15,6 +15,10 @@ import {
   type RenderProgress,
   type RenderRange,
 } from "@/lib/posRender";
+import { assembleShowFlow } from "@/lib/posShowFlow";
+import type { PosShowAsset, PosShowFlow } from "@/hooks/usePosShowFlow";
+
+
 
 
 /** Current signed-in user id, or null once auth has resolved. */
@@ -669,7 +673,10 @@ export interface BrowserRenderInput {
   saveToLibrary?: boolean;
   /** Noise reduction and studio polish steps to apply after cutting. */
   polish?: PolishOptions;
+  /** Intro music, mid roll commercials and outro music to wrap around the edit. */
+  showFlow?: { flow: PosShowFlow; assets: PosShowAsset[] };
 }
+
 
 /**
  * Renders kept segments into a WAV file inside the browser, downloads it, and
@@ -682,7 +689,7 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
   const [busy, setBusy] = useState(false);
 
   const run = useCallback(
-    async ({ ranges, label, exportType, saveToLibrary = true, polish }: BrowserRenderInput) => {
+    async ({ ranges, label, exportType, saveToLibrary = true, polish, showFlow }: BrowserRenderInput) => {
       if (!projectId || !mediaPath) throw new Error("This episode has no media file to render");
       setBusy(true);
       setProgress({ stage: "downloading", percent: 0 });
@@ -696,9 +703,18 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
         setProgress({ stage: "decoding", percent: 30 });
         const source = await decodeAudio(raw);
         const cut = await renderRanges(source, ranges, setProgress);
-        const rendered = polish ? await polishAudio(cut, polish, setProgress) : cut;
+        const polished = polish ? await polishAudio(cut, polish, setProgress) : cut;
+        let rendered = polished;
+        let flowApplied = { intro: false, outro: false, ads: 0 };
+        if (showFlow) {
+          setProgress({ stage: "encoding", percent: 72 });
+          const assembled = await assembleShowFlow(polished, showFlow.flow, showFlow.assets);
+          rendered = assembled.buffer;
+          flowApplied = assembled.applied;
+        }
         setProgress({ stage: "encoding", percent: 80 });
         const blob = audioBufferToWav(rendered);
+
 
         const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "episode";
         saveBlob(`${slug}.wav`, blob);
@@ -731,12 +747,14 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
             seconds: rendered.duration,
             denoise: Boolean(polish?.denoise),
             polish: Boolean(polish?.polish),
+            show_flow_applied: flowApplied,
           } as unknown as never,
         });
 
         setProgress({ stage: "done", percent: 100 });
         qc.invalidateQueries({ queryKey: ["pos-exports", projectId] });
-        return { seconds: rendered.duration, savedToLibrary: Boolean(storagePath) };
+        return { seconds: rendered.duration, savedToLibrary: Boolean(storagePath), showFlow: flowApplied };
+
       } finally {
         setBusy(false);
         setTimeout(() => setProgress(null), 1500);
