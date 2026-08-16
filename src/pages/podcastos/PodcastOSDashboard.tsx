@@ -1,17 +1,31 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Mic, ArrowRight, Clock, Rss } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { Mic, ArrowRight, Clock, Rss, Trash2, Loader2 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 import { usePosBrands, usePosProjects } from "@/hooks/usePodcastOS";
 import { usePosAcceptInvites } from "@/hooks/usePosTeam";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
 import { supabase } from "@/integrations/supabase/client";
+
 
 export default function PodcastOSDashboard() {
   usePosAcceptInvites();
@@ -29,6 +43,30 @@ export default function PodcastOSDashboard() {
       return (data ?? []) as any[];
     },
   });
+
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [deleting, setDeleting] = useState<string | null>(null);
+
+  const removeProject = async (id: string, title: string) => {
+    setDeleting(id);
+    try {
+      const { error } = await supabase.from("pos_projects").delete().eq("id", id);
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["pos-projects"] });
+      toast({ title: "Episode deleted", description: `${title} was removed.` });
+    } catch (e) {
+      toast({
+        title: "Could not delete episode",
+        description: (e as Error).message,
+        variant: "destructive",
+      });
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+
 
 
   return (
@@ -86,11 +124,49 @@ export default function PodcastOSDashboard() {
                     <span>{new Date(p.created_at).toLocaleDateString()}</span>
                   </p>
                   {p.guest_name && <p className="text-sm">Guest: {p.guest_name}</p>}
-                  <Button size="sm" variant="outline" asChild>
-                    <Link to={`/podcastos/project/${p.id}`}>
-                      Open workspace <ArrowRight className="ml-1 h-4 w-4" />
-                    </Link>
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link to={`/podcastos/project/${p.id}`}>
+                        Open workspace <ArrowRight className="ml-1 h-4 w-4" />
+                      </Link>
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          disabled={deleting === p.id}
+                          aria-label={`Delete ${p.title}`}
+                        >
+                          {deleting === p.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete this episode?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {p.title} will be removed along with its transcript, generated content, and exports. This
+                            cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep episode</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => void removeProject(p.id, p.title)}
+                          >
+                            Delete episode
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+
                 </CardContent>
               </Card>
             ))}
