@@ -206,17 +206,24 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
 
   return (
     <div className="space-y-6">
+      <MasterRenderStatus
+        projectId={projectId}
+        selectedPath={latestRendered ?? mediaPath}
+        onRerender={queueAudioMaster}
+      />
+
       {render.progress && (
         <Card className="border-primary/40">
           <CardContent className="space-y-2 py-4">
             <p className="text-sm font-medium">{STAGE_COPY[render.progress.stage]}</p>
             <Progress value={render.progress.percent} />
             <p className="text-xs text-muted-foreground">
-              Keep this tab open while it renders. Everything happens on your computer.
+              {render.progress.percent}% done. Keep this tab open while it renders. Everything happens on your computer.
             </p>
           </CardContent>
         </Card>
       )}
+
 
       <Card className="border-primary/30">
         <CardHeader className="pb-3">
