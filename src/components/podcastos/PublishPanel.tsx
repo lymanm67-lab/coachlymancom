@@ -92,23 +92,27 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
 
-  const videoOptions = useMemo(
-    () =>
-      (exportJobs ?? [])
-        .filter(
-          (job) =>
-            job.output_url &&
-            job.status === "completed" &&
-            (job.export_type === "video" || job.format === "mp4"),
-        )
-        .map((job) => ({
-          path: job.output_url as string,
-          label:
-            (job.options as Record<string, unknown> | null)?.label?.toString() ||
-            `${job.format?.toUpperCase() ?? "MP4"} render ${new Date(job.created_at).toLocaleDateString()}`,
-        })),
-    [exportJobs],
-  );
+  const videoOptions = useMemo(() => {
+    const rendered = (exportJobs ?? [])
+      .filter(
+        (job) =>
+          job.output_url &&
+          (job.status === "completed" || job.status === "complete") &&
+          (job.export_type === "video" || job.export_type === "social_clip" || job.format === "mp4"),
+      )
+      .map((job) => ({
+        path: job.output_url as string,
+        label:
+          (job.options as Record<string, unknown> | null)?.label?.toString() ||
+          `${job.format?.toUpperCase() ?? "MP4"} render ${new Date(job.created_at).toLocaleDateString()}`,
+      }));
+    // Let the raw upload go straight to YouTube when no render exists yet.
+    if (mediaPath && /\.(mp4|mov|webm|m4v)$/i.test(mediaPath)) {
+      rendered.push({ path: mediaPath, label: "Original video recording (uncut)" });
+    }
+    return rendered;
+  }, [exportJobs, mediaPath]);
+
 
   const [ytPath, setYtPath] = useState<string>("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("unlisted");
@@ -120,14 +124,24 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   }, [videoOptions, ytPath]);
 
   const uploadToYouTube = async () => {
-    if (!ytPath || !epTitle.trim()) {
+    if (!videoOptions.length) {
       toast({
-        title: "Missing details",
-        description: "Choose a rendered video and an episode title.",
+        title: "No video to upload yet",
+        description:
+          "This episode has audio only. Upload a video track in the Media tab or render an MP4 in the Export tab, then upload to YouTube.",
         variant: "destructive",
       });
       return;
     }
+    if (!ytPath || !epTitle.trim()) {
+      toast({
+        title: "Missing details",
+        description: "Choose a video file and an episode title.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setYtBusy(true);
     setYtVideoId(null);
     try {
@@ -394,7 +408,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
               </Select>
               {!videoOptions.length && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Queue an MP4 render in the Export tab first.
+                  This episode has no video. Upload a video track in the Media tab or render an MP4 in the Export
+                  tab first.
                 </p>
               )}
             </div>
@@ -415,7 +430,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
           {ytPath && <PrePublishCheck path={ytPath} kind="video" />}
           <div className="flex flex-wrap items-center gap-3">
 
-            <Button onClick={uploadToYouTube} disabled={ytBusy || !videoOptions.length}>
+            <Button onClick={uploadToYouTube} disabled={ytBusy}>
               {ytBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Youtube className="mr-2 h-4 w-4" />}
               {ytBusy ? "Uploading to YouTube" : "Upload to YouTube"}
             </Button>
