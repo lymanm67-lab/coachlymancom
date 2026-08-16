@@ -14,6 +14,8 @@ import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
 import { findFillers, fillerSeconds, subtractRanges, findLongPauses, pauseSeconds } from "@/lib/posCleanup";
 import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
 import { hasShowFlow } from "@/lib/posShowFlow";
+import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
+
 
 
 function download(filename: string, text: string, type = "text/plain") {
