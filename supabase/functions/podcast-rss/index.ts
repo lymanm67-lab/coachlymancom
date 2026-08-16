@@ -78,7 +78,7 @@ serve(async (req) => {
       <guid isPermaLink="false">${escAttr(ep.id)}</guid>
       <pubDate>${pub}</pubDate>
       <description>${esc(ep.description)}</description>
-      <enclosure url="${escAttr(ep.audio_url)}" length="${ep.file_size_bytes || 0}" type="audio/mpeg" />
+      <enclosure url="${escAttr(ep.audio_url)}" length="${ep.file_size_bytes || 0}" type="${enclosureType(ep.audio_url)}" />
       <itunes:author>${esc(show.author)}</itunes:author>
       <itunes:summary>${esc(ep.description)}</itunes:summary>
       <itunes:explicit>${ep.explicit ? "true" : "false"}</itunes:explicit>
