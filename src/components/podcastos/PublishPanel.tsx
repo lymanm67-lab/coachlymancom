@@ -92,23 +92,27 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
 
-  const videoOptions = useMemo(
-    () =>
-      (exportJobs ?? [])
-        .filter(
-          (job) =>
-            job.output_url &&
-            job.status === "completed" &&
-            (job.export_type === "video" || job.format === "mp4"),
-        )
-        .map((job) => ({
-          path: job.output_url as string,
-          label:
-            (job.options as Record<string, unknown> | null)?.label?.toString() ||
-            `${job.format?.toUpperCase() ?? "MP4"} render ${new Date(job.created_at).toLocaleDateString()}`,
-        })),
-    [exportJobs],
-  );
+  const videoOptions = useMemo(() => {
+    const rendered = (exportJobs ?? [])
+      .filter(
+        (job) =>
+          job.output_url &&
+          (job.status === "completed" || job.status === "complete") &&
+          (job.export_type === "video" || job.export_type === "social_clip" || job.format === "mp4"),
+      )
+      .map((job) => ({
+        path: job.output_url as string,
+        label:
+          (job.options as Record<string, unknown> | null)?.label?.toString() ||
+          `${job.format?.toUpperCase() ?? "MP4"} render ${new Date(job.created_at).toLocaleDateString()}`,
+      }));
+    // Let the raw upload go straight to YouTube when no render exists yet.
+    if (mediaPath && /\.(mp4|mov|webm|m4v)$/i.test(mediaPath)) {
+      rendered.push({ path: mediaPath, label: "Original video recording (uncut)" });
+    }
+    return rendered;
+  }, [exportJobs, mediaPath]);
+
 
   const [ytPath, setYtPath] = useState<string>("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("unlisted");
