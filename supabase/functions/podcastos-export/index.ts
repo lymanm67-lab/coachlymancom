@@ -89,14 +89,27 @@ serve(async (req) => {
     .single();
   if (error) return posJson({ error: error.message }, 500);
 
+  // Report the real worker state instead of a hardcoded flag so the UI can stop
+  // telling people a render "needs a worker" when one is actively polling.
+  const since = new Date(Date.now() - 60 * 60_000).toISOString();
+  const { data: workerActivity } = await db
+    .from("pos_exports")
+    .select("id")
+    .not("worker_id", "is", null)
+    .gte("claimed_at", since)
+    .limit(1);
+  const workerConnected = Boolean(workerActivity?.length);
+
   return posJson({
     ok: true,
     job,
     edl_ranges: edl.length,
-    render_worker_connected: false,
+    render_worker_connected: workerConnected,
     note:
-      body.export_type === "audio" || body.export_type === "video" || body.export_type === "clip"
-        ? "Queued. Media rendering needs an external FFmpeg worker, which is not connected yet. The edit decision list is saved and downloadable."
-        : "Ready to download.",
+      body.export_type === "transcript" || body.export_type === "assets"
+        ? "Ready to download."
+        : workerConnected
+          ? "Queued. Your render worker is online and will pick this up shortly. Watch progress in Export history."
+          : "Queued. No render worker is online right now, so this will start as soon as one connects. The edit decision list is saved.",
   });
 });
