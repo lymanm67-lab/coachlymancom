@@ -15,6 +15,10 @@ import {
   type RenderProgress,
   type RenderRange,
 } from "@/lib/posRender";
+import { assembleShowFlow } from "@/lib/posShowFlow";
+import type { PosShowAsset, PosShowFlow } from "@/hooks/usePosShowFlow";
+
+
 
 
 /** Current signed-in user id, or null once auth has resolved. */
