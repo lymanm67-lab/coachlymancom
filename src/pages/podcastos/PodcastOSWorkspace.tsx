@@ -187,6 +187,16 @@ export default function PodcastOSWorkspace() {
           </Button>
         </div>
 
+        {transcribe.progress && (
+          <Card className="mb-6 border-primary/40">
+            <CardContent className="flex items-start gap-2 py-4 text-sm">
+              <Loader2 className="mt-0.5 h-4 w-4 animate-spin text-primary" />
+              <span>{transcribe.progress}</span>
+            </CardContent>
+          </Card>
+        )}
+
+
         {project.error_message && (
           <Card className="mb-6 border-destructive/50">
             <CardContent className="flex items-start gap-2 py-4 text-sm">

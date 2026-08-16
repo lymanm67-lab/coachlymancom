@@ -82,14 +82,28 @@ export async function transcribeInBrowserChunks(
   onProgress?.(0, 1, "Downloading the recording");
   const res = await fetch(signed);
   if (!res.ok) throw new Error("Could not download the recording.");
-  const bytes = await res.arrayBuffer();
+  let bytes = await res.arrayBuffer();
+  const megabytes = Math.round(bytes.byteLength / (1024 * 1024));
 
   // Decode straight to 16 kHz so a long recording stays inside browser memory
   // (a 70 minute file decoded at 48 kHz would need well over a gigabyte).
-  onProgress?.(0, 1, "Decoding audio");
+  onProgress?.(0, 1, `Decoding audio from ${megabytes} MB of media`);
   const ctx = new AudioContext({ sampleRate: TARGET_RATE });
-  const decoded = await ctx.decodeAudioData(bytes.slice(0));
+  let decoded: AudioBuffer;
+  try {
+    // decodeAudioData detaches the buffer, so no extra copy is made here.
+    decoded = await ctx.decodeAudioData(bytes);
+  } catch (e) {
+    await ctx.close();
+    throw new Error(
+      `This browser could not decode the audio out of the ${megabytes} MB file. ` +
+        "Upload a separate audio track (M4A or MP3) for this episode, then transcribe again.",
+    );
+  } finally {
+    bytes = new ArrayBuffer(0);
+  }
   await ctx.close();
+
 
   const total = Math.max(1, Math.ceil(decoded.duration / WINDOW_SECONDS));
   const chunks: { start_time: number; end_time: number; text: string }[] = [];

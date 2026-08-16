@@ -517,7 +517,8 @@ export function useRetryExport(projectId?: string) {
 
 export function useTranscribe(projectId?: string) {
   const qc = useQueryClient();
-  return useMutation({
+  const [progress, setProgress] = useState<string | null>(null);
+  const mutation = useMutation({
     mutationFn: async () => {
       if (!projectId) throw new Error("No episode selected");
       const { data: project } = await supabase
@@ -528,11 +529,14 @@ export function useTranscribe(projectId?: string) {
       const source = project?.audio_path || project?.media_path;
       const sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
 
+      const report = (done: number, total: number, detail?: string) =>
+        setProgress(detail ? `${detail}` : `${done} of ${total} windows done`);
+
       // Route large recordings directly through complete 16 kHz WAV windows,
       // rather than first sending an upload that the gateway must reject.
       if (source && (sourceSize ?? 0) >= 24 * 1024 * 1024) {
         const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
-        return await transcribeInBrowserChunks(projectId, source);
+        return await transcribeInBrowserChunks(projectId, source, report);
       }
 
       const { data, error } = await supabase.functions.invoke("podcastos-transcribe", {
@@ -545,12 +549,13 @@ export function useTranscribe(projectId?: string) {
         if (/larger than|too large|24 MB|25 MiB|413/i.test(message)) {
           if (!source) throw new Error(message);
           const { transcribeInBrowserChunks } = await import("@/lib/posChunkTranscribe");
-          return await transcribeInBrowserChunks(projectId, source);
+          return await transcribeInBrowserChunks(projectId, source, report);
         }
         throw new Error(message);
       }
       return data;
     },
+
     onSuccess: (data) => {
       const skipped = Number((data as { failed_windows?: number })?.failed_windows ?? 0);
       if (skipped) {
@@ -562,12 +567,17 @@ export function useTranscribe(projectId?: string) {
           }. Run Transcribe again to retry those parts.`,
         });
       }
+      setProgress(null);
       qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
       qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
     },
+    onError: () => setProgress(null),
 
   });
+
+  return { ...mutation, progress };
 }
+
 
 
 export function useGenerate(projectId?: string) {
