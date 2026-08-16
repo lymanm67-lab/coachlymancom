@@ -1,0 +1,1 @@
+update pos_exports set status='queued', progress=0, attempts=0, error_message=null, worker_id=null, claimed_at=null where id='76218502-91f2-4437-a7a7-e6a334525639';
