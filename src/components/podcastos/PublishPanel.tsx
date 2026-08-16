@@ -82,6 +82,25 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
     [exportJobs],
   );
 
+  // Warns before publishing a file that skips the show flow music and commercials.
+  const { data: flowInfo } = useQuery({
+    queryKey: ["pos-project-showflow", projectId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("pos_projects")
+        .select("intro_asset_id, outro_asset_id, ad_breaks")
+        .eq("id", projectId)
+        .maybeSingle();
+      return data;
+    },
+  });
+  const hasFlow = Boolean(
+    flowInfo?.intro_asset_id ||
+      flowInfo?.outro_asset_id ||
+      (Array.isArray(flowInfo?.ad_breaks) && flowInfo.ad_breaks.length),
+  );
+
+
   const [showId, setShowId] = useState<string>("");
   const [sourcePath, setSourcePath] = useState<string>("");
   const [epTitle, setEpTitle] = useState(title);
