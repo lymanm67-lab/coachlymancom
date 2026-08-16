@@ -83,7 +83,7 @@ serve(async (req) => {
       status: body.export_type === "transcript" || body.export_type === "assets" ? "complete" : "queued",
       progress: body.export_type === "transcript" || body.export_type === "assets" ? 100 : 0,
       edl,
-      options: { ...(body.options ?? {}), media_path: project.media_path, user_id: userId },
+      options: { ...(body.options ?? {}), media_path: project.media_path ?? project.audio_path, user_id: userId },
     })
     .select()
     .single();
