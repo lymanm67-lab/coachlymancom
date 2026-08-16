@@ -1,0 +1,172 @@
+import { useMemo, useState } from "react";
+import { CheckCircle2, Clock, Loader2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
+import { usePosExports, useRetryExport, useCreateExport, signExportUrl } from "@/hooks/usePodcastOS";
+import type { PosExport } from "@/lib/podcastos";
+
+/** Human friendly countdown, for example "about 4 min left". */
+function etaLabel(job: PosExport): string {
+  const startedAt = job.claimed_at ?? job.created_at;
+  const elapsed = (Date.now() - new Date(startedAt).getTime()) / 1000;
+  if (job.status === "queued") return "waiting for the render worker";
+  if (!job.progress || job.progress < 3 || elapsed < 10) return "estimating time left";
+  const total = (elapsed / job.progress) * 100;
+  const remaining = Math.max(0, total - elapsed);
+  if (remaining < 60) return "less than a minute left";
+  return `about ${Math.round(remaining / 60)} min left`;
+}
+
+function labelOf(job: PosExport) {
+  const custom = (job.options as Record<string, unknown> | null)?.label;
+  return typeof custom === "string" && custom ? custom : `${job.export_type} ${job.format?.toUpperCase() ?? ""}`.trim();
+}
+
+interface Props {
+  projectId: string;
+  /** Path of the file the user picked to publish, validated on demand. */
+  selectedPath?: string | null;
+  /** Options to re-queue a master render with, when the user asks for one. */
+  onRerender?: () => Promise<void> | void;
+}
+
+/**
+ * Live view of worker render jobs with a progress percentage, estimated time
+ * left, a validation check for the selected file, and a re-render button.
+ */
+export default function MasterRenderStatus({ projectId, selectedPath, onRerender }: Props) {
+  const { toast } = useToast();
+  const { data: jobs } = usePosExports(projectId);
+  const retry = useRetryExport(projectId);
+  const createExport = useCreateExport(projectId);
+  const [checking, setChecking] = useState(false);
+  const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const active = useMemo(
+    () => (jobs ?? []).filter((j) => j.status === "queued" || j.status === "processing"),
+    [jobs],
+  );
+  const lastFailed = useMemo(() => (jobs ?? []).find((j) => j.status === "failed"), [jobs]);
+  const lastDone = useMemo(
+    () => (jobs ?? []).find((j) => (j.status === "complete" || j.status === "completed") && j.output_url),
+    [jobs],
+  );
+
+  const validate = async () => {
+    if (!selectedPath) {
+      toast({ title: "Pick a file first", variant: "destructive" });
+      return;
+    }
+    setChecking(true);
+    setCheck(null);
+    try {
+      const url = await signExportUrl(selectedPath);
+      if (!url) throw new Error("That file is no longer in storage");
+      const head = await fetch(url, { method: "HEAD" });
+      if (!head.ok) throw new Error(`Storage returned ${head.status}`);
+      const size = Number(head.headers.get("content-length") ?? 0);
+      const type = head.headers.get("content-type") ?? "unknown";
+      if (!size) throw new Error("The file is empty");
+      setCheck({
+        ok: true,
+        message: `Ready to publish. ${(size / 1024 / 1024).toFixed(1)} MB, ${type}.`,
+      });
+    } catch (e) {
+      setCheck({ ok: false, message: (e as Error).message });
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const rerender = async () => {
+    try {
+      if (onRerender) {
+        await onRerender();
+      } else {
+        const res = await createExport.mutateAsync({ export_type: "audio", format: "mp3" });
+        toast({ title: "Master render queued", description: (res as { note?: string })?.note });
+        return;
+      }
+    } catch (e) {
+      toast({ title: "Could not queue the render", description: (e as Error).message, variant: "destructive" });
+    }
+  };
+
+  return (
+    <Card className="border-primary/30">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Clock className="h-4 w-4 text-primary" /> Master render status
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {active.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            {lastDone
+              ? `No render running. Latest finished file: ${labelOf(lastDone)}.`
+              : "No render running yet. Queue a master render when your edit is ready."}
+          </p>
+        )}
+
+        {active.map((job) => (
+          <div key={job.id} className="space-y-2 rounded-lg border p-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
+              <span className="font-medium">{labelOf(job)}</span>
+              <Badge variant="outline">{job.status}</Badge>
+              <span className="ml-auto font-mono text-sm">{job.progress ?? 0}%</span>
+            </div>
+            <Progress value={job.progress ?? 0} />
+            <p className="text-xs text-muted-foreground">
+              {etaLabel(job)}
+              {job.worker_id ? ` on ${job.worker_id}` : ""}. You can leave this page, the render keeps going.
+            </p>
+          </div>
+        ))}
+
+        {lastFailed && active.length === 0 && (
+          <div className="space-y-2 rounded-lg border border-destructive/40 p-3">
+            <p className="flex items-center gap-2 text-sm font-medium text-destructive">
+              <XCircle className="h-4 w-4" /> Last render failed
+            </p>
+            {lastFailed.error_message && (
+              <p className="text-xs text-muted-foreground">{lastFailed.error_message}</p>
+            )}
+            <Button size="sm" variant="outline" disabled={retry.isPending} onClick={() => retry.mutate(lastFailed.id)}>
+              {retry.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+              Try that render again
+            </Button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={checking || !selectedPath} onClick={validate}>
+            {checking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+            Validate selected file
+          </Button>
+          <Button size="sm" variant="secondary" disabled={createExport.isPending} onClick={rerender}>
+            {createExport.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Re-render master
+          </Button>
+        </div>
+
+        {check && (
+          <p
+            className={`flex items-center gap-2 text-xs ${check.ok ? "text-muted-foreground" : "text-destructive"}`}
+          >
+            {check.ok ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <XCircle className="h-4 w-4" />}
+            {check.message}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

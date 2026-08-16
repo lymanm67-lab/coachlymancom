@@ -71,7 +71,11 @@ export interface PosExport {
   edl: { start: number; end: number }[];
   options?: Record<string, unknown> | null;
   created_at: string;
+  updated_at?: string | null;
+  claimed_at?: string | null;
+  worker_id?: string | null;
 }
+
 
 export const CONTENT_KINDS = [
   { kind: "titles", label: "Title options" },

@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
 import PrePublishCheck from "@/components/podcastos/PrePublishCheck";
+import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
+
 
 
 const RSS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/podcast-rss`;
@@ -344,7 +346,10 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
 
           </div>
 
+          <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} />
+
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
+
 
           <div className="grid gap-4 sm:grid-cols-3">
 

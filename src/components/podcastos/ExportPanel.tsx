@@ -14,6 +14,8 @@ import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
 import { findFillers, fillerSeconds, subtractRanges, findLongPauses, pauseSeconds } from "@/lib/posCleanup";
 import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
 import { hasShowFlow } from "@/lib/posShowFlow";
+import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
+
 
 
 function download(filename: string, text: string, type = "text/plain") {
@@ -78,6 +80,17 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const highlighted = kept.filter((s) => s.highlighted);
   const keptSeconds = kept.reduce((sum, s) => sum + (Number(s.end_time) - Number(s.start_time)), 0);
   const clipSeconds = highlighted.reduce((sum, s) => sum + (Number(s.end_time) - Number(s.start_time)), 0);
+
+  /** Newest finished render, used as the default file for the validation check. */
+  const latestRendered = useMemo(
+    () =>
+      (jobs ?? []).find(
+        (j) => j.output_url && (j.status === "complete" || j.status === "completed"),
+      )?.output_url ?? null,
+    [jobs],
+  );
+
+
 
   const plain = kept
     .map((s) => `[${formatTime(Number(s.start_time))}] ${nameOf.get(s.speaker_id ?? "") ?? "Speaker"}: ${s.edited_text ?? s.text}`)
@@ -206,17 +219,24 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
 
   return (
     <div className="space-y-6">
+      <MasterRenderStatus
+        projectId={projectId}
+        selectedPath={latestRendered ?? mediaPath}
+        onRerender={queueAudioMaster}
+      />
+
       {render.progress && (
         <Card className="border-primary/40">
           <CardContent className="space-y-2 py-4">
             <p className="text-sm font-medium">{STAGE_COPY[render.progress.stage]}</p>
             <Progress value={render.progress.percent} />
             <p className="text-xs text-muted-foreground">
-              Keep this tab open while it renders. Everything happens on your computer.
+              {render.progress.percent}% done. Keep this tab open while it renders. Everything happens on your computer.
             </p>
           </CardContent>
         </Card>
       )}
+
 
       <Card className="border-primary/30">
         <CardHeader className="pb-3">
@@ -348,14 +368,22 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             <Button
               size="sm"
               variant="secondary"
-              disabled={render.busy || !highlighted.length}
-              onClick={() =>
+              disabled={render.busy}
+              onClick={() => {
+                if (!highlighted.length) {
+                  toast({
+                    title: "No highlights picked yet",
+                    description:
+                      "Open the Transcript tab, click the star on the lines you want, then come back and render the reel.",
+                  });
+                  return;
+                }
                 runRender({
                   ranges: cleanRanges(rangesFrom(highlighted)),
                   label: `${slug}-highlights`,
                   exportType: "clip",
-                })
-              }
+                });
+              }}
             >
               {render.busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Render highlights
@@ -366,6 +394,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
                 : "Highlight lines in the transcript editor to build a clip."}
             </p>
           </CardContent>
+
         </Card>
 
         <Card>
