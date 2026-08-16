@@ -81,6 +81,17 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const keptSeconds = kept.reduce((sum, s) => sum + (Number(s.end_time) - Number(s.start_time)), 0);
   const clipSeconds = highlighted.reduce((sum, s) => sum + (Number(s.end_time) - Number(s.start_time)), 0);
 
+  /** Newest finished render, used as the default file for the validation check. */
+  const latestRendered = useMemo(
+    () =>
+      (jobs ?? []).find(
+        (j) => j.output_url && (j.status === "complete" || j.status === "completed"),
+      )?.output_url ?? null,
+    [jobs],
+  );
+
+
+
   const plain = kept
     .map((s) => `[${formatTime(Number(s.start_time))}] ${nameOf.get(s.speaker_id ?? "") ?? "Speaker"}: ${s.edited_text ?? s.text}`)
     .join("\n\n");
