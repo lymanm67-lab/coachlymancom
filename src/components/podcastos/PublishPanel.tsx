@@ -344,7 +344,10 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
 
           </div>
 
+          <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} />
+
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
+
 
           <div className="grid gap-4 sm:grid-cols-3">
 
