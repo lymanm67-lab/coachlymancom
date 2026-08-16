@@ -86,11 +86,49 @@ export default function PodcastOSDashboard() {
                     <span>{new Date(p.created_at).toLocaleDateString()}</span>
                   </p>
                   {p.guest_name && <p className="text-sm">Guest: {p.guest_name}</p>}
-                  <Button size="sm" variant="outline" asChild>
-                    <Link to={`/podcastos/project/${p.id}`}>
-                      Open workspace <ArrowRight className="ml-1 h-4 w-4" />
-                    </Link>
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link to={`/podcastos/project/${p.id}`}>
+                        Open workspace <ArrowRight className="ml-1 h-4 w-4" />
+                      </Link>
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          disabled={deleting === p.id}
+                          aria-label={`Delete ${p.title}`}
+                        >
+                          {deleting === p.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete this episode?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {p.title} will be removed along with its transcript, generated content, and exports. This
+                            cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep episode</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => void removeProject(p.id, p.title)}
+                          >
+                            Delete episode
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+
                 </CardContent>
               </Card>
             ))}
