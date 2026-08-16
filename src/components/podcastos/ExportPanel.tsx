@@ -314,26 +314,29 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-primary/40">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Music className="h-4 w-4" /> Edited audio
+              <Music className="h-4 w-4" /> Episode master (audio)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             <Button
               size="sm"
               disabled={render.busy || !kept.length}
-              onClick={() => runRender({ ranges: cleanRanges(rangesFrom(kept)), label: `${slug}-edited`, exportType: "audio" })}
+              onClick={() => runRender({ ranges: cleanRanges(rangesFrom(kept)), label: `${slug}-master`, exportType: "audio" })}
             >
               {render.busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Render in browser
+              Render master in browser
             </Button>
             <p className="text-xs text-muted-foreground">
-              {kept.length} kept segments, about {formatTime(keptSeconds)}. Exports a WAV file.
+              {kept.length} kept segments, about {formatTime(keptSeconds)}. Exports a WAV file, saves a copy to your
+              library for the Publish tab
+              {showFlow && hasShowFlow(showFlow) ? ", and blends your intro, commercials and outro." : "."}
             </p>
           </CardContent>
         </Card>
+
 
         <Card>
           <CardHeader className="pb-3">
