@@ -56,19 +56,38 @@ async function control(payload) {
   return json;
 }
 
+function cleanError(tail, code) {
+  const lines = String(tail || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && l.length < 400 && !/^\[0:[av]\]|atrim=start=/.test(l));
+  return lines.slice(-6).join(" ").trim() || `ffmpeg exited ${code}`;
+}
+
 function run(args, onStderr) {
   return new Promise((resolve, reject) => {
     const proc = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
     let tail = "";
     proc.stderr.on("data", (chunk) => {
       const line = chunk.toString();
-      tail = (tail + line).slice(-4000);
+      tail = (tail + line).slice(-8000);
       onStderr?.(line);
     });
     proc.on("error", reject);
-    proc.on("close", (code) => (code === 0 ? resolve() : reject(new Error(tail.split("\n").slice(-6).join(" ").trim() || `ffmpeg exited ${code}`))));
+    proc.on("close", (code) => (code === 0 ? resolve() : reject(new Error(cleanError(tail, code)))));
   });
 }
+
+/** Runs ffmpeg with the filter graph written to a file (avoids arg length limits). */
+async function runWithGraph(dir, label, filter, args, onStderr) {
+  const scriptPath = path.join(dir, `${label}.filter`);
+  await writeFile(scriptPath, filter);
+  const idx = args.indexOf("__GRAPH__");
+  const final = args.slice();
+  final.splice(idx, 1, "-filter_complex_script", scriptPath);
+  return run(final, onStderr);
+}
+
 
 /** Removes filler-word ranges from the keep list. */
 function subtractRanges(ranges, cuts) {
@@ -532,8 +551,87 @@ function buildFilters(ranges, options, withVideo, social) {
   }
   parts.push(`[acat]${audioChain.length ? audioChain.join(",") : "anull"}[aout]`);
 
-  return { filter: parts.join(";"), maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"] };
+  return {
+    filter: parts.join(";"),
+    maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"],
+    audioChain,
+    videoChain,
+  };
 }
+
+/** Trim/concat graph only (no cleanup chains) for one batch of ranges. */
+function trimGraph(ranges, withVideo) {
+  const parts = [];
+  ranges.forEach((r, i) => {
+    if (withVideo) parts.push(`[0:v]trim=start=${r.start}:end=${r.end},setpts=PTS-STARTPTS[v${i}]`);
+    parts.push(`[0:a]atrim=start=${r.start}:end=${r.end},asetpts=PTS-STARTPTS[a${i}]`);
+  });
+  const labels = ranges.map((_, i) => (withVideo ? `[v${i}][a${i}]` : `[a${i}]`)).join("");
+  parts.push(`${labels}concat=n=${ranges.length}:v=${withVideo ? 1 : 0}:a=1${withVideo ? "[vout][aout]" : "[aout]"}`);
+  return {
+    filter: parts.join(";"),
+    maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"],
+  };
+}
+
+const BATCH_SIZE = 20;
+
+/**
+ * Cuts the edit decision list. Long lists are cut in batches of BATCH_SIZE and
+ * joined with the concat demuxer, because one giant filter graph (hundreds of
+ * trim streams) exhausts FFmpeg's memory and fails.
+ */
+async function cutRanges(input, kept, options, withVideo, social, dir, output, onProgress) {
+  const single = buildFilters(kept, options, withVideo, social);
+  if (kept.length <= BATCH_SIZE) {
+    await runWithGraph(
+      dir,
+      "cut",
+      single.filter,
+      ["-y", "-i", input, "__GRAPH__", ...single.maps, ...encodeArgs(options.format, withVideo, options), output],
+      onProgress,
+    );
+    return output;
+  }
+
+  const batches = [];
+  for (let i = 0; i < kept.length; i += BATCH_SIZE) batches.push(kept.slice(i, i + BATCH_SIZE));
+  const ext = withVideo ? "mp4" : "wav";
+  const parts = [];
+
+  for (let b = 0; b < batches.length; b += 1) {
+    const partPath = path.join(dir, `cut-${b}.${ext}`);
+    const graph = trimGraph(batches[b], withVideo);
+    const enc = withVideo
+      ? ["-r", String(TARGET_FPS), "-ar", String(TARGET_AR), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"]
+      : ["-ar", String(TARGET_AR), "-c:a", "pcm_s16le"];
+    await runWithGraph(dir, `cut-${b}`, graph.filter, ["-y", "-i", input, "__GRAPH__", ...graph.maps, ...enc, partPath]);
+    parts.push(partPath);
+    onProgress?.(`batch ${b + 1}/${batches.length}`, (b + 1) / batches.length);
+  }
+
+  const listFile = path.join(dir, "cut-list.txt");
+  await writeFile(listFile, parts.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join("\n"));
+  const joined = path.join(dir, `cut-joined.${ext}`);
+  await run(["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", joined]).catch(async () => {
+    await run(["-y", "-f", "concat", "-safe", "0", "-i", listFile, ...(withVideo
+      ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k"]
+      : ["-c:a", "pcm_s16le"]), joined]);
+  });
+
+  // Apply the cleanup / picture chains once on the joined file.
+  const chainParts = [];
+  if (withVideo) chainParts.push(`[0:v]${single.videoChain.join(",") || "copy"}[vout]`);
+  chainParts.push(`[0:a]${single.audioChain.length ? single.audioChain.join(",") : "anull"}[aout]`);
+  await runWithGraph(
+    dir,
+    "polish",
+    chainParts.join(";"),
+    ["-y", "-i", joined, "__GRAPH__", ...single.maps, ...encodeArgs(options.format, withVideo, options), output],
+  );
+  return output;
+}
+
 
 function encodeArgs(format, withVideo, options) {
   if (!withVideo) {
@@ -599,23 +697,27 @@ async function handle(claim) {
         social.subtitlePath = assPath;
       }
     }
-    const { filter, maps } = buildFilters(kept, options, withVideo, social);
     let lastReport = 0;
+    const cutOptions = { ...options, format: job.format };
 
     console.log(`[${job.id}] rendering ${kept.length} ranges (${Math.round(totalSeconds)}s)`);
-    await run(
-      ["-y", "-i", input, "-filter_complex", filter, ...maps, ...encodeArgs(job.format, withVideo, options), output],
-      (line) => {
-        const m = /time=(\d+):(\d+):(\d+\.?\d*)/.exec(line);
-        if (!m || !totalSeconds) return;
-        const done = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
-        const pct = 10 + Math.min(85, Math.round((done / totalSeconds) * 85));
-        if (pct - lastReport >= 5) {
-          lastReport = pct;
-          control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
-        }
-      },
-    );
+    await cutRanges(input, kept, cutOptions, withVideo, social, dir, output, (arg, ratio) => {
+      if (typeof ratio === "number") {
+        const pct = 10 + Math.round(Math.min(1, ratio || 0) * 80);
+        console.log(`[${job.id}] cut ${arg}`);
+        control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
+        return;
+      }
+      const m = /time=(\d+):(\d+):(\d+\.?\d*)/.exec(arg);
+      if (!m || !totalSeconds) return;
+      const done = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+      const pct = 10 + Math.min(85, Math.round((done / totalSeconds) * 85));
+      if (pct - lastReport >= 5) {
+        lastReport = pct;
+        control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
+      }
+    });
+
 
     let finalFile = output;
     const flow = options.show_flow || null;
