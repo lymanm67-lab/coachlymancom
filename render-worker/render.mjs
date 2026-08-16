@@ -551,8 +551,87 @@ function buildFilters(ranges, options, withVideo, social) {
   }
   parts.push(`[acat]${audioChain.length ? audioChain.join(",") : "anull"}[aout]`);
 
-  return { filter: parts.join(";"), maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"] };
+  return {
+    filter: parts.join(";"),
+    maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"],
+    audioChain,
+    videoChain,
+  };
 }
+
+/** Trim/concat graph only (no cleanup chains) for one batch of ranges. */
+function trimGraph(ranges, withVideo) {
+  const parts = [];
+  ranges.forEach((r, i) => {
+    if (withVideo) parts.push(`[0:v]trim=start=${r.start}:end=${r.end},setpts=PTS-STARTPTS[v${i}]`);
+    parts.push(`[0:a]atrim=start=${r.start}:end=${r.end},asetpts=PTS-STARTPTS[a${i}]`);
+  });
+  const labels = ranges.map((_, i) => (withVideo ? `[v${i}][a${i}]` : `[a${i}]`)).join("");
+  parts.push(`${labels}concat=n=${ranges.length}:v=${withVideo ? 1 : 0}:a=1${withVideo ? "[vout][aout]" : "[aout]"}`);
+  return {
+    filter: parts.join(";"),
+    maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"],
+  };
+}
+
+const BATCH_SIZE = 20;
+
+/**
+ * Cuts the edit decision list. Long lists are cut in batches of BATCH_SIZE and
+ * joined with the concat demuxer, because one giant filter graph (hundreds of
+ * trim streams) exhausts FFmpeg's memory and fails.
+ */
+async function cutRanges(input, kept, options, withVideo, social, dir, output, onProgress) {
+  const single = buildFilters(kept, options, withVideo, social);
+  if (kept.length <= BATCH_SIZE) {
+    await runWithGraph(
+      dir,
+      "cut",
+      single.filter,
+      ["-y", "-i", input, "__GRAPH__", ...single.maps, ...encodeArgs(options.format, withVideo, options), output],
+      onProgress,
+    );
+    return output;
+  }
+
+  const batches = [];
+  for (let i = 0; i < kept.length; i += BATCH_SIZE) batches.push(kept.slice(i, i + BATCH_SIZE));
+  const ext = withVideo ? "mp4" : "wav";
+  const parts = [];
+
+  for (let b = 0; b < batches.length; b += 1) {
+    const partPath = path.join(dir, `cut-${b}.${ext}`);
+    const graph = trimGraph(batches[b], withVideo);
+    const enc = withVideo
+      ? ["-r", String(TARGET_FPS), "-ar", String(TARGET_AR), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"]
+      : ["-ar", String(TARGET_AR), "-c:a", "pcm_s16le"];
+    await runWithGraph(dir, `cut-${b}`, graph.filter, ["-y", "-i", input, "__GRAPH__", ...graph.maps, ...enc, partPath]);
+    parts.push(partPath);
+    onProgress?.(`batch ${b + 1}/${batches.length}`, (b + 1) / batches.length);
+  }
+
+  const listFile = path.join(dir, "cut-list.txt");
+  await writeFile(listFile, parts.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join("\n"));
+  const joined = path.join(dir, `cut-joined.${ext}`);
+  await run(["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", joined]).catch(async () => {
+    await run(["-y", "-f", "concat", "-safe", "0", "-i", listFile, ...(withVideo
+      ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k"]
+      : ["-c:a", "pcm_s16le"]), joined]);
+  });
+
+  // Apply the cleanup / picture chains once on the joined file.
+  const chainParts = [];
+  if (withVideo) chainParts.push(`[0:v]${single.videoChain.join(",") || "copy"}[vout]`);
+  chainParts.push(`[0:a]${single.audioChain.length ? single.audioChain.join(",") : "anull"}[aout]`);
+  await runWithGraph(
+    dir,
+    "polish",
+    chainParts.join(";"),
+    ["-y", "-i", joined, "__GRAPH__", ...single.maps, ...encodeArgs(options.format, withVideo, options), output],
+  );
+  return output;
+}
+
 
 function encodeArgs(format, withVideo, options) {
   if (!withVideo) {
