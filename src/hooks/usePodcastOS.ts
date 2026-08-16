@@ -747,12 +747,14 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
             seconds: rendered.duration,
             denoise: Boolean(polish?.denoise),
             polish: Boolean(polish?.polish),
+            show_flow_applied: flowApplied,
           } as unknown as never,
         });
 
         setProgress({ stage: "done", percent: 100 });
         qc.invalidateQueries({ queryKey: ["pos-exports", projectId] });
-        return { seconds: rendered.duration, savedToLibrary: Boolean(storagePath) };
+        return { seconds: rendered.duration, savedToLibrary: Boolean(storagePath), showFlow: flowApplied };
+
       } finally {
         setBusy(false);
         setTimeout(() => setProgress(null), 1500);
