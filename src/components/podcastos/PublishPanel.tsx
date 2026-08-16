@@ -408,7 +408,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
               </Select>
               {!videoOptions.length && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Queue an MP4 render in the Export tab first.
+                  This episode has no video. Upload a video track in the Media tab or render an MP4 in the Export
+                  tab first.
                 </p>
               )}
             </div>
@@ -429,7 +430,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
           {ytPath && <PrePublishCheck path={ytPath} kind="video" />}
           <div className="flex flex-wrap items-center gap-3">
 
-            <Button onClick={uploadToYouTube} disabled={ytBusy || !videoOptions.length}>
+            <Button onClick={uploadToYouTube} disabled={ytBusy}>
               {ytBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Youtube className="mr-2 h-4 w-4" />}
               {ytBusy ? "Uploading to YouTube" : "Upload to YouTube"}
             </Button>
