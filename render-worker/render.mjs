@@ -56,19 +56,38 @@ async function control(payload) {
   return json;
 }
 
+function cleanError(tail, code) {
+  const lines = String(tail || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && l.length < 400 && !/^\[0:[av]\]|atrim=start=/.test(l));
+  return lines.slice(-6).join(" ").trim() || `ffmpeg exited ${code}`;
+}
+
 function run(args, onStderr) {
   return new Promise((resolve, reject) => {
     const proc = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
     let tail = "";
     proc.stderr.on("data", (chunk) => {
       const line = chunk.toString();
-      tail = (tail + line).slice(-4000);
+      tail = (tail + line).slice(-8000);
       onStderr?.(line);
     });
     proc.on("error", reject);
-    proc.on("close", (code) => (code === 0 ? resolve() : reject(new Error(tail.split("\n").slice(-6).join(" ").trim() || `ffmpeg exited ${code}`))));
+    proc.on("close", (code) => (code === 0 ? resolve() : reject(new Error(cleanError(tail, code)))));
   });
 }
+
+/** Runs ffmpeg with the filter graph written to a file (avoids arg length limits). */
+async function runWithGraph(dir, label, filter, args, onStderr) {
+  const scriptPath = path.join(dir, `${label}.filter`);
+  await writeFile(scriptPath, filter);
+  const idx = args.indexOf("__GRAPH__");
+  const final = args.slice();
+  final.splice(idx, 1, "-filter_complex_script", scriptPath);
+  return run(final, onStderr);
+}
+
 
 /** Removes filler-word ranges from the keep list. */
 function subtractRanges(ranges, cuts) {
