@@ -348,14 +348,22 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             <Button
               size="sm"
               variant="secondary"
-              disabled={render.busy || !highlighted.length}
-              onClick={() =>
+              disabled={render.busy}
+              onClick={() => {
+                if (!highlighted.length) {
+                  toast({
+                    title: "No highlights picked yet",
+                    description:
+                      "Open the Transcript tab, click the star on the lines you want, then come back and render the reel.",
+                  });
+                  return;
+                }
                 runRender({
                   ranges: cleanRanges(rangesFrom(highlighted)),
                   label: `${slug}-highlights`,
                   exportType: "clip",
-                })
-              }
+                });
+              }}
             >
               {render.busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Render highlights
@@ -366,6 +374,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
                 : "Highlight lines in the transcript editor to build a clip."}
             </p>
           </CardContent>
+
         </Card>
 
         <Card>
