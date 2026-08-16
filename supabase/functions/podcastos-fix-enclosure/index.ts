@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
 
     const publicUrl = admin.storage.from("ai-images").getPublicUrl(targetPath).data.publicUrl;
 
-    const patch: Record<string, unknown> = { audio_url: publicUrl };
+    const patch: Record<string, unknown> = { audio_url: publicUrl, file_size_bytes: file.size };
     if (durationSeconds && Number.isFinite(durationSeconds)) patch.duration_seconds = durationSeconds;
 
     const { error: updError } = await admin.from("podcast_episodes").update(patch).eq("id", episodeId);
