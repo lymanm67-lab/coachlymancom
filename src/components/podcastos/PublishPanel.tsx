@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
+import PrePublishCheck from "@/components/podcastos/PrePublishCheck";
+
 
 const RSS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/podcast-rss`;
 
@@ -410,7 +412,9 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
               </Select>
             </div>
           </div>
+          {ytPath && <PrePublishCheck path={ytPath} kind="video" />}
           <div className="flex flex-wrap items-center gap-3">
+
             <Button onClick={uploadToYouTube} disabled={ytBusy || !videoOptions.length}>
               {ytBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Youtube className="mr-2 h-4 w-4" />}
               {ytBusy ? "Uploading to YouTube" : "Upload to YouTube"}
