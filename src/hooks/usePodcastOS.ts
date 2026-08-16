@@ -567,12 +567,17 @@ export function useTranscribe(projectId?: string) {
           }. Run Transcribe again to retry those parts.`,
         });
       }
+      setProgress(null);
       qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
       qc.invalidateQueries({ queryKey: ["pos-transcript", projectId] });
     },
+    onError: () => setProgress(null),
 
   });
+
+  return { ...mutation, progress };
 }
+
 
 
 export function useGenerate(projectId?: string) {
