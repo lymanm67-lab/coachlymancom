@@ -313,7 +313,14 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
                   Render a full episode in the Export tab first for the edited and cleaned version.
                 </p>
               )}
+              {rawSelected && hasFlow && (
+                <p className="mt-1 text-xs text-destructive">
+                  This is the original recording, so your intro music, commercials and outro will not be
+                  heard. Render a full episode in the Export tab, then pick that file here.
+                </p>
+              )}
             </div>
+
           </div>
 
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
