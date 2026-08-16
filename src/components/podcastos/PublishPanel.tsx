@@ -110,6 +110,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   const [status, setStatus] = useState<"published" | "draft">("published");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rss_url: string; status: string } | null>(null);
+  const rawSelected = Boolean(mediaPath && sourcePath === mediaPath);
+
 
   const videoOptions = useMemo(() => {
     const rendered = (exportJobs ?? [])
