@@ -56,19 +56,38 @@ async function control(payload) {
   return json;
 }
 
+function cleanError(tail, code) {
+  const lines = String(tail || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && l.length < 400 && !/^\[0:[av]\]|atrim=start=/.test(l));
+  return lines.slice(-6).join(" ").trim() || `ffmpeg exited ${code}`;
+}
+
 function run(args, onStderr) {
   return new Promise((resolve, reject) => {
     const proc = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
     let tail = "";
     proc.stderr.on("data", (chunk) => {
       const line = chunk.toString();
-      tail = (tail + line).slice(-4000);
+      tail = (tail + line).slice(-8000);
       onStderr?.(line);
     });
     proc.on("error", reject);
-    proc.on("close", (code) => (code === 0 ? resolve() : reject(new Error(tail.split("\n").slice(-6).join(" ").trim() || `ffmpeg exited ${code}`))));
+    proc.on("close", (code) => (code === 0 ? resolve() : reject(new Error(cleanError(tail, code)))));
   });
 }
+
+/** Runs ffmpeg with the filter graph written to a file (avoids arg length limits). */
+async function runWithGraph(dir, label, filter, args, onStderr) {
+  const scriptPath = path.join(dir, `${label}.filter`);
+  await writeFile(scriptPath, filter);
+  const idx = args.indexOf("__GRAPH__");
+  const final = args.slice();
+  final.splice(idx, 1, "-filter_complex_script", scriptPath);
+  return run(final, onStderr);
+}
+
 
 /** Removes filler-word ranges from the keep list. */
 function subtractRanges(ranges, cuts) {
@@ -102,9 +121,16 @@ function esc(text) {
     .replace(/%/g, "\\%");
 }
 
+/** Converts #RRGGBB to FFmpeg 0xRRGGBB, falling back to white. */
+function hexColor(value, fallback = "0xFFFFFF") {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(String(value ?? ""));
+  return m ? `0x${m[1].toUpperCase()}` : fallback;
+}
+
 /**
- * Builds drawtext filters for the host / guest lower thirds.
- * Each card animates in with the transition the user picked.
+ * Builds drawbox/drawtext filters for the host / guest lower thirds.
+ * Each card uses the design template the user picked in the studio and
+ * animates in with their chosen transition.
  */
 function lowerThirdFilters(cards, height) {
   const base = Math.max(24, Math.round(height / 30));
@@ -116,26 +142,71 @@ function lowerThirdFilters(cards, height) {
       const end = start + dur;
       const enable = `between(t,${start},${end})`;
       const fade = `if(lt(t-${start},0.4),(t-${start})/0.4,if(gt(${end}-t,0.4),1,(${end}-t)/0.4))`;
-      const alpha =
-        c.transition === "cut" ? "1" : c.transition === "wipe" ? fade : fade;
+      const alpha = c.transition === "cut" ? "1" : fade;
+      const template = c.template || "bar";
+      const accent = hexColor(c.accent, c.role === "guest" ? "0x14B8A6" : "0xF5B301");
+      const left = base * 2;
       const slide =
         c.transition === "slide"
-          ? `if(lt(t-${start},0.4),-w*(1-(t-${start})/0.4)+${base * 2},${base * 2})`
-          : `${base * 2}`;
-      const nameY = `h-${Math.round(base * 4.2)}`;
-      const subY = `h-${Math.round(base * 2.4)}`;
-      const common = `:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=${Math.round(base / 2)}:enable='${enable}':alpha='${alpha}'`;
-      const out = [
-        `drawtext=text='${esc(c.name)}':fontsize=${base}:x='${slide}':y=${nameY}${common}`,
-      ];
+          ? `if(lt(t-${start},0.4),-w*(1-(t-${start})/0.4)+${left},${left})`
+          : `${left}`;
+      const nameSize = template === "spotlight" ? Math.round(base * 1.15) : base;
+      const subSize = Math.round(base * 0.6);
+      const nameY = Math.round(base * 4.2);
+      const subY = Math.round(base * 2.4);
+      const pad = Math.round(base / 2);
+      const out = [];
+
+      // Background plates per template.
+      if (template === "bar") {
+        out.push(
+          `drawbox=x=0:y=h-${nameY + pad}:w=iw:h=${nameY - subY + subSize + pad * 2}:color=black@0.82:t=fill:enable='${enable}'`,
+          `drawbox=x=${Math.round(left - pad * 1.6)}:y=h-${nameY + pad}:w=${Math.max(4, Math.round(base / 6))}:h=${nameY - subY + subSize + pad * 2}:color=${accent}@1:t=fill:enable='${enable}'`,
+        );
+      } else if (template === "spotlight") {
+        out.push(
+          `drawbox=x=0:y=h-${Math.round(base * 6)}:w=iw:h=${Math.round(base * 6)}:color=black@0.5:t=fill:enable='${enable}'`,
+        );
+      }
+
+      const shadow = template === "minimal" || template === "spotlight" ? ":shadowcolor=black@0.9:shadowx=2:shadowy=2" : "";
+      const nameBox =
+        template === "glass"
+          ? `:box=1:boxcolor=white@0.16:boxborderw=${pad}`
+          : template === "block"
+            ? `:box=1:boxcolor=${accent}@1:boxborderw=${pad}`
+            : "";
+      const subBox =
+        template === "glass"
+          ? `:box=1:boxcolor=white@0.16:boxborderw=${pad}`
+          : template === "block"
+            ? `:box=1:boxcolor=black@0.88:boxborderw=${Math.round(pad * 0.8)}`
+            : "";
+      const nameColor = template === "block" ? "0x0B1118" : template === "spotlight" ? accent : "white";
+      const subColor = template === "glass" ? accent : "white";
+
+      out.push(
+        `drawtext=text='${esc(c.name)}':fontsize=${nameSize}:fontcolor=${nameColor}:x='${slide}':y=h-${nameY}${nameBox}${shadow}:enable='${enable}':alpha='${alpha}'`,
+      );
       if (c.subtitle) {
         out.push(
-          `drawtext=text='${esc(c.subtitle)}':fontsize=${Math.round(base * 0.62)}:x='${slide}':y=${subY}${common}`,
+          `drawtext=text='${esc(c.subtitle)}':fontsize=${subSize}:fontcolor=${subColor}:x='${slide}':y=h-${subY}${subBox}${shadow}:enable='${enable}':alpha='${alpha}'`,
+        );
+      }
+      if (template === "minimal") {
+        out.push(
+          `drawbox=x=${left}:y=h-${subY + Math.round(base * 0.7)}:w=${Math.round(base * 1.6)}:h=${Math.max(2, Math.round(base / 12))}:color=${accent}@1:t=fill:enable='${enable}'`,
+        );
+      }
+      if (template === "glass") {
+        out.push(
+          `drawbox=x=${left - pad}:y=h-${subY - subSize - pad}:w=${Math.round(base * 9)}:h=${Math.max(2, Math.round(base / 10))}:color=${accent}@1:t=fill:enable='${enable}'`,
         );
       }
       return out;
     });
 }
+
 
 /** Downloads a signed asset URL to disk. */
 async function download(url, dest) {
@@ -184,6 +255,156 @@ async function probeDuration(file) {
     proc.on("error", () => resolve(0));
   });
 }
+
+/** Reads the loudness target for this job, defaulting to the podcast standard. */
+function loudnessTarget(options) {
+  const t = Number(options?.show_flow?.loudness_target_lufs);
+  return Number.isFinite(t) && t <= -8 && t >= -30 ? t : -16;
+}
+
+/** First loudnorm pass: measures a file so the second pass can hit the target exactly. */
+async function measureLoudness(file) {
+  return new Promise((resolve) => {
+    const proc = spawn("ffmpeg", ["-hide_banner", "-i", file, "-af", "loudnorm=print_format=json", "-f", "null", "-"]);
+    let err = "";
+    proc.stderr.on("data", (c) => (err += c.toString()));
+    proc.on("close", () => {
+      const start = err.lastIndexOf("{");
+      const end = err.lastIndexOf("}");
+      if (start === -1 || end <= start) return resolve(null);
+      try {
+        const m = JSON.parse(err.slice(start, end + 1));
+        const nums = {
+          i: Number(m.input_i),
+          tp: Number(m.input_tp),
+          lra: Number(m.input_lra),
+          thresh: Number(m.input_thresh),
+          offset: Number(m.target_offset),
+        };
+        resolve(Object.values(nums).every((n) => Number.isFinite(n)) ? nums : null);
+      } catch {
+        resolve(null);
+      }
+    });
+    proc.on("error", () => resolve(null));
+  });
+}
+
+/**
+ * Two pass loudness normalization: measure, then apply the measured values so every episode
+ * and every music bed lands on the same perceived level instead of drifting per recording.
+ */
+async function normalizeLoudness(input, output, targetLufs, withVideo, label) {
+  const m = await measureLoudness(input);
+  if (!m) {
+    console.log(`loudness measure failed for ${label}, leaving levels as recorded`);
+    return input;
+  }
+  const filter =
+    `loudnorm=I=${targetLufs}:TP=-1.5:LRA=11:measured_I=${m.i}:measured_TP=${m.tp}` +
+    `:measured_LRA=${m.lra}:measured_thresh=${m.thresh}:offset=${m.offset}:linear=true`;
+  const audioCodec = output.endsWith(".mp3") ? ["-c:a", "libmp3lame", "-b:a", "192k"] : ["-c:a", "pcm_s16le"];
+  const args = withVideo
+    ? ["-y", "-i", input, "-af", filter, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", output]
+    : ["-y", "-i", input, "-af", filter, ...audioCodec, output];
+  try {
+    await run(args);
+    console.log(`loudness ${label}: ${m.i.toFixed(1)} -> ${targetLufs} LUFS`);
+    return output;
+  } catch (err) {
+    console.log(`loudness normalize failed for ${label}: ${err.message}`);
+    return input;
+  }
+}
+
+/** Adds a gentle fade in and out to a music clip so it never starts or stops abruptly. */
+async function fadeMusic(input, output, withVideo, fadeSeconds) {
+  const dur = await probeDuration(input);
+  if (!dur) return input;
+  const d = Math.max(0.2, Math.min(fadeSeconds, dur / 2));
+  const audio = `afade=t=in:st=0:d=${d.toFixed(2)},afade=t=out:st=${Math.max(0, dur - d).toFixed(2)}:d=${d.toFixed(2)}`;
+  const args = withVideo
+    ? ["-y", "-i", input, "-af", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", output]
+    : ["-y", "-i", input, "-af", audio, "-c:a", "pcm_s16le", output];
+  try {
+    await run(args);
+    return output;
+  } catch {
+    return input;
+  }
+}
+
+/**
+ * Mixes intro and outro music as a bed that overlaps the episode: the music holds full volume,
+ * ducks under the first and last words, then fades away. Audio-only masters.
+ */
+async function blendMusicBed(body, intro, outro, output, dir, opts) {
+  const bodyDur = await probeDuration(body);
+  if (!bodyDur) return body;
+  const introDur = intro ? await probeDuration(intro) : 0;
+  const outroDur = outro ? await probeDuration(outro) : 0;
+  const introOverlap = intro ? Math.min(opts.introOverlap, Math.max(0, introDur - 0.5), bodyDur / 3) : 0;
+  const outroOverlap = outro ? Math.min(opts.outroOverlap, Math.max(0, outroDur - 0.5), bodyDur / 3) : 0;
+  const bodyStart = Math.max(0, introDur - introOverlap);
+  const outroStart = Math.max(0, bodyStart + bodyDur - outroOverlap);
+  const duck = Math.max(0.02, Math.pow(10, Number(opts.duckDb || -14) / 20));
+
+  const inputs = [];
+  const filters = [];
+  const labels = [];
+  const add = (file) => {
+    inputs.push("-i", file);
+    return inputs.length / 2 - 1;
+  };
+
+  if (intro) {
+    const idx = add(intro);
+    const start = Math.max(0, introDur - introOverlap);
+    const ramp = Math.max(0.3, introOverlap);
+    // Hold the bed, then slide down to the duck level while the host starts talking.
+    const vol = `volume='if(lt(t,${start.toFixed(2)}),1,max(${duck.toFixed(3)},1-(1-${duck.toFixed(3)})*(t-${start.toFixed(2)})/${ramp.toFixed(2)}))':eval=frame`;
+    filters.push(`[${idx}:a]${vol},aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[m0]`);
+    labels.push("[m0]");
+  }
+
+  const bodyIdx = add(body);
+  filters.push(
+    `[${bodyIdx}:a]adelay=${Math.round(bodyStart * 1000)}|${Math.round(bodyStart * 1000)},aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[b0]`,
+  );
+  labels.push("[b0]");
+
+  if (outro) {
+    const idx = add(outro);
+    const ramp = Math.max(0.3, outroOverlap);
+    // Come in quietly under the closing words, then rise to full once speech ends.
+    const vol = `volume='min(1,${duck.toFixed(3)}+(1-${duck.toFixed(3)})*t/${ramp.toFixed(2)})':eval=frame`;
+    filters.push(
+      `[${idx}:a]${vol},adelay=${Math.round(outroStart * 1000)}|${Math.round(outroStart * 1000)},aformat=sample_rates=${TARGET_AR}:channel_layouts=stereo[m1]`,
+    );
+    labels.push("[m1]");
+  }
+
+  filters.push(`${labels.join("")}amix=inputs=${labels.length}:duration=longest:normalize=0[mix]`);
+  const out = output || path.join(dir, "blended.wav");
+  try {
+    await run([
+      "-y",
+      ...inputs,
+      "-filter_complex",
+      filters.join(";"),
+      "-map",
+      "[mix]",
+      "-c:a",
+      "pcm_s16le",
+      out,
+    ]);
+    return out;
+  } catch (err) {
+    console.log(`music blend failed, falling back to sequential audio: ${err.message}`);
+    return body;
+  }
+}
+
 
 /** Joins normalized clips with either hard cuts or crossfades. */
 async function joinClips(clips, output, style, seconds, withVideo, dir) {
@@ -238,18 +459,74 @@ async function splitBody(body, cuts, dir, ext) {
   return parts;
 }
 
+
+const ASPECTS = {
+  "9:16": { w: 1080, h: 1920 },
+  "1:1": { w: 1080, h: 1080 },
+  "4:5": { w: 1080, h: 1350 },
+  "16:9": { w: 1920, h: 1080 },
+};
+
+/** Escapes a caption line for the ASS subtitle format. */
+function assText(text) {
+  return String(text || "").replace(/[\r\n]+/g, " ").replace(/\{/g, "(").replace(/\}/g, ")").trim();
+}
+
+function assTime(seconds) {
+  const s = Math.max(0, seconds);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = (s % 60).toFixed(2).padStart(5, "0");
+  return `${h}:${String(m).padStart(2, "0")}:${sec}`;
+}
+
+/** Builds a big, centered caption track sized for the output frame. */
+function buildAss(captions, width, height) {
+  const fontSize = Math.round(height * 0.055);
+  const margin = Math.round(height * 0.12);
+  const head = [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    `PlayResX: ${width}`,
+    `PlayResY: ${height}`,
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
+    `Style: Pos,DejaVu Sans,${fontSize},&H00FFFFFF,&H00000000,&H80000000,-1,1,4,1,2,60,60,${margin}`,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Text",
+  ];
+  const lines = captions
+    .filter((c) => Number.isFinite(Number(c.start)) && Number(c.end) > Number(c.start) && assText(c.text))
+    .map((c) => `Dialogue: 0,${assTime(Number(c.start))},${assTime(Number(c.end))},Pos,,${assText(c.text)}`);
+  return [...head, ...lines].join("\n");
+}
+
 const HEIGHTS = { "1080p": 1080, "1440p": 1440, "2160p": 2160 };
 
 /** Builds the trim/concat filter graph plus the cleanup and picture chains. */
-function buildFilters(ranges, options, withVideo) {
+function buildFilters(ranges, options, withVideo, social) {
   const audioChain = [];
   if (options.denoise !== false) audioChain.push("afftdn=nr=12:nf=-25");
   if (options.polish !== false) {
-    audioChain.push("highpass=f=80", "equalizer=f=3000:t=q:w=1.4:g=2", "acompressor=threshold=-18dB:ratio=3:attack=8:release=180", "loudnorm=I=-16:TP=-1.5:LRA=11");
+    const target = loudnessTarget(options);
+    audioChain.push("highpass=f=80", "equalizer=f=3000:t=q:w=1.4:g=2", "acompressor=threshold=-18dB:ratio=3:attack=8:release=180", `loudnorm=I=${target}:TP=-1.5:LRA=11`);
   }
 
   const videoChain = [];
-  if (withVideo) {
+  if (withVideo && social) {
+    const frame = ASPECTS[options.aspect] || ASPECTS["9:16"];
+    if (options.video_denoise !== false) videoChain.push("hqdn3d=1.5:1.5:6:6");
+    // Fill the frame from a blurred copy so no source ratio gets letterbox bars.
+    videoChain.push(
+      `scale=${frame.w}:${frame.h}:force_original_aspect_ratio=increase`,
+      `crop=${frame.w}:${frame.h}`,
+      "unsharp=5:5:0.8:5:5:0.0",
+      "format=yuv420p",
+    );
+    if (social.subtitlePath) videoChain.push(`subtitles='${social.subtitlePath.replace(/'/g, "\\'")}'`);
+  } else if (withVideo) {
     if (options.video_denoise) videoChain.push("hqdn3d=1.5:1.5:6:6");
     const height = HEIGHTS[options.upscale];
     if (height) videoChain.push(`scale=-2:${height}:flags=lanczos`);
@@ -274,8 +551,87 @@ function buildFilters(ranges, options, withVideo) {
   }
   parts.push(`[acat]${audioChain.length ? audioChain.join(",") : "anull"}[aout]`);
 
-  return { filter: parts.join(";"), maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"] };
+  return {
+    filter: parts.join(";"),
+    maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"],
+    audioChain,
+    videoChain,
+  };
 }
+
+/** Trim/concat graph only (no cleanup chains) for one batch of ranges. */
+function trimGraph(ranges, withVideo) {
+  const parts = [];
+  ranges.forEach((r, i) => {
+    if (withVideo) parts.push(`[0:v]trim=start=${r.start}:end=${r.end},setpts=PTS-STARTPTS[v${i}]`);
+    parts.push(`[0:a]atrim=start=${r.start}:end=${r.end},asetpts=PTS-STARTPTS[a${i}]`);
+  });
+  const labels = ranges.map((_, i) => (withVideo ? `[v${i}][a${i}]` : `[a${i}]`)).join("");
+  parts.push(`${labels}concat=n=${ranges.length}:v=${withVideo ? 1 : 0}:a=1${withVideo ? "[vout][aout]" : "[aout]"}`);
+  return {
+    filter: parts.join(";"),
+    maps: withVideo ? ["-map", "[vout]", "-map", "[aout]"] : ["-map", "[aout]"],
+  };
+}
+
+const BATCH_SIZE = 20;
+
+/**
+ * Cuts the edit decision list. Long lists are cut in batches of BATCH_SIZE and
+ * joined with the concat demuxer, because one giant filter graph (hundreds of
+ * trim streams) exhausts FFmpeg's memory and fails.
+ */
+async function cutRanges(input, kept, options, withVideo, social, dir, output, onProgress) {
+  const single = buildFilters(kept, options, withVideo, social);
+  if (kept.length <= BATCH_SIZE) {
+    await runWithGraph(
+      dir,
+      "cut",
+      single.filter,
+      ["-y", "-i", input, "__GRAPH__", ...single.maps, ...encodeArgs(options.format, withVideo, options), output],
+      onProgress,
+    );
+    return output;
+  }
+
+  const batches = [];
+  for (let i = 0; i < kept.length; i += BATCH_SIZE) batches.push(kept.slice(i, i + BATCH_SIZE));
+  const ext = withVideo ? "mp4" : "wav";
+  const parts = [];
+
+  for (let b = 0; b < batches.length; b += 1) {
+    const partPath = path.join(dir, `cut-${b}.${ext}`);
+    const graph = trimGraph(batches[b], withVideo);
+    const enc = withVideo
+      ? ["-r", String(TARGET_FPS), "-ar", String(TARGET_AR), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"]
+      : ["-ar", String(TARGET_AR), "-c:a", "pcm_s16le"];
+    await runWithGraph(dir, `cut-${b}`, graph.filter, ["-y", "-i", input, "__GRAPH__", ...graph.maps, ...enc, partPath]);
+    parts.push(partPath);
+    onProgress?.(`batch ${b + 1}/${batches.length}`, (b + 1) / batches.length);
+  }
+
+  const listFile = path.join(dir, "cut-list.txt");
+  await writeFile(listFile, parts.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join("\n"));
+  const joined = path.join(dir, `cut-joined.${ext}`);
+  await run(["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", joined]).catch(async () => {
+    await run(["-y", "-f", "concat", "-safe", "0", "-i", listFile, ...(withVideo
+      ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k"]
+      : ["-c:a", "pcm_s16le"]), joined]);
+  });
+
+  // Apply the cleanup / picture chains once on the joined file.
+  const chainParts = [];
+  if (withVideo) chainParts.push(`[0:v]${single.videoChain.join(",") || "copy"}[vout]`);
+  chainParts.push(`[0:a]${single.audioChain.length ? single.audioChain.join(",") : "anull"}[aout]`);
+  await runWithGraph(
+    dir,
+    "polish",
+    chainParts.join(";"),
+    ["-y", "-i", joined, "__GRAPH__", ...single.maps, ...encodeArgs(options.format, withVideo, options), output],
+  );
+  return output;
+}
+
 
 function encodeArgs(format, withVideo, options) {
   if (!withVideo) {
@@ -316,7 +672,8 @@ async function handle(claim) {
   const kept = subtractRanges(ranges, cuts);
   if (!kept.length) throw new Error("Cleanup removed every range");
 
-  const withVideo = job.export_type === "video";
+  const isSocial = job.export_type === "social_clip";
+  const withVideo = job.export_type === "video" || isSocial;
   const dir = await mkdtemp(path.join(process.env.WORK_DIR || tmpdir(), "pos-"));
   const input = path.join(dir, "source");
   const output = path.join(dir, `output.${job.format}`);
@@ -329,28 +686,43 @@ async function handle(claim) {
     await control({ action: "progress", export_id: job.id, progress: 10 });
 
     const totalSeconds = kept.reduce((sum, r) => sum + (r.end - r.start), 0);
-    const { filter, maps } = buildFilters(kept, options, withVideo);
+    let social = null;
+    if (isSocial) {
+      social = { subtitlePath: null };
+      const captions = options.captions || [];
+      if (captions.length) {
+        const frame = ASPECTS[options.aspect] || ASPECTS["9:16"];
+        const assPath = path.join(dir, "captions.ass");
+        await writeFile(assPath, buildAss(captions, frame.w, frame.h));
+        social.subtitlePath = assPath;
+      }
+    }
     let lastReport = 0;
+    const cutOptions = { ...options, format: job.format };
 
     console.log(`[${job.id}] rendering ${kept.length} ranges (${Math.round(totalSeconds)}s)`);
-    await run(
-      ["-y", "-i", input, "-filter_complex", filter, ...maps, ...encodeArgs(job.format, withVideo, options), output],
-      (line) => {
-        const m = /time=(\d+):(\d+):(\d+\.?\d*)/.exec(line);
-        if (!m || !totalSeconds) return;
-        const done = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
-        const pct = 10 + Math.min(85, Math.round((done / totalSeconds) * 85));
-        if (pct - lastReport >= 5) {
-          lastReport = pct;
-          control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
-        }
-      },
-    );
+    await cutRanges(input, kept, cutOptions, withVideo, social, dir, output, (arg, ratio) => {
+      if (typeof ratio === "number") {
+        const pct = 10 + Math.round(Math.min(1, ratio || 0) * 80);
+        console.log(`[${job.id}] cut ${arg}`);
+        control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
+        return;
+      }
+      const m = /time=(\d+):(\d+):(\d+\.?\d*)/.exec(arg);
+      if (!m || !totalSeconds) return;
+      const done = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+      const pct = 10 + Math.min(85, Math.round((done / totalSeconds) * 85));
+      if (pct - lastReport >= 5) {
+        lastReport = pct;
+        control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
+      }
+    });
+
 
     let finalFile = output;
     const flow = options.show_flow || null;
     const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
-    const hasFlow = Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
+    const hasFlow = !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
 
     if (hasFlow) {
       console.log(`[${job.id}] adding intro/outro music and ${ads.length} ad break(s)`);
@@ -370,23 +742,46 @@ async function handle(claim) {
       const bodyNorm = await normalize(output, path.join(dir, `body-norm.${ext}`), withVideo, width, height);
       const bodyParts = await splitBody(bodyNorm, ads.map((a) => Number(a.at) || 0), dir, ext);
 
+      const fadeSeconds = Math.max(0.2, Number(flow.music_fade_seconds ?? 2));
+      const introOverlap = Math.max(0, Number(flow.intro_overlap_seconds ?? 3));
+      const outroOverlap = Math.max(0, Number(flow.outro_overlap_seconds ?? 4));
+      const duckDb = Number(flow.music_duck_db ?? -14);
+
+      const matchLoudness = flow.normalize_loudness !== false;
+      const musicTarget = Number.isFinite(Number(flow.music_target_lufs)) ? Number(flow.music_target_lufs) : -18;
+
+      const prepMusic = async (storagePath, label) => {
+        let clip = await prep(storagePath, label);
+        if (!clip) return null;
+        if (matchLoudness) {
+          clip = await normalizeLoudness(clip, path.join(dir, `${label}-lufs.${ext}`), musicTarget, withVideo, label);
+        }
+        return fadeMusic(clip, path.join(dir, `${label}-fade.${ext}`), withVideo, fadeSeconds);
+      };
+
       const clips = [];
-      const intro = flow.intro_path ? await prep(flow.intro_path, "intro") : null;
-      if (intro) clips.push(intro);
+      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro") : null;
+      const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
+      // Audio masters blend the music under the first and last words; video keeps sequential clips.
+      const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
+
+      if (intro && !blendAudio) clips.push(intro);
 
       for (let i = 0; i < bodyParts.length; i += 1) {
         clips.push(bodyParts[i]);
         const ad = ads[i];
         if (ad && i < bodyParts.length - 1) {
-          const adClip = await prep(ad.path, `ad-${i}`);
+          let adClip = await prep(ad.path, `ad-${i}`);
+          if (adClip && matchLoudness) {
+            adClip = await normalizeLoudness(adClip, path.join(dir, `ad-${i}-lufs.${ext}`), musicTarget, withVideo, `ad ${i + 1}`);
+          }
           if (adClip) clips.push(adClip);
         }
       }
 
-      const outro = flow.outro_path ? await prep(flow.outro_path, "outro") : null;
-      if (outro) clips.push(outro);
+      if (outro && !blendAudio) clips.push(outro);
 
-      const joined = await joinClips(
+      let joined = await joinClips(
         clips,
         path.join(dir, `joined.${ext}`),
         flow.transition_style === "wipe" ? "wipe" : flow.transition_style || "crossfade",
@@ -395,10 +790,31 @@ async function handle(claim) {
         dir,
       );
 
+      if (blendAudio) {
+        joined = await blendMusicBed(joined, intro, outro, path.join(dir, `blended.${ext}`), dir, {
+          introOverlap,
+          outroOverlap,
+          fadeSeconds,
+          duckDb,
+        });
+      }
+
       if (joined !== output) {
         finalFile = path.join(dir, `final.${job.format}`);
         await run(["-y", "-i", joined, ...encodeArgs(job.format, withVideo, options), finalFile]);
       }
+    }
+
+    if (!isSocial && options.polish !== false && flow?.normalize_loudness !== false) {
+      const target = loudnessTarget(options);
+      const matched = await normalizeLoudness(
+        finalFile,
+        path.join(dir, `master.${job.format}`),
+        target,
+        withVideo,
+        "episode master",
+      );
+      if (matched !== finalFile) finalFile = matched;
     }
 
     const contentType = withVideo ? "video/mp4" : job.format === "wav" ? "audio/wav" : "audio/mpeg";

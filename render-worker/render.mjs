@@ -702,7 +702,7 @@ async function handle(claim) {
 
     console.log(`[${job.id}] rendering ${kept.length} ranges (${Math.round(totalSeconds)}s)`);
     await cutRanges(input, kept, cutOptions, withVideo, social, dir, output, (arg, ratio) => {
-      if (typeof arg === "string") {
+      if (typeof ratio === "number") {
         const pct = 10 + Math.round(Math.min(1, ratio || 0) * 80);
         console.log(`[${job.id}] cut ${arg}`);
         control({ action: "progress", export_id: job.id, progress: pct }).catch(() => {});
