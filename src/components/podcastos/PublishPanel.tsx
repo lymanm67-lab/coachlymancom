@@ -300,7 +300,10 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
             </div>
           </div>
 
+          {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
+
           <div className="grid gap-4 sm:grid-cols-3">
+
             <div className="sm:col-span-2">
               <Label>Episode title</Label>
               <Input value={epTitle} onChange={(e) => setEpTitle(e.target.value)} />
