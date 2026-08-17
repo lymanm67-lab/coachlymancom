@@ -82,6 +82,10 @@ serve(async (req) => {
         ? `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline, placed so it never covers a face.`
         : "Do not add any text or lettering to the image.",
       extra,
+      fixReason ? `The previous version was graded as follows, fix it: ${fixReason}` : "",
+      fixTips.length
+        ? `Apply these specific improvements: ${fixTips.join("; ")}. Make the faces larger, raise contrast, and strengthen the curiosity gap.`
+        : "",
       `Episode topic for mood only: ${title || "leadership and personal growth podcast"}.`,
       "Highly clickable, high contrast, saturated colors, clean edges, no watermarks, no logos, no extra limbs.",
     ]
