@@ -10,10 +10,14 @@ import { usePosExports, useRetryExport, useCreateExport, signExportUrl } from "@
 import type { PosExport } from "@/lib/podcastos";
 
 /** Human friendly countdown, for example "about 4 min left". */
-function etaLabel(job: PosExport): string {
+function etaLabel(job: PosExport, ahead = 0): string {
   const startedAt = job.claimed_at ?? job.created_at;
   const elapsed = (Date.now() - new Date(startedAt).getTime()) / 1000;
-  if (job.status === "queued") return "waiting for the render worker";
+  if (job.status === "queued") {
+    return ahead > 0
+      ? `waiting in the render queue, ${ahead} job${ahead === 1 ? "" : "s"} ahead of it`
+      : "waiting in the render queue, next up";
+  }
   if (!job.progress || job.progress < 3 || elapsed < 10) return "estimating time left";
   const total = (elapsed / job.progress) * 100;
   const remaining = Math.max(0, total - elapsed);
