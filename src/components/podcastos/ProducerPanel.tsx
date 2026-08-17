@@ -465,6 +465,8 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
     "social",
     "review",
     "newsletter",
+    "blog",
+    "youtube",
   ];
 
   const runAll = async () => {
