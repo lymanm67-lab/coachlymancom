@@ -778,6 +778,12 @@ export default function ShowFlowPanel({
                         </Select>
                       </div>
                     </div>
+                    <ColdCutPlayer
+                      mediaUrl={mediaUrl}
+                      start={Number(clip.start) || 0}
+                      end={Number(clip.end) || 0}
+                      label={`Cut ${index + 1}`}
+                    />
                   </div>
                 ))}
 
