@@ -496,6 +496,142 @@ export default function ShowFlowPanel({
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
+            <Scissors className="h-4 w-4 text-primary" /> Cold open and intro sting
+          </CardTitle>
+          <CardDescription>
+            Lead with your strongest clip, then a short music sting, so listeners are hooked in the first ten seconds.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="rounded-lg border p-4 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label>Cold open clip</Label>
+                <p className="text-xs text-muted-foreground">
+                  Plays a piece of the episode before the intro music, then the show starts from the top.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant={draft.cold_open_enabled ? "default" : "outline"}
+                onClick={() => patch({ cold_open_enabled: !draft.cold_open_enabled })}
+              >
+                {draft.cold_open_enabled ? "On" : "Off"}
+              </Button>
+            </div>
+
+            {draft.cold_open_enabled && (
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label>Start (seconds)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    value={draft.cold_open_start}
+                    onChange={(e) => setDraft({ ...draft, cold_open_start: Number(e.target.value) })}
+                    onBlur={(e) => patch({ cold_open_start: Math.max(0, Number(e.target.value) || 0) })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>End (seconds)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    value={draft.cold_open_end}
+                    onChange={(e) => setDraft({ ...draft, cold_open_end: Number(e.target.value) })}
+                    onBlur={(e) => patch({ cold_open_end: Math.max(0, Number(e.target.value) || 0) })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Pause before music: {draft.cold_open_gap_seconds.toFixed(1)}s</Label>
+                  <Slider
+                    min={0}
+                    max={3}
+                    step={0.1}
+                    value={[draft.cold_open_gap_seconds]}
+                    onValueChange={([v]) => setDraft({ ...draft, cold_open_gap_seconds: v })}
+                    onValueCommit={([v]) => patch({ cold_open_gap_seconds: v })}
+                  />
+                </div>
+
+                <div className="space-y-2 md:col-span-3">
+                  <Label>Or pick a segment</Label>
+                  <Select
+                    value=""
+                    onValueChange={(v) => {
+                      const seg = segments.find((s) => s.id === v);
+                      if (!seg) return;
+                      patch({
+                        cold_open_start: Number(seg.start_time),
+                        cold_open_end: Number(seg.end_time),
+                        cold_open_enabled: true,
+                      });
+                      toast({ title: "Cold open set from segment" });
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a spoken segment" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {segments
+                        .filter((s) => !s.removed)
+                        .slice(0, 60)
+                        .map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {formatTime(Number(s.start_time))} · {(s.text ?? "").slice(0, 60) || "Segment"}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Clip length now: {Math.max(0, draft.cold_open_end - draft.cold_open_start).toFixed(1)}s. Aim for 15
+                    to 45 seconds.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <Label>
+                  Intro sting length:{" "}
+                  {draft.intro_trim_seconds > 0.2 ? `${draft.intro_trim_seconds.toFixed(0)}s` : "full track"}
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Trims your theme music at render time. The full track stays in the library for video and trailers.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  patch({ intro_trim_seconds: 8, ...MUSIC_PRESETS[2].values });
+                  toast({ title: "8 second sting applied", description: "Radio Ramp overlap preset set." });
+                }}
+              >
+                Trim to 8 second sting
+              </Button>
+            </div>
+            <Slider
+              min={0}
+              max={30}
+              step={1}
+              value={[draft.intro_trim_seconds]}
+              onValueChange={([v]) => setDraft({ ...draft, intro_trim_seconds: v })}
+              onValueCommit={([v]) => patch({ intro_trim_seconds: v })}
+            />
+            <p className="text-xs text-muted-foreground">Set to 0 to play the whole intro track.</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
             <Captions className="h-4 w-4 text-primary" /> Lower thirds
           </CardTitle>
           <CardDescription>Name cards burned into the video export for the host and the guest.</CardDescription>
