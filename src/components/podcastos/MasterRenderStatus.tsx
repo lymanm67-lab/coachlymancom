@@ -263,6 +263,20 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
           </Button>
         </div>
 
+        <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+          <div className="space-y-1">
+            <Label htmlFor="pos-render-alert" className="flex items-center gap-2 text-sm">
+              <Bell className="h-4 w-4 text-primary" /> Tell me when the queue is done
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              You always get an in app alert. Turn this on to also get an email when every render finishes, so you can
+              move to the Publish tab.
+            </p>
+          </div>
+          <Switch id="pos-render-alert" checked={emailAlert} onCheckedChange={enableEmailAlert} />
+        </div>
+
+
         {check && (
           <p
             className={`flex items-center gap-2 text-xs ${check.ok ? "text-muted-foreground" : "text-destructive"}`}
