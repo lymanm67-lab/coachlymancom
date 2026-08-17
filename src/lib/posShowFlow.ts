@@ -87,11 +87,15 @@ export async function assembleShowFlow(
     if (cuts[i + 1] - cuts[i] > 0.01) pieces.push({ start: cuts[i], end: cuts[i + 1] });
   }
 
-  const introDuration = intro ? intro.duration : 0;
-  const mainStart = Math.max(0, introDuration - introOverlap);
+  const introStart = coldLead;
+  const introEnd = introStart + introDuration;
+  const mainStart = Math.max(coldLead, introEnd - introOverlap);
 
   type Placement = { buffer: AudioBuffer; at: number; offset: number; duration: number };
   const placements: Placement[] = [];
+  if (hasColdOpen) {
+    placements.push({ buffer: main, at: 0, offset: coldStart, duration: coldLength });
+  }
   let cursor = mainStart;
   pieces.forEach((piece, index) => {
     placements.push({ buffer: main, at: cursor, offset: piece.start, duration: piece.end - piece.start });
