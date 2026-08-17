@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Loader2, Sparkles, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles, AlertTriangle, Check, Pencil } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
@@ -14,6 +14,7 @@ import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import EpisodeInsightsPanel from "@/components/podcastos/EpisodeInsightsPanel";
 import ClipsStudioPanel from "@/components/podcastos/ClipsStudioPanel";
 import TeamPanel from "@/components/podcastos/TeamPanel";
+import { Input } from "@/components/ui/input";
 
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
