@@ -30,13 +30,30 @@ export interface ShowFlowResult {
   applied: { intro: boolean; outro: boolean; ads: number };
 }
 
+/** Resolves the cold open cuts for an episode, newest multi-clip field first. */
+export function resolveColdOpenClips(flow?: PosShowFlow | null, maxDuration = Infinity) {
+  if (!flow?.cold_open_enabled) return [] as { start: number; end: number }[];
+  const raw =
+    Array.isArray(flow.cold_open_clips) && flow.cold_open_clips.length
+      ? flow.cold_open_clips
+      : [{ start: Number(flow.cold_open_start ?? 0), end: Number(flow.cold_open_end ?? 0) }];
+  return raw
+    .slice(0, 3)
+    .map((c) => {
+      const start = Math.max(0, Math.min(Number(c.start ?? 0), maxDuration));
+      const end = Math.max(start, Math.min(Number(c.end ?? 0), maxDuration));
+      return { start, end };
+    })
+    .filter((c) => c.end - c.start > 0.05);
+}
+
 /** Returns true when the episode has any music or commercials to assemble. */
 export function hasShowFlow(flow?: PosShowFlow | null) {
   if (!flow) return false;
-  const coldOpen =
-    flow.cold_open_enabled && Number(flow.cold_open_end ?? 0) - Number(flow.cold_open_start ?? 0) > 0.05;
+  const coldOpen = resolveColdOpenClips(flow).length > 0;
   return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length || coldOpen);
 }
+
 
 export async function assembleShowFlow(
   main: AudioBuffer,
