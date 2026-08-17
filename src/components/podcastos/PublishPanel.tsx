@@ -416,6 +416,15 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
                   heard. Render a full episode in the Export tab, then pick that file here.
                 </p>
               )}
+              {audioOptions.find((o) => o.path === sourcePath)?.staleWorker && (
+                <p className="mt-1 text-xs text-amber-600">
+                  This master was produced by a render worker build that cannot confirm cold open cuts or
+                  intro trimming, so it may still start with the full length intro music. Update the render
+                  worker to the latest build and re-render, or use Render master in browser in the Export tab
+                  for a guaranteed cold open and 8 second sting.
+                </p>
+              )}
+
             </div>
 
           </div>
