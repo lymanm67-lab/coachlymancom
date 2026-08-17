@@ -617,7 +617,81 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
               </Select>
             </div>
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>Category</Label>
+              <Select value={ytCategory} onValueChange={setYtCategory}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="22">People and Blogs</SelectItem>
+                  <SelectItem value="27">Education</SelectItem>
+                  <SelectItem value="24">Entertainment</SelectItem>
+                  <SelectItem value="25">News and Politics</SelectItem>
+                  <SelectItem value="26">How to and Style</SelectItem>
+                  <SelectItem value="28">Science and Technology</SelectItem>
+                  <SelectItem value="29">Nonprofits and Activism</SelectItem>
+                  <SelectItem value="10">Music</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Playlist ID (optional)</Label>
+              <Input
+                value={ytPlaylist}
+                onChange={(e) => setYtPlaylist(e.target.value)}
+                placeholder="PLxxxxxxxxxxxxxxxx"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Copy it from the playlist URL after list=
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <Label>Tags and keywords</Label>
+            <Textarea
+              value={ytTags}
+              onChange={(e) => setYtTags(e.target.value)}
+              rows={2}
+              placeholder="podcast, leadership, mindset"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Separate with commas. Auto filled from the AI producer keywords when available.
+            </p>
+          </div>
+
+          <div>
+            <Label>YouTube thumbnail image</Label>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <Input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={thumbBusy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadThumbnail(file);
+                }}
+                className="max-w-xs"
+              />
+              {thumbBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {ytThumbPreview && (
+                <img
+                  src={ytThumbPreview}
+                  alt="Selected YouTube thumbnail preview"
+                  className="h-16 w-28 rounded border object-cover"
+                />
+              )}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              1280 by 720 JPG or PNG under 2 MB. Custom thumbnails need a verified YouTube channel.
+            </p>
+          </div>
+
           {ytPath && <PrePublishCheck path={ytPath} kind="video" />}
+
           <div className="flex flex-wrap items-center gap-3">
 
             <Button onClick={uploadToYouTube} disabled={ytBusy}>
