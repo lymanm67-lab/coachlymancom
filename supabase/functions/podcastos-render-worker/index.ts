@@ -42,6 +42,8 @@ serve(async (req) => {
   let body: {
     action?: string;
     worker_id?: string;
+    worker_version?: string;
+    worker_features?: string[];
     export_id?: string;
     progress?: number;
     output_path?: string;
@@ -99,6 +101,15 @@ serve(async (req) => {
       if (!leased) continue; // another worker won the race
 
       const options = (job.options ?? {}) as Record<string, unknown>;
+      // Stamp which worker build rendered this job so the app can flag stale builds
+      // that silently skip cold open and intro trimming.
+      const stamped = {
+        ...options,
+        worker_version: body.worker_version ?? "unknown",
+        worker_features: Array.isArray(body.worker_features) ? body.worker_features : [],
+      };
+      await db.from("pos_exports").update({ options: stamped }).eq("id", job.id);
+      job.options = stamped;
       const mediaPath = String(options.media_path ?? "");
       const userId = String(options.user_id ?? "");
       if (!mediaPath) {
