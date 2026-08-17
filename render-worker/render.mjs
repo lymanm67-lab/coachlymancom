@@ -723,7 +723,10 @@ async function handle(claim) {
     const flow = options.show_flow || null;
     const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
     const hasColdOpenFlow =
-      Boolean(flow?.cold_open_enabled) && Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2;
+      Boolean(flow?.cold_open_enabled) &&
+      ((Array.isArray(flow?.cold_open_clips) &&
+        flow.cold_open_clips.some((c) => Number(c?.end ?? 0) - Number(c?.start ?? 0) > 0.2)) ||
+        Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2);
     const hasFlow =
       !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length || hasColdOpenFlow));
 
@@ -776,30 +779,49 @@ async function handle(claim) {
       // Audio masters blend the music under the first and last words; video keeps sequential clips.
       const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
 
-      // Cold open: a clip lifted from the episode that plays before the intro music.
-      const coldStart = Math.max(0, Number(flow.cold_open_start ?? 0));
-      const coldEnd = Math.max(coldStart, Number(flow.cold_open_end ?? 0));
+      // Cold open: up to three clips lifted from the episode that play before the intro music.
       const coldGap = Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6));
+      const coldRanges = (
+        Array.isArray(flow.cold_open_clips) && flow.cold_open_clips.length
+          ? flow.cold_open_clips
+          : [{ start: flow.cold_open_start, end: flow.cold_open_end }]
+      )
+        .slice(0, 3)
+        .map((c) => {
+          const start = Math.max(0, Number(c.start ?? 0));
+          return { start, end: Math.max(start, Number(c.end ?? 0)) };
+        })
+        .filter((c) => c.end - c.start > 0.2);
       let coldOpen = null;
-      if (flow.cold_open_enabled && coldEnd - coldStart > 0.2) {
-        coldOpen = path.join(dir, `cold-open.${ext}`);
-        await run([
-          "-y",
-          "-i",
-          bodyNorm,
-          "-ss",
-          String(coldStart),
-          "-to",
-          String(coldEnd),
-          ...(coldGap > 0.05
-            ? ["-af", `apad=pad_dur=${coldGap}`]
-            : []),
-          coldOpen,
-        ]).catch(() => {
-          coldOpen = null;
-        });
-        if (coldOpen) console.log(`[${job.id}] cold open ${coldStart}s-${coldEnd}s added`);
+      if (flow.cold_open_enabled && coldRanges.length) {
+        const parts = [];
+        for (let i = 0; i < coldRanges.length; i += 1) {
+          const part = path.join(dir, `cold-open-${i}.${ext}`);
+          const ok = await run([
+            "-y",
+            "-i",
+            bodyNorm,
+            "-ss",
+            String(coldRanges[i].start),
+            "-to",
+            String(coldRanges[i].end),
+            ...(coldGap > 0.05 ? ["-af", `apad=pad_dur=${coldGap}`] : []),
+            part,
+          ]).then(
+            () => true,
+            () => false,
+          );
+          if (ok) parts.push(part);
+        }
+        if (parts.length === 1) coldOpen = parts[0];
+        else if (parts.length > 1) {
+          coldOpen = await joinClips(parts, path.join(dir, `cold-open.${ext}`), "cut", 0, withVideo, dir).catch(
+            () => null,
+          );
+        }
+        if (coldOpen) console.log(`[${job.id}] cold open with ${parts.length} cut(s) added`);
       }
+
 
       if (coldOpen && !blendAudio) clips.push(coldOpen);
       if (intro && !blendAudio) clips.push(intro);

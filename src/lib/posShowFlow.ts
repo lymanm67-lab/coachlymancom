@@ -30,13 +30,30 @@ export interface ShowFlowResult {
   applied: { intro: boolean; outro: boolean; ads: number };
 }
 
+/** Resolves the cold open cuts for an episode, newest multi-clip field first. */
+export function resolveColdOpenClips(flow?: PosShowFlow | null, maxDuration = Infinity) {
+  if (!flow?.cold_open_enabled) return [] as { start: number; end: number }[];
+  const raw =
+    Array.isArray(flow.cold_open_clips) && flow.cold_open_clips.length
+      ? flow.cold_open_clips
+      : [{ start: Number(flow.cold_open_start ?? 0), end: Number(flow.cold_open_end ?? 0) }];
+  return raw
+    .slice(0, 3)
+    .map((c) => {
+      const start = Math.max(0, Math.min(Number(c.start ?? 0), maxDuration));
+      const end = Math.max(start, Math.min(Number(c.end ?? 0), maxDuration));
+      return { start, end };
+    })
+    .filter((c) => c.end - c.start > 0.05);
+}
+
 /** Returns true when the episode has any music or commercials to assemble. */
 export function hasShowFlow(flow?: PosShowFlow | null) {
   if (!flow) return false;
-  const coldOpen =
-    flow.cold_open_enabled && Number(flow.cold_open_end ?? 0) - Number(flow.cold_open_start ?? 0) > 0.05;
+  const coldOpen = resolveColdOpenClips(flow).length > 0;
   return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length || coldOpen);
 }
+
 
 export async function assembleShowFlow(
   main: AudioBuffer,
@@ -62,17 +79,18 @@ export async function assembleShowFlow(
   }
   ads.sort((a, b) => a.at - b.at);
 
-  // Cold open: a clip lifted from the episode that plays before the intro music.
-  const coldStart = Math.max(0, Math.min(Number(flow.cold_open_start ?? 0), main.duration));
-  const coldEnd = Math.max(coldStart, Math.min(Number(flow.cold_open_end ?? 0), main.duration));
-  const coldLength = flow.cold_open_enabled ? Math.max(0, coldEnd - coldStart) : 0;
-  const hasColdOpen = coldLength > 0.05;
+  // Cold open: up to three clips lifted from the episode that play before the intro music.
+  const coldClips = resolveColdOpenClips(flow, main.duration);
+  const hasColdOpen = coldClips.length > 0;
   const coldGap = hasColdOpen ? Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6)) : 0;
-  const coldLead = hasColdOpen ? coldLength + coldGap : 0;
+  const coldLead = hasColdOpen
+    ? coldClips.reduce((sum, c) => sum + (c.end - c.start) + coldGap, 0)
+    : 0;
 
   if (!intro && !outro && !ads.length && !hasColdOpen) {
     return { buffer: main, applied: { intro: false, outro: false, ads: 0 } };
   }
+
 
   const fade = Math.max(0.05, flow.music_fade_seconds ?? 1.5);
   const duck = dbToGain(flow.music_duck_db ?? -14);
@@ -96,7 +114,11 @@ export async function assembleShowFlow(
   type Placement = { buffer: AudioBuffer; at: number; offset: number; duration: number };
   const placements: Placement[] = [];
   if (hasColdOpen) {
-    placements.push({ buffer: main, at: 0, offset: coldStart, duration: coldLength });
+    let coldCursor = 0;
+    coldClips.forEach((c) => {
+      placements.push({ buffer: main, at: coldCursor, offset: c.start, duration: c.end - c.start });
+      coldCursor += c.end - c.start + coldGap;
+    });
   }
   let cursor = mainStart;
   pieces.forEach((piece, index) => {

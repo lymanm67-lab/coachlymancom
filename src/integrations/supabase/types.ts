@@ -9563,6 +9563,7 @@ export type Database = {
           audio_size: number | null
           audio_type: string | null
           brand_id: string | null
+          cold_open_clips: Json
           cold_open_enabled: boolean
           cold_open_end: number
           cold_open_gap_seconds: number
@@ -9612,6 +9613,7 @@ export type Database = {
           audio_size?: number | null
           audio_type?: string | null
           brand_id?: string | null
+          cold_open_clips?: Json
           cold_open_enabled?: boolean
           cold_open_end?: number
           cold_open_gap_seconds?: number
@@ -9661,6 +9663,7 @@ export type Database = {
           audio_size?: number | null
           audio_type?: string | null
           brand_id?: string | null
+          cold_open_clips?: Json
           cold_open_enabled?: boolean
           cold_open_end?: number
           cold_open_gap_seconds?: number

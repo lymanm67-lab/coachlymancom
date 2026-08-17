@@ -74,6 +74,9 @@ export default function PodcastOSWorkspace() {
     cold_open_enabled: (project as never as Record<string, boolean>)?.cold_open_enabled ?? false,
     cold_open_start: Number((project as never as Record<string, number>)?.cold_open_start ?? 0),
     cold_open_end: Number((project as never as Record<string, number>)?.cold_open_end ?? 0),
+    cold_open_clips: Array.isArray((project as never as Record<string, unknown>)?.cold_open_clips)
+      ? ((project as never as Record<string, { start: number; end: number }[]>).cold_open_clips ?? [])
+      : [],
     cold_open_gap_seconds: Number((project as never as Record<string, number>)?.cold_open_gap_seconds ?? 0.6),
     host_name: (project as never as Record<string, string | null>)?.host_name ?? null,
     lower_thirds: ((project as never as Record<string, unknown>)?.lower_thirds as PosShowFlow["lower_thirds"]) ?? [],

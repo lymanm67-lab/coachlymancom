@@ -61,6 +61,8 @@ export interface PosShowFlow {
   cold_open_start: number;
   /** End of the cold open clip, in episode seconds. */
   cold_open_end: number;
+  /** Up to three cold open cuts played back to back before the intro music. */
+  cold_open_clips: { start: number; end: number }[];
   /** Silence between the cold open clip and the intro music. */
   cold_open_gap_seconds: number;
   /** Matches every episode to the same broadcast loudness. */

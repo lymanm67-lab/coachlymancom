@@ -157,6 +157,42 @@ export default function ShowFlowPanel({
     });
   };
 
+  // Cold open cuts: stored in cold_open_clips, with the legacy single start/end kept in sync.
+  const coldClips = useMemo(() => {
+    if (draft.cold_open_clips?.length) return draft.cold_open_clips;
+    if (Number(draft.cold_open_end) > Number(draft.cold_open_start))
+      return [{ start: Number(draft.cold_open_start), end: Number(draft.cold_open_end) }];
+    return [] as { start: number; end: number }[];
+  }, [draft.cold_open_clips, draft.cold_open_start, draft.cold_open_end]);
+
+  const coldTotal = coldClips.reduce((sum, c) => sum + Math.max(0, c.end - c.start), 0);
+
+  const commitColdClips = (next: { start: number; end: number }[], persist: boolean) => {
+    const payload: Partial<PosShowFlow> = {
+      cold_open_clips: next,
+      cold_open_start: next[0]?.start ?? 0,
+      cold_open_end: next[0]?.end ?? 0,
+    };
+    if (persist) patch(payload);
+    else setDraft({ ...draft, ...payload });
+  };
+
+  const setColdClip = (index: number, values: Partial<{ start: number; end: number }>, persist: boolean) => {
+    const next = coldClips.map((c, i) => (i === index ? { ...c, ...values } : c));
+    commitColdClips(next, persist);
+  };
+
+  const addColdClip = () => {
+    if (coldClips.length >= 3) return;
+    const last = coldClips[coldClips.length - 1];
+    const start = last ? Math.max(0, last.end + 30) : 0;
+    commitColdClips([...coldClips, { start, end: start + 25 }], true);
+  };
+
+  const removeColdClip = (index: number) => {
+    commitColdClips(coldClips.filter((_, i) => i !== index), true);
+  };
+
   const pickFile = async (kind: PosAssetKind, file: File | null) => {
     if (!file) return;
     setUploadingKind(kind);
@@ -506,9 +542,9 @@ export default function ShowFlowPanel({
           <div className="rounded-lg border p-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <Label>Cold open clip</Label>
+                <Label>Cold open cuts</Label>
                 <p className="text-xs text-muted-foreground">
-                  Plays a piece of the episode before the intro music, then the show starts from the top.
+                  Up to three clips play back to back before the intro music, then the show starts from the top.
                 </p>
               </div>
               <Button
@@ -521,31 +557,82 @@ export default function ShowFlowPanel({
             </div>
 
             {draft.cold_open_enabled && (
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label>Start (seconds)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    step={0.5}
-                    value={draft.cold_open_start}
-                    onChange={(e) => setDraft({ ...draft, cold_open_start: Number(e.target.value) })}
-                    onBlur={(e) => patch({ cold_open_start: Math.max(0, Number(e.target.value) || 0) })}
-                  />
+              <div className="space-y-4">
+                {coldClips.map((clip, index) => (
+                  <div key={index} className="rounded-md border p-3 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Cut {index + 1} · {Math.max(0, clip.end - clip.start).toFixed(1)}s
+                      </Label>
+                      <Button size="sm" variant="ghost" onClick={() => removeColdClip(index)}>
+                        Remove
+                      </Button>
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label>Start (seconds)</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          step={0.5}
+                          value={clip.start}
+                          onChange={(e) => setColdClip(index, { start: Number(e.target.value) }, false)}
+                          onBlur={(e) => setColdClip(index, { start: Math.max(0, Number(e.target.value) || 0) }, true)}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>End (seconds)</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          step={0.5}
+                          value={clip.end}
+                          onChange={(e) => setColdClip(index, { end: Number(e.target.value) }, false)}
+                          onBlur={(e) => setColdClip(index, { end: Math.max(0, Number(e.target.value) || 0) }, true)}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Or pick a segment</Label>
+                        <Select
+                          value=""
+                          onValueChange={(v) => {
+                            const seg = segments.find((s) => s.id === v);
+                            if (!seg) return;
+                            setColdClip(index, { start: Number(seg.start_time), end: Number(seg.end_time) }, true);
+                            toast({ title: `Cut ${index + 1} set from segment` });
+                          }}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choose a spoken segment" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {segments
+                              .filter((s) => !s.removed)
+                              .slice(0, 60)
+                              .map((s) => (
+                                <SelectItem key={s.id} value={s.id}>
+                                  {formatTime(Number(s.start_time))} · {(s.text ?? "").slice(0, 60) || "Segment"}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button size="sm" variant="outline" onClick={addColdClip} disabled={coldClips.length >= 3}>
+                    Add cut ({coldClips.length}/3)
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Total cold open: {coldTotal.toFixed(1)}s. Aim for 15 to 45 seconds per cut. Three cuts suit episodes
+                    over 60 minutes.
+                  </p>
                 </div>
+
                 <div className="space-y-2">
-                  <Label>End (seconds)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    step={0.5}
-                    value={draft.cold_open_end}
-                    onChange={(e) => setDraft({ ...draft, cold_open_end: Number(e.target.value) })}
-                    onBlur={(e) => patch({ cold_open_end: Math.max(0, Number(e.target.value) || 0) })}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Pause before music: {draft.cold_open_gap_seconds.toFixed(1)}s</Label>
+                  <Label>Pause between cuts and before music: {draft.cold_open_gap_seconds.toFixed(1)}s</Label>
                   <Slider
                     min={0}
                     max={3}
@@ -555,43 +642,9 @@ export default function ShowFlowPanel({
                     onValueCommit={([v]) => patch({ cold_open_gap_seconds: v })}
                   />
                 </div>
-
-                <div className="space-y-2 md:col-span-3">
-                  <Label>Or pick a segment</Label>
-                  <Select
-                    value=""
-                    onValueChange={(v) => {
-                      const seg = segments.find((s) => s.id === v);
-                      if (!seg) return;
-                      patch({
-                        cold_open_start: Number(seg.start_time),
-                        cold_open_end: Number(seg.end_time),
-                        cold_open_enabled: true,
-                      });
-                      toast({ title: "Cold open set from segment" });
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose a spoken segment" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {segments
-                        .filter((s) => !s.removed)
-                        .slice(0, 60)
-                        .map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {formatTime(Number(s.start_time))} · {(s.text ?? "").slice(0, 60) || "Segment"}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Clip length now: {Math.max(0, draft.cold_open_end - draft.cold_open_start).toFixed(1)}s. Aim for 15
-                    to 45 seconds.
-                  </p>
-                </div>
               </div>
             )}
+
           </div>
 
           <div className="rounded-lg border p-4 space-y-3">

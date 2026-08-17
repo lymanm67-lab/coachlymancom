@@ -163,6 +163,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
       cold_open_enabled: showFlow.cold_open_enabled,
       cold_open_start: showFlow.cold_open_start,
       cold_open_end: showFlow.cold_open_end,
+      cold_open_clips: showFlow.cold_open_clips ?? [],
       cold_open_gap_seconds: showFlow.cold_open_gap_seconds,
       normalize_loudness: showFlow.normalize_loudness,
       loudness_target_lufs: showFlow.loudness_target_lufs,
