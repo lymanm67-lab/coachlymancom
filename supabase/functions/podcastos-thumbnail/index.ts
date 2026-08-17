@@ -72,6 +72,9 @@ serve(async (req) => {
     form.append("prompt", prompt);
     form.append("size", "1536x1024");
     form.append("quality", "medium");
+    // JPEG keeps the file under the 2 MB YouTube thumbnail limit.
+    form.append("output_format", "jpeg");
+    form.append("output_compression", "85");
     form.append("image[]", await fileFromPath(admin, hostPath), "host.png");
     if (guestPath) form.append("image[]", await fileFromPath(admin, guestPath), "guest.png");
 
@@ -104,9 +107,9 @@ serve(async (req) => {
     if (!b64) return posJson({ error: "The model returned no image. Try a different style." }, 502);
 
     const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const path = `${projectId}/youtube/ai-thumb-${Date.now()}-${crypto.randomUUID().slice(0, 6)}.png`;
+    const path = `${projectId}/youtube/ai-thumb-${Date.now()}-${crypto.randomUUID().slice(0, 6)}.jpg`;
     const { error: upErr } = await admin.storage.from(BUCKET).upload(path, bin, {
-      contentType: "image/png",
+      contentType: "image/jpeg",
       upsert: false,
     });
     if (upErr) throw upErr;
@@ -134,7 +137,7 @@ serve(async (req) => {
               role: "user",
               content: [
                 { type: "text", text: `Episode title: ${title || "Untitled episode"}. Grade this thumbnail.` },
-                { type: "image_url", image_url: { url: signed?.signedUrl ?? `data:image/png;base64,${b64}` } },
+                { type: "image_url", image_url: { url: signed?.signedUrl ?? `data:image/jpeg;base64,${b64}` } },
               ],
             },
           ],
