@@ -278,9 +278,14 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   };
 
   const queueAll = async () => {
-    const batch = picks.slice(0, 6);
-    const shapeCount = (aspects.length ? aspects : ["9:16"]).length;
+    const batch = picks.slice(0, BATCH_LIMIT);
     const total = batch.length * shapeCount;
+    if (total > SOFT_FILE_CAP) {
+      const ok = window.confirm(
+        `This queues ${total} clip files, about ${formatEta(total * estimateSeconds(avgClipSeconds))} of worker time. Fewer frame shapes finish much faster. Continue?`,
+      );
+      if (!ok) return;
+    }
     let done = 0;
     setQueueProgress({ done: 0, total, label: `${batch.length} clips` });
     for (const clip of batch) {
