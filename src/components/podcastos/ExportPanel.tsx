@@ -148,6 +148,19 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   /** Resolves show flow ids into storage paths the render worker can download. */
   const showFlowOption = () => showFlowRenderOptions(showFlow, showAssets);
 
+  /** The flow needs a worker build that understands cold cuts and the trimmed intro sting. */
+  const needsColdOpenWorker = Boolean(
+    showFlow?.cold_open_enabled || Number(showFlow?.intro_trim_seconds ?? 0) > 0.2,
+  );
+
+  /** Last known worker capabilities, reported by the render worker on each job it claims. */
+  const workerSupportsColdOpen = useMemo(() => {
+    const reported = (jobs ?? [])
+      .map((j) => (j.options as { worker_features?: string[] } | null)?.worker_features)
+      .find((f) => Array.isArray(f) && f.length);
+    if (!reported) return false;
+    return reported.includes("cold_open") && reported.includes("intro_trim");
+  }, [jobs]);
 
   const queueAudioMaster = async () => {
     const flow = showFlowOption();
@@ -156,6 +169,17 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
         title: "No show flow set",
         description: "Set your cold open, intro sting, commercials and outro in the Show flow tab first, or this master will render without them.",
       });
+    }
+    // An older worker build silently drops cold cuts and the intro trim, which is how you end
+    // up with a full length intro song and no cold open. Render in this tab instead.
+    if (flow && needsColdOpenWorker && !workerSupportsColdOpen) {
+      toast({
+        title: "Rendering here instead of the worker",
+        description:
+          "Your render worker build cannot confirm cold cuts and the trimmed intro, so this master renders in your browser with cold cuts first, then the intro sting. Keep this tab open.",
+      });
+      await runRender({ ranges: cleanRanges(rangesFrom(kept)), label: `${slug}-master`, exportType: "audio" });
+      return;
     }
     try {
       const res = await createExport.mutateAsync({
@@ -174,6 +198,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
       toast({ title: "Could not queue export", description: (e as Error).message, variant: "destructive" });
     }
   };
+
 
 
   const queueVideo = async () => {
