@@ -60,14 +60,25 @@ export async function assembleShowFlow(
   }
   ads.sort((a, b) => a.at - b.at);
 
-  if (!intro && !outro && !ads.length) {
+  // Cold open: a clip lifted from the episode that plays before the intro music.
+  const coldStart = Math.max(0, Math.min(Number(flow.cold_open_start ?? 0), main.duration));
+  const coldEnd = Math.max(coldStart, Math.min(Number(flow.cold_open_end ?? 0), main.duration));
+  const coldLength = flow.cold_open_enabled ? Math.max(0, coldEnd - coldStart) : 0;
+  const hasColdOpen = coldLength > 0.05;
+  const coldGap = hasColdOpen ? Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6)) : 0;
+  const coldLead = hasColdOpen ? coldLength + coldGap : 0;
+
+  if (!intro && !outro && !ads.length && !hasColdOpen) {
     return { buffer: main, applied: { intro: false, outro: false, ads: 0 } };
   }
 
   const fade = Math.max(0.05, flow.music_fade_seconds ?? 1.5);
   const duck = dbToGain(flow.music_duck_db ?? -14);
-  const introOverlap = intro ? Math.min(flow.intro_overlap_seconds ?? 0, intro.duration - 0.05) : 0;
+  const introTrim = Number(flow.intro_trim_seconds ?? 0);
+  const introDuration = intro ? (introTrim > 0.2 ? Math.min(introTrim, intro.duration) : intro.duration) : 0;
+  const introOverlap = intro ? Math.min(flow.intro_overlap_seconds ?? 0, introDuration - 0.05) : 0;
   const outroOverlap = outro ? Math.min(flow.outro_overlap_seconds ?? 0, outro.duration - 0.05) : 0;
+
 
   // Lay the main audio out in pieces so commercials can slot between them.
   const cuts = [0, ...ads.map((a) => a.at), main.duration];
