@@ -249,12 +249,21 @@ export default function EiteljorgResults() {
               {fetchedAt ? ` · updated ${fmtDate(fetchedAt)}` : ""}
             </p>
           </div>
-          <Button onClick={() => void load()} disabled={loading}>
-            {loading
-              ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              : <RefreshCw className="h-4 w-4 mr-2" />}
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => void enableAlerts()} disabled={alertsBusy}>
+              {alertsBusy
+                ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                : <Bell className="h-4 w-4 mr-2" />}
+              Enable email alerts
+            </Button>
+            <Button onClick={() => void load()} disabled={loading}>
+              {loading
+                ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                : <RefreshCw className="h-4 w-4 mr-2" />}
+              Refresh
+            </Button>
+          </div>
+
         </header>
 
         {loading && forms.length === 0 ? (
