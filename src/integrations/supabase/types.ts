@@ -9563,6 +9563,10 @@ export type Database = {
           audio_size: number | null
           audio_type: string | null
           brand_id: string | null
+          cold_open_enabled: boolean
+          cold_open_end: number
+          cold_open_gap_seconds: number
+          cold_open_start: number
           created_at: string
           description: string | null
           duration: number | null
@@ -9578,6 +9582,7 @@ export type Database = {
           id: string
           intro_asset_id: string | null
           intro_overlap_seconds: number
+          intro_trim_seconds: number
           loudness_target_lufs: number
           lower_thirds: Json
           media_name: string | null
@@ -9607,6 +9612,10 @@ export type Database = {
           audio_size?: number | null
           audio_type?: string | null
           brand_id?: string | null
+          cold_open_enabled?: boolean
+          cold_open_end?: number
+          cold_open_gap_seconds?: number
+          cold_open_start?: number
           created_at?: string
           description?: string | null
           duration?: number | null
@@ -9622,6 +9631,7 @@ export type Database = {
           id?: string
           intro_asset_id?: string | null
           intro_overlap_seconds?: number
+          intro_trim_seconds?: number
           loudness_target_lufs?: number
           lower_thirds?: Json
           media_name?: string | null
@@ -9651,6 +9661,10 @@ export type Database = {
           audio_size?: number | null
           audio_type?: string | null
           brand_id?: string | null
+          cold_open_enabled?: boolean
+          cold_open_end?: number
+          cold_open_gap_seconds?: number
+          cold_open_start?: number
           created_at?: string
           description?: string | null
           duration?: number | null
@@ -9666,6 +9680,7 @@ export type Database = {
           id?: string
           intro_asset_id?: string | null
           intro_overlap_seconds?: number
+          intro_trim_seconds?: number
           loudness_target_lufs?: number
           lower_thirds?: Json
           media_name?: string | null
