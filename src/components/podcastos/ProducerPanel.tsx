@@ -459,6 +459,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
 
   return (
     <div className="space-y-4">
+      <ManualTitle projectId={projectId} />
       <Input
         value={extra}
         onChange={(e) => setExtra(e.target.value)}
