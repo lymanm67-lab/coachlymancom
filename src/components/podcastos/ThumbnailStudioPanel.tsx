@@ -54,8 +54,11 @@ export default function ThumbnailStudioPanel({
   const uploadRef = async (file: File, kind: "host" | "guest") => {
     setUploading(kind);
     try {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) throw new Error("You must be signed in to upload a photo.");
       const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-      const path = `${projectId}/thumb-refs/${kind}-${Date.now()}.${ext}`;
+      const path = `${userId}/thumb-refs/${projectId}-${kind}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("podcastos-media").upload(path, file, {
         contentType: file.type || "image/png",
         upsert: true,

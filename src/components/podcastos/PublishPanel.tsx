@@ -221,8 +221,11 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
   const uploadThumbnail = async (file: File) => {
     setThumbBusy(true);
     try {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) throw new Error("You must be signed in to upload a thumbnail.");
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const path = `${projectId}/youtube/thumb-${Date.now()}.${ext}`;
+      const path = `${userId}/youtube/${projectId}-thumb-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("podcastos-media").upload(path, file, {
         contentType: file.type || "image/jpeg",
         upsert: true,
