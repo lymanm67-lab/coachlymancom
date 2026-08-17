@@ -251,9 +251,12 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   }, [shows, showId]);
 
   useEffect(() => {
-    if (!sourcePath && audioOptions.length) setSourcePath(audioOptions[0].path);
-    if (!sourcePath && !audioOptions.length && mediaPath) setSourcePath(mediaPath);
-  }, [audioOptions, mediaPath, sourcePath]);
+    if (sourcePath) return;
+    if (readyMaster) setSourcePath(readyMaster.path);
+    else if (audioOptions.length) setSourcePath(audioOptions[0].path);
+    else if (mediaPath) setSourcePath(mediaPath);
+  }, [audioOptions, readyMaster, mediaPath, sourcePath]);
+
 
   useEffect(() => {
     if (description) return;
