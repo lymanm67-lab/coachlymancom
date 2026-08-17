@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
 import { suggestColdOpenCuts, type ColdOpenSuggestion } from "@/lib/posColdOpen";
+import ColdCutPlayer from "@/components/podcastos/ColdCutPlayer";
+import { Switch } from "@/components/ui/switch";
 import {
   useDeleteShowAsset,
   usePosShowAssets,
@@ -113,6 +115,8 @@ interface Props {
   guestOrg?: string | null;
   segments: PosSegment[];
   flow: PosShowFlow;
+  /** Signed URL for episode media, used to audition cold cuts. */
+  mediaUrl?: string | null;
 }
 
 /** Intro/outro music, lower thirds, transitions, and ad breaks for one episode. */
@@ -124,6 +128,7 @@ export default function ShowFlowPanel({
   guestOrg,
   segments,
   flow,
+  mediaUrl,
 }: Props) {
   const { toast } = useToast();
   const { data: assets = [], isLoading } = usePosShowAssets();
@@ -196,15 +201,48 @@ export default function ShowFlowPanel({
 
   // Auto pick cold open cuts from the transcript, then wait for approval before saving.
   const [suggested, setSuggested] = useState<ColdOpenSuggestion[] | null>(null);
+  const [hookCount, setHookCount] = useState(3);
+  const [hookRange, setHookRange] = useState<[number, number]>([15, 40]);
+  const [hookKeywords, setHookKeywords] = useState("");
+  const [autoApprove, setAutoApprove] = useState(
+    () => localStorage.getItem("pos-cold-open-auto-approve") === "1",
+  );
+  const [editingCold, setEditingCold] = useState(false);
 
-  const runSuggest = () => {
-    const picks = suggestColdOpenCuts(segments, 3);
+  useEffect(() => {
+    localStorage.setItem("pos-cold-open-auto-approve", autoApprove ? "1" : "0");
+  }, [autoApprove]);
+
+  const saveColdClips = (clips: { start: number; end: number }[]) => {
+    commitColdClips(
+      clips.map((c) => ({ start: Number(c.start.toFixed(1)), end: Number(c.end.toFixed(1)) })),
+      true,
+    );
+    if (!draft.cold_open_enabled) patch({ cold_open_enabled: true });
+  };
+
+  const runSuggest = (regenerate = false) => {
+    const picks = suggestColdOpenCuts(segments, {
+      count: hookCount,
+      minLen: hookRange[0],
+      maxLen: hookRange[1],
+      keywords: hookKeywords.split(",").filter(Boolean),
+      exclude: regenerate ? (suggested ?? []).map((s) => ({ start: s.start, end: s.end })) : [],
+    });
     if (!picks.length) {
       toast({
-        title: "No cuts found",
-        description: "Transcribe the episode first, then try again.",
+        title: regenerate ? "No other cuts found" : "No cuts found",
+        description: regenerate
+          ? "Widen the hook length or clear the keywords, then try again."
+          : "Transcribe the episode first, then try again.",
         variant: "destructive",
       });
+      return;
+    }
+    if (autoApprove) {
+      saveColdClips(picks);
+      setSuggested(null);
+      toast({ title: "Cold open cuts saved", description: "Auto approve is on." });
       return;
     }
     setSuggested(picks);
@@ -212,13 +250,15 @@ export default function ShowFlowPanel({
 
   const approveSuggested = () => {
     if (!suggested?.length) return;
-    commitColdClips(
-      suggested.map((s) => ({ start: Number(s.start.toFixed(1)), end: Number(s.end.toFixed(1)) })),
-      true,
-    );
-    if (!draft.cold_open_enabled) patch({ cold_open_enabled: true });
+    saveColdClips(suggested);
     setSuggested(null);
     toast({ title: "Cold open cuts approved", description: "Saved to this episode." });
+  };
+
+  const quitEditing = () => {
+    setSuggested(null);
+    setEditingCold(false);
+    setDraft(flow);
   };
 
   const pickFile = async (kind: PosAssetKind, file: File | null) => {
