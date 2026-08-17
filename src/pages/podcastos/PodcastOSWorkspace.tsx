@@ -51,6 +51,9 @@ export default function PodcastOSWorkspace() {
   const { toast } = useToast();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(project?.title ?? "");
+  const setTitle = useSetProjectTitle(id ?? "");
 
   /** Show flow settings for this episode, with defaults for older projects. */
   const showFlow: PosShowFlow = {
