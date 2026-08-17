@@ -231,9 +231,12 @@ Deno.serve(async (req: Request) => {
       description = "",
       tags = [],
       playlist_key,
+      playlist_id,
+      thumbnail_url,
       category_id = "22",
       privacy_status = "public",
     } = body;
+
 
     if (!video_url || !title) {
       return new Response(
