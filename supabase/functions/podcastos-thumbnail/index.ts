@@ -14,6 +14,22 @@ const STYLES: Record<string, string> = {
     "Both people facing slightly toward each other in a cinematic podcast studio, warm key light, shallow depth of field, microphones visible but not covering the faces.",
   bold:
     "Both faces cut out and layered over a bold flat color background with a strong geometric shape behind them, poster style, extreme contrast.",
+  spotlight:
+    "One large hero face on the right filling most of the frame, the second person smaller on the left, single hard spotlight from above, deep shadow background, very high contrast.",
+  arrow:
+    "Faces on the right side with a thick bright arrow or circle graphic pointing at a key element on the left, saturated primary colors, energetic creator style composition.",
+  navy_gold:
+    "Premium navy blue and gold color grade, faces lit with soft studio light, subtle gold geometric accents and a clean dark gradient background, executive and trustworthy feel.",
+  question:
+    "Faces on one side with a bold empty color block on the other side reserved for large text, expressions curious and questioning, clean edges, strong separation between subject and background.",
+  faith:
+    "Warm inspirational lighting with soft golden rays behind the people, calm confident expressions, church or sanctuary style depth in the background, hopeful and uplifting mood.",
+  boardroom:
+    "Faces sharp in the foreground with a blurred modern boardroom or city skyline behind them, cool professional color grade, business authority feel.",
+  magazine:
+    "Editorial magazine cover composition, subject centered with generous negative space, refined typography friendly layout, muted premium palette, high fashion studio lighting.",
+  duotone:
+    "Faces treated in a bold two color duotone with a hard cutout edge over a contrasting flat background, modern graphic poster look, very punchy at small sizes.",
 };
 
 async function fileFromPath(admin: ReturnType<typeof adminClient>, path: string) {
