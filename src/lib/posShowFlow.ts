@@ -114,7 +114,11 @@ export async function assembleShowFlow(
   type Placement = { buffer: AudioBuffer; at: number; offset: number; duration: number };
   const placements: Placement[] = [];
   if (hasColdOpen) {
-    placements.push({ buffer: main, at: 0, offset: coldStart, duration: coldLength });
+    let coldCursor = 0;
+    coldClips.forEach((c) => {
+      placements.push({ buffer: main, at: coldCursor, offset: c.start, duration: c.end - c.start });
+      coldCursor += c.end - c.start + coldGap;
+    });
   }
   let cursor = mainStart;
   pieces.forEach((piece, index) => {
