@@ -722,7 +722,10 @@ async function handle(claim) {
     let finalFile = output;
     const flow = options.show_flow || null;
     const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
-    const hasFlow = !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
+    const hasColdOpenFlow =
+      Boolean(flow?.cold_open_enabled) && Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2;
+    const hasFlow =
+      !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length || hasColdOpenFlow));
 
     if (hasFlow) {
       console.log(`[${job.id}] adding intro/outro music and ${ads.length} ad break(s)`);
