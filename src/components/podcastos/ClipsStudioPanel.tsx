@@ -453,7 +453,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               Find clip-worthy moments
             </Button>
             <Button size="sm" disabled={!picks.length || Boolean(queueing)} onClick={queueAll}>
-              Queue top {Math.min(6, picks.length) || 0} clips
+              Queue top {batchSize || 0} clips{batchFiles ? ` · ~${formatEta(batchEta)}` : ""}
             </Button>
           </div>
           {!hasVideo && (
