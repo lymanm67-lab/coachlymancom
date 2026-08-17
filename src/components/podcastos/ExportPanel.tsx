@@ -420,22 +420,35 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             </div>
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="sharpen" className="text-xs">Sharpen picture</Label>
-              <Switch id="sharpen" checked={sharpen} onCheckedChange={setSharpen} />
+              <Switch id="sharpen" checked={sharpen} onCheckedChange={setSharpen} disabled={!hasVideoTrack} />
             </div>
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="video-denoise" className="text-xs">Clean video grain</Label>
-              <Switch id="video-denoise" checked={videoDenoise} onCheckedChange={setVideoDenoise} />
+              <Switch id="video-denoise" checked={videoDenoise} onCheckedChange={setVideoDenoise} disabled={!hasVideoTrack} />
             </div>
-            <Button size="sm" variant="outline" onClick={queueVideo} disabled={createExport.isPending}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={queueVideo}
+              disabled={createExport.isPending || !hasVideoTrack}
+              title={hasVideoTrack ? undefined : "This episode has no video track"}
+            >
               Queue MP4 render
             </Button>
             <Button size="sm" variant="secondary" onClick={queueAudioMaster} disabled={createExport.isPending}>
               Queue MP3 with music and ads
             </Button>
-            <p className="text-xs text-muted-foreground">
-              The render worker cuts the video, cleans the audio, then denoises, sharpens, and upscales the picture.
-              Progress shows in the history below.
-            </p>
+            {hasVideoTrack ? (
+              <p className="text-xs text-muted-foreground">
+                The render worker cuts the video, cleans the audio, then denoises, sharpens, and upscales the picture.
+                Progress shows in the history below.
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                This episode is audio only, so an MP4 render would fail. Use Queue MP3 with music and ads to get the
+                working audio master, or upload a video track in the Media tab first.
+              </p>
+            )}
           </CardContent>
         </Card>
 
