@@ -118,6 +118,32 @@ async function uploadVideoToYouTube(
   return { videoId: result.id };
 }
 
+async function setThumbnail(
+  accessToken: string,
+  videoId: string,
+  thumbnailUrl: string,
+): Promise<void> {
+  const imgRes = await fetch(thumbnailUrl);
+  if (!imgRes.ok) throw new Error("Failed to download the thumbnail image");
+  const blob = await imgRes.blob();
+  const res = await fetch(
+    `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": blob.type || "image/jpeg",
+      },
+      body: blob,
+    },
+  );
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Failed to set thumbnail: ${err}`);
+  }
+  await res.text();
+}
+
 async function addToPlaylist(
   accessToken: string,
   videoId: string,
@@ -149,6 +175,7 @@ async function addToPlaylist(
   }
   await res.text(); // consume body
 }
+
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
