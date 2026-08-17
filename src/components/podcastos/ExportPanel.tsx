@@ -233,6 +233,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
         projectId={projectId}
         selectedPath={latestRendered ?? mediaPath}
         onRerender={queueAudioMaster}
+        episodeTitle={title}
       />
 
       {render.progress && (

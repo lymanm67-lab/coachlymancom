@@ -1,12 +1,15 @@
-import { useMemo, useState } from "react";
-import { CheckCircle2, Clock, Loader2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, CheckCircle2, Clock, Loader2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { usePosExports, useRetryExport, useCreateExport, signExportUrl } from "@/hooks/usePodcastOS";
+import { supabase } from "@/integrations/supabase/client";
 import type { PosExport } from "@/lib/podcastos";
 
 /** Human friendly countdown, for example "about 4 min left". */
@@ -36,13 +39,15 @@ interface Props {
   selectedPath?: string | null;
   /** Options to re-queue a master render with, when the user asks for one. */
   onRerender?: () => Promise<void> | void;
+  /** Episode title, used in the render finished notification. */
+  episodeTitle?: string | null;
 }
 
 /**
  * Live view of worker render jobs with a progress percentage, estimated time
  * left, a validation check for the selected file, and a re-render button.
  */
-export default function MasterRenderStatus({ projectId, selectedPath, onRerender }: Props) {
+export default function MasterRenderStatus({ projectId, selectedPath, onRerender, episodeTitle }: Props) {
   const { toast } = useToast();
   const { data: jobs } = usePosExports(projectId);
   const retry = useRetryExport(projectId);
@@ -64,6 +69,69 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
     return stamps.length ? Math.max(...stamps) : null;
   }, [jobs]);
   const workerStale = workerLastSeen !== null && Date.now() - workerLastSeen > 10 * 60 * 1000;
+
+  /** Notify when the whole queue drains, so the user knows Publish is ready. */
+  const [emailAlert, setEmailAlert] = useState(
+    () => localStorage.getItem("pos-render-email-alert") === "1",
+  );
+  const prevActive = useRef<number | null>(null);
+  const notifiedRef = useRef(false);
+
+  useEffect(() => {
+    localStorage.setItem("pos-render-email-alert", emailAlert ? "1" : "0");
+  }, [emailAlert]);
+
+  useEffect(() => {
+    if (!jobs) return;
+    const count = active.length;
+    const before = prevActive.current;
+    prevActive.current = count;
+    if (count > 0) {
+      notifiedRef.current = false;
+      return;
+    }
+    if (before === null || before === 0 || notifiedRef.current) return;
+    notifiedRef.current = true;
+
+    const anyFailed = (jobs ?? []).some((j) => j.status === "failed");
+    const title = anyFailed ? "Renders finished with errors" : "All renders complete";
+    const description = anyFailed
+      ? "One or more renders failed. Check the details below before publishing."
+      : "The queue is empty. You can move to the Publish tab.";
+    toast({ title, description });
+
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body: description });
+      } catch {
+        /* notifications can be blocked mid-session */
+      }
+    }
+
+    if (emailAlert) {
+      const files = (jobs ?? [])
+        .filter((j) => j.status === "complete" || j.status === "completed")
+        .slice(0, 10)
+        .map((j) => labelOf(j));
+      supabase.functions
+        .invoke("podcastos-notify-render", {
+          body: { title: episodeTitle ?? "Your episode", files, link: window.location.href },
+        })
+        .catch(() => undefined);
+    }
+  }, [jobs, active.length, emailAlert, episodeTitle, toast]);
+
+  const enableEmailAlert = async (on: boolean) => {
+    setEmailAlert(on);
+    if (on && typeof Notification !== "undefined" && Notification.permission === "default") {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
 
   const aheadOf = (job: PosExport) =>
     active.filter(
@@ -194,6 +262,20 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
             Re-render master
           </Button>
         </div>
+
+        <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+          <div className="space-y-1">
+            <Label htmlFor="pos-render-alert" className="flex items-center gap-2 text-sm">
+              <Bell className="h-4 w-4 text-primary" /> Tell me when the queue is done
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              You always get an in app alert. Turn this on to also get an email when every render finishes, so you can
+              move to the Publish tab.
+            </p>
+          </div>
+          <Switch id="pos-render-alert" checked={emailAlert} onCheckedChange={enableEmailAlert} />
+        </div>
+
 
         {check && (
           <p

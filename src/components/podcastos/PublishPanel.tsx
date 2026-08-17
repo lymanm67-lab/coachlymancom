@@ -346,7 +346,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
 
           </div>
 
-          <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} />
+          <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} episodeTitle={epTitle || title} />
 
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
 

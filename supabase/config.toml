@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.podcastos-voice-ad]
 verify_jwt = true
+
+[functions.podcastos-notify-render]
+verify_jwt = true
