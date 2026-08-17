@@ -364,24 +364,38 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
               <Label>Audio file</Label>
               <Select value={sourcePath} onValueChange={setSourcePath}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choose a rendered export" />
+                  <SelectValue placeholder="Choose the ready to publish master" />
                 </SelectTrigger>
-                <SelectContent>
-                  {audioOptions.map((o) => (
+                <SelectContent className="max-w-[520px]">
+                  {visibleAudioOptions.map((o) => (
                     <SelectItem key={o.path} value={o.path}>
-                      {o.label}
+                      {o.ready ? "Ready to publish: " : ""}{o.label}
                     </SelectItem>
                   ))}
-                  {mediaPath && (
-                    <SelectItem value={mediaPath}>Original recording (uncut)</SelectItem>
+                  {showAllAudio && mediaPath && (
+                    <SelectItem value={mediaPath}>Original recording (uncut, no music or ads)</SelectItem>
+                  )}
+                  {!visibleAudioOptions.length && mediaPath && (
+                    <SelectItem value={mediaPath}>Original recording (uncut, no music or ads)</SelectItem>
                   )}
                 </SelectContent>
               </Select>
-              {!audioOptions.length && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Render a full episode in the Export tab first for the edited and cleaned version.
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                  {readyMaster
+                    ? "Showing the finished masters that include your cold open, music and commercials."
+                    : "No full master yet. Render a full episode in the Export tab, then pick it here."}
                 </p>
-              )}
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  onClick={() => setShowAllAudio((v) => !v)}
+                >
+                  {showAllAudio ? "Show only finished masters" : "Show all files"}
+                </Button>
+              </div>
               {rawSelected && hasFlow && (
                 <p className="mt-1 text-xs text-destructive">
                   This is the original recording, so your intro music, commercials and outro will not be
@@ -391,6 +405,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
             </div>
 
           </div>
+
 
           <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} episodeTitle={epTitle || title} />
 
