@@ -214,7 +214,9 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
         selectedPath={latestRendered ?? mediaPath}
         onRerender={queueAudioMaster}
         episodeTitle={title}
+        showFlow={showFlow}
       />
+
 
       {render.progress && (
         <Card className="border-primary/40">
