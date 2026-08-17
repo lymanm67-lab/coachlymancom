@@ -34,6 +34,11 @@ const PLATFORMS = [
 
 const SHAPE_MEMORY_KEY = "podcastos:clip-shapes-by-platform";
 
+/** Fastest turnaround: keep one batch small so the single worker clears it quickly. */
+const BATCH_LIMIT = 4;
+/** Warn above this many clip files in one batch. */
+const SOFT_FILE_CAP = 10;
+
 function readShapeMemory(): Record<string, string[]> {
   try {
     const raw = localStorage.getItem(SHAPE_MEMORY_KEY);
