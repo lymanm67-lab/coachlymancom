@@ -79,17 +79,18 @@ export async function assembleShowFlow(
   }
   ads.sort((a, b) => a.at - b.at);
 
-  // Cold open: a clip lifted from the episode that plays before the intro music.
-  const coldStart = Math.max(0, Math.min(Number(flow.cold_open_start ?? 0), main.duration));
-  const coldEnd = Math.max(coldStart, Math.min(Number(flow.cold_open_end ?? 0), main.duration));
-  const coldLength = flow.cold_open_enabled ? Math.max(0, coldEnd - coldStart) : 0;
-  const hasColdOpen = coldLength > 0.05;
+  // Cold open: up to three clips lifted from the episode that play before the intro music.
+  const coldClips = resolveColdOpenClips(flow, main.duration);
+  const hasColdOpen = coldClips.length > 0;
   const coldGap = hasColdOpen ? Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6)) : 0;
-  const coldLead = hasColdOpen ? coldLength + coldGap : 0;
+  const coldLead = hasColdOpen
+    ? coldClips.reduce((sum, c) => sum + (c.end - c.start) + coldGap, 0)
+    : 0;
 
   if (!intro && !outro && !ads.length && !hasColdOpen) {
     return { buffer: main, applied: { intro: false, outro: false, ads: 0 } };
   }
+
 
   const fade = Math.max(0.05, flow.music_fade_seconds ?? 1.5);
   const duck = dbToGain(flow.music_duck_db ?? -14);
