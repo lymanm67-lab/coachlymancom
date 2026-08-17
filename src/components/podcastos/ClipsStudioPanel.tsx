@@ -207,18 +207,32 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="clip-aspect" className="text-xs font-medium">Frame shape</Label>
-              <Select value={aspect} onValueChange={setAspect}>
-                <SelectTrigger id="clip-aspect" className="h-9 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ASPECTS.map((a) => (
-                    <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-xs font-medium">Frame shapes</Label>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setAspects(allSelected ? ["9:16"] : ASPECTS.map((a) => a.value))}
+                >
+                  {allSelected ? "Clear" : "Select all"}
+                </Button>
+              </div>
+              <div className="space-y-2">
+                {ASPECTS.map((a) => (
+                  <label key={a.value} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={aspects.includes(a.value)}
+                      onCheckedChange={() => toggleAspect(a.value)}
+                    />
+                    <span>{a.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Each selected shape renders as its own clip file.
+              </p>
             </div>
             <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
               <div>
