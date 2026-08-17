@@ -75,6 +75,8 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const [videoDenoise, setVideoDenoise] = useState(true);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "episode";
   const nameOf = new Map(speakers.map((s) => [s.id, s.name]));
+  /** Audio-only recordings cannot produce an MP4, so video options fall back to the MP3 master. */
+  const hasVideoTrack = Boolean(mediaPath && /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(mediaPath));
 
   const kept = segments.filter((s) => !s.removed);
   const highlighted = kept.filter((s) => s.highlighted);
