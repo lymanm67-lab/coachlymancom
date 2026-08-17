@@ -723,7 +723,10 @@ async function handle(claim) {
     const flow = options.show_flow || null;
     const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
     const hasColdOpenFlow =
-      Boolean(flow?.cold_open_enabled) && Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2;
+      Boolean(flow?.cold_open_enabled) &&
+      ((Array.isArray(flow?.cold_open_clips) &&
+        flow.cold_open_clips.some((c) => Number(c?.end ?? 0) - Number(c?.start ?? 0) > 0.2)) ||
+        Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2);
     const hasFlow =
       !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length || hasColdOpenFlow));
 
