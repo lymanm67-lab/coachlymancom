@@ -401,6 +401,28 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             </p>
           </div>
 
+          <div className={`space-y-1 rounded-lg border p-3 text-xs ${overBudget ? "border-destructive/50 bg-destructive/5" : ""}`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium">Processing time</span>
+              <Badge variant={overBudget ? "destructive" : "secondary"}>{batchFiles} files per batch</Badge>
+            </div>
+            <p className="text-muted-foreground">
+              About {formatEta(estimateSeconds(avgClipSeconds))} per clip file, so roughly{" "}
+              <span className="font-medium text-foreground">{formatEta(batchEta)}</span> for the top {batchSize} clips
+              across {shapeCount} shape{shapeCount === 1 ? "" : "s"}.
+            </p>
+            <p className="text-muted-foreground">
+              {pendingJobs.length
+                ? `${pendingJobs.length} job${pendingJobs.length === 1 ? "" : "s"} already in the queue, about ${formatEta(backlogEta)} ahead of anything new.`
+                : "The render queue is empty, so new clips start right away."}
+            </p>
+            {overBudget && (
+              <p className="font-medium text-destructive">
+                Over the {SOFT_FILE_CAP} file guideline. Pick one or two frame shapes for the fastest turnaround, then queue the rest later.
+              </p>
+            )}
+          </div>
+
           {queueProgress && (
             <div className="space-y-1 rounded-lg border p-3">
               <div className="flex items-center justify-between text-xs">
