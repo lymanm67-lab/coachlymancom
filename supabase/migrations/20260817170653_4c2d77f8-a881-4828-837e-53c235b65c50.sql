@@ -1,0 +1,1 @@
+ALTER TABLE public.pos_projects ADD COLUMN IF NOT EXISTS cold_open_clips jsonb NOT NULL DEFAULT '[]'::jsonb;
