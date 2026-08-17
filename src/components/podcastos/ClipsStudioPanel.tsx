@@ -201,6 +201,30 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
   const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
 
+  // The render worker handles one job at a time, so queue depth is the real speed limit.
+  const pendingJobs = (jobs ?? []).filter((j) => j.status === "queued" || j.status === "processing");
+  const shapeCount = (aspects.length ? aspects : ["9:16"]).length;
+
+  /** Rough worker time for one clip file: roughly 0.7x the clip length plus fixed encode overhead. */
+  const estimateSeconds = (clipSeconds: number) => Math.round(clipSeconds * 0.7 + 35);
+
+  const formatEta = (seconds: number) => {
+    if (seconds < 90) return `${Math.max(1, Math.round(seconds))} sec`;
+    const mins = Math.round(seconds / 60);
+    if (mins < 60) return `${mins} min`;
+    const hours = Math.floor(mins / 60);
+    return `${hours} hr ${mins % 60} min`;
+  };
+
+  const avgClipSeconds = picks.length
+    ? picks.reduce((sum, c) => sum + (c.end - c.start), 0) / picks.length
+    : 45;
+  const batchSize = Math.min(BATCH_LIMIT, picks.length);
+  const batchFiles = batchSize * shapeCount;
+  const batchEta = batchFiles * estimateSeconds(avgClipSeconds);
+  const backlogEta = pendingJobs.length * estimateSeconds(avgClipSeconds);
+  const overBudget = batchFiles > SOFT_FILE_CAP;
+
   const setAndRemember = (next: string[]) => {
     setAspects(next);
     persistShapes(platform, next);
