@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { useToast } from "@/hooks/use-toast";
 import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
 import {
@@ -118,7 +119,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const createExport = useCreateExport(projectId);
   const generate = useGenerate(projectId);
   const { toast } = useToast();
-  const [aspect, setAspect] = useState("9:16");
+  const [aspects, setAspects] = useState<string[]>(["9:16"]);
   const [captions, setCaptions] = useState(true);
   const [queueing, setQueueing] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -147,22 +148,34 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
   const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
 
+  const toggleAspect = (value: string) =>
+    setAspects((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+
+  const allSelected = aspects.length === ASPECTS.length;
+
   const queue = async (clip: ClipPick) => {
+    const selected = aspects.length ? aspects : ["9:16"];
     setQueueing(clip.id);
     try {
-      const res = await createExport.mutateAsync({
-        export_type: "social_clip",
-        format: "mp4",
-        ranges: [{ start: clip.start, end: clip.end }],
-        options: {
-          aspect,
-          clip_title: clip.title,
-          burn_captions: captions,
-          captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
-          video_denoise: true,
-        },
+      let last: { note?: string } | undefined;
+      for (const aspect of selected) {
+        last = await createExport.mutateAsync({
+          export_type: "social_clip",
+          format: "mp4",
+          ranges: [{ start: clip.start, end: clip.end }],
+          options: {
+            aspect,
+            clip_title: selected.length > 1 ? `${clip.title} (${aspect})` : clip.title,
+            burn_captions: captions,
+            captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
+            video_denoise: true,
+          },
+        });
+      }
+      toast({
+        title: `Queued ${selected.length} frame shape${selected.length === 1 ? "" : "s"}`,
+        description: last?.note ?? "The render worker will pick them up shortly.",
       });
-      toast({ title: "Clip queued", description: res?.note ?? "The render worker will pick it up shortly." });
     } catch (e) {
       toast({ title: "Could not queue the clip", description: (e as Error).message, variant: "destructive" });
     } finally {
@@ -195,18 +208,32 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="clip-aspect" className="text-xs font-medium">Frame shape</Label>
-              <Select value={aspect} onValueChange={setAspect}>
-                <SelectTrigger id="clip-aspect" className="h-9 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ASPECTS.map((a) => (
-                    <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-xs font-medium">Frame shapes</Label>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setAspects(allSelected ? ["9:16"] : ASPECTS.map((a) => a.value))}
+                >
+                  {allSelected ? "Clear" : "Select all"}
+                </Button>
+              </div>
+              <div className="space-y-2">
+                {ASPECTS.map((a) => (
+                  <label key={a.value} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={aspects.includes(a.value)}
+                      onCheckedChange={() => toggleAspect(a.value)}
+                    />
+                    <span>{a.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Each selected shape renders as its own clip file.
+              </p>
             </div>
             <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
               <div>
