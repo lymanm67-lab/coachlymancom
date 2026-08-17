@@ -47,7 +47,7 @@ interface Props {
  * Live view of worker render jobs with a progress percentage, estimated time
  * left, a validation check for the selected file, and a re-render button.
  */
-export default function MasterRenderStatus({ projectId, selectedPath, onRerender }: Props) {
+export default function MasterRenderStatus({ projectId, selectedPath, onRerender, episodeTitle }: Props) {
   const { toast } = useToast();
   const { data: jobs } = usePosExports(projectId);
   const retry = useRetryExport(projectId);
