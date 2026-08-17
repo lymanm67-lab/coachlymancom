@@ -57,6 +57,11 @@ serve(async (req) => {
     const styleKey = String(body.style ?? "split");
     const overlay = String(body.overlay_text ?? "").trim().slice(0, 40);
     const extra = String(body.notes ?? "").trim().slice(0, 300);
+    // Improvement pass: prior score feedback and tips are fed back into the prompt.
+    const fixTips = Array.isArray(body.fix_tips)
+      ? body.fix_tips.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 4)
+      : [];
+    const fixReason = String(body.fix_reason ?? "").trim().slice(0, 200);
 
     if (!projectId) return posJson({ error: "project_id is required" }, 400);
     if (!hostPath) return posJson({ error: "Upload your host photo first" }, 400);
