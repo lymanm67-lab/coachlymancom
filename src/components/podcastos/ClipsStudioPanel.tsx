@@ -118,7 +118,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const createExport = useCreateExport(projectId);
   const generate = useGenerate(projectId);
   const { toast } = useToast();
-  const [aspect, setAspect] = useState("9:16");
+  const [aspects, setAspects] = useState<string[]>(["9:16"]);
   const [captions, setCaptions] = useState(true);
   const [queueing, setQueueing] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
