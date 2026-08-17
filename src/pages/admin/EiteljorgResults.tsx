@@ -210,6 +210,24 @@ export default function EiteljorgResults() {
 
   useEffect(() => { void load(); }, [load]);
 
+  const [alertsBusy, setAlertsBusy] = useState(false);
+  const enableAlerts = useCallback(async () => {
+    setAlertsBusy(true);
+    const { data, error } = await supabase.functions.invoke("tally-webhook-setup", { body: {} });
+    if (error) {
+      console.error("tally-webhook-setup failed:", error);
+      toast.error("Could not enable email alerts");
+    } else if (data?.error) {
+      toast.error(data.details ? `${data.error}: ${data.details}` : data.error);
+    } else if (data?.ok) {
+      toast.success("Email alerts are on. You will get an email for every new response.");
+    } else {
+      toast.error("Some forms could not be connected. Check the function logs.");
+    }
+    setAlertsBusy(false);
+  }, []);
+
+
   const totals = useMemo(
     () => forms.reduce((sum, f) => sum + (f.counts?.completed ?? 0), 0),
     [forms],
