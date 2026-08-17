@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Loader2, Sparkles, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles, AlertTriangle, Check, Pencil } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
@@ -14,6 +14,7 @@ import ProductionCheckPanel from "@/components/podcastos/ProductionCheckPanel";
 import EpisodeInsightsPanel from "@/components/podcastos/EpisodeInsightsPanel";
 import ClipsStudioPanel from "@/components/podcastos/ClipsStudioPanel";
 import TeamPanel from "@/components/podcastos/TeamPanel";
+import { Input } from "@/components/ui/input";
 
 import AutopilotCard from "@/components/podcastos/AutopilotCard";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import {
   usePosTranscript,
   useGenerate,
   useTranscribe,
+  useSetProjectTitle,
 } from "@/hooks/usePodcastOS";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
 
@@ -49,6 +51,9 @@ export default function PodcastOSWorkspace() {
   const { toast } = useToast();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(project?.title ?? "");
+  const setTitle = useSetProjectTitle(id ?? "");
 
   /** Show flow settings for this episode, with defaults for older projects. */
   const showFlow: PosShowFlow = {
@@ -77,6 +82,10 @@ export default function PodcastOSWorkspace() {
     el.addEventListener("timeupdate", onTime);
     return () => el.removeEventListener("timeupdate", onTime);
   }, [mediaUrl]);
+
+  useEffect(() => {
+    if (project?.title) setDraftTitle(project.title);
+  }, [project?.title]);
 
   const seek = (seconds: number) => {
     if (mediaRef.current) {
@@ -160,7 +169,60 @@ export default function PodcastOSWorkspace() {
               <ArrowLeft className="mr-1 h-4 w-4" /> Episodes
             </Link>
           </Button>
-          <h1 className="font-heading text-heading">{project.title}</h1>
+          <div className="flex items-center gap-2">
+            {isEditingTitle ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setTitle.mutate(draftTitle, {
+                        onSuccess: () => {
+                          setIsEditingTitle(false);
+                          toast({ title: "Title updated" });
+                        },
+                        onError: (e) => {
+                          toast({ title: "Failed to update title", description: (e as Error).message, variant: "destructive" });
+                        },
+                      });
+                    } else if (e.key === "Escape") {
+                      setDraftTitle(project.title);
+                      setIsEditingTitle(false);
+                    }
+                  }}
+                  className="h-8 w-auto min-w-[280px] font-heading text-heading"
+                  autoFocus
+                />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8"
+                  disabled={setTitle.isPending || !draftTitle.trim()}
+                  onClick={() =>
+                    setTitle.mutate(draftTitle, {
+                      onSuccess: () => {
+                        setIsEditingTitle(false);
+                        toast({ title: "Title updated" });
+                      },
+                      onError: (e) => {
+                        toast({ title: "Failed to update title", description: (e as Error).message, variant: "destructive" });
+                      },
+                    })
+                  }
+                >
+                  {setTitle.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <h1 className="font-heading text-heading">{project.title}</h1>
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setIsEditingTitle(true)}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
           <Badge variant={project.status === "failed" ? "destructive" : "secondary"}>
             {STATUS_COPY[project.transcript_status] ?? project.transcript_status}
           </Badge>
