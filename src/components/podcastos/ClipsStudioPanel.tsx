@@ -337,6 +337,48 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               <Switch id="clip-captions" checked={captions} onCheckedChange={setCaptions} />
             </div>
           </div>
+
+          <div className="space-y-2 rounded-lg border p-3">
+            <Label className="text-xs font-medium">Live preview</Label>
+            <div className="flex flex-wrap items-end gap-4">
+              {previewShapes.map((shape) => (
+                <div key={shape.value} className="space-y-1">
+                  <div
+                    className="relative flex items-end justify-center overflow-hidden rounded-md border bg-muted"
+                    style={{ height: 132, width: 132 * shape.ratio }}
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground">
+                      {hasVideo ? "Video frame" : "Audio only"}
+                    </div>
+                    {captions && (
+                      <div className="relative z-10 mb-3 w-[85%] rounded bg-foreground/85 px-1 py-0.5 text-center text-[9px] font-semibold leading-tight text-background">
+                        Your caption line
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-center text-[11px] text-muted-foreground">{shape.value}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {selectedShapes.length
+                ? `${selectedShapes.length} file${selectedShapes.length === 1 ? "" : "s"} per clip.`
+                : "No shape selected, so 9:16 will be used."}
+            </p>
+          </div>
+
+          {queueProgress && (
+            <div className="space-y-1 rounded-lg border p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium">Queueing {queueProgress.label}</span>
+                <span className="text-muted-foreground">
+                  {queueProgress.done} of {queueProgress.total}
+                </span>
+              </div>
+              <Progress value={queueProgress.total ? (queueProgress.done / queueProgress.total) * 100 : 0} />
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
