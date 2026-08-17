@@ -188,6 +188,14 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   };
 
   const queueVideo = async () => {
+    if (!hasVideoTrack) {
+      toast({
+        title: "No video track",
+        description: "Queuing the MP3 audio master instead so you get a working file.",
+      });
+      await queueAudioMaster();
+      return;
+    }
     try {
       const res = await createExport.mutateAsync({
         export_type: "video",
