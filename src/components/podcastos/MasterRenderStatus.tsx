@@ -145,11 +145,25 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
             </div>
             <Progress value={job.progress ?? 0} />
             <p className="text-xs text-muted-foreground">
-              {etaLabel(job)}
+              {etaLabel(job, aheadOf(job))}
               {job.worker_id ? ` on ${job.worker_id}` : ""}. You can leave this page, the render keeps going.
             </p>
           </div>
         ))}
+
+        {queuedCount > 1 && (
+          <p className="text-xs text-muted-foreground">
+            {queuedCount} renders are lined up for this episode. The worker runs them one at a time, so a big batch of
+            social clips will delay the master file.
+          </p>
+        )}
+
+        {workerStale && queuedCount > 0 && (
+          <p className="text-xs text-destructive">
+            The render worker has not reported in over 10 minutes, so the queue may be stalled. Restart the worker
+            container, then use Try that render again.
+          </p>
+        )}
 
         {lastFailed && active.length === 0 && (
           <div className="space-y-2 rounded-lg border border-destructive/40 p-3">
