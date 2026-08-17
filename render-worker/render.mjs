@@ -768,11 +768,37 @@ async function handle(claim) {
       };
 
       const clips = [];
-      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro") : null;
+      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro", introTrim) : null;
       const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
       // Audio masters blend the music under the first and last words; video keeps sequential clips.
       const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
 
+      // Cold open: a clip lifted from the episode that plays before the intro music.
+      const coldStart = Math.max(0, Number(flow.cold_open_start ?? 0));
+      const coldEnd = Math.max(coldStart, Number(flow.cold_open_end ?? 0));
+      const coldGap = Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6));
+      let coldOpen = null;
+      if (flow.cold_open_enabled && coldEnd - coldStart > 0.2) {
+        coldOpen = path.join(dir, `cold-open.${ext}`);
+        await run([
+          "-y",
+          "-i",
+          bodyNorm,
+          "-ss",
+          String(coldStart),
+          "-to",
+          String(coldEnd),
+          ...(coldGap > 0.05
+            ? ["-af", `apad=pad_dur=${coldGap}`]
+            : []),
+          coldOpen,
+        ]).catch(() => {
+          coldOpen = null;
+        });
+        if (coldOpen) console.log(`[${job.id}] cold open ${coldStart}s-${coldEnd}s added`);
+      }
+
+      if (coldOpen && !blendAudio) clips.push(coldOpen);
       if (intro && !blendAudio) clips.push(intro);
 
       for (let i = 0; i < bodyParts.length; i += 1) {
