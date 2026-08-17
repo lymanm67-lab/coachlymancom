@@ -235,6 +235,28 @@ export default function EiteljorgResults() {
     [forms],
   );
 
+  const reportSummary = useMemo<ReportSummary>(
+    () => ({
+      organization: "Eiteljorg Museum",
+      forms: forms.map((f) => ({
+        name: f.name,
+        completed: f.counts?.completed ?? 0,
+        partial: f.counts?.partial ?? 0,
+        latestSubmissionAt: f.latestSubmissionAt,
+        questions: f.questions.map((q) => ({
+          title: q.title,
+          kind: q.kind,
+          responses: q.responses,
+          average: q.average,
+          distribution: q.distribution,
+          answers: q.answers,
+        })),
+      })),
+    }),
+    [forms],
+  );
+
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
