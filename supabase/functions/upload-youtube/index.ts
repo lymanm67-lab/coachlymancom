@@ -118,6 +118,32 @@ async function uploadVideoToYouTube(
   return { videoId: result.id };
 }
 
+async function setThumbnail(
+  accessToken: string,
+  videoId: string,
+  thumbnailUrl: string,
+): Promise<void> {
+  const imgRes = await fetch(thumbnailUrl);
+  if (!imgRes.ok) throw new Error("Failed to download the thumbnail image");
+  const blob = await imgRes.blob();
+  const res = await fetch(
+    `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": blob.type || "image/jpeg",
+      },
+      body: blob,
+    },
+  );
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Failed to set thumbnail: ${err}`);
+  }
+  await res.text();
+}
+
 async function addToPlaylist(
   accessToken: string,
   videoId: string,
@@ -149,6 +175,7 @@ async function addToPlaylist(
   }
   await res.text(); // consume body
 }
+
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -204,9 +231,12 @@ Deno.serve(async (req: Request) => {
       description = "",
       tags = [],
       playlist_key,
+      playlist_id,
+      thumbnail_url,
       category_id = "22",
       privacy_status = "public",
     } = body;
+
 
     if (!video_url || !title) {
       return new Response(
@@ -236,6 +266,21 @@ Deno.serve(async (req: Request) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    if (category_id && !/^\d{1,3}$/.test(String(category_id))) {
+      return new Response(JSON.stringify({ error: "category_id must be a numeric YouTube category id" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (playlist_id && (typeof playlist_id !== "string" || playlist_id.length > 100)) {
+      return new Response(JSON.stringify({ error: "playlist_id must be a valid YouTube playlist id" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (thumbnail_url && (typeof thumbnail_url !== "string" || !thumbnail_url.startsWith("http") || thumbnail_url.length > 2000)) {
+      return new Response(JSON.stringify({ error: "thumbnail_url must be a valid URL" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Get YouTube access token
     const accessToken = await getAccessToken();
@@ -246,20 +291,32 @@ Deno.serve(async (req: Request) => {
       video_url,
       title,
       description,
-      tags,
-      category_id,
+      tags.map((t: unknown) => String(t).slice(0, 60)),
+      String(category_id),
       privacy_status
     );
 
-    // Add to playlist if specified
-    let playlistResult = null;
-    if (playlist_key && PLAYLIST_MAP[playlist_key]) {
-      const playlistId = Deno.env.get(PLAYLIST_MAP[playlist_key]);
-      if (playlistId) {
-        await addToPlaylist(accessToken, videoId, playlistId);
-        playlistResult = { playlist_key, playlist_id: playlistId };
+    // Custom thumbnail (needs a verified channel; failures should not fail the upload)
+    let thumbnailWarning: string | null = null;
+    if (thumbnail_url) {
+      try {
+        await setThumbnail(accessToken, videoId, thumbnail_url);
+      } catch (e) {
+        thumbnailWarning = e instanceof Error ? e.message : "Thumbnail could not be set";
       }
     }
+
+    // Add to playlist if specified
+    let playlistResult = null;
+    const resolvedPlaylistId =
+      (typeof playlist_id === "string" && playlist_id.trim()) ||
+      (playlist_key && PLAYLIST_MAP[playlist_key] ? Deno.env.get(PLAYLIST_MAP[playlist_key]) : undefined);
+    if (resolvedPlaylistId) {
+      await addToPlaylist(accessToken, videoId, resolvedPlaylistId);
+      playlistResult = { playlist_key: playlist_key || null, playlist_id: resolvedPlaylistId };
+    }
+
+
 
     // Log to audit
     await supabase.from("audit_log").insert({
@@ -279,7 +336,9 @@ Deno.serve(async (req: Request) => {
         video_id: videoId,
         youtube_url: `https://www.youtube.com/watch?v=${videoId}`,
         playlist: playlistResult,
+        thumbnail_warning: thumbnailWarning,
       }),
+
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {

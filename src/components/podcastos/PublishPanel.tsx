@@ -196,12 +196,50 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
 
   const [ytPath, setYtPath] = useState<string>("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("unlisted");
+  const [ytTags, setYtTags] = useState<string>("podcast, leadership, coachlyman");
+  const [ytCategory, setYtCategory] = useState<string>("22");
+  const [ytPlaylist, setYtPlaylist] = useState<string>("");
+  const [ytThumbPath, setYtThumbPath] = useState<string>("");
+  const [ytThumbPreview, setYtThumbPreview] = useState<string>("");
+  const [thumbBusy, setThumbBusy] = useState(false);
   const [ytBusy, setYtBusy] = useState(false);
   const [ytVideoId, setYtVideoId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!ytPath && videoOptions.length) setYtPath(videoOptions[0].path);
   }, [videoOptions, ytPath]);
+
+  // Prefill keywords and hashtags from the AI producer drafts when they exist.
+  useEffect(() => {
+    const kw = generated?.keywords?.content as { keywords?: string[]; hashtags?: string[] } | string[] | undefined;
+    const list = Array.isArray(kw) ? kw : [...(kw?.keywords ?? []), ...(kw?.hashtags ?? [])];
+    const cleaned = list.map((k) => String(k).replace(/^#/, "").trim()).filter(Boolean);
+    if (cleaned.length) setYtTags(Array.from(new Set(cleaned)).slice(0, 30).join(", "));
+  }, [generated]);
+
+  const uploadThumbnail = async (file: File) => {
+    setThumbBusy(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${projectId}/youtube/thumb-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("podcastos-media").upload(path, file, {
+        contentType: file.type || "image/jpeg",
+        upsert: true,
+      });
+      if (error) throw error;
+      setYtThumbPath(path);
+      setYtThumbPreview(URL.createObjectURL(file));
+      toast({ title: "Thumbnail ready", description: "It will be set on the video after upload." });
+    } catch (e) {
+      toast({
+        title: "Thumbnail upload failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setThumbBusy(false);
+    }
+  };
 
   const uploadToYouTube = async () => {
     if (!videoOptions.length) {
@@ -230,23 +268,50 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
         .createSignedUrl(ytPath, 60 * 60 * 4);
       if (signErr || !signed?.signedUrl) throw signErr ?? new Error("Could not read the rendered video");
 
+      let thumbUrl: string | undefined;
+      if (ytThumbPath) {
+        const { data: signedThumb } = await supabase.storage
+          .from("podcastos-media")
+          .createSignedUrl(ytThumbPath, 60 * 60);
+        thumbUrl = signedThumb?.signedUrl ?? undefined;
+      }
+
+      const tags = ytTags
+        .split(",")
+        .map((t) => t.replace(/^#/, "").trim())
+        .filter(Boolean)
+        .slice(0, 40);
+
       const { data, error } = await supabase.functions.invoke("upload-youtube", {
         body: {
           video_url: signed.signedUrl,
           title: epTitle.trim().slice(0, 100),
           description: [description, notes].filter(Boolean).join("\n\n").slice(0, 4900),
-          tags: ["podcast", "leadership", "coachlyman"],
+          tags,
+          category_id: ytCategory,
+          playlist_id: ytPlaylist.trim() || undefined,
+          thumbnail_url: thumbUrl,
           privacy_status: ytPrivacy,
         },
       });
       if (error) throw error;
-      const payload = data as { error?: string; video_id?: string; videoId?: string };
+      const payload = data as {
+        error?: string;
+        video_id?: string;
+        videoId?: string;
+        thumbnail_warning?: string | null;
+      };
       if (payload?.error) throw new Error(payload.error);
       const id = payload.video_id || payload.videoId || null;
       setYtVideoId(id);
       toast({
         title: "Uploaded to YouTube",
-        description: ytPrivacy === "public" ? "The video is live." : `Uploaded as ${ytPrivacy}.`,
+        description:
+          payload.thumbnail_warning
+            ? `Video uploaded, but the thumbnail was rejected: ${payload.thumbnail_warning}`
+            : ytPrivacy === "public"
+              ? "The video is live."
+              : `Uploaded as ${ytPrivacy}.`,
       });
     } catch (e) {
       toast({
@@ -258,6 +323,7 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
       setYtBusy(false);
     }
   };
+
 
 
   useEffect(() => {
@@ -551,7 +617,81 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
               </Select>
             </div>
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>Category</Label>
+              <Select value={ytCategory} onValueChange={setYtCategory}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="22">People and Blogs</SelectItem>
+                  <SelectItem value="27">Education</SelectItem>
+                  <SelectItem value="24">Entertainment</SelectItem>
+                  <SelectItem value="25">News and Politics</SelectItem>
+                  <SelectItem value="26">How to and Style</SelectItem>
+                  <SelectItem value="28">Science and Technology</SelectItem>
+                  <SelectItem value="29">Nonprofits and Activism</SelectItem>
+                  <SelectItem value="10">Music</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Playlist ID (optional)</Label>
+              <Input
+                value={ytPlaylist}
+                onChange={(e) => setYtPlaylist(e.target.value)}
+                placeholder="PLxxxxxxxxxxxxxxxx"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Copy it from the playlist URL after list=
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <Label>Tags and keywords</Label>
+            <Textarea
+              value={ytTags}
+              onChange={(e) => setYtTags(e.target.value)}
+              rows={2}
+              placeholder="podcast, leadership, mindset"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Separate with commas. Auto filled from the AI producer keywords when available.
+            </p>
+          </div>
+
+          <div>
+            <Label>YouTube thumbnail image</Label>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <Input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={thumbBusy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadThumbnail(file);
+                }}
+                className="max-w-xs"
+              />
+              {thumbBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {ytThumbPreview && (
+                <img
+                  src={ytThumbPreview}
+                  alt="Selected YouTube thumbnail preview"
+                  className="h-16 w-28 rounded border object-cover"
+                />
+              )}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              1280 by 720 JPG or PNG under 2 MB. Custom thumbnails need a verified YouTube channel.
+            </p>
+          </div>
+
           {ytPath && <PrePublishCheck path={ytPath} kind="video" />}
+
           <div className="flex flex-wrap items-center gap-3">
 
             <Button onClick={uploadToYouTube} disabled={ytBusy}>
