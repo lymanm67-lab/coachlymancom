@@ -379,8 +379,17 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
             <p className="text-xs text-muted-foreground">
               {kept.length} kept segments, about {formatTime(keptSeconds)}. Exports a WAV file, saves a copy to your
               library for the Publish tab
-              {showFlow && hasShowFlow(showFlow) ? ", and blends your intro, commercials and outro." : "."}
+              {showFlow && hasShowFlow(showFlow)
+                ? ", and plays your cold cuts first, then the trimmed intro sting, commercials and outro."
+                : "."}
             </p>
+            {needsColdOpenWorker && !workerSupportsColdOpen && (
+              <p className="text-xs text-amber-600">
+                Your render worker build has not reported cold cut and intro trim support, so worker masters come out
+                with the full length intro song and no cold cuts. Use this browser render until the worker is updated.
+              </p>
+            )}
+
           </CardContent>
         </Card>
 
