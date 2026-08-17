@@ -350,6 +350,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
 
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
 
+          <ShowFlowPreview projectId={projectId} mediaPath={mediaPath} />
+
 
           <div className="grid gap-4 sm:grid-cols-3">
 
