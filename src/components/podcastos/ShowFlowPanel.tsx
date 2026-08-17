@@ -193,6 +193,33 @@ export default function ShowFlowPanel({
     commitColdClips(coldClips.filter((_, i) => i !== index), true);
   };
 
+  // Auto pick cold open cuts from the transcript, then wait for approval before saving.
+  const [suggested, setSuggested] = useState<ColdOpenSuggestion[] | null>(null);
+
+  const runSuggest = () => {
+    const picks = suggestColdOpenCuts(segments, 3);
+    if (!picks.length) {
+      toast({
+        title: "No cuts found",
+        description: "Transcribe the episode first, then try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSuggested(picks);
+  };
+
+  const approveSuggested = () => {
+    if (!suggested?.length) return;
+    commitColdClips(
+      suggested.map((s) => ({ start: Number(s.start.toFixed(1)), end: Number(s.end.toFixed(1)) })),
+      true,
+    );
+    if (!draft.cold_open_enabled) patch({ cold_open_enabled: true });
+    setSuggested(null);
+    toast({ title: "Cold open cuts approved", description: "Saved to this episode." });
+  };
+
   const pickFile = async (kind: PosAssetKind, file: File | null) => {
     if (!file) return;
     setUploadingKind(kind);
