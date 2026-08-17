@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-import { ExternalLink, Loader2, RefreshCw, Download } from "lucide-react";
+import { ExternalLink, Loader2, RefreshCw, Download, Bell } from "lucide-react";
 
 type Question = {
   id: string;
