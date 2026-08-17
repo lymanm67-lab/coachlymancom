@@ -83,6 +83,7 @@ serve(async (req) => {
       status: body.export_type === "transcript" || body.export_type === "assets" ? "complete" : "queued",
       progress: body.export_type === "transcript" || body.export_type === "assets" ? 100 : 0,
       edl,
+      priority: Number.isFinite(Number(body.priority)) ? Math.max(0, Math.min(100, Number(body.priority))) : 0,
       options: { ...(body.options ?? {}), media_path: project.media_path ?? project.audio_path, user_id: userId },
     })
     .select()

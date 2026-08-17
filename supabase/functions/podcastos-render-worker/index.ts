@@ -76,6 +76,7 @@ serve(async (req) => {
       .eq("status", "queued")
       .in("export_type", RENDER_TYPES)
       .lt("attempts", 3)
+      .order("priority", { ascending: false })
       .order("created_at", { ascending: true })
       .limit(5);
     if (error) return posJson({ error: error.message }, 500);
