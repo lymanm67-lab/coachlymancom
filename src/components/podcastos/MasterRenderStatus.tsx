@@ -39,6 +39,8 @@ interface Props {
   selectedPath?: string | null;
   /** Options to re-queue a master render with, when the user asks for one. */
   onRerender?: () => Promise<void> | void;
+  /** Episode title, used in the render finished notification. */
+  episodeTitle?: string | null;
 }
 
 /**
