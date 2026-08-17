@@ -19,11 +19,36 @@ import {
 } from "@/hooks/usePodcastOS";
 
 const ASPECTS = [
-  { value: "9:16", label: "Vertical 9:16 (Reels, Shorts, TikTok)" },
-  { value: "4:5", label: "Portrait 4:5 (Instagram feed)" },
-  { value: "1:1", label: "Square 1:1" },
-  { value: "16:9", label: "Wide 16:9 (LinkedIn, YouTube)" },
+  { value: "9:16", label: "Vertical 9:16 (Reels, Shorts, TikTok)", ratio: 9 / 16 },
+  { value: "4:5", label: "Portrait 4:5 (Instagram feed)", ratio: 4 / 5 },
+  { value: "1:1", label: "Square 1:1", ratio: 1 },
+  { value: "16:9", label: "Wide 16:9 (LinkedIn, YouTube)", ratio: 16 / 9 },
 ];
+
+const PLATFORMS = [
+  { value: "tiktok", label: "TikTok and Reels", defaults: ["9:16"] },
+  { value: "instagram", label: "Instagram feed", defaults: ["4:5", "1:1"] },
+  { value: "youtube", label: "YouTube", defaults: ["9:16", "16:9"] },
+  { value: "linkedin", label: "LinkedIn", defaults: ["1:1", "16:9"] },
+];
+
+const SHAPE_MEMORY_KEY = "podcastos:clip-shapes-by-platform";
+
+function readShapeMemory(): Record<string, string[]> {
+  try {
+    const raw = localStorage.getItem(SHAPE_MEMORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, string[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function shapesForPlatform(platform: string): string[] {
+  const remembered = readShapeMemory()[platform];
+  if (Array.isArray(remembered) && remembered.length) return remembered;
+  return PLATFORMS.find((p) => p.value === platform)?.defaults ?? ["9:16"];
+}
 
 interface ClipPick {
   id: string;
