@@ -273,8 +273,10 @@ export default function EiteljorgResults() {
               {fetchedAt ? ` · updated ${fmtDate(fetchedAt)}` : ""}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <EiteljorgReportDialog summary={reportSummary} disabled={loading || forms.length === 0} />
             <Button variant="outline" onClick={() => void enableAlerts()} disabled={alertsBusy}>
+
               {alertsBusy
                 ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                 : <Bell className="h-4 w-4 mr-2" />}
