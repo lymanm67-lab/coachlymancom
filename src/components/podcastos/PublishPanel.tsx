@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
 import PrePublishCheck from "@/components/podcastos/PrePublishCheck";
 import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
+import ShowFlowPreview from "@/components/podcastos/ShowFlowPreview";
 
 
 
@@ -349,6 +350,8 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
           <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} episodeTitle={epTitle || title} />
 
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
+
+          <ShowFlowPreview projectId={projectId} mediaPath={mediaPath} />
 
 
           <div className="grid gap-4 sm:grid-cols-3">
