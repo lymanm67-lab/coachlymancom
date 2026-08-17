@@ -147,22 +147,34 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
   const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
 
+  const toggleAspect = (value: string) =>
+    setAspects((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+
+  const allSelected = aspects.length === ASPECTS.length;
+
   const queue = async (clip: ClipPick) => {
+    const selected = aspects.length ? aspects : ["9:16"];
     setQueueing(clip.id);
     try {
-      const res = await createExport.mutateAsync({
-        export_type: "social_clip",
-        format: "mp4",
-        ranges: [{ start: clip.start, end: clip.end }],
-        options: {
-          aspect,
-          clip_title: clip.title,
-          burn_captions: captions,
-          captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
-          video_denoise: true,
-        },
+      let last: { note?: string } | undefined;
+      for (const aspect of selected) {
+        last = await createExport.mutateAsync({
+          export_type: "social_clip",
+          format: "mp4",
+          ranges: [{ start: clip.start, end: clip.end }],
+          options: {
+            aspect,
+            clip_title: selected.length > 1 ? `${clip.title} (${aspect})` : clip.title,
+            burn_captions: captions,
+            captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
+            video_denoise: true,
+          },
+        });
+      }
+      toast({
+        title: `Queued ${selected.length} frame shape${selected.length === 1 ? "" : "s"}`,
+        description: last?.note ?? "The render worker will pick them up shortly.",
       });
-      toast({ title: "Clip queued", description: res?.note ?? "The render worker will pick it up shortly." });
     } catch (e) {
       toast({ title: "Could not queue the clip", description: (e as Error).message, variant: "destructive" });
     } finally {
