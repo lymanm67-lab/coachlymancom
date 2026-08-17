@@ -233,6 +233,8 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             video_denoise: true,
           },
         });
+        index += 1;
+        if (track) setQueueProgress({ done: index, total: selected.length, label: clip.title });
       }
       toast({
         title: `Queued ${selected.length} frame shape${selected.length === 1 ? "" : "s"}`,
@@ -242,11 +244,22 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
       toast({ title: "Could not queue the clip", description: (e as Error).message, variant: "destructive" });
     } finally {
       setQueueing(null);
+      if (track) setTimeout(() => setQueueProgress(null), 1500);
     }
   };
 
   const queueAll = async () => {
-    for (const clip of picks.slice(0, 6)) await queue(clip);
+    const batch = picks.slice(0, 6);
+    const shapeCount = (aspects.length ? aspects : ["9:16"]).length;
+    const total = batch.length * shapeCount;
+    let done = 0;
+    setQueueProgress({ done: 0, total, label: `${batch.length} clips` });
+    for (const clip of batch) {
+      await queue(clip, false);
+      done += shapeCount;
+      setQueueProgress({ done, total, label: `${batch.length} clips` });
+    }
+    setTimeout(() => setQueueProgress(null), 1500);
   };
 
   const open = async (id: string, output: string) => {
