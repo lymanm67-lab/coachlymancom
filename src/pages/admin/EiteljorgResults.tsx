@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { ExternalLink, Loader2, RefreshCw, Download, Bell } from "lucide-react";
+import EiteljorgReportDialog, { type ReportSummary } from "@/components/admin/EiteljorgReportDialog";
+
 
 type Question = {
   id: string;
@@ -233,6 +235,28 @@ export default function EiteljorgResults() {
     [forms],
   );
 
+  const reportSummary = useMemo<ReportSummary>(
+    () => ({
+      organization: "Eiteljorg Museum",
+      forms: forms.map((f) => ({
+        name: f.name,
+        completed: f.counts?.completed ?? 0,
+        partial: f.counts?.partial ?? 0,
+        latestSubmissionAt: f.latestSubmissionAt,
+        questions: f.questions.map((q) => ({
+          title: q.title,
+          kind: q.kind,
+          responses: q.responses,
+          average: q.average,
+          distribution: q.distribution,
+          answers: q.answers,
+        })),
+      })),
+    }),
+    [forms],
+  );
+
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
@@ -249,8 +273,10 @@ export default function EiteljorgResults() {
               {fetchedAt ? ` · updated ${fmtDate(fetchedAt)}` : ""}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <EiteljorgReportDialog summary={reportSummary} disabled={loading || forms.length === 0} />
             <Button variant="outline" onClick={() => void enableAlerts()} disabled={alertsBusy}>
+
               {alertsBusy
                 ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                 : <Bell className="h-4 w-4 mr-2" />}
