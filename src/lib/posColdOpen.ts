@@ -1,4 +1,4 @@
-import type { PosSegment } from "@/hooks/usePosSegments";
+import type { PosSegment } from "@/lib/podcastos";
 
 /**
  * Picks cold open candidates straight from the transcript, with no AI credits spent.
