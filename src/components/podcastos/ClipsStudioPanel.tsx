@@ -201,16 +201,25 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
   const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
 
+  const setAndRemember = (next: string[]) => {
+    setAspects(next);
+    persistShapes(platform, next);
+  };
+
   const toggleAspect = (value: string) =>
-    setAspects((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+    setAndRemember(aspects.includes(value) ? aspects.filter((v) => v !== value) : [...aspects, value]);
 
   const allSelected = aspects.length === ASPECTS.length;
+  const selectedShapes = ASPECTS.filter((a) => aspects.includes(a.value));
+  const previewShapes = selectedShapes.length ? selectedShapes : [ASPECTS[0]];
 
-  const queue = async (clip: ClipPick) => {
+  const queue = async (clip: ClipPick, track = true) => {
     const selected = aspects.length ? aspects : ["9:16"];
     setQueueing(clip.id);
+    if (track) setQueueProgress({ done: 0, total: selected.length, label: clip.title });
     try {
       let last: { note?: string } | undefined;
+      let index = 0;
       for (const aspect of selected) {
         last = await createExport.mutateAsync({
           export_type: "social_clip",
