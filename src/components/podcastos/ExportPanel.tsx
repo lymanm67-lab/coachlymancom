@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { STAGE_COPY, type RenderRange } from "@/lib/posRender";
 import { findFillers, fillerSeconds, subtractRanges, findLongPauses, pauseSeconds } from "@/lib/posCleanup";
 import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
-import { hasShowFlow } from "@/lib/posShowFlow";
+import { hasShowFlow, showFlowRenderOptions } from "@/lib/posShowFlow";
 import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
 
 
@@ -146,34 +146,8 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
 
 
   /** Resolves show flow ids into storage paths the render worker can download. */
-  const showFlowOption = () => {
-    if (!showFlow) return undefined;
-    const pathOf = (id?: string | null) =>
-      id ? showAssets.find((a) => a.id === id)?.storage_path ?? null : null;
-    return {
-      intro_path: pathOf(showFlow.intro_asset_id),
-      outro_path: pathOf(showFlow.outro_asset_id),
-      transition_style: showFlow.transition_style,
-      transition_seconds: showFlow.transition_seconds,
-      music_duck_db: showFlow.music_duck_db,
-      intro_overlap_seconds: showFlow.intro_overlap_seconds,
-      outro_overlap_seconds: showFlow.outro_overlap_seconds,
-      music_fade_seconds: showFlow.music_fade_seconds,
-      intro_trim_seconds: showFlow.intro_trim_seconds,
-      cold_open_enabled: showFlow.cold_open_enabled,
-      cold_open_start: showFlow.cold_open_start,
-      cold_open_end: showFlow.cold_open_end,
-      cold_open_clips: showFlow.cold_open_clips ?? [],
-      cold_open_gap_seconds: showFlow.cold_open_gap_seconds,
-      normalize_loudness: showFlow.normalize_loudness,
-      loudness_target_lufs: showFlow.loudness_target_lufs,
-      music_target_lufs: showFlow.music_target_lufs,
-      lower_thirds: showFlow.lower_thirds,
-      ad_breaks: showFlow.ad_breaks
-        .map((a) => ({ at: a.at_seconds, label: a.label, path: pathOf(a.asset_id) }))
-        .filter((a) => Boolean(a.path)),
-    };
-  };
+  const showFlowOption = () => showFlowRenderOptions(showFlow, showAssets);
+
 
   const queueAudioMaster = async () => {
     try {

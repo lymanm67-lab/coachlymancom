@@ -15,6 +15,7 @@ import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
 import PrePublishCheck from "@/components/podcastos/PrePublishCheck";
 import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
 import ShowFlowPreview from "@/components/podcastos/ShowFlowPreview";
+import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 
 
 
@@ -42,9 +43,10 @@ interface Props {
   projectId: string;
   title: string;
   mediaPath?: string | null;
+  showFlow?: PosShowFlow;
 }
 
-export default function PublishPanel({ projectId, title, mediaPath }: Props) {
+export default function PublishPanel({ projectId, title, mediaPath, showFlow }: Props) {
   const { toast } = useToast();
   const { data: exportJobs } = usePosExports(projectId);
   const { data: generated } = usePosContent(projectId);
@@ -83,10 +85,14 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
       .map((job) => {
         const opts = (job.options as Record<string, unknown> | null) ?? {};
         const flow = (opts.show_flow as Record<string, unknown> | null) ?? null;
+        const applied = (opts.show_flow_applied as Record<string, unknown> | null) ?? null;
         const coldOpen = Boolean(flow?.cold_open_enabled) ||
-          (Array.isArray(flow?.cold_open_clips) && (flow?.cold_open_clips as unknown[]).length > 0);
-        const music = Boolean(flow?.intro_path || flow?.outro_path);
-        const ads = Array.isArray(flow?.ad_breaks) && (flow?.ad_breaks as unknown[]).length > 0;
+          (Array.isArray(flow?.cold_open_clips) && (flow?.cold_open_clips as unknown[]).length > 0) ||
+          Boolean(applied?.cold_open);
+        const music = Boolean(flow?.intro_path || flow?.outro_path || applied?.intro || applied?.outro);
+        const ads =
+          (Array.isArray(flow?.ad_breaks) && (flow?.ad_breaks as unknown[]).length > 0) ||
+          Number(applied?.ads ?? 0) > 0;
         const full = music || ads || coldOpen;
         const rawLabel = opts.label?.toString() ?? "";
         const highlights = /highlight/i.test(rawLabel);
@@ -407,7 +413,12 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
           </div>
 
 
-          <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} episodeTitle={epTitle || title} />
+          <MasterRenderStatus
+            projectId={projectId}
+            selectedPath={sourcePath}
+            episodeTitle={epTitle || title}
+            showFlow={showFlow}
+          />
 
           {sourcePath && <PrePublishCheck path={sourcePath} kind="audio" />}
 

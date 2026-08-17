@@ -186,3 +186,40 @@ export async function assembleShowFlow(
   const rendered = await ctx.startRendering();
   return { buffer: rendered, applied: { intro: Boolean(intro), outro: Boolean(outro), ads: ads.length } };
 }
+
+/**
+ * Resolves show flow settings into the plain option payload the external render
+ * worker understands, so a worker master render includes the cold open, intro and
+ * outro music and commercials, exactly like a browser render does.
+ */
+export function showFlowRenderOptions(
+  flow?: PosShowFlow | null,
+  assets: PosShowAsset[] = [],
+) {
+  if (!flow || !hasShowFlow(flow)) return undefined;
+  const pathOf = (id?: string | null) =>
+    id ? assets.find((a) => a.id === id)?.storage_path ?? null : null;
+  return {
+    intro_path: pathOf(flow.intro_asset_id),
+    outro_path: pathOf(flow.outro_asset_id),
+    transition_style: flow.transition_style,
+    transition_seconds: flow.transition_seconds,
+    music_duck_db: flow.music_duck_db,
+    intro_overlap_seconds: flow.intro_overlap_seconds,
+    outro_overlap_seconds: flow.outro_overlap_seconds,
+    music_fade_seconds: flow.music_fade_seconds,
+    intro_trim_seconds: flow.intro_trim_seconds,
+    cold_open_enabled: flow.cold_open_enabled,
+    cold_open_start: flow.cold_open_start,
+    cold_open_end: flow.cold_open_end,
+    cold_open_clips: flow.cold_open_clips ?? [],
+    cold_open_gap_seconds: flow.cold_open_gap_seconds,
+    normalize_loudness: flow.normalize_loudness,
+    loudness_target_lufs: flow.loudness_target_lufs,
+    music_target_lufs: flow.music_target_lufs,
+    lower_thirds: flow.lower_thirds,
+    ad_breaks: (flow.ad_breaks ?? [])
+      .map((a) => ({ at: a.at_seconds, label: a.label, path: pathOf(a.asset_id) }))
+      .filter((a) => Boolean(a.path)),
+  };
+}

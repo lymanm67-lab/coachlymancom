@@ -17,6 +17,8 @@ import {
   signExportUrl,
 } from "@/hooks/usePodcastOS";
 import { supabase } from "@/integrations/supabase/client";
+import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
+import { showFlowRenderOptions } from "@/lib/posShowFlow";
 import type { PosExport } from "@/lib/podcastos";
 
 /** Human friendly countdown, for example "about 4 min left". */
@@ -48,14 +50,19 @@ interface Props {
   onRerender?: () => Promise<void> | void;
   /** Episode title, used in the render finished notification. */
   episodeTitle?: string | null;
+  /** Show flow settings, so queued masters include cold open, music and ads. */
+  showFlow?: PosShowFlow;
 }
 
 /**
  * Live view of worker render jobs with a progress percentage, estimated time
  * left, a validation check for the selected file, and a re-render button.
  */
-export default function MasterRenderStatus({ projectId, selectedPath, onRerender, episodeTitle }: Props) {
+export default function MasterRenderStatus({ projectId, selectedPath, onRerender, episodeTitle, showFlow }: Props) {
   const { toast } = useToast();
+  const { data: showAssets = [] } = usePosShowAssets();
+  const flowOptions = useMemo(() => showFlowRenderOptions(showFlow, showAssets), [showFlow, showAssets]);
+  const flowReady = Boolean(flowOptions);
   const { data: jobs } = usePosExports(projectId);
   const retry = useRetryExport(projectId);
   const createExport = useCreateExport(projectId);
@@ -187,7 +194,14 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
       if (onRerender) {
         await onRerender();
       } else {
-        const res = await createExport.mutateAsync({ export_type: "audio", format: "mp3" });
+        const res = await createExport.mutateAsync({
+          export_type: "audio",
+          format: "mp3",
+          options: {
+            label: flowReady ? "Full episode master" : "Master audio",
+            show_flow: flowOptions,
+          },
+        });
         toast({ title: "Master render queued", description: (res as { note?: string })?.note });
         return;
       }
@@ -204,7 +218,10 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
         export_type: "audio",
         format: "mp3",
         priority: 95,
-        options: { label: "Master audio (priority)" },
+        options: {
+          label: flowReady ? "Full episode master (priority)" : "Master audio (priority)",
+          show_flow: flowOptions,
+        },
       });
       toast({
         title: "Master render moved to the front",
