@@ -31,6 +31,8 @@ serve(async (req) => {
     format?: string;
     options?: Record<string, unknown>;
     ranges?: { start?: number; end?: number }[];
+    /** Higher runs first in the worker queue, 0-100. */
+    priority?: number;
   };
   try {
     body = await req.json();
