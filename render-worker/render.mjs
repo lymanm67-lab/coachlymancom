@@ -750,9 +750,17 @@ async function handle(claim) {
       const matchLoudness = flow.normalize_loudness !== false;
       const musicTarget = Number.isFinite(Number(flow.music_target_lufs)) ? Number(flow.music_target_lufs) : -18;
 
-      const prepMusic = async (storagePath, label) => {
+      const introTrim = Number(flow.intro_trim_seconds ?? 0);
+
+      const prepMusic = async (storagePath, label, trimSeconds = 0) => {
         let clip = await prep(storagePath, label);
         if (!clip) return null;
+        if (trimSeconds > 0.2) {
+          const trimmed = path.join(dir, `${label}-sting.${ext}`);
+          await run(["-y", "-i", clip, "-t", String(trimSeconds), trimmed]);
+          clip = trimmed;
+          console.log(`[${job.id}] trimmed ${label} to ${trimSeconds}s sting`);
+        }
         if (matchLoudness) {
           clip = await normalizeLoudness(clip, path.join(dir, `${label}-lufs.${ext}`), musicTarget, withVideo, label);
         }
