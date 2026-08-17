@@ -71,19 +71,61 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
     },
   });
 
-  const audioOptions = useMemo(
-    () =>
-      (exportJobs ?? [])
-        .filter((job) => job.output_url && job.format !== "json")
-        .map((job) => ({
+  // Builds a plainly labeled list of publishable audio files, newest first.
+  const audioOptions = useMemo(() => {
+    const rows = (exportJobs ?? [])
+      .filter((job) => {
+        if (!job.output_url || job.format === "json") return false;
+        if (job.export_type === "social_clip" || job.export_type === "clip") return false;
+        const done = job.status === "completed" || job.status === "complete";
+        return done && /\.(mp3|m4a|wav|aac|mp4)$/i.test(job.output_url as string);
+      })
+      .map((job) => {
+        const opts = (job.options as Record<string, unknown> | null) ?? {};
+        const flow = (opts.show_flow as Record<string, unknown> | null) ?? null;
+        const coldOpen = Boolean(flow?.cold_open_enabled) ||
+          (Array.isArray(flow?.cold_open_clips) && (flow?.cold_open_clips as unknown[]).length > 0);
+        const music = Boolean(flow?.intro_path || flow?.outro_path);
+        const ads = Array.isArray(flow?.ad_breaks) && (flow?.ad_breaks as unknown[]).length > 0;
+        const full = music || ads || coldOpen;
+        const rawLabel = opts.label?.toString() ?? "";
+        const highlights = /highlight/i.test(rawLabel);
+        const parts: string[] = [];
+        if (coldOpen) parts.push("cold open");
+        if (music) parts.push("intro and outro music");
+        if (ads) parts.push("commercials");
+        const when = new Date(job.created_at).toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        const kind = highlights
+          ? "Highlight reel"
+          : full
+            ? "Full episode master"
+            : "Episode audio (no music or ads)";
+        const detail = parts.length ? ` with ${parts.join(", ")}` : "";
+        const ext = (job.format ?? "mp3").toString().toUpperCase();
+        return {
           path: job.output_url as string,
-          label:
-            (job.options as Record<string, unknown> | null)?.label?.toString() ||
-            `${job.export_type} export`,
+          label: `${kind}${detail} · ${ext} · ${when}`,
+          ready: full && !highlights,
+          highlights,
           created: job.created_at,
-        })),
-    [exportJobs],
+        };
+      })
+      .sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime());
+    return rows;
+  }, [exportJobs]);
+
+  const readyMaster = useMemo(() => audioOptions.find((o) => o.ready) ?? null, [audioOptions]);
+  const [showAllAudio, setShowAllAudio] = useState(false);
+  const visibleAudioOptions = useMemo(
+    () => (showAllAudio ? audioOptions : audioOptions.filter((o) => o.ready).slice(0, 5)),
+    [audioOptions, showAllAudio],
   );
+
 
   // Warns before publishing a file that skips the show flow music and commercials.
   const { data: flowInfo } = useQuery({
@@ -209,9 +251,12 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
   }, [shows, showId]);
 
   useEffect(() => {
-    if (!sourcePath && audioOptions.length) setSourcePath(audioOptions[0].path);
-    if (!sourcePath && !audioOptions.length && mediaPath) setSourcePath(mediaPath);
-  }, [audioOptions, mediaPath, sourcePath]);
+    if (sourcePath) return;
+    if (readyMaster) setSourcePath(readyMaster.path);
+    else if (audioOptions.length) setSourcePath(audioOptions[0].path);
+    else if (mediaPath) setSourcePath(mediaPath);
+  }, [audioOptions, readyMaster, mediaPath, sourcePath]);
+
 
   useEffect(() => {
     if (description) return;
@@ -319,24 +364,38 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
               <Label>Audio file</Label>
               <Select value={sourcePath} onValueChange={setSourcePath}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choose a rendered export" />
+                  <SelectValue placeholder="Choose the ready to publish master" />
                 </SelectTrigger>
-                <SelectContent>
-                  {audioOptions.map((o) => (
+                <SelectContent className="max-w-[520px]">
+                  {visibleAudioOptions.map((o) => (
                     <SelectItem key={o.path} value={o.path}>
-                      {o.label}
+                      {o.ready ? "Ready to publish: " : ""}{o.label}
                     </SelectItem>
                   ))}
-                  {mediaPath && (
-                    <SelectItem value={mediaPath}>Original recording (uncut)</SelectItem>
+                  {showAllAudio && mediaPath && (
+                    <SelectItem value={mediaPath}>Original recording (uncut, no music or ads)</SelectItem>
+                  )}
+                  {!visibleAudioOptions.length && mediaPath && (
+                    <SelectItem value={mediaPath}>Original recording (uncut, no music or ads)</SelectItem>
                   )}
                 </SelectContent>
               </Select>
-              {!audioOptions.length && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Render a full episode in the Export tab first for the edited and cleaned version.
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                  {readyMaster
+                    ? "Showing the finished masters that include your cold open, music and commercials."
+                    : "No full master yet. Render a full episode in the Export tab, then pick it here."}
                 </p>
-              )}
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  onClick={() => setShowAllAudio((v) => !v)}
+                >
+                  {showAllAudio ? "Show only finished masters" : "Show all files"}
+                </Button>
+              </div>
               {rawSelected && hasFlow && (
                 <p className="mt-1 text-xs text-destructive">
                   This is the original recording, so your intro music, commercials and outro will not be
@@ -346,6 +405,7 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
             </div>
 
           </div>
+
 
           <MasterRenderStatus projectId={projectId} selectedPath={sourcePath} episodeTitle={epTitle || title} />
 
