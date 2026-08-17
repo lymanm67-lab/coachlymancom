@@ -140,7 +140,7 @@ export default function ThumbnailStudioPanel({
   };
 
   const runGeneration = async (opts: RunOpts = {}) => {
-    const runs = opts.runs ?? Number(count) || 1;
+    const runs = opts.runs ?? (Number(count) || 1);
     const results = await Promise.all(
       Array.from({ length: runs }).map(() =>
         supabase.functions.invoke("podcastos-thumbnail", {
