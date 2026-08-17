@@ -28,6 +28,9 @@ const SUPABASE_URL = required("SUPABASE_URL").replace(/\/$/, "");
 const TOKEN = required("POS_RENDER_WORKER_TOKEN");
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
+// Bumped whenever the show flow assembly changes so the app can warn about stale workers.
+const WORKER_VERSION = "2026-08-17.cold-open";
+const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
 function required(name) {
@@ -900,10 +903,15 @@ let stopping = false;
 process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
 
-console.log(`PodcastOS render worker ${WORKER_ID} polling ${CONTROL}`);
+console.log(`PodcastOS render worker ${WORKER_ID} (${WORKER_VERSION}) polling ${CONTROL}`);
 while (!stopping) {
   try {
-    const claim = await control({ action: "claim", worker_id: WORKER_ID });
+    const claim = await control({
+      action: "claim",
+      worker_id: WORKER_ID,
+      worker_version: WORKER_VERSION,
+      worker_features: WORKER_FEATURES,
+    });
     if (!claim.job) {
       await new Promise((r) => setTimeout(r, POLL_MS));
       continue;
