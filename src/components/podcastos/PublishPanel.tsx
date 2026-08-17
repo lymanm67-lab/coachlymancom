@@ -71,19 +71,61 @@ export default function PublishPanel({ projectId, title, mediaPath }: Props) {
     },
   });
 
-  const audioOptions = useMemo(
-    () =>
-      (exportJobs ?? [])
-        .filter((job) => job.output_url && job.format !== "json")
-        .map((job) => ({
+  // Builds a plainly labeled list of publishable audio files, newest first.
+  const audioOptions = useMemo(() => {
+    const rows = (exportJobs ?? [])
+      .filter((job) => {
+        if (!job.output_url || job.format === "json") return false;
+        if (job.export_type === "social_clip" || job.export_type === "clip") return false;
+        const done = job.status === "completed" || job.status === "complete";
+        return done && /\.(mp3|m4a|wav|aac|mp4)$/i.test(job.output_url as string);
+      })
+      .map((job) => {
+        const opts = (job.options as Record<string, unknown> | null) ?? {};
+        const flow = (opts.show_flow as Record<string, unknown> | null) ?? null;
+        const coldOpen = Boolean(flow?.cold_open_enabled) ||
+          (Array.isArray(flow?.cold_open_clips) && (flow?.cold_open_clips as unknown[]).length > 0);
+        const music = Boolean(flow?.intro_path || flow?.outro_path);
+        const ads = Array.isArray(flow?.ad_breaks) && (flow?.ad_breaks as unknown[]).length > 0;
+        const full = music || ads || coldOpen;
+        const rawLabel = opts.label?.toString() ?? "";
+        const highlights = /highlight/i.test(rawLabel);
+        const parts: string[] = [];
+        if (coldOpen) parts.push("cold open");
+        if (music) parts.push("intro and outro music");
+        if (ads) parts.push("commercials");
+        const when = new Date(job.created_at).toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        const kind = highlights
+          ? "Highlight reel"
+          : full
+            ? "Full episode master"
+            : "Episode audio (no music or ads)";
+        const detail = parts.length ? ` with ${parts.join(", ")}` : "";
+        const ext = (job.format ?? "mp3").toString().toUpperCase();
+        return {
           path: job.output_url as string,
-          label:
-            (job.options as Record<string, unknown> | null)?.label?.toString() ||
-            `${job.export_type} export`,
+          label: `${kind}${detail} · ${ext} · ${when}`,
+          ready: full && !highlights,
+          highlights,
           created: job.created_at,
-        })),
-    [exportJobs],
+        };
+      })
+      .sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime());
+    return rows;
+  }, [exportJobs]);
+
+  const readyMaster = useMemo(() => audioOptions.find((o) => o.ready) ?? null, [audioOptions]);
+  const [showAllAudio, setShowAllAudio] = useState(false);
+  const visibleAudioOptions = useMemo(
+    () => (showAllAudio ? audioOptions : audioOptions.filter((o) => o.ready).slice(0, 5)),
+    [audioOptions, showAllAudio],
   );
+
 
   // Warns before publishing a file that skips the show flow music and commercials.
   const { data: flowInfo } = useQuery({
