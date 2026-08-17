@@ -54,6 +54,25 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
     () => (jobs ?? []).filter((j) => j.status === "queued" || j.status === "processing"),
     [jobs],
   );
+  const queuedCount = useMemo(() => active.filter((j) => j.status === "queued").length, [active]);
+  /** Last time the worker touched anything, so we can tell "idle" from "backed up". */
+  const workerLastSeen = useMemo(() => {
+    const stamps = (jobs ?? [])
+      .filter((j) => j.status === "processing" || j.status === "complete" || j.status === "completed")
+      .map((j) => new Date(j.updated_at ?? j.created_at).getTime())
+      .filter((n) => Number.isFinite(n));
+    return stamps.length ? Math.max(...stamps) : null;
+  }, [jobs]);
+  const workerStale = workerLastSeen !== null && Date.now() - workerLastSeen > 10 * 60 * 1000;
+
+  const aheadOf = (job: PosExport) =>
+    active.filter(
+      (j) =>
+        j.id !== job.id &&
+        (j.status === "processing" ||
+          new Date(j.created_at).getTime() < new Date(job.created_at).getTime()),
+    ).length;
+
   const lastFailed = useMemo(() => (jobs ?? []).find((j) => j.status === "failed"), [jobs]);
   const lastDone = useMemo(
     () => (jobs ?? []).find((j) => (j.status === "complete" || j.status === "completed") && j.output_url),
