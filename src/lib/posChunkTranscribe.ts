@@ -155,6 +155,8 @@ export async function transcribeInBrowserChunks(
         break;
       }
       lastError = await readChunkError(error);
+      // Out of AI credits is not transient: stop the whole run immediately.
+      if (/credits are exhausted/i.test(lastError)) throw new Error(lastError);
       if (attempt < CHUNK_ATTEMPTS) {
         const wait = 2000 * attempt;
         onProgress?.(

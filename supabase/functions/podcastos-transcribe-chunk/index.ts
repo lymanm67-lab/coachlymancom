@@ -42,6 +42,15 @@ serve(async (req) => {
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     console.error("podcastos-transcribe-chunk:", res.status, detail);
+    if (res.status === 402) {
+      return posJson(
+        { error: "AI credits are exhausted, so transcription cannot run. Top up AI credits in Settings, then transcribe again.", code: "no_credits" },
+        402,
+      );
+    }
+    if (res.status === 429) {
+      return posJson({ error: "Transcription is rate limited right now. Try again in a minute.", code: "rate_limited" }, 429);
+    }
     return posJson({ error: `Transcription failed [${res.status}]` }, res.status);
   }
   const text = (await res.json())?.text?.trim() ?? "";
