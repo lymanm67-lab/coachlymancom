@@ -157,6 +157,42 @@ export default function ShowFlowPanel({
     });
   };
 
+  // Cold open cuts: stored in cold_open_clips, with the legacy single start/end kept in sync.
+  const coldClips = useMemo(() => {
+    if (draft.cold_open_clips?.length) return draft.cold_open_clips;
+    if (Number(draft.cold_open_end) > Number(draft.cold_open_start))
+      return [{ start: Number(draft.cold_open_start), end: Number(draft.cold_open_end) }];
+    return [] as { start: number; end: number }[];
+  }, [draft.cold_open_clips, draft.cold_open_start, draft.cold_open_end]);
+
+  const coldTotal = coldClips.reduce((sum, c) => sum + Math.max(0, c.end - c.start), 0);
+
+  const commitColdClips = (next: { start: number; end: number }[], persist: boolean) => {
+    const payload: Partial<PosShowFlow> = {
+      cold_open_clips: next,
+      cold_open_start: next[0]?.start ?? 0,
+      cold_open_end: next[0]?.end ?? 0,
+    };
+    if (persist) patch(payload);
+    else setDraft({ ...draft, ...payload });
+  };
+
+  const setColdClip = (index: number, values: Partial<{ start: number; end: number }>, persist: boolean) => {
+    const next = coldClips.map((c, i) => (i === index ? { ...c, ...values } : c));
+    commitColdClips(next, persist);
+  };
+
+  const addColdClip = () => {
+    if (coldClips.length >= 3) return;
+    const last = coldClips[coldClips.length - 1];
+    const start = last ? Math.max(0, last.end + 30) : 0;
+    commitColdClips([...coldClips, { start, end: start + 25 }], true);
+  };
+
+  const removeColdClip = (index: number) => {
+    commitColdClips(coldClips.filter((_, i) => i !== index), true);
+  };
+
   const pickFile = async (kind: PosAssetKind, file: File | null) => {
     if (!file) return;
     setUploadingKind(kind);
