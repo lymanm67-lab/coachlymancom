@@ -31,6 +31,7 @@ import {
   usePosTranscript,
   useGenerate,
   useTranscribe,
+  useSetProjectTitle,
 } from "@/hooks/usePodcastOS";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
 
