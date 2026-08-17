@@ -17,3 +17,9 @@ verify_jwt = true
 
 [functions.podcastos-notify-render]
 verify_jwt = true
+
+[functions.tally-webhook]
+verify_jwt = false
+
+[functions.tally-webhook-setup]
+verify_jwt = false

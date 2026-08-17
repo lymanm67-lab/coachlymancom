@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-import { ExternalLink, Loader2, RefreshCw, Download } from "lucide-react";
+import { ExternalLink, Loader2, RefreshCw, Download, Bell } from "lucide-react";
 
 type Question = {
   id: string;
@@ -210,6 +210,24 @@ export default function EiteljorgResults() {
 
   useEffect(() => { void load(); }, [load]);
 
+  const [alertsBusy, setAlertsBusy] = useState(false);
+  const enableAlerts = useCallback(async () => {
+    setAlertsBusy(true);
+    const { data, error } = await supabase.functions.invoke("tally-webhook-setup", { body: {} });
+    if (error) {
+      console.error("tally-webhook-setup failed:", error);
+      toast.error("Could not enable email alerts");
+    } else if (data?.error) {
+      toast.error(data.details ? `${data.error}: ${data.details}` : data.error);
+    } else if (data?.ok) {
+      toast.success("Email alerts are on. You will get an email for every new response.");
+    } else {
+      toast.error("Some forms could not be connected. Check the function logs.");
+    }
+    setAlertsBusy(false);
+  }, []);
+
+
   const totals = useMemo(
     () => forms.reduce((sum, f) => sum + (f.counts?.completed ?? 0), 0),
     [forms],
@@ -231,12 +249,21 @@ export default function EiteljorgResults() {
               {fetchedAt ? ` · updated ${fmtDate(fetchedAt)}` : ""}
             </p>
           </div>
-          <Button onClick={() => void load()} disabled={loading}>
-            {loading
-              ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              : <RefreshCw className="h-4 w-4 mr-2" />}
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => void enableAlerts()} disabled={alertsBusy}>
+              {alertsBusy
+                ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                : <Bell className="h-4 w-4 mr-2" />}
+              Enable email alerts
+            </Button>
+            <Button onClick={() => void load()} disabled={loading}>
+              {loading
+                ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                : <RefreshCw className="h-4 w-4 mr-2" />}
+              Refresh
+            </Button>
+          </div>
+
         </header>
 
         {loading && forms.length === 0 ? (
