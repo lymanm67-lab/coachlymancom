@@ -83,6 +83,10 @@ export default function PodcastOSWorkspace() {
     return () => el.removeEventListener("timeupdate", onTime);
   }, [mediaUrl]);
 
+  useEffect(() => {
+    if (project?.title) setDraftTitle(project.title);
+  }, [project?.title]);
+
   const seek = (seconds: number) => {
     if (mediaRef.current) {
       mediaRef.current.currentTime = seconds;
