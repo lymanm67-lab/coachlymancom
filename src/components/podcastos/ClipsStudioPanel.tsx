@@ -144,10 +144,38 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const createExport = useCreateExport(projectId);
   const generate = useGenerate(projectId);
   const { toast } = useToast();
-  const [aspects, setAspects] = useState<string[]>(["9:16"]);
+  const [platform, setPlatform] = useState<string>(() => {
+    try {
+      return localStorage.getItem("podcastos:clip-platform") || "tiktok";
+    } catch {
+      return "tiktok";
+    }
+  });
+  const [aspects, setAspects] = useState<string[]>(() => shapesForPlatform(platform));
   const [captions, setCaptions] = useState(true);
   const [queueing, setQueueing] = useState<string | null>(null);
+  const [queueProgress, setQueueProgress] = useState<{ done: number; total: number; label: string } | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+
+  // Remember the chosen shapes for each platform so the next session starts where we left off.
+  const persistShapes = (nextPlatform: string, nextAspects: string[]) => {
+    try {
+      localStorage.setItem("podcastos:clip-platform", nextPlatform);
+      localStorage.setItem(
+        SHAPE_MEMORY_KEY,
+        JSON.stringify({ ...readShapeMemory(), [nextPlatform]: nextAspects }),
+      );
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  const selectPlatform = (value: string) => {
+    const next = shapesForPlatform(value);
+    setPlatform(value);
+    setAspects(next);
+    persistShapes(value, next);
+  };
 
   const aiClips = useMemo<ClipPick[]>(() => {
     const raw = (content?.clips?.content?.clips ?? []) as Record<string, unknown>[];
