@@ -282,6 +282,25 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="space-y-2 rounded-lg border p-3">
+            <Label className="text-xs font-medium">Platform</Label>
+            <div className="flex flex-wrap gap-2">
+              {PLATFORMS.map((p) => (
+                <Button
+                  key={p.value}
+                  size="sm"
+                  variant={platform === p.value ? "default" : "outline"}
+                  className="h-8 text-xs"
+                  onClick={() => selectPlatform(p.value)}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Your frame shapes are remembered for each platform.
+            </p>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2 rounded-lg border p-3">
               <div className="flex items-center justify-between gap-2">
@@ -290,7 +309,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
                   size="sm"
                   variant="ghost"
                   className="h-7 px-2 text-xs"
-                  onClick={() => setAspects(allSelected ? ["9:16"] : ASPECTS.map((a) => a.value))}
+                  onClick={() => setAndRemember(allSelected ? ["9:16"] : ASPECTS.map((a) => a.value))}
                 >
                   {allSelected ? "Clear" : "Select all"}
                 </Button>
