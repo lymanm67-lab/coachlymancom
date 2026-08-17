@@ -465,6 +465,8 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
     "social",
     "review",
     "newsletter",
+    "blog",
+    "youtube",
   ];
 
   const runAll = async () => {
@@ -502,7 +504,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
           {busy ? `Generating ${busy.replace(/_/g, " ")}...` : "Auto-generate all drafts"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Descriptions, show notes, chapters, keywords and hashtags, pull quotes, social posts, episode review, newsletter issue. Existing drafts are reused, no extra AI cost.
+          Descriptions, show notes, chapters, keywords and hashtags, pull quotes, social posts, episode review, newsletter issue, blog article, YouTube package. Existing drafts are reused, no extra AI cost.
         </p>
       </div>
       {disabled && (
