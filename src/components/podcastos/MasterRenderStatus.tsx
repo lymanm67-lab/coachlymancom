@@ -18,7 +18,7 @@ import {
 } from "@/hooks/usePodcastOS";
 import { supabase } from "@/integrations/supabase/client";
 import { usePosShowAssets, type PosShowFlow } from "@/hooks/usePosShowFlow";
-import { hasShowFlow, showFlowRenderOptions } from "@/lib/posShowFlow";
+import { showFlowRenderOptions } from "@/lib/posShowFlow";
 import type { PosExport } from "@/lib/podcastos";
 
 /** Human friendly countdown, for example "about 4 min left". */

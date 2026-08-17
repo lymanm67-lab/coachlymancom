@@ -397,6 +397,7 @@ export default function PodcastOSWorkspace() {
               projectId={project.id}
               title={project.title}
               mediaPath={project.audio_path ?? project.media_path}
+              showFlow={showFlow}
             />
           </TabsContent>
 
