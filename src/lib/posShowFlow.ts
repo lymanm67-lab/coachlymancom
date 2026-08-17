@@ -128,18 +128,18 @@ export async function assembleShowFlow(
     src.buffer = intro;
     const gain = ctx.createGain();
     src.connect(gain).connect(ctx.destination);
-    gain.gain.setValueAtTime(0, 0);
-    gain.gain.linearRampToValueAtTime(1, Math.min(fade, introDuration / 2));
+    gain.gain.setValueAtTime(0, introStart);
+    gain.gain.linearRampToValueAtTime(1, introStart + Math.min(fade, introDuration / 2));
     if (introOverlap > 0.1) {
       gain.gain.setValueAtTime(1, mainStart);
-      gain.gain.linearRampToValueAtTime(duck, Math.min(introDuration, mainStart + 0.6));
+      gain.gain.linearRampToValueAtTime(duck, Math.min(introEnd, mainStart + 0.6));
     }
     gain.gain.setValueAtTime(
       introOverlap > 0.1 ? duck : 1,
-      Math.max(0, introDuration - fade),
+      Math.max(introStart, introEnd - fade),
     );
-    gain.gain.linearRampToValueAtTime(0, introDuration);
-    src.start(0);
+    gain.gain.linearRampToValueAtTime(0, introEnd);
+    src.start(introStart, 0, introDuration);
   }
 
   if (outro) {
