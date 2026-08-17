@@ -831,6 +831,16 @@ async function handle(claim) {
           fadeSeconds,
           duckDb,
         });
+        if (coldOpen) {
+          joined = await joinClips(
+            [coldOpen, joined],
+            path.join(dir, `with-cold-open.${ext}`),
+            "cut",
+            0,
+            withVideo,
+            dir,
+          );
+        }
       }
 
       if (joined !== output) {
