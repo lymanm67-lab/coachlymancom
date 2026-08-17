@@ -19,11 +19,36 @@ import {
 } from "@/hooks/usePodcastOS";
 
 const ASPECTS = [
-  { value: "9:16", label: "Vertical 9:16 (Reels, Shorts, TikTok)" },
-  { value: "4:5", label: "Portrait 4:5 (Instagram feed)" },
-  { value: "1:1", label: "Square 1:1" },
-  { value: "16:9", label: "Wide 16:9 (LinkedIn, YouTube)" },
+  { value: "9:16", label: "Vertical 9:16 (Reels, Shorts, TikTok)", ratio: 9 / 16 },
+  { value: "4:5", label: "Portrait 4:5 (Instagram feed)", ratio: 4 / 5 },
+  { value: "1:1", label: "Square 1:1", ratio: 1 },
+  { value: "16:9", label: "Wide 16:9 (LinkedIn, YouTube)", ratio: 16 / 9 },
 ];
+
+const PLATFORMS = [
+  { value: "tiktok", label: "TikTok and Reels", defaults: ["9:16"] },
+  { value: "instagram", label: "Instagram feed", defaults: ["4:5", "1:1"] },
+  { value: "youtube", label: "YouTube", defaults: ["9:16", "16:9"] },
+  { value: "linkedin", label: "LinkedIn", defaults: ["1:1", "16:9"] },
+];
+
+const SHAPE_MEMORY_KEY = "podcastos:clip-shapes-by-platform";
+
+function readShapeMemory(): Record<string, string[]> {
+  try {
+    const raw = localStorage.getItem(SHAPE_MEMORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, string[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function shapesForPlatform(platform: string): string[] {
+  const remembered = readShapeMemory()[platform];
+  if (Array.isArray(remembered) && remembered.length) return remembered;
+  return PLATFORMS.find((p) => p.value === platform)?.defaults ?? ["9:16"];
+}
 
 interface ClipPick {
   id: string;
@@ -119,10 +144,38 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const createExport = useCreateExport(projectId);
   const generate = useGenerate(projectId);
   const { toast } = useToast();
-  const [aspects, setAspects] = useState<string[]>(["9:16"]);
+  const [platform, setPlatform] = useState<string>(() => {
+    try {
+      return localStorage.getItem("podcastos:clip-platform") || "tiktok";
+    } catch {
+      return "tiktok";
+    }
+  });
+  const [aspects, setAspects] = useState<string[]>(() => shapesForPlatform(platform));
   const [captions, setCaptions] = useState(true);
   const [queueing, setQueueing] = useState<string | null>(null);
+  const [queueProgress, setQueueProgress] = useState<{ done: number; total: number; label: string } | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+
+  // Remember the chosen shapes for each platform so the next session starts where we left off.
+  const persistShapes = (nextPlatform: string, nextAspects: string[]) => {
+    try {
+      localStorage.setItem("podcastos:clip-platform", nextPlatform);
+      localStorage.setItem(
+        SHAPE_MEMORY_KEY,
+        JSON.stringify({ ...readShapeMemory(), [nextPlatform]: nextAspects }),
+      );
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  const selectPlatform = (value: string) => {
+    const next = shapesForPlatform(value);
+    setPlatform(value);
+    setAspects(next);
+    persistShapes(value, next);
+  };
 
   const aiClips = useMemo<ClipPick[]>(() => {
     const raw = (content?.clips?.content?.clips ?? []) as Record<string, unknown>[];
@@ -148,16 +201,25 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
   const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
 
+  const setAndRemember = (next: string[]) => {
+    setAspects(next);
+    persistShapes(platform, next);
+  };
+
   const toggleAspect = (value: string) =>
-    setAspects((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+    setAndRemember(aspects.includes(value) ? aspects.filter((v) => v !== value) : [...aspects, value]);
 
   const allSelected = aspects.length === ASPECTS.length;
+  const selectedShapes = ASPECTS.filter((a) => aspects.includes(a.value));
+  const previewShapes = selectedShapes.length ? selectedShapes : [ASPECTS[0]];
 
-  const queue = async (clip: ClipPick) => {
+  const queue = async (clip: ClipPick, track = true) => {
     const selected = aspects.length ? aspects : ["9:16"];
     setQueueing(clip.id);
+    if (track) setQueueProgress({ done: 0, total: selected.length, label: clip.title });
     try {
       let last: { note?: string } | undefined;
+      let index = 0;
       for (const aspect of selected) {
         last = await createExport.mutateAsync({
           export_type: "social_clip",
@@ -171,6 +233,8 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             video_denoise: true,
           },
         });
+        index += 1;
+        if (track) setQueueProgress({ done: index, total: selected.length, label: clip.title });
       }
       toast({
         title: `Queued ${selected.length} frame shape${selected.length === 1 ? "" : "s"}`,
@@ -180,11 +244,22 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
       toast({ title: "Could not queue the clip", description: (e as Error).message, variant: "destructive" });
     } finally {
       setQueueing(null);
+      if (track) setTimeout(() => setQueueProgress(null), 1500);
     }
   };
 
   const queueAll = async () => {
-    for (const clip of picks.slice(0, 6)) await queue(clip);
+    const batch = picks.slice(0, 6);
+    const shapeCount = (aspects.length ? aspects : ["9:16"]).length;
+    const total = batch.length * shapeCount;
+    let done = 0;
+    setQueueProgress({ done: 0, total, label: `${batch.length} clips` });
+    for (const clip of batch) {
+      await queue(clip, false);
+      done += shapeCount;
+      setQueueProgress({ done, total, label: `${batch.length} clips` });
+    }
+    setTimeout(() => setQueueProgress(null), 1500);
   };
 
   const open = async (id: string, output: string) => {
@@ -207,6 +282,25 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="space-y-2 rounded-lg border p-3">
+            <Label className="text-xs font-medium">Platform</Label>
+            <div className="flex flex-wrap gap-2">
+              {PLATFORMS.map((p) => (
+                <Button
+                  key={p.value}
+                  size="sm"
+                  variant={platform === p.value ? "default" : "outline"}
+                  className="h-8 text-xs"
+                  onClick={() => selectPlatform(p.value)}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Your frame shapes are remembered for each platform.
+            </p>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2 rounded-lg border p-3">
               <div className="flex items-center justify-between gap-2">
@@ -215,7 +309,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
                   size="sm"
                   variant="ghost"
                   className="h-7 px-2 text-xs"
-                  onClick={() => setAspects(allSelected ? ["9:16"] : ASPECTS.map((a) => a.value))}
+                  onClick={() => setAndRemember(allSelected ? ["9:16"] : ASPECTS.map((a) => a.value))}
                 >
                   {allSelected ? "Clear" : "Select all"}
                 </Button>
@@ -243,6 +337,48 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               <Switch id="clip-captions" checked={captions} onCheckedChange={setCaptions} />
             </div>
           </div>
+
+          <div className="space-y-2 rounded-lg border p-3">
+            <Label className="text-xs font-medium">Live preview</Label>
+            <div className="flex flex-wrap items-end gap-4">
+              {previewShapes.map((shape) => (
+                <div key={shape.value} className="space-y-1">
+                  <div
+                    className="relative flex items-end justify-center overflow-hidden rounded-md border bg-muted"
+                    style={{ height: 132, width: 132 * shape.ratio }}
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground">
+                      {hasVideo ? "Video frame" : "Audio only"}
+                    </div>
+                    {captions && (
+                      <div className="relative z-10 mb-3 w-[85%] rounded bg-foreground/85 px-1 py-0.5 text-center text-[9px] font-semibold leading-tight text-background">
+                        Your caption line
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-center text-[11px] text-muted-foreground">{shape.value}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {selectedShapes.length
+                ? `${selectedShapes.length} file${selectedShapes.length === 1 ? "" : "s"} per clip.`
+                : "No shape selected, so 9:16 will be used."}
+            </p>
+          </div>
+
+          {queueProgress && (
+            <div className="space-y-1 rounded-lg border p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium">Queueing {queueProgress.label}</span>
+                <span className="text-muted-foreground">
+                  {queueProgress.done} of {queueProgress.total}
+                </span>
+              </div>
+              <Progress value={queueProgress.total ? (queueProgress.done / queueProgress.total) * 100 : 0} />
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
