@@ -33,7 +33,9 @@ export interface ShowFlowResult {
 /** Returns true when the episode has any music or commercials to assemble. */
 export function hasShowFlow(flow?: PosShowFlow | null) {
   if (!flow) return false;
-  return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length);
+  const coldOpen =
+    flow.cold_open_enabled && Number(flow.cold_open_end ?? 0) - Number(flow.cold_open_start ?? 0) > 0.05;
+  return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length || coldOpen);
 }
 
 export async function assembleShowFlow(
