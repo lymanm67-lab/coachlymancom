@@ -45,6 +45,15 @@ const HOOK_PHRASES = [
   "profit",
 ];
 
+export interface SuggestOptions {
+  count?: number;
+  minLen?: number;
+  maxLen?: number;
+  /** Skip windows already used, so "regenerate" returns fresh picks. */
+  exclude?: { start: number; end: number }[];
+  keywords?: string[];
+}
+
 const MIN_LEN = 14;
 const MAX_LEN = 45;
 
@@ -66,7 +75,12 @@ function scoreText(text: string, seconds: number) {
   return score;
 }
 
-export function suggestColdOpenCuts(segments: PosSegment[], count = 3): ColdOpenSuggestion[] {
+export function suggestColdOpenCuts(segments: PosSegment[], options: SuggestOptions = {}): ColdOpenSuggestion[] {
+  const count = Math.max(1, Math.min(3, options.count ?? 3));
+  const minLen = options.minLen ?? MIN_LEN;
+  const maxLen = options.maxLen ?? MAX_LEN;
+  const exclude = options.exclude ?? [];
+  const extraKeywords = (options.keywords ?? []).map((k) => k.trim().toLowerCase()).filter(Boolean);
   const usable = segments
     .filter((s) => !s.removed && Number.isFinite(Number(s.start_time)) && Number.isFinite(Number(s.end_time)))
     .map((s) => ({ start: Number(s.start_time), end: Number(s.end_time), text: (s.text ?? "").trim() }))
@@ -88,9 +102,15 @@ export function suggestColdOpenCuts(segments: PosSegment[], count = 3): ColdOpen
         text = `${text} ${usable[j].text}`.trim();
       }
       const seconds = end - usable[i].start;
-      if (seconds < MIN_LEN) continue;
-      if (seconds > MAX_LEN) break;
-      candidates.push({ start: usable[i].start, end, text, score: scoreText(text, seconds) });
+      if (seconds < minLen) continue;
+      if (seconds > maxLen) break;
+      if (exclude.some((e) => usable[i].start < e.end && end > e.start)) break;
+      let score = scoreText(text, seconds);
+      const lower = text.toLowerCase();
+      extraKeywords.forEach((k) => {
+        if (lower.includes(k)) score += 6;
+      });
+      candidates.push({ start: usable[i].start, end, text, score });
       break;
     }
   }

@@ -376,6 +376,7 @@ export default function PodcastOSWorkspace() {
               guestOrg={project.guest_org}
               segments={transcript?.segments ?? []}
               flow={showFlow}
+              mediaUrl={mediaUrl}
             />
           </TabsContent>
 
