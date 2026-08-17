@@ -34,6 +34,11 @@ const PLATFORMS = [
 
 const SHAPE_MEMORY_KEY = "podcastos:clip-shapes-by-platform";
 
+/** Fastest turnaround: keep one batch small so the single worker clears it quickly. */
+const BATCH_LIMIT = 4;
+/** Warn above this many clip files in one batch. */
+const SOFT_FILE_CAP = 10;
+
 function readShapeMemory(): Record<string, string[]> {
   try {
     const raw = localStorage.getItem(SHAPE_MEMORY_KEY);
@@ -201,6 +206,30 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const picks = useMemo(() => [...aiClips, ...highlightClips(segments)], [aiClips, segments]);
   const clipJobs = (jobs ?? []).filter((j) => j.export_type === "social_clip");
 
+  // The render worker handles one job at a time, so queue depth is the real speed limit.
+  const pendingJobs = (jobs ?? []).filter((j) => j.status === "queued" || j.status === "processing");
+  const shapeCount = (aspects.length ? aspects : ["9:16"]).length;
+
+  /** Rough worker time for one clip file: roughly 0.7x the clip length plus fixed encode overhead. */
+  const estimateSeconds = (clipSeconds: number) => Math.round(clipSeconds * 0.7 + 35);
+
+  const formatEta = (seconds: number) => {
+    if (seconds < 90) return `${Math.max(1, Math.round(seconds))} sec`;
+    const mins = Math.round(seconds / 60);
+    if (mins < 60) return `${mins} min`;
+    const hours = Math.floor(mins / 60);
+    return `${hours} hr ${mins % 60} min`;
+  };
+
+  const avgClipSeconds = picks.length
+    ? picks.reduce((sum, c) => sum + (c.end - c.start), 0) / picks.length
+    : 45;
+  const batchSize = Math.min(BATCH_LIMIT, picks.length);
+  const batchFiles = batchSize * shapeCount;
+  const batchEta = batchFiles * estimateSeconds(avgClipSeconds);
+  const backlogEta = pendingJobs.length * estimateSeconds(avgClipSeconds);
+  const overBudget = batchFiles > SOFT_FILE_CAP;
+
   const setAndRemember = (next: string[]) => {
     setAspects(next);
     persistShapes(platform, next);
@@ -249,9 +278,14 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   };
 
   const queueAll = async () => {
-    const batch = picks.slice(0, 6);
-    const shapeCount = (aspects.length ? aspects : ["9:16"]).length;
+    const batch = picks.slice(0, BATCH_LIMIT);
     const total = batch.length * shapeCount;
+    if (total > SOFT_FILE_CAP) {
+      const ok = window.confirm(
+        `This queues ${total} clip files, about ${formatEta(total * estimateSeconds(avgClipSeconds))} of worker time. Fewer frame shapes finish much faster. Continue?`,
+      );
+      if (!ok) return;
+    }
     let done = 0;
     setQueueProgress({ done: 0, total, label: `${batch.length} clips` });
     for (const clip of batch) {
@@ -367,6 +401,28 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             </p>
           </div>
 
+          <div className={`space-y-1 rounded-lg border p-3 text-xs ${overBudget ? "border-destructive/50 bg-destructive/5" : ""}`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium">Processing time</span>
+              <Badge variant={overBudget ? "destructive" : "secondary"}>{batchFiles} files per batch</Badge>
+            </div>
+            <p className="text-muted-foreground">
+              About {formatEta(estimateSeconds(avgClipSeconds))} per clip file, so roughly{" "}
+              <span className="font-medium text-foreground">{formatEta(batchEta)}</span> for the top {batchSize} clips
+              across {shapeCount} shape{shapeCount === 1 ? "" : "s"}.
+            </p>
+            <p className="text-muted-foreground">
+              {pendingJobs.length
+                ? `${pendingJobs.length} job${pendingJobs.length === 1 ? "" : "s"} already in the queue, about ${formatEta(backlogEta)} ahead of anything new.`
+                : "The render queue is empty, so new clips start right away."}
+            </p>
+            {overBudget && (
+              <p className="font-medium text-destructive">
+                Over the {SOFT_FILE_CAP} file guideline. Pick one or two frame shapes for the fastest turnaround, then queue the rest later.
+              </p>
+            )}
+          </div>
+
           {queueProgress && (
             <div className="space-y-1 rounded-lg border p-3">
               <div className="flex items-center justify-between text-xs">
@@ -397,7 +453,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               Find clip-worthy moments
             </Button>
             <Button size="sm" disabled={!picks.length || Boolean(queueing)} onClick={queueAll}>
-              Queue top {Math.min(6, picks.length) || 0} clips
+              Queue top {batchSize || 0} clips{batchFiles ? ` · ~${formatEta(batchEta)}` : ""}
             </Button>
           </div>
           {!hasVideo && (
