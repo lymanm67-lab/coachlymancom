@@ -53,6 +53,16 @@ export interface PosShowFlow {
   outro_overlap_seconds: number;
   /** Fade in / fade out length applied to intro and outro music. */
   music_fade_seconds: number;
+  /** Plays only the first N seconds of the intro track. 0 keeps the full track. */
+  intro_trim_seconds: number;
+  /** Plays a clip from the episode before the intro music. */
+  cold_open_enabled: boolean;
+  /** Start of the cold open clip, in episode seconds. */
+  cold_open_start: number;
+  /** End of the cold open clip, in episode seconds. */
+  cold_open_end: number;
+  /** Silence between the cold open clip and the intro music. */
+  cold_open_gap_seconds: number;
   /** Matches every episode to the same broadcast loudness. */
   normalize_loudness: boolean;
   /** Target loudness for the finished episode, in LUFS. */

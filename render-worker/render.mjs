@@ -722,7 +722,10 @@ async function handle(claim) {
     let finalFile = output;
     const flow = options.show_flow || null;
     const ads = (flow?.ad_breaks || []).filter((a) => a.path && assetUrls[a.path]);
-    const hasFlow = !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length));
+    const hasColdOpenFlow =
+      Boolean(flow?.cold_open_enabled) && Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2;
+    const hasFlow =
+      !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length || hasColdOpenFlow));
 
     if (hasFlow) {
       console.log(`[${job.id}] adding intro/outro music and ${ads.length} ad break(s)`);
@@ -750,9 +753,17 @@ async function handle(claim) {
       const matchLoudness = flow.normalize_loudness !== false;
       const musicTarget = Number.isFinite(Number(flow.music_target_lufs)) ? Number(flow.music_target_lufs) : -18;
 
-      const prepMusic = async (storagePath, label) => {
+      const introTrim = Number(flow.intro_trim_seconds ?? 0);
+
+      const prepMusic = async (storagePath, label, trimSeconds = 0) => {
         let clip = await prep(storagePath, label);
         if (!clip) return null;
+        if (trimSeconds > 0.2) {
+          const trimmed = path.join(dir, `${label}-sting.${ext}`);
+          await run(["-y", "-i", clip, "-t", String(trimSeconds), trimmed]);
+          clip = trimmed;
+          console.log(`[${job.id}] trimmed ${label} to ${trimSeconds}s sting`);
+        }
         if (matchLoudness) {
           clip = await normalizeLoudness(clip, path.join(dir, `${label}-lufs.${ext}`), musicTarget, withVideo, label);
         }
@@ -760,11 +771,37 @@ async function handle(claim) {
       };
 
       const clips = [];
-      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro") : null;
+      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro", introTrim) : null;
       const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
       // Audio masters blend the music under the first and last words; video keeps sequential clips.
       const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
 
+      // Cold open: a clip lifted from the episode that plays before the intro music.
+      const coldStart = Math.max(0, Number(flow.cold_open_start ?? 0));
+      const coldEnd = Math.max(coldStart, Number(flow.cold_open_end ?? 0));
+      const coldGap = Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6));
+      let coldOpen = null;
+      if (flow.cold_open_enabled && coldEnd - coldStart > 0.2) {
+        coldOpen = path.join(dir, `cold-open.${ext}`);
+        await run([
+          "-y",
+          "-i",
+          bodyNorm,
+          "-ss",
+          String(coldStart),
+          "-to",
+          String(coldEnd),
+          ...(coldGap > 0.05
+            ? ["-af", `apad=pad_dur=${coldGap}`]
+            : []),
+          coldOpen,
+        ]).catch(() => {
+          coldOpen = null;
+        });
+        if (coldOpen) console.log(`[${job.id}] cold open ${coldStart}s-${coldEnd}s added`);
+      }
+
+      if (coldOpen && !blendAudio) clips.push(coldOpen);
       if (intro && !blendAudio) clips.push(intro);
 
       for (let i = 0; i < bodyParts.length; i += 1) {
@@ -797,6 +834,16 @@ async function handle(claim) {
           fadeSeconds,
           duckDb,
         });
+        if (coldOpen) {
+          joined = await joinClips(
+            [coldOpen, joined],
+            path.join(dir, `with-cold-open.${ext}`),
+            "cut",
+            0,
+            withVideo,
+            dir,
+          );
+        }
       }
 
       if (joined !== output) {

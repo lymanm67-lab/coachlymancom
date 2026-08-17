@@ -33,7 +33,9 @@ export interface ShowFlowResult {
 /** Returns true when the episode has any music or commercials to assemble. */
 export function hasShowFlow(flow?: PosShowFlow | null) {
   if (!flow) return false;
-  return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length);
+  const coldOpen =
+    flow.cold_open_enabled && Number(flow.cold_open_end ?? 0) - Number(flow.cold_open_start ?? 0) > 0.05;
+  return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length || coldOpen);
 }
 
 export async function assembleShowFlow(
@@ -60,14 +62,25 @@ export async function assembleShowFlow(
   }
   ads.sort((a, b) => a.at - b.at);
 
-  if (!intro && !outro && !ads.length) {
+  // Cold open: a clip lifted from the episode that plays before the intro music.
+  const coldStart = Math.max(0, Math.min(Number(flow.cold_open_start ?? 0), main.duration));
+  const coldEnd = Math.max(coldStart, Math.min(Number(flow.cold_open_end ?? 0), main.duration));
+  const coldLength = flow.cold_open_enabled ? Math.max(0, coldEnd - coldStart) : 0;
+  const hasColdOpen = coldLength > 0.05;
+  const coldGap = hasColdOpen ? Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6)) : 0;
+  const coldLead = hasColdOpen ? coldLength + coldGap : 0;
+
+  if (!intro && !outro && !ads.length && !hasColdOpen) {
     return { buffer: main, applied: { intro: false, outro: false, ads: 0 } };
   }
 
   const fade = Math.max(0.05, flow.music_fade_seconds ?? 1.5);
   const duck = dbToGain(flow.music_duck_db ?? -14);
-  const introOverlap = intro ? Math.min(flow.intro_overlap_seconds ?? 0, intro.duration - 0.05) : 0;
+  const introTrim = Number(flow.intro_trim_seconds ?? 0);
+  const introDuration = intro ? (introTrim > 0.2 ? Math.min(introTrim, intro.duration) : intro.duration) : 0;
+  const introOverlap = intro ? Math.min(flow.intro_overlap_seconds ?? 0, introDuration - 0.05) : 0;
   const outroOverlap = outro ? Math.min(flow.outro_overlap_seconds ?? 0, outro.duration - 0.05) : 0;
+
 
   // Lay the main audio out in pieces so commercials can slot between them.
   const cuts = [0, ...ads.map((a) => a.at), main.duration];
@@ -76,11 +89,15 @@ export async function assembleShowFlow(
     if (cuts[i + 1] - cuts[i] > 0.01) pieces.push({ start: cuts[i], end: cuts[i + 1] });
   }
 
-  const introDuration = intro ? intro.duration : 0;
-  const mainStart = Math.max(0, introDuration - introOverlap);
+  const introStart = coldLead;
+  const introEnd = introStart + introDuration;
+  const mainStart = Math.max(coldLead, introEnd - introOverlap);
 
   type Placement = { buffer: AudioBuffer; at: number; offset: number; duration: number };
   const placements: Placement[] = [];
+  if (hasColdOpen) {
+    placements.push({ buffer: main, at: 0, offset: coldStart, duration: coldLength });
+  }
   let cursor = mainStart;
   pieces.forEach((piece, index) => {
     placements.push({ buffer: main, at: cursor, offset: piece.start, duration: piece.end - piece.start });
@@ -113,18 +130,18 @@ export async function assembleShowFlow(
     src.buffer = intro;
     const gain = ctx.createGain();
     src.connect(gain).connect(ctx.destination);
-    gain.gain.setValueAtTime(0, 0);
-    gain.gain.linearRampToValueAtTime(1, Math.min(fade, introDuration / 2));
+    gain.gain.setValueAtTime(0, introStart);
+    gain.gain.linearRampToValueAtTime(1, introStart + Math.min(fade, introDuration / 2));
     if (introOverlap > 0.1) {
       gain.gain.setValueAtTime(1, mainStart);
-      gain.gain.linearRampToValueAtTime(duck, Math.min(introDuration, mainStart + 0.6));
+      gain.gain.linearRampToValueAtTime(duck, Math.min(introEnd, mainStart + 0.6));
     }
     gain.gain.setValueAtTime(
       introOverlap > 0.1 ? duck : 1,
-      Math.max(0, introDuration - fade),
+      Math.max(introStart, introEnd - fade),
     );
-    gain.gain.linearRampToValueAtTime(0, introDuration);
-    src.start(0);
+    gain.gain.linearRampToValueAtTime(0, introEnd);
+    src.start(introStart, 0, introDuration);
   }
 
   if (outro) {
