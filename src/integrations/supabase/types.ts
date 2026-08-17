@@ -9467,6 +9467,7 @@ export type Database = {
           id: string
           options: Json
           output_url: string | null
+          priority: number
           progress: number
           project_id: string
           status: string
@@ -9484,6 +9485,7 @@ export type Database = {
           id?: string
           options?: Json
           output_url?: string | null
+          priority?: number
           progress?: number
           project_id: string
           status?: string
@@ -9501,6 +9503,7 @@ export type Database = {
           id?: string
           options?: Json
           output_url?: string | null
+          priority?: number
           progress?: number
           project_id?: string
           status?: string

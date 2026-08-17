@@ -1,0 +1,2 @@
+ALTER TABLE public.pos_exports ADD COLUMN IF NOT EXISTS priority integer NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS pos_exports_queue_order_idx ON public.pos_exports (status, priority DESC, created_at ASC);

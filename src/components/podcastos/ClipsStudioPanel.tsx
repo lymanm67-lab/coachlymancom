@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
 import {
+  useCancelQueuedExports,
   useCreateExport,
   useGenerate,
   usePosContent,
@@ -147,6 +148,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const { data: content } = usePosContent(projectId);
   const { data: jobs } = usePosExports(projectId);
   const createExport = useCreateExport(projectId);
+  const cancelQueued = useCancelQueuedExports(projectId);
   const generate = useGenerate(projectId);
   const { toast } = useToast();
   const [platform, setPlatform] = useState<string>(() => {
@@ -161,6 +163,10 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const [queueing, setQueueing] = useState<string | null>(null);
   const [queueProgress, setQueueProgress] = useState<{ done: number; total: number; label: string } | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+  /** Queue every pick in batches of BATCH_LIMIT instead of only the first batch. */
+  const [autoSplit, setAutoSplit] = useState(
+    () => localStorage.getItem("podcastos:clip-auto-split") === "1",
+  );
 
   // Remember the chosen shapes for each platform so the next session starts where we left off.
   const persistShapes = (nextPlatform: string, nextAspects: string[]) => {
@@ -277,23 +283,39 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
     }
   };
 
+  /** Queues the picks, either the first batch or every batch when auto-split is on. */
   const queueAll = async () => {
-    const batch = picks.slice(0, BATCH_LIMIT);
+    const batch = autoSplit ? picks : picks.slice(0, BATCH_LIMIT);
     const total = batch.length * shapeCount;
     if (total > SOFT_FILE_CAP) {
+      const rounds = Math.ceil(batch.length / BATCH_LIMIT);
       const ok = window.confirm(
-        `This queues ${total} clip files, about ${formatEta(total * estimateSeconds(avgClipSeconds))} of worker time. Fewer frame shapes finish much faster. Continue?`,
+        `This queues ${total} clip files${autoSplit ? ` in ${rounds} batches of ${BATCH_LIMIT}` : ""}, about ${formatEta(
+          total * estimateSeconds(avgClipSeconds),
+        )} of worker time. Fewer frame shapes finish much faster. Continue?`,
       );
       if (!ok) return;
     }
     let done = 0;
     setQueueProgress({ done: 0, total, label: `${batch.length} clips` });
-    for (const clip of batch) {
-      await queue(clip, false);
-      done += shapeCount;
-      setQueueProgress({ done, total, label: `${batch.length} clips` });
+    for (let i = 0; i < batch.length; i += BATCH_LIMIT) {
+      for (const clip of batch.slice(i, i + BATCH_LIMIT)) {
+        await queue(clip, false);
+        done += shapeCount;
+        setQueueProgress({ done, total, label: `${batch.length} clips` });
+      }
     }
     setTimeout(() => setQueueProgress(null), 1500);
+  };
+
+  /** Clears anything still waiting, then queues the current selection again. */
+  const cancelAndRequeue = async () => {
+    try {
+      await cancelQueued.mutateAsync({ onlyTypes: ["social_clip"] });
+    } catch {
+      return;
+    }
+    await queueAll();
   };
 
   const open = async (id: string, output: string) => {
@@ -453,8 +475,36 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               Find clip-worthy moments
             </Button>
             <Button size="sm" disabled={!picks.length || Boolean(queueing)} onClick={queueAll}>
-              Queue top {batchSize || 0} clips{batchFiles ? ` · ~${formatEta(batchEta)}` : ""}
+              {autoSplit
+                ? `Queue all ${picks.length} clips in batches of ${BATCH_LIMIT}`
+                : `Queue top ${batchSize || 0} clips${batchFiles ? ` · ~${formatEta(batchEta)}` : ""}`}
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!picks.length || Boolean(queueing) || cancelQueued.isPending}
+              onClick={cancelAndRequeue}
+            >
+              {cancelQueued.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Cancel queued and requeue
+            </Button>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+            <div className="space-y-1">
+              <Label htmlFor="clip-auto-split" className="text-sm">Auto split batches</Label>
+              <p className="text-xs text-muted-foreground">
+                Queue every pick in groups of {BATCH_LIMIT} instead of stopping at the first batch, so nothing gets
+                left behind.
+              </p>
+            </div>
+            <Switch
+              id="clip-auto-split"
+              checked={autoSplit}
+              onCheckedChange={(on) => {
+                setAutoSplit(on);
+                localStorage.setItem("podcastos:clip-auto-split", on ? "1" : "0");
+              }}
+            />
           </div>
           {!hasVideo && (
             <p className="text-xs text-muted-foreground">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, CheckCircle2, Clock, Loader2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import { Bell, CheckCircle2, Clock, Loader2, RefreshCw, Rocket, ShieldCheck, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,14 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { usePosExports, useRetryExport, useCreateExport, signExportUrl } from "@/hooks/usePodcastOS";
+import {
+  usePosExports,
+  useRetryExport,
+  useCreateExport,
+  useCancelQueuedExports,
+  usePrioritizeExports,
+  signExportUrl,
+} from "@/hooks/usePodcastOS";
 import { supabase } from "@/integrations/supabase/client";
 import type { PosExport } from "@/lib/podcastos";
 
@@ -52,6 +59,8 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
   const { data: jobs } = usePosExports(projectId);
   const retry = useRetryExport(projectId);
   const createExport = useCreateExport(projectId);
+  const prioritize = usePrioritizeExports(projectId);
+  const cancelQueued = useCancelQueuedExports(projectId);
   const [checking, setChecking] = useState(false);
   const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -187,6 +196,27 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
     }
   };
 
+  /** Queues a master render that jumps ahead of every queued social clip. */
+  const renderMasterFirst = async () => {
+    try {
+      await prioritize.mutateAsync({ types: ["audio", "video"], priority: 90 });
+      const res = await createExport.mutateAsync({
+        export_type: "audio",
+        format: "mp3",
+        priority: 95,
+        options: { label: "Master audio (priority)" },
+      });
+      toast({
+        title: "Master render moved to the front",
+        description:
+          (res as { note?: string })?.note ??
+          "It runs before the queued social clips. Anything already rendering finishes first.",
+      });
+    } catch (e) {
+      toast({ title: "Could not prioritise the master", description: (e as Error).message, variant: "destructive" });
+    }
+  };
+
   return (
     <Card className="border-primary/30">
       <CardHeader className="pb-3">
@@ -260,6 +290,23 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
               <RefreshCw className="mr-2 h-4 w-4" />
             )}
             Re-render master
+          </Button>
+          <Button size="sm" disabled={createExport.isPending || prioritize.isPending} onClick={renderMasterFirst}>
+            {prioritize.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Rocket className="mr-2 h-4 w-4" />
+            )}
+            Render master first
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={cancelQueued.isPending || queuedCount === 0}
+            onClick={() => cancelQueued.mutate({ onlyTypes: ["social_clip"] })}
+          >
+            {cancelQueued.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Clear queued clips
           </Button>
         </div>
 
