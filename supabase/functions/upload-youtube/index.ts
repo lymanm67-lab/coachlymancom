@@ -31,8 +31,14 @@ async function getAccessToken(): Promise<string> {
 
   if (!res.ok) {
     const err = await res.text();
+    if (err.includes("invalid_grant")) {
+      throw new Error(
+        "YouTube connection expired. The saved Google refresh token was revoked or is no longer valid. Reconnect the YouTube account and save a new GOOGLE_REFRESH_TOKEN."
+      );
+    }
     throw new Error(`Failed to refresh access token: ${err}`);
   }
+
 
   const data = await res.json();
   return data.access_token;
