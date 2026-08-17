@@ -196,12 +196,50 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
 
   const [ytPath, setYtPath] = useState<string>("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("unlisted");
+  const [ytTags, setYtTags] = useState<string>("podcast, leadership, coachlyman");
+  const [ytCategory, setYtCategory] = useState<string>("22");
+  const [ytPlaylist, setYtPlaylist] = useState<string>("");
+  const [ytThumbPath, setYtThumbPath] = useState<string>("");
+  const [ytThumbPreview, setYtThumbPreview] = useState<string>("");
+  const [thumbBusy, setThumbBusy] = useState(false);
   const [ytBusy, setYtBusy] = useState(false);
   const [ytVideoId, setYtVideoId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!ytPath && videoOptions.length) setYtPath(videoOptions[0].path);
   }, [videoOptions, ytPath]);
+
+  // Prefill keywords and hashtags from the AI producer drafts when they exist.
+  useEffect(() => {
+    const kw = generated?.keywords?.content as { keywords?: string[]; hashtags?: string[] } | string[] | undefined;
+    const list = Array.isArray(kw) ? kw : [...(kw?.keywords ?? []), ...(kw?.hashtags ?? [])];
+    const cleaned = list.map((k) => String(k).replace(/^#/, "").trim()).filter(Boolean);
+    if (cleaned.length) setYtTags(Array.from(new Set(cleaned)).slice(0, 30).join(", "));
+  }, [generated]);
+
+  const uploadThumbnail = async (file: File) => {
+    setThumbBusy(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${projectId}/youtube/thumb-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("podcastos-media").upload(path, file, {
+        contentType: file.type || "image/jpeg",
+        upsert: true,
+      });
+      if (error) throw error;
+      setYtThumbPath(path);
+      setYtThumbPreview(URL.createObjectURL(file));
+      toast({ title: "Thumbnail ready", description: "It will be set on the video after upload." });
+    } catch (e) {
+      toast({
+        title: "Thumbnail upload failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setThumbBusy(false);
+    }
+  };
 
   const uploadToYouTube = async () => {
     if (!videoOptions.length) {
@@ -230,23 +268,50 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
         .createSignedUrl(ytPath, 60 * 60 * 4);
       if (signErr || !signed?.signedUrl) throw signErr ?? new Error("Could not read the rendered video");
 
+      let thumbUrl: string | undefined;
+      if (ytThumbPath) {
+        const { data: signedThumb } = await supabase.storage
+          .from("podcastos-media")
+          .createSignedUrl(ytThumbPath, 60 * 60);
+        thumbUrl = signedThumb?.signedUrl ?? undefined;
+      }
+
+      const tags = ytTags
+        .split(",")
+        .map((t) => t.replace(/^#/, "").trim())
+        .filter(Boolean)
+        .slice(0, 40);
+
       const { data, error } = await supabase.functions.invoke("upload-youtube", {
         body: {
           video_url: signed.signedUrl,
           title: epTitle.trim().slice(0, 100),
           description: [description, notes].filter(Boolean).join("\n\n").slice(0, 4900),
-          tags: ["podcast", "leadership", "coachlyman"],
+          tags,
+          category_id: ytCategory,
+          playlist_id: ytPlaylist.trim() || undefined,
+          thumbnail_url: thumbUrl,
           privacy_status: ytPrivacy,
         },
       });
       if (error) throw error;
-      const payload = data as { error?: string; video_id?: string; videoId?: string };
+      const payload = data as {
+        error?: string;
+        video_id?: string;
+        videoId?: string;
+        thumbnail_warning?: string | null;
+      };
       if (payload?.error) throw new Error(payload.error);
       const id = payload.video_id || payload.videoId || null;
       setYtVideoId(id);
       toast({
         title: "Uploaded to YouTube",
-        description: ytPrivacy === "public" ? "The video is live." : `Uploaded as ${ytPrivacy}.`,
+        description:
+          payload.thumbnail_warning
+            ? `Video uploaded, but the thumbnail was rejected: ${payload.thumbnail_warning}`
+            : ytPrivacy === "public"
+              ? "The video is live."
+              : `Uploaded as ${ytPrivacy}.`,
       });
     } catch (e) {
       toast({
@@ -258,6 +323,7 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
       setYtBusy(false);
     }
   };
+
 
 
   useEffect(() => {
