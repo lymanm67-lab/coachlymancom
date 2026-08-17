@@ -96,6 +96,12 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
         const full = music || ads || coldOpen;
         const rawLabel = opts.label?.toString() ?? "";
         const highlights = /highlight/i.test(rawLabel);
+        // Older render worker builds ignore cold open and intro trimming, so a job can
+        // finish while still starting with the full length intro music.
+        const features = Array.isArray(opts.worker_features) ? (opts.worker_features as string[]) : null;
+        const wantedTrim = Number(flow?.intro_trim_seconds ?? 0) > 0.2;
+        const staleWorker =
+          (coldOpen || wantedTrim) && (features === null || !features.includes("cold_open"));
         const parts: string[] = [];
         if (coldOpen) parts.push("cold open");
         if (music) parts.push("intro and outro music");
@@ -115,13 +121,15 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
         const ext = (job.format ?? "mp3").toString().toUpperCase();
         return {
           path: job.output_url as string,
-          label: `${kind}${detail} · ${ext} · ${when}`,
+          label: `${kind}${detail} · ${ext} · ${when}${staleWorker ? " · worker build unverified" : ""}`,
           ready: full && !highlights,
           highlights,
+          staleWorker,
           created: job.created_at,
         };
       })
       .sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime());
+
     return rows;
   }, [exportJobs]);
 
