@@ -150,6 +150,13 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
 
 
   const queueAudioMaster = async () => {
+    const flow = showFlowOption();
+    if (!flow) {
+      toast({
+        title: "No show flow set",
+        description: "Set your cold open, intro sting, commercials and outro in the Show flow tab first, or this master will render without them.",
+      });
+    }
     try {
       const res = await createExport.mutateAsync({
         export_type: "audio",
@@ -158,7 +165,8 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
           denoise,
           polish,
           filler_cuts: fillerCuts,
-          show_flow: showFlowOption(),
+          show_flow: flow,
+          label: flow ? "Full episode master with cold open, music and commercials" : "Episode audio (no music or ads)",
         },
       });
       toast({ title: "Audio master queued", description: res?.note });
@@ -166,6 +174,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
       toast({ title: "Could not queue export", description: (e as Error).message, variant: "destructive" });
     }
   };
+
 
   const queueVideo = async () => {
     if (!hasVideoTrack) {
