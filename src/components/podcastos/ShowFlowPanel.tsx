@@ -626,32 +626,87 @@ export default function ShowFlowPanel({
 
             <div className="rounded-md border border-dashed p-3 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <Button size="sm" variant="secondary" onClick={runSuggest}>
-                  Auto pick 3 cuts
+                <Button size="sm" variant="secondary" onClick={() => runSuggest(false)}>
+                  Auto pick {hookCount} {hookCount === 1 ? "cut" : "cuts"}
                 </Button>
-                <p className="text-xs text-muted-foreground">
-                  Scans the transcript for the strongest hooks and spreads them across the episode. Nothing saves until
-                  you approve.
-                </p>
+                <Button size="sm" variant="outline" onClick={() => setEditingCold((v) => !v)}>
+                  {editingCold ? "Hide hook controls" : "Hook controls"}
+                </Button>
+                <div className="flex items-center gap-2">
+                  <Switch id="cold-auto-approve" checked={autoApprove} onCheckedChange={setAutoApprove} />
+                  <Label htmlFor="cold-auto-approve" className="text-xs">
+                    Auto approve
+                  </Label>
+                </div>
+                {(editingCold || suggested) && (
+                  <Button size="sm" variant="ghost" onClick={quitEditing}>
+                    Quit editing
+                  </Button>
+                )}
               </div>
+              <p className="text-xs text-muted-foreground">
+                Scans the transcript for the strongest hooks and spreads them across the episode. With auto approve off,
+                nothing saves until you approve.
+              </p>
+
+              {editingCold && (
+                <div className="grid gap-3 md:grid-cols-3 rounded border p-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs">How many hooks</Label>
+                    <Select value={String(hookCount)} onValueChange={(v) => setHookCount(Number(v))}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[1, 2, 3].map((n) => (
+                          <SelectItem key={n} value={String(n)}>
+                            {n} {n === 1 ? "cut" : "cuts"}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">
+                      Hook length: {hookRange[0]}s to {hookRange[1]}s
+                    </Label>
+                    <Slider
+                      min={8}
+                      max={60}
+                      step={1}
+                      value={hookRange}
+                      onValueChange={(v) => setHookRange([v[0], v[1] ?? v[0] + 10])}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Must-have words (comma separated)</Label>
+                    <Input
+                      placeholder="burnout, clarity, profit"
+                      value={hookKeywords}
+                      onChange={(e) => setHookKeywords(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
 
               {suggested && (
                 <div className="space-y-2">
                   {suggested.map((s, i) => (
-                    <div key={i} className="rounded border p-2 text-xs space-y-1">
+                    <div key={i} className="rounded border p-2 text-xs space-y-2">
                       <div className="font-medium">
                         Suggested cut {i + 1} · {formatTime(s.start)} to {formatTime(s.end)} (
                         {(s.end - s.start).toFixed(1)}s)
                       </div>
                       <p className="text-muted-foreground line-clamp-3">{s.text || "No transcript text"}</p>
+                      <ColdCutPlayer mediaUrl={mediaUrl} start={s.start} end={s.end} label={`Suggested ${i + 1}`} />
                     </div>
                   ))}
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button size="sm" onClick={approveSuggested}>
                       Approve and save
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={runSuggest}>
-                      Try again
+                    <Button size="sm" variant="outline" onClick={() => runSuggest(true)}>
+                      Regenerate
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setSuggested(null)}>
                       Discard
