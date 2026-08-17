@@ -68,6 +68,69 @@ export default function MasterRenderStatus({ projectId, selectedPath, onRerender
   }, [jobs]);
   const workerStale = workerLastSeen !== null && Date.now() - workerLastSeen > 10 * 60 * 1000;
 
+  /** Notify when the whole queue drains, so the user knows Publish is ready. */
+  const [emailAlert, setEmailAlert] = useState(
+    () => localStorage.getItem("pos-render-email-alert") === "1",
+  );
+  const prevActive = useRef<number | null>(null);
+  const notifiedRef = useRef(false);
+
+  useEffect(() => {
+    localStorage.setItem("pos-render-email-alert", emailAlert ? "1" : "0");
+  }, [emailAlert]);
+
+  useEffect(() => {
+    if (!jobs) return;
+    const count = active.length;
+    const before = prevActive.current;
+    prevActive.current = count;
+    if (count > 0) {
+      notifiedRef.current = false;
+      return;
+    }
+    if (before === null || before === 0 || notifiedRef.current) return;
+    notifiedRef.current = true;
+
+    const anyFailed = (jobs ?? []).some((j) => j.status === "failed");
+    const title = anyFailed ? "Renders finished with errors" : "All renders complete";
+    const description = anyFailed
+      ? "One or more renders failed. Check the details below before publishing."
+      : "The queue is empty. You can move to the Publish tab.";
+    toast({ title, description });
+
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body: description });
+      } catch {
+        /* notifications can be blocked mid-session */
+      }
+    }
+
+    if (emailAlert) {
+      const files = (jobs ?? [])
+        .filter((j) => j.status === "complete" || j.status === "completed")
+        .slice(0, 10)
+        .map((j) => labelOf(j));
+      supabase.functions
+        .invoke("podcastos-notify-render", {
+          body: { title: episodeTitle ?? "Your episode", files, link: window.location.href },
+        })
+        .catch(() => undefined);
+    }
+  }, [jobs, active.length, emailAlert, episodeTitle, toast]);
+
+  const enableEmailAlert = async (on: boolean) => {
+    setEmailAlert(on);
+    if (on && typeof Notification !== "undefined" && Notification.permission === "default") {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
+
   const aheadOf = (job: PosExport) =>
     active.filter(
       (j) =>
