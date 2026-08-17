@@ -62,20 +62,43 @@ serve(async (req) => {
     .maybeSingle();
   if (!show) return posJson({ error: "Show not found" }, 404);
 
-  // The source file lives in the private studio bucket. Copy it to the public
+  // The source file lives in the private studio bucket. Stream it into the public
   // podcast bucket so Apple Podcasts and Spotify can fetch the enclosure.
-  const { data: blob, error: dlErr } = await admin.storage.from("podcastos-media").download(source_path);
-  if (dlErr || !blob) return posJson({ error: "Could not read the rendered audio file" }, 400);
-
-  const bytes = new Uint8Array(await blob.arrayBuffer());
+  // Episodes are large, so never buffer the whole file in memory here.
   const ext = source_path.split(".").pop()?.toLowerCase() || "wav";
   const slug = slugify(title);
   const publicPath = `podcast/${show.slug}/${slug}-${Date.now()}.${ext}`;
 
-  const { error: upErr } = await admin.storage
-    .from(PUBLIC_BUCKET)
-    .upload(publicPath, bytes, { contentType: contentTypeFor(publicPath), upsert: true });
-  if (upErr) return posJson({ error: `Upload failed: ${upErr.message}` }, 500);
+  const { data: signed, error: signErr } = await admin.storage
+    .from("podcastos-media")
+    .createSignedUrl(source_path, 60 * 60);
+  if (signErr || !signed?.signedUrl) {
+    return posJson({ error: "Could not read the rendered audio file" }, 400);
+  }
+
+  const srcRes = await fetch(signed.signedUrl);
+  if (!srcRes.ok || !srcRes.body) {
+    return posJson({ error: "Could not download the rendered audio file" }, 400);
+  }
+  const byteLength = Number(srcRes.headers.get("content-length") ?? 0);
+
+  const putRes = await fetch(
+    `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/${PUBLIC_BUCKET}/${publicPath}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+        "Content-Type": contentTypeFor(publicPath),
+        "x-upsert": "true",
+        ...(byteLength ? { "Content-Length": String(byteLength) } : {}),
+      },
+      body: srcRes.body,
+    },
+  );
+  if (!putRes.ok) {
+    const detail = await putRes.text();
+    return posJson({ error: `Upload failed: ${detail.slice(0, 200)}` }, 500);
+  }
 
   const audioUrl = admin.storage.from(PUBLIC_BUCKET).getPublicUrl(publicPath).data.publicUrl;
   const status = body.status === "draft" ? "draft" : "published";
@@ -89,7 +112,7 @@ serve(async (req) => {
     episode_number: body.episode_number ?? null,
     season: body.season ?? 1,
     audio_url: audioUrl,
-    file_size_bytes: bytes.byteLength,
+    file_size_bytes: byteLength || null,
     duration_seconds: body.duration_seconds ?? null,
     explicit: Boolean(body.explicit),
     cover_url: show.cover_url ?? null,
