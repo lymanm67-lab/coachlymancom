@@ -613,15 +613,18 @@ export function useCreateExport(projectId?: string) {
       format,
       options,
       ranges,
+      priority,
     }: {
       export_type: string;
       format?: string;
       options?: Record<string, unknown>;
       /** Optional explicit render window, used by social clips. */
       ranges?: { start: number; end: number }[];
+      /** Higher jumps ahead in the worker queue, 0-100. */
+      priority?: number;
     }) => {
       const { data, error } = await supabase.functions.invoke("podcastos-export", {
-        body: { project_id: projectId, export_type, format, options, ranges },
+        body: { project_id: projectId, export_type, format, options, ranges, priority },
       });
       if (error) throw new Error(await readInvokeError(error));
       if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
@@ -792,5 +795,56 @@ export function useSetProjectTitle(projectId: string) {
       qc.invalidateQueries({ queryKey: ["pos-project", projectId] });
       qc.invalidateQueries({ queryKey: ["pos-projects"] });
     },
+  });
+}
+
+
+/**
+ * Cancels every job still waiting in the queue for this episode, so the user can
+ * change the order or selection and queue a fresh batch right away. Jobs already
+ * rendering are left alone, since the worker owns them.
+ */
+export function useCancelQueuedExports(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (opts?: { onlyTypes?: string[] }) => {
+      let q = supabase
+        .from("pos_exports")
+        .update({ status: "cancelled", error_message: "Cancelled from the studio" })
+        .eq("project_id", projectId ?? "")
+        .eq("status", "queued");
+      if (opts?.onlyTypes?.length) q = q.in("export_type", opts.onlyTypes);
+      const { data, error } = await q.select("id");
+      if (error) throw error;
+      return (data ?? []).length;
+    },
+    onSuccess: (count) => {
+      qc.invalidateQueries({ queryKey: ["pos-exports", projectId] });
+      toast({
+        title: count ? `Cancelled ${count} queued render${count === 1 ? "" : "s"}` : "Nothing was waiting",
+        description: count ? "Change your selection or order, then queue again." : undefined,
+      });
+    },
+    onError: (e: Error) => toast({ title: "Could not cancel", description: e.message, variant: "destructive" }),
+  });
+}
+
+/** Pushes queued jobs of the given types to the front of the worker queue. */
+export function usePrioritizeExports(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ types, priority = 90 }: { types: string[]; priority?: number }) => {
+      const { data, error } = await supabase
+        .from("pos_exports")
+        .update({ priority })
+        .eq("project_id", projectId ?? "")
+        .eq("status", "queued")
+        .in("export_type", types)
+        .select("id");
+      if (error) throw error;
+      return (data ?? []).length;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pos-exports", projectId] }),
+    onError: (e: Error) => toast({ title: "Could not reorder the queue", description: e.message, variant: "destructive" }),
   });
 }
