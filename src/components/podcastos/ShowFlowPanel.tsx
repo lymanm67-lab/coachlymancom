@@ -10,6 +10,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
+import { suggestColdOpenCuts, type ColdOpenSuggestion } from "@/lib/posColdOpen";
 import {
   useDeleteShowAsset,
   usePosShowAssets,
@@ -191,6 +192,33 @@ export default function ShowFlowPanel({
 
   const removeColdClip = (index: number) => {
     commitColdClips(coldClips.filter((_, i) => i !== index), true);
+  };
+
+  // Auto pick cold open cuts from the transcript, then wait for approval before saving.
+  const [suggested, setSuggested] = useState<ColdOpenSuggestion[] | null>(null);
+
+  const runSuggest = () => {
+    const picks = suggestColdOpenCuts(segments, 3);
+    if (!picks.length) {
+      toast({
+        title: "No cuts found",
+        description: "Transcribe the episode first, then try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSuggested(picks);
+  };
+
+  const approveSuggested = () => {
+    if (!suggested?.length) return;
+    commitColdClips(
+      suggested.map((s) => ({ start: Number(s.start.toFixed(1)), end: Number(s.end.toFixed(1)) })),
+      true,
+    );
+    if (!draft.cold_open_enabled) patch({ cold_open_enabled: true });
+    setSuggested(null);
+    toast({ title: "Cold open cuts approved", description: "Saved to this episode." });
   };
 
   const pickFile = async (kind: PosAssetKind, file: File | null) => {
@@ -554,6 +582,43 @@ export default function ShowFlowPanel({
               >
                 {draft.cold_open_enabled ? "On" : "Off"}
               </Button>
+            </div>
+
+            <div className="rounded-md border border-dashed p-3 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button size="sm" variant="secondary" onClick={runSuggest}>
+                  Auto pick 3 cuts
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Scans the transcript for the strongest hooks and spreads them across the episode. Nothing saves until
+                  you approve.
+                </p>
+              </div>
+
+              {suggested && (
+                <div className="space-y-2">
+                  {suggested.map((s, i) => (
+                    <div key={i} className="rounded border p-2 text-xs space-y-1">
+                      <div className="font-medium">
+                        Suggested cut {i + 1} · {formatTime(s.start)} to {formatTime(s.end)} (
+                        {(s.end - s.start).toFixed(1)}s)
+                      </div>
+                      <p className="text-muted-foreground line-clamp-3">{s.text || "No transcript text"}</p>
+                    </div>
+                  ))}
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={approveSuggested}>
+                      Approve and save
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={runSuggest}>
+                      Try again
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setSuggested(null)}>
+                      Discard
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {draft.cold_open_enabled && (
