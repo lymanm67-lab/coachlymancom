@@ -82,6 +82,51 @@ function ApplyFixesBar({
 }
 
 
+/** Manual episode title entry, no AI cost. */
+function ManualTitle({ projectId }: { projectId: string }) {
+  const { data: project } = usePosProject(projectId);
+  const setTitle = useSetProjectTitle(projectId);
+  const { toast } = useToast();
+  const [draft, setDraft] = useState<string | null>(null);
+  const current = project?.title ?? "";
+  const value = draft ?? current;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base">Episode title</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          value={value}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Type your own episode title"
+        />
+        <Button
+          className="shrink-0"
+          disabled={!value.trim() || value.trim() === current || setTitle.isPending}
+          onClick={async () => {
+            try {
+              await setTitle.mutateAsync(value.trim());
+              setDraft(null);
+              toast({ title: "Episode title updated", description: value.trim() });
+            } catch (e) {
+              toast({
+                title: "Could not set the title",
+                description: (e as Error).message,
+                variant: "destructive",
+              });
+            }
+          }}
+        >
+          <Check className="mr-1 h-4 w-4" />
+          Save title
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 /** Title suggestions with a one click "use this title" action per option. */
 function TitleOptions({
   projectId,
@@ -414,6 +459,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
 
   return (
     <div className="space-y-4">
+      <ManualTitle projectId={projectId} />
       <Input
         value={extra}
         onChange={(e) => setExtra(e.target.value)}
