@@ -9815,6 +9815,51 @@ export type Database = {
           },
         ]
       }
+      pos_thumbnails: {
+        Row: {
+          created_at: string
+          id: string
+          is_selected: boolean
+          notes: string | null
+          overlay_text: string | null
+          path: string
+          project_id: string
+          reason: string | null
+          score: number | null
+          style: string | null
+          tips: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_selected?: boolean
+          notes?: string | null
+          overlay_text?: string | null
+          path: string
+          project_id: string
+          reason?: string | null
+          score?: number | null
+          style?: string | null
+          tips?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_selected?: boolean
+          notes?: string | null
+          overlay_text?: string | null
+          path?: string
+          project_id?: string
+          reason?: string | null
+          score?: number | null
+          style?: string | null
+          tips?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       pos_tracks: {
         Row: {
           created_at: string
