@@ -169,7 +169,60 @@ export default function PodcastOSWorkspace() {
               <ArrowLeft className="mr-1 h-4 w-4" /> Episodes
             </Link>
           </Button>
-          <h1 className="font-heading text-heading">{project.title}</h1>
+          <div className="flex items-center gap-2">
+            {isEditingTitle ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setTitle.mutate(draftTitle, {
+                        onSuccess: () => {
+                          setIsEditingTitle(false);
+                          toast({ title: "Title updated" });
+                        },
+                        onError: (e) => {
+                          toast({ title: "Failed to update title", description: (e as Error).message, variant: "destructive" });
+                        },
+                      });
+                    } else if (e.key === "Escape") {
+                      setDraftTitle(project.title);
+                      setIsEditingTitle(false);
+                    }
+                  }}
+                  className="h-8 w-auto min-w-[280px] font-heading text-heading"
+                  autoFocus
+                />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8"
+                  disabled={setTitle.isPending || !draftTitle.trim()}
+                  onClick={() =>
+                    setTitle.mutate(draftTitle, {
+                      onSuccess: () => {
+                        setIsEditingTitle(false);
+                        toast({ title: "Title updated" });
+                      },
+                      onError: (e) => {
+                        toast({ title: "Failed to update title", description: (e as Error).message, variant: "destructive" });
+                      },
+                    })
+                  }
+                >
+                  {setTitle.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <h1 className="font-heading text-heading">{project.title}</h1>
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setIsEditingTitle(true)}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
           <Badge variant={project.status === "failed" ? "destructive" : "secondary"}>
             {STATUS_COPY[project.transcript_status] ?? project.transcript_status}
           </Badge>
