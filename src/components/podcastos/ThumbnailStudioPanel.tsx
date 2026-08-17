@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Loader2, Sparkles, Check, Flame } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 type Variant = {
   path: string;
@@ -19,14 +20,37 @@ type Variant = {
   style: string;
 };
 
-const STYLE_OPTIONS = [
-  { value: "split", label: "Split screen (host and guest)" },
-  { value: "reaction", label: "Big reaction faces" },
-  { value: "conversation", label: "Cinematic studio conversation" },
-  { value: "bold", label: "Bold poster cutout" },
+type SavedThumb = {
+  id: string;
+  path: string;
+  style: string | null;
+  overlay_text: string | null;
+  notes: string | null;
+  score: number | null;
+  reason: string | null;
+  tips: string[];
+  created_at: string;
+  url?: string | null;
+};
+
+/** Style library. `swatch` is a token based gradient used for the template card. */
+const STYLE_LIBRARY = [
+  { value: "split", label: "Split screen", hint: "Host left, guest right, diagonal light streak", swatch: "from-primary/70 to-secondary" },
+  { value: "reaction", label: "Big reaction", hint: "Expressive faces, dramatic rim light", swatch: "from-destructive/70 to-primary/60" },
+  { value: "conversation", label: "Studio talk", hint: "Cinematic studio, warm key light", swatch: "from-amber-500/70 to-amber-900/70" },
+  { value: "bold", label: "Poster cutout", hint: "Flat color background, geometric shape", swatch: "from-teal-500/70 to-teal-900/70" },
+  { value: "spotlight", label: "Hero spotlight", hint: "One giant face, hard spotlight", swatch: "from-slate-300/70 to-slate-800" },
+  { value: "arrow", label: "Arrow callout", hint: "Bright arrow or circle pointing at the hook", swatch: "from-yellow-400/80 to-red-600/70" },
+  { value: "navy_gold", label: "Navy and gold", hint: "Premium executive brand look", swatch: "from-blue-900 to-yellow-500/70" },
+  { value: "question", label: "Question block", hint: "Color block reserved for big text", swatch: "from-emerald-500/70 to-slate-900" },
+  { value: "faith", label: "Faith and light", hint: "Golden rays, uplifting mood", swatch: "from-amber-300/80 to-orange-700/70" },
+  { value: "boardroom", label: "Boardroom", hint: "Blurred skyline, business authority", swatch: "from-sky-700/80 to-slate-900" },
+  { value: "magazine", label: "Magazine cover", hint: "Editorial spacing, premium palette", swatch: "from-stone-300/80 to-stone-700" },
+  { value: "duotone", label: "Duotone punch", hint: "Two color cutout, punchy at small size", swatch: "from-fuchsia-600/70 to-cyan-500/70" },
 ];
 
 const HOST_KEY = "pos-host-photo-path";
+const BUCKET = "podcastos-media";
 
 export default function ThumbnailStudioPanel({
   projectId,
@@ -47,9 +71,33 @@ export default function ThumbnailStudioPanel({
   const [notes, setNotes] = useState("");
   const [count, setCount] = useState("2");
   const [busy, setBusy] = useState(false);
+  const [improving, setImproving] = useState<string>("");
+  const [savingPath, setSavingPath] = useState<string>("");
   const [uploading, setUploading] = useState<"host" | "guest" | null>(null);
   const [variants, setVariants] = useState<Variant[]>([]);
   const [used, setUsed] = useState<string>("");
+  const [saved, setSaved] = useState<SavedThumb[]>([]);
+
+  const loadSaved = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("pos_thumbnails")
+      .select("id, path, style, overlay_text, notes, score, reason, tips, created_at")
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: false });
+    if (error || !data) return;
+    const rows = data.map((r) => ({
+      ...r,
+      tips: Array.isArray(r.tips) ? (r.tips as string[]) : [],
+    })) as SavedThumb[];
+    const signed = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrls(rows.map((r) => r.path), 60 * 60 * 6);
+    setSaved(rows.map((r, i) => ({ ...r, url: signed.data?.[i]?.signedUrl ?? null })));
+  }, [projectId]);
+
+  useEffect(() => {
+    void loadSaved();
+  }, [loadSaved]);
 
   const uploadRef = async (file: File, kind: "host" | "guest") => {
     setUploading(kind);
@@ -59,7 +107,7 @@ export default function ThumbnailStudioPanel({
       if (!userId) throw new Error("You must be signed in to upload a photo.");
       const ext = file.name.split(".").pop()?.toLowerCase() || "png";
       const path = `${userId}/thumb-refs/${projectId}-${kind}-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from("podcastos-media").upload(path, file, {
+      const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
         contentType: file.type || "image/png",
         upsert: true,
       });
@@ -83,6 +131,51 @@ export default function ThumbnailStudioPanel({
     }
   };
 
+  type RunOpts = {
+    runs?: number;
+    styleKey?: string;
+    overlayText?: string;
+    fixTips?: string[];
+    fixReason?: string;
+  };
+
+  const runGeneration = async (opts: RunOpts = {}) => {
+    const runs = opts.runs ?? Number(count) || 1;
+    const results = await Promise.all(
+      Array.from({ length: runs }).map(() =>
+        supabase.functions.invoke("podcastos-thumbnail", {
+          body: {
+            project_id: projectId,
+            title,
+            host_path: hostPath,
+            guest_path: guestPath || undefined,
+            style: opts.styleKey ?? style,
+            overlay_text: (opts.overlayText ?? overlay).trim() || undefined,
+            notes: notes.trim() || undefined,
+            fix_tips: opts.fixTips?.length ? opts.fixTips : undefined,
+            fix_reason: opts.fixReason || undefined,
+          },
+        }),
+      ),
+    );
+
+    const good: Variant[] = [];
+    let firstError = "";
+    for (const r of results) {
+      const payload = r.data as (Variant & { error?: string }) | null;
+      if (r.error || payload?.error) {
+        firstError = payload?.error || r.error?.message || "Thumbnail generation failed";
+        continue;
+      }
+      if (payload?.path) good.push(payload);
+    }
+    if (!good.length) throw new Error(firstError || "No thumbnails were generated");
+    setVariants((prev) =>
+      [...good, ...prev].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 12),
+    );
+    return firstError;
+  };
+
   const generate = async () => {
     if (!hostPath) {
       toast({
@@ -94,44 +187,9 @@ export default function ThumbnailStudioPanel({
     }
     setBusy(true);
     try {
-      const runs = Number(count) || 1;
-      const results = await Promise.all(
-        Array.from({ length: runs }).map(() =>
-          supabase.functions.invoke("podcastos-thumbnail", {
-            body: {
-              project_id: projectId,
-              title,
-              host_path: hostPath,
-              guest_path: guestPath || undefined,
-              style,
-              overlay_text: overlay.trim() || undefined,
-              notes: notes.trim() || undefined,
-            },
-          }),
-        ),
-      );
-
-      const good: Variant[] = [];
-      let firstError = "";
-      for (const r of results) {
-        const payload = r.data as (Variant & { error?: string }) | null;
-        if (r.error || payload?.error) {
-          firstError = payload?.error || r.error?.message || "Thumbnail generation failed";
-          continue;
-        }
-        if (payload?.path) good.push(payload);
-      }
-
-      if (!good.length) throw new Error(firstError || "No thumbnails were generated");
-
-      setVariants((prev) =>
-        [...good, ...prev].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 12),
-      );
-      if (firstError) {
-        toast({ title: "Some variants failed", description: firstError });
-      } else {
-        toast({ title: "Thumbnails ready", description: "Pick the highest viral score and use it." });
-      }
+      const firstError = await runGeneration();
+      if (firstError) toast({ title: "Some variants failed", description: firstError });
+      else toast({ title: "Thumbnails ready", description: "Pick the highest viral score and use it." });
     } catch (e) {
       toast({
         title: "Thumbnail generation failed",
@@ -141,6 +199,71 @@ export default function ThumbnailStudioPanel({
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Regenerates one variant with its own score feedback and tips applied. */
+  const improve = async (v: Variant) => {
+    setImproving(v.path);
+    try {
+      const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
+      const fallbackOverlay = title.split(/[:.?!]/)[0].trim().slice(0, 28).toUpperCase();
+      await runGeneration({
+        runs: 1,
+        styleKey: v.style,
+        overlayText: overlay.trim() || (wantsText ? fallbackOverlay : ""),
+        fixTips: v.tips,
+        fixReason: v.reason,
+      });
+      toast({ title: "Improved version ready", description: "Compare the new viral score at the top." });
+    } catch (e) {
+      toast({
+        title: "Could not improve this thumbnail",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setImproving("");
+    }
+  };
+
+  const saveThumb = async (v: Variant) => {
+    setSavingPath(v.path);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) throw new Error("You must be signed in to save a thumbnail.");
+      const { error } = await supabase.from("pos_thumbnails").insert({
+        user_id: userId,
+        project_id: projectId,
+        path: v.path,
+        style: v.style,
+        overlay_text: overlay.trim() || null,
+        notes: notes.trim() || null,
+        score: v.score,
+        reason: v.reason || null,
+        tips: v.tips,
+      });
+      if (error) throw error;
+      await loadSaved();
+      toast({ title: "Thumbnail saved", description: "It stays in your saved library for this episode." });
+    } catch (e) {
+      toast({
+        title: "Save failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingPath("");
+    }
+  };
+
+  const removeSaved = async (id: string) => {
+    const { error } = await supabase.from("pos_thumbnails").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Could not remove it", description: error.message, variant: "destructive" });
+      return;
+    }
+    setSaved((prev) => prev.filter((s) => s.id !== id));
   };
 
   const scoreTone = (score: number | null) => {
@@ -158,7 +281,8 @@ export default function ThumbnailStudioPanel({
           AI thumbnail studio
         </CardTitle>
         <CardDescription>
-          Blend your headshot with the guest photo into a clickable 16 by 9 thumbnail, then compare viral scores.
+          Blend your headshot with the guest photo into a clickable 16 by 9 thumbnail, compare viral scores, then save
+          the winners.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -207,22 +331,28 @@ export default function ThumbnailStudioPanel({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <Label>Style</Label>
-            <Select value={style} onValueChange={setStyle}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STYLE_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <div>
+          <Label>Style library</Label>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {STYLE_LIBRARY.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => setStyle(s.value)}
+                className={cn(
+                  "rounded-lg border p-2 text-left transition-colors",
+                  style === s.value ? "border-primary ring-2 ring-primary/40" : "hover:border-primary/40",
+                )}
+              >
+                <div className={cn("mb-2 aspect-video w-full rounded bg-gradient-to-br", s.swatch)} />
+                <p className="text-xs font-semibold leading-tight">{s.label}</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{s.hint}</p>
+              </button>
+            ))}
           </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label>Overlay text (optional)</Label>
             <Input
@@ -278,23 +408,46 @@ export default function ThumbnailStudioPanel({
                     className="aspect-video w-full rounded object-cover"
                   />
                 )}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge className={scoreTone(v.score)}>
                     <Flame className="mr-1 h-3 w-3" />
                     Viral score {v.score ?? "n/a"}
                   </Badge>
-                  <Button
-                    size="sm"
-                    variant={used === v.path ? "secondary" : "default"}
-                    onClick={() => {
-                      onUse(v.path, v.url ?? "");
-                      setUsed(v.path);
-                      toast({ title: "Thumbnail selected", description: "It will be set on the YouTube upload." });
-                    }}
-                  >
-                    {used === v.path ? <Check className="mr-1 h-3 w-3" /> : null}
-                    {used === v.path ? "In use" : "Use for YouTube"}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" disabled={savingPath === v.path} onClick={() => void saveThumb(v)}>
+                      {savingPath === v.path ? (
+                        <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                      ) : (
+                        <Save className="mr-1 h-3 w-3" />
+                      )}
+                      Save
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={improving === v.path || busy}
+                      onClick={() => void improve(v)}
+                    >
+                      {improving === v.path ? (
+                        <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                      ) : (
+                        <Wand2 className="mr-1 h-3 w-3" />
+                      )}
+                      Apply tips and regenerate
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={used === v.path ? "secondary" : "default"}
+                      onClick={() => {
+                        onUse(v.path, v.url ?? "");
+                        setUsed(v.path);
+                        toast({ title: "Thumbnail selected", description: "It will be set on the YouTube upload." });
+                      }}
+                    >
+                      {used === v.path ? <Check className="mr-1 h-3 w-3" /> : null}
+                      {used === v.path ? "In use" : "Use for YouTube"}
+                    </Button>
+                  </div>
                 </div>
                 {v.reason && <p className="text-xs text-muted-foreground">{v.reason}</p>}
                 {v.tips.length > 0 && (
@@ -306,6 +459,46 @@ export default function ThumbnailStudioPanel({
                 )}
               </div>
             ))}
+          </div>
+        )}
+
+        {saved.length > 0 && (
+          <div className="space-y-2 border-t pt-4">
+            <Label>Saved thumbnails for this episode</Label>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {saved.map((s) => (
+                <div key={s.id} className="space-y-2 rounded-lg border p-2">
+                  {s.url && (
+                    <img
+                      src={s.url}
+                      alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
+                      className="aspect-video w-full rounded object-cover"
+                    />
+                  )}
+                  <div className="flex items-center justify-between gap-1">
+                    <Badge variant="outline" className="text-[11px]">
+                      {s.score ?? "n/a"} / 100
+                    </Badge>
+                    <div className="flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          onUse(s.path, s.url ?? "");
+                          setUsed(s.path);
+                          toast({ title: "Thumbnail selected", description: "It will be set on the YouTube upload." });
+                        }}
+                      >
+                        Use
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => void removeSaved(s.id)}>
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </CardContent>
