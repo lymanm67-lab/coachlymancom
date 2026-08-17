@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Music, Plus, Trash2, Upload, Megaphone, Captions } from "lucide-react";
+import { Loader2, Music, Plus, Trash2, Upload, Megaphone, Captions, Scissors } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import VoiceAdsPanel from "@/components/podcastos/VoiceAdsPanel";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
