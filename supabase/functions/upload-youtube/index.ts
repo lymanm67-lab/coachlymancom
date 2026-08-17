@@ -336,7 +336,9 @@ Deno.serve(async (req: Request) => {
         video_id: videoId,
         youtube_url: `https://www.youtube.com/watch?v=${videoId}`,
         playlist: playlistResult,
+        thumbnail_warning: thumbnailWarning,
       }),
+
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
