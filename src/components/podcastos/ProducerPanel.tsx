@@ -456,6 +456,37 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
     }
   };
 
+  const AUTO_KINDS: PosContentKind[] = [
+    "description",
+    "show_notes",
+    "chapters",
+    "keywords",
+    "quotes",
+    "social",
+    "review",
+    "newsletter",
+  ];
+
+  const runAll = async () => {
+    let done = 0;
+    for (const kind of AUTO_KINDS) {
+      setBusy(kind);
+      try {
+        await generate.mutateAsync({ kind, extra: extra.trim() || undefined, force: false });
+        done += 1;
+      } catch (e) {
+        setBusy(null);
+        toast({
+          title: `Stopped at ${kind}`,
+          description: (e as Error).message,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    setBusy(null);
+    toast({ title: `Generated ${done} of ${AUTO_KINDS.length} drafts` });
+  };
 
   return (
     <div className="space-y-4">
@@ -465,6 +496,15 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
         onChange={(e) => setExtra(e.target.value)}
         placeholder="Optional direction, for example: lean into the first-time founder angle"
       />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button disabled={disabled || Boolean(busy)} onClick={runAll}>
+          {busy ? <RefreshCw className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />}
+          {busy ? `Generating ${busy.replace(/_/g, " ")}...` : "Auto-generate all drafts"}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          Descriptions, show notes, chapters, keywords and hashtags, pull quotes, social posts, episode review, newsletter issue. Existing drafts are reused, no extra AI cost.
+        </p>
+      </div>
       {disabled && (
         <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
           Transcribe the episode to unlock the AI producer.
