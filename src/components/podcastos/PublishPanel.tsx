@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { usePosContent, usePosExports } from "@/hooks/usePodcastOS";
 import PrePublishCheck from "@/components/podcastos/PrePublishCheck";
+import ThumbnailStudioPanel from "@/components/podcastos/ThumbnailStudioPanel";
 import MasterRenderStatus from "@/components/podcastos/MasterRenderStatus";
 import ShowFlowPreview from "@/components/podcastos/ShowFlowPreview";
 import type { PosShowFlow } from "@/hooks/usePosShowFlow";
@@ -689,6 +690,15 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
               1280 by 720 JPG or PNG under 2 MB. Custom thumbnails need a verified YouTube channel.
             </p>
           </div>
+
+          <ThumbnailStudioPanel
+            projectId={projectId}
+            title={epTitle}
+            onUse={(path, url) => {
+              setYtThumbPath(path);
+              setYtThumbPreview(url);
+            }}
+          />
 
           {ytPath && <PrePublishCheck path={ytPath} kind="video" />}
 
