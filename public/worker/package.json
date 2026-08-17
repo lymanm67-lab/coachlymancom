@@ -1,0 +1,13 @@
+{
+  "name": "podcastos-render-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "External FFmpeg render worker for PodcastOS Studio video cuts, sharpening, and upscaling",
+  "scripts": {
+    "start": "node render.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
