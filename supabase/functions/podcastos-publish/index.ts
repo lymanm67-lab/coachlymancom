@@ -112,7 +112,7 @@ serve(async (req) => {
     episode_number: body.episode_number ?? null,
     season: body.season ?? 1,
     audio_url: audioUrl,
-    file_size_bytes: bytes.byteLength,
+    file_size_bytes: byteLength || null,
     duration_seconds: body.duration_seconds ?? null,
     explicit: Boolean(body.explicit),
     cover_url: show.cover_url ?? null,
