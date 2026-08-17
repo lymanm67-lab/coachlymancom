@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { ExternalLink, Loader2, RefreshCw, Download, Bell } from "lucide-react";
+import EiteljorgReportDialog, { type ReportSummary } from "@/components/admin/EiteljorgReportDialog";
+
 
 type Question = {
   id: string;
