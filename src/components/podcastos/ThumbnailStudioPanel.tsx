@@ -550,14 +550,28 @@ export default function ThumbnailStudioPanel({
                       size="sm"
                       variant={used === v.path ? "secondary" : "default"}
                       onClick={() => {
+                        if ((v.score ?? 0) < TARGET_SCORE && !overrideGate) {
+                          setOverrideGate(true);
+                          toast({
+                            title: `Score ${v.score ?? "n/a"} is under ${TARGET_SCORE}`,
+                            description: `Push it to ${TARGET_SCORE} first, or click again to use it anyway.`,
+                            variant: "destructive",
+                          });
+                          return;
+                        }
                         onUse(v.path, v.url ?? "");
                         setUsed(v.path);
                         toast({ title: "Thumbnail selected", description: "It will be set on the YouTube upload." });
                       }}
                     >
                       {used === v.path ? <Check className="mr-1 h-3 w-3" /> : null}
-                      {used === v.path ? "In use" : "Use for YouTube"}
+                      {used === v.path
+                        ? "In use"
+                        : (v.score ?? 0) < TARGET_SCORE && overrideGate
+                          ? "Use anyway"
+                          : "Use for YouTube"}
                     </Button>
+
                   </div>
                 </div>
                 {v.reason && <p className="text-xs text-muted-foreground">{v.reason}</p>}
