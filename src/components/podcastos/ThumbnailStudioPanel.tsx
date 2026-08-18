@@ -51,6 +51,10 @@ const STYLE_LIBRARY = [
 
 const HOST_KEY = "pos-host-photo-path";
 const BUCKET = "podcastos-media";
+/** Industry click through benchmark. Nothing ships below this score. */
+const TARGET_SCORE = 95;
+const MAX_PUSH_ROUNDS = 6;
+
 
 export default function ThumbnailStudioPanel({
   projectId,
