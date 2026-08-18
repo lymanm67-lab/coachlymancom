@@ -214,7 +214,7 @@ export default function ThumbnailStudioPanel({
     const { data, error } = await supabase
       .from("pos_thumbnail_tests")
       .select(
-        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at, video_id, a_start, a_end, b_start, b_end, last_synced_at",
+        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at, video_id, a_start, a_end, b_start, b_end, last_synced_at, a_go_live_at, b_go_live_at, test_ends_at, auto_rollover, live_variant, schedule_status, rollover_applied_at",
       )
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
