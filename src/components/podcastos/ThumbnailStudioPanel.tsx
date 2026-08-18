@@ -820,13 +820,29 @@ export default function ThumbnailStudioPanel({
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               {saved.map((s) => (
-                <div key={s.id} className="space-y-2 rounded-lg border p-2">
+                <div
+                  key={s.id}
+                  className={cn(
+                    "space-y-2 rounded-lg border p-2",
+                    abPick.includes(s.id) && "border-primary ring-2 ring-primary/40",
+                  )}
+                >
                   {s.url ? (
-                    <img
-                      src={s.url}
-                      alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
-                      className="aspect-video w-full rounded object-cover"
-                    />
+                    <button
+                      type="button"
+                      className="relative block w-full"
+                      onClick={() => setPreview({ url: s.url!, label: s.style ?? "Saved thumbnail", path: s.path })}
+                      aria-label="Open larger preview"
+                    >
+                      <img
+                        src={s.url}
+                        alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
+                        className="aspect-video w-full rounded object-cover"
+                      />
+                      <span className="absolute bottom-1 right-1 rounded bg-background/80 p-1">
+                        <Maximize2 className="h-3 w-3" />
+                      </span>
+                    </button>
                   ) : (
                     <div className="flex aspect-video w-full items-center justify-center rounded bg-muted text-[11px] text-muted-foreground">
                       Preview unavailable
@@ -851,6 +867,14 @@ export default function ThumbnailStudioPanel({
                       <Button
                         size="sm"
                         variant="ghost"
+                        onClick={() => void downloadThumb(s.url, safeName(`saved-${s.score ?? "na"}`))}
+                        aria-label="Download to my computer"
+                      >
+                        <Download className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         disabled={deletingId === s.id}
                         onClick={() => void removeSaved(s.id, s.path)}
                         aria-label="Delete saved thumbnail"
@@ -863,13 +887,194 @@ export default function ThumbnailStudioPanel({
                       </Button>
                     </div>
                   </div>
+                  <Button
+                    size="sm"
+                    variant={abPick.includes(s.id) ? "secondary" : "outline"}
+                    className="w-full text-[11px]"
+                    onClick={() => toggleAbPick(s.id)}
+                  >
+                    {abPick.includes(s.id)
+                      ? `Picked ${abPick.indexOf(s.id) === 0 ? "A" : "B"}`
+                      : "Pick for A/B test"}
+                  </Button>
                 </div>
               ))}
             </div>
           )}
         </div>
 
+        {/* A/B thumbnail test workflow */}
+        <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label className="flex items-center gap-2">
+              <FlaskConical className="h-4 w-4 text-primary" />
+              A/B thumbnail tests
+            </Label>
+            <Button size="sm" disabled={abPick.length !== 2 || testBusy} onClick={() => void createTest()}>
+              {testBusy ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}
+              Start test with 2 picks
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Pick two saved thumbnails above, start a test, then download both and publish variant A. After 5 to 7 days
+            swap to variant B, and log impressions and clicks from YouTube Studio so the CTR winner is obvious.
+          </p>
+
+          {tests.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No tests yet for this episode.</p>
+          ) : (
+            <div className="space-y-3">
+              {tests.map((t) => {
+                const aCtr = t.a_impressions > 0 ? t.a_clicks / t.a_impressions : 0;
+                const bCtr = t.b_impressions > 0 ? t.b_clicks / t.b_impressions : 0;
+                const lead = t.a_impressions > 0 && t.b_impressions > 0 ? (aCtr > bCtr ? "A" : bCtr > aCtr ? "B" : null) : null;
+                return (
+                  <div key={t.id} className="space-y-3 rounded-lg border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-medium">{t.label ?? "Thumbnail test"}</span>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" onClick={() => void exportTestPack(t)}>
+                          <Download className="mr-1 h-3 w-3" />
+                          Export A/B pack
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => void deleteTest(t.id)} aria-label="Delete test">
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {(["A", "B"] as const).map((side) => {
+                        const url = side === "A" ? t.urlA : t.urlB;
+                        const path = side === "A" ? t.variant_a_path : t.variant_b_path;
+                        const impressions = side === "A" ? t.a_impressions : t.b_impressions;
+                        const clicks = side === "A" ? t.a_clicks : t.b_clicks;
+                        return (
+                          <div
+                            key={side}
+                            className={cn(
+                              "space-y-2 rounded-lg border p-2",
+                              t.winner === side && "border-primary ring-2 ring-primary/40",
+                            )}
+                          >
+                            {url && (
+                              <button
+                                type="button"
+                                className="block w-full"
+                                onClick={() => setPreview({ url, label: `Variant ${side}`, path })}
+                              >
+                                <img
+                                  src={url}
+                                  alt={`Thumbnail test variant ${side}`}
+                                  className="aspect-video w-full rounded object-cover"
+                                />
+                              </button>
+                            )}
+                            <div className="flex items-center justify-between gap-2">
+                              <Badge variant="outline">Variant {side}</Badge>
+                              <span className="text-xs text-muted-foreground">
+                                CTR {ctr(clicks, impressions)}
+                                {lead === side ? " (leading)" : ""}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <Label className="text-[11px]">Impressions</Label>
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  value={impressions}
+                                  onChange={(e) =>
+                                    void updateTest(t.id, {
+                                      [side === "A" ? "a_impressions" : "b_impressions"]: Number(e.target.value) || 0,
+                                    } as Partial<ABTest>)
+                                  }
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-[11px]">Clicks</Label>
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  value={clicks}
+                                  onChange={(e) =>
+                                    void updateTest(t.id, {
+                                      [side === "A" ? "a_clicks" : "b_clicks"]: Number(e.target.value) || 0,
+                                    } as Partial<ABTest>)
+                                  }
+                                />
+                              </div>
+                            </div>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="flex-1 text-[11px]"
+                                onClick={() => {
+                                  onUse(path, url ?? "");
+                                  setUsed(path);
+                                  toast({ title: `Variant ${side} selected for YouTube` });
+                                }}
+                              >
+                                Publish {side}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant={t.winner === side ? "secondary" : "ghost"}
+                                className="text-[11px]"
+                                onClick={() =>
+                                  void updateTest(t.id, { winner: side, status: "complete" })
+                                }
+                              >
+                                {t.winner === side ? "Winner" : "Mark winner"}
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{preview?.label ?? "Thumbnail preview"}</DialogTitle>
+            </DialogHeader>
+            {preview && (
+              <div className="space-y-3">
+                <div className="relative">
+                  <img src={preview.url} alt="Thumbnail preview" className="w-full rounded" />
+                  {showSafeZones && (
+                    <>
+                      <div className="pointer-events-none absolute inset-[5%] rounded border-2 border-dashed border-primary/60" />
+                      <div className="pointer-events-none absolute bottom-[6%] right-[4%] h-[12%] w-[18%] rounded border-2 border-dashed border-destructive/70 bg-destructive/10" />
+                    </>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setShowSafeZones((v) => !v)}>
+                    {showSafeZones ? "Hide safe zones" : "Show safe zones"}
+                  </Button>
+                  <Button size="sm" onClick={() => void downloadThumb(preview.url, safeName("thumbnail"))}>
+                    <Download className="mr-1 h-3 w-3" />
+                    Save to computer
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Keep faces and text inside the dashed frame. The red box is where YouTube stamps the duration badge,
+                  so nothing important should sit there.
+                </p>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
       </CardContent>
+
     </Card>
   );
 }
