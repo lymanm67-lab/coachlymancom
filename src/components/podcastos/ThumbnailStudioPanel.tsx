@@ -459,15 +459,54 @@ export default function ThumbnailStudioPanel({
           />
         </div>
 
-        <Button onClick={generate} disabled={busy || uploading !== null}>
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-          {busy ? "Generating thumbnails" : "Generate thumbnails"}
-        </Button>
-        {busy && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={generate} disabled={busy || pushing || uploading !== null}>
+            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+            {busy ? "Generating thumbnails" : "Generate thumbnails"}
+          </Button>
+          {variants.length > 0 && !cleared && (
+            <Button variant="outline" onClick={() => void pushToTarget()} disabled={busy || pushing}>
+              {pushing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+              {pushing ? `Pushing, round ${pushRound} of ${MAX_PUSH_ROUNDS}` : `Push to ${TARGET_SCORE}`}
+            </Button>
+          )}
+        </div>
+        {(busy || pushing) && (
           <p className="text-xs text-muted-foreground">
             Image generation takes up to a minute per variant. Keep this tab open.
           </p>
         )}
+
+        {variants.length > 0 && (
+          <div
+            className={cn(
+              "rounded-lg border p-3 text-sm",
+              cleared ? "border-primary/40 bg-primary/5" : "border-destructive/40 bg-destructive/5",
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">
+                Publish gate: best score {bestScore || "n/a"} of {TARGET_SCORE}
+              </span>
+              <Badge className={scoreTone(bestScore || null)}>
+                {cleared ? "Cleared to publish" : "Below the bar"}
+              </Badge>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded bg-muted">
+              <div
+                className={cn("h-full rounded", cleared ? "bg-primary" : "bg-destructive")}
+                style={{ width: `${Math.min(100, (bestScore / TARGET_SCORE) * 100)}%` }}
+              />
+            </div>
+            {!cleared && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Industry best practice for click through: one dominant face, readable 3 to 5 word hook, high contrast,
+                and a clear curiosity gap. Keep pushing until a variant scores {TARGET_SCORE} or higher.
+              </p>
+            )}
+          </div>
+        )}
+
 
         {variants.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2">
