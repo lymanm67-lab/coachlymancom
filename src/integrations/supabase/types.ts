@@ -9820,12 +9820,15 @@ export type Database = {
           a_clicks: number
           a_end: string | null
           a_ended_at: string | null
+          a_go_live_at: string | null
           a_impressions: number
           a_start: string | null
           a_started_at: string | null
+          auto_rollover: boolean
           b_clicks: number
           b_end: string | null
           b_ended_at: string | null
+          b_go_live_at: string | null
           b_impressions: number
           b_start: string | null
           b_started_at: string | null
@@ -9833,8 +9836,12 @@ export type Database = {
           id: string
           label: string | null
           last_synced_at: string | null
+          live_variant: string | null
           project_id: string
+          rollover_applied_at: string | null
+          schedule_status: string | null
           status: string
+          test_ends_at: string | null
           updated_at: string
           user_id: string
           variant_a_id: string | null
@@ -9848,12 +9855,15 @@ export type Database = {
           a_clicks?: number
           a_end?: string | null
           a_ended_at?: string | null
+          a_go_live_at?: string | null
           a_impressions?: number
           a_start?: string | null
           a_started_at?: string | null
+          auto_rollover?: boolean
           b_clicks?: number
           b_end?: string | null
           b_ended_at?: string | null
+          b_go_live_at?: string | null
           b_impressions?: number
           b_start?: string | null
           b_started_at?: string | null
@@ -9861,8 +9871,12 @@ export type Database = {
           id?: string
           label?: string | null
           last_synced_at?: string | null
+          live_variant?: string | null
           project_id: string
+          rollover_applied_at?: string | null
+          schedule_status?: string | null
           status?: string
+          test_ends_at?: string | null
           updated_at?: string
           user_id: string
           variant_a_id?: string | null
@@ -9876,12 +9890,15 @@ export type Database = {
           a_clicks?: number
           a_end?: string | null
           a_ended_at?: string | null
+          a_go_live_at?: string | null
           a_impressions?: number
           a_start?: string | null
           a_started_at?: string | null
+          auto_rollover?: boolean
           b_clicks?: number
           b_end?: string | null
           b_ended_at?: string | null
+          b_go_live_at?: string | null
           b_impressions?: number
           b_start?: string | null
           b_started_at?: string | null
@@ -9889,8 +9906,12 @@ export type Database = {
           id?: string
           label?: string | null
           last_synced_at?: string | null
+          live_variant?: string | null
           project_id?: string
+          rollover_applied_at?: string | null
+          schedule_status?: string | null
           status?: string
+          test_ends_at?: string | null
           updated_at?: string
           user_id?: string
           variant_a_id?: string | null
