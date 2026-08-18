@@ -193,14 +193,22 @@ export default function ThumbnailStudioPanel({
     }
     const paths = rows.flatMap((t) => [t.variant_a_path, t.variant_b_path]);
     const signed = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    const map: Record<string, string> = {};
+    paths.forEach((p, i) => {
+      const u = signed.data?.[i]?.signedUrl;
+      if (u) map[p] = u;
+    });
+    const missing = paths.filter((p) => !map[p]);
+    if (missing.length > 0) Object.assign(map, await signViaServer(missing));
     setTests(
-      rows.map((t, i) => ({
+      rows.map((t) => ({
         ...t,
-        urlA: signed.data?.[i * 2]?.signedUrl ?? null,
-        urlB: signed.data?.[i * 2 + 1]?.signedUrl ?? null,
+        urlA: map[t.variant_a_path] ?? null,
+        urlB: map[t.variant_b_path] ?? null,
       })),
     );
-  }, [projectId]);
+  }, [projectId, signViaServer]);
+
 
   useEffect(() => {
     void loadSaved();
