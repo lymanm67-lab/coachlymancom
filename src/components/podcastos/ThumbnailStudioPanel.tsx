@@ -60,6 +60,17 @@ type ABTest = {
 };
 
 
+import {
+  analyzeOverlayContrast,
+  OVERLAY_ZONES,
+  TEXT_COLORS,
+  GOOD_CONTRAST,
+  MIN_CONTRAST,
+  type ContrastReport,
+  type OverlayZoneKey,
+  type TextColorKey,
+} from "@/lib/thumbnailContrast";
+
 /** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
 const OVERLAY_MAX_CHARS = 24;
 const OVERLAY_MAX_WORDS = 5;
@@ -133,6 +144,12 @@ export default function ThumbnailStudioPanel({
   const [testBusy, setTestBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
   const [showSafeZones, setShowSafeZones] = useState(true);
+  const [overlayZone, setOverlayZone] = useState<OverlayZoneKey>("top-left");
+  const [overlayColor, setOverlayColor] = useState<TextColorKey>("white");
+  const [overlayScrim, setOverlayScrim] = useState(false);
+  /** Contrast report per generated variant path. */
+  const [contrast, setContrast] = useState<Record<string, ContrastReport>>({});
+  const [checking, setChecking] = useState("");
 
 
 
@@ -405,6 +422,9 @@ export default function ThumbnailStudioPanel({
     overlayText?: string;
     fixTips?: string[];
     fixReason?: string;
+    zone?: OverlayZoneKey;
+    color?: TextColorKey;
+    scrim?: boolean;
   };
 
   const runGeneration = async (opts: RunOpts = {}) => {
@@ -419,6 +439,11 @@ export default function ThumbnailStudioPanel({
             guest_path: guestPath || undefined,
             style: opts.styleKey ?? style,
             overlay_text: (opts.overlayText ?? overlay).trim() || undefined,
+            overlay_position: (opts.overlayText ?? overlay).trim() ? (opts.zone ?? overlayZone) : undefined,
+            overlay_color: (opts.overlayText ?? overlay).trim()
+              ? TEXT_COLORS[opts.color ?? overlayColor].label.toLowerCase()
+              : undefined,
+            overlay_scrim: (opts.overlayText ?? overlay).trim() ? (opts.scrim ?? overlayScrim) : undefined,
             notes: notes.trim() || undefined,
             fix_tips: opts.fixTips?.length ? opts.fixTips : undefined,
             fix_reason: opts.fixReason || undefined,
@@ -474,6 +499,67 @@ export default function ThumbnailStudioPanel({
       });
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** Reads the rendered image and measures overlay readability in every safe zone. */
+  const checkContrast = async (v: Variant) => {
+    if (!v.url) return null;
+    setChecking(v.path);
+    try {
+      const report = await analyzeOverlayContrast(v.url, overlayZone, overlayColor);
+      setContrast((prev) => ({ ...prev, [v.path]: report }));
+      return report;
+    } catch (e) {
+      toast({
+        title: "Could not check contrast",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+      return null;
+    } finally {
+      setChecking("");
+    }
+  };
+
+  /** Applies the suggested zone and color, then regenerates that variant. */
+  const fixContrast = async (v: Variant) => {
+    const report = contrast[v.path] ?? (await checkContrast(v));
+    if (!report) return;
+    const zone = report.best.key;
+    const color = report.best.bestColor;
+    const scrim = report.best.busyness > 0.26 || report.best.contrast < GOOD_CONTRAST;
+    setOverlayZone(zone);
+    setOverlayColor(color);
+    setOverlayScrim(scrim);
+    setImproving(v.path);
+    try {
+      await runGeneration({
+        runs: 1,
+        styleKey: v.style,
+        overlayText: overlayFor(v) || overlay.trim(),
+        fixTips: [
+          `Put the overlay text in the ${OVERLAY_ZONES[zone].label.toLowerCase()} area.`,
+          `Render the text in ${TEXT_COLORS[color].label.toLowerCase()}.`,
+          scrim ? "Put the text on a solid color block so it stays readable." : "Keep the background behind the text flat.",
+        ],
+        fixReason: report.issues.join(" ") || "Overlay text contrast was too low against the background.",
+        zone,
+        color,
+        scrim,
+      });
+      toast({
+        title: "Regenerated with safer text",
+        description: `Text moved to ${OVERLAY_ZONES[zone].label.toLowerCase()} in ${TEXT_COLORS[color].label.toLowerCase()}.`,
+      });
+    } catch (e) {
+      toast({
+        title: "Could not regenerate",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setImproving("");
     }
   };
 
