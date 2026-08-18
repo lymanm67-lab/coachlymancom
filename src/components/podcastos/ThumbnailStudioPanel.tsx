@@ -333,14 +333,32 @@ export default function ThumbnailStudioPanel({
     }
   };
 
-  const removeSaved = async (id: string) => {
-    const { error } = await supabase.from("pos_thumbnails").delete().eq("id", id);
-    if (error) {
-      toast({ title: "Could not remove it", description: error.message, variant: "destructive" });
-      return;
+  const removeSaved = async (id: string, path: string) => {
+    setDeletingId(id);
+    try {
+      const { error } = await supabase.from("pos_thumbnails").delete().eq("id", id);
+      if (error) throw error;
+      await supabase.storage.from(BUCKET).remove([path]);
+      setSaved((prev) => prev.filter((s) => s.id !== id));
+      if (used === path) setUsed("");
+      toast({ title: "Thumbnail deleted" });
+    } catch (e) {
+      toast({
+        title: "Could not delete it",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setDeletingId("");
     }
-    setSaved((prev) => prev.filter((s) => s.id !== id));
   };
+
+  const discardVariant = (path: string) => {
+    setVariants((prev) => prev.filter((v) => v.path !== path));
+    void supabase.storage.from(BUCKET).remove([path]);
+    if (used === path) setUsed("");
+  };
+
 
   const scoreTone = (score: number | null) => {
     if (score === null) return "bg-muted text-muted-foreground";
