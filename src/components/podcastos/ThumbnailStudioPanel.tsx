@@ -156,9 +156,153 @@ export default function ThumbnailStudioPanel({
   }, [projectId, toast]);
 
 
+  const loadTests = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("pos_thumbnail_tests")
+      .select(
+        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at",
+      )
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: false });
+    if (error || !data) return;
+    const rows = data as ABTest[];
+    if (rows.length === 0) {
+      setTests([]);
+      return;
+    }
+    const paths = rows.flatMap((t) => [t.variant_a_path, t.variant_b_path]);
+    const signed = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    setTests(
+      rows.map((t, i) => ({
+        ...t,
+        urlA: signed.data?.[i * 2]?.signedUrl ?? null,
+        urlB: signed.data?.[i * 2 + 1]?.signedUrl ?? null,
+      })),
+    );
+  }, [projectId]);
+
   useEffect(() => {
     void loadSaved();
-  }, [loadSaved]);
+    void loadTests();
+  }, [loadSaved, loadTests]);
+
+  /** Save any thumbnail straight to the computer. */
+  const downloadThumb = async (url: string | null | undefined, filename: string) => {
+    if (!url) {
+      toast({ title: "No file to download", variant: "destructive" });
+      return;
+    }
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Could not fetch the image");
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+    } catch (e) {
+      toast({
+        title: "Download failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const safeName = (extra: string) =>
+    `${(title || "episode").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50)}-${extra}.jpg`;
+
+  const toggleAbPick = (id: string) => {
+    setAbPick((prev) => {
+      if (prev.includes(id)) return prev.filter((p) => p !== id);
+      if (prev.length >= 2) {
+        toast({ title: "Two variants max", description: "Unpick one before adding another." });
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const createTest = async () => {
+    if (abPick.length !== 2) return;
+    setTestBusy(true);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) throw new Error("You must be signed in to start a test.");
+      const a = saved.find((s) => s.id === abPick[0]);
+      const b = saved.find((s) => s.id === abPick[1]);
+      if (!a || !b) throw new Error("Pick two saved thumbnails first.");
+      const { error } = await supabase.from("pos_thumbnail_tests").insert({
+        user_id: userId,
+        project_id: projectId,
+        label: title ? `${title} thumbnail test` : "Thumbnail test",
+        variant_a_id: a.id,
+        variant_b_id: b.id,
+        variant_a_path: a.path,
+        variant_b_path: b.path,
+        a_started_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      setAbPick([]);
+      await loadTests();
+      toast({
+        title: "A/B test created",
+        description: "Publish variant A first, then swap to B after a few days and log the numbers here.",
+      });
+    } catch (e) {
+      toast({
+        title: "Could not create the test",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setTestBusy(false);
+    }
+  };
+
+  const updateTest = async (id: string, patch: Partial<ABTest>) => {
+    setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+    const { error } = await supabase.from("pos_thumbnail_tests").update(patch).eq("id", id);
+    if (error) toast({ title: "Could not save the numbers", description: error.message, variant: "destructive" });
+  };
+
+  const deleteTest = async (id: string) => {
+    const { error } = await supabase.from("pos_thumbnail_tests").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Could not delete the test", description: error.message, variant: "destructive" });
+      return;
+    }
+    setTests((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const ctr = (clicks: number, impressions: number) =>
+    impressions > 0 ? `${((clicks / impressions) * 100).toFixed(2)}%` : "n/a";
+
+  const exportTestPack = async (t: ABTest) => {
+    await downloadThumb(t.urlA, safeName("variant-a"));
+    await downloadThumb(t.urlB, safeName("variant-b"));
+    const rows = [
+      "variant,impressions,clicks,ctr",
+      `A,${t.a_impressions},${t.a_clicks},${ctr(t.a_clicks, t.a_impressions)}`,
+      `B,${t.b_impressions},${t.b_clicks},${ctr(t.b_clicks, t.b_impressions)}`,
+    ].join("\n");
+    const blob = new Blob([rows], { type: "text/csv" });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = safeName("ab-results").replace(".jpg", ".csv");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(href);
+  };
+
+
 
   const uploadRef = async (file: File, kind: "host" | "guest") => {
     setUploading(kind);
