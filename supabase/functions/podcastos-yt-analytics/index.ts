@@ -120,7 +120,7 @@ serve(async (req) => {
     const ctrA = a.impressions > 0 ? a.clicks / a.impressions : 0;
     const ctrB = b.impressions > 0 ? b.clicks / b.impressions : 0;
     let winner: string | null = null;
-    if (a.impressions > 0 && b.impressions > 0 && ctrA !== ctrB) winner = ctrA > ctrB ? "a" : "b";
+    if (a.impressions > 0 && b.impressions > 0 && ctrA !== ctrB) winner = ctrA > ctrB ? "A" : "B";
 
     const { error: upErr } = await admin
       .from("pos_thumbnail_tests")
