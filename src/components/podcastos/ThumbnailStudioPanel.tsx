@@ -1043,7 +1043,70 @@ export default function ThumbnailStudioPanel({
                         </Button>
                       </div>
                     </div>
+
+                    {/* Automatic YouTube pull: one video, one live window per variant. */}
+                    <div className="space-y-2 rounded-md bg-muted/40 p-2">
+                      <div className="grid gap-2 sm:grid-cols-5">
+                        <div className="sm:col-span-1">
+                          <Label className="text-[11px]">YouTube video ID</Label>
+                          <Input
+                            value={t.video_id ?? ""}
+                            placeholder="dQw4w9WgXcQ"
+                            onChange={(e) => void updateTest(t.id, { video_id: e.target.value.trim() })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">A live from</Label>
+                          <Input
+                            type="date"
+                            value={t.a_start ?? ""}
+                            onChange={(e) => void updateTest(t.id, { a_start: e.target.value || null })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">A live to</Label>
+                          <Input
+                            type="date"
+                            value={t.a_end ?? ""}
+                            onChange={(e) => void updateTest(t.id, { a_end: e.target.value || null })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">B live from</Label>
+                          <Input
+                            type="date"
+                            value={t.b_start ?? ""}
+                            onChange={(e) => void updateTest(t.id, { b_start: e.target.value || null })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">B live to</Label>
+                          <Input
+                            type="date"
+                            value={t.b_end ?? ""}
+                            onChange={(e) => void updateTest(t.id, { b_end: e.target.value || null })}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" disabled={syncing === t.id} onClick={() => void syncTest(t)}>
+                          {syncing === t.id ? (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          ) : (
+                            <RefreshCw className="mr-1 h-3 w-3" />
+                          )}
+                          Pull YouTube numbers
+                        </Button>
+                        <span className="text-[11px] text-muted-foreground">
+                          {t.last_synced_at
+                            ? `Last synced ${new Date(t.last_synced_at).toLocaleString()}`
+                            : "Set the video ID and the dates each variant was live, then pull."}
+                        </span>
+                      </div>
+                    </div>
+
                     <div className="grid gap-3 sm:grid-cols-2">
+
                       {(["A", "B"] as const).map((side) => {
                         const url = side === "A" ? t.urlA : t.urlB;
                         const path = side === "A" ? t.variant_a_path : t.variant_b_path;
