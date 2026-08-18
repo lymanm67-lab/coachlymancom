@@ -1371,6 +1371,81 @@ export default function ThumbnailStudioPanel({
                       </div>
                     </div>
 
+                    {/* Scheduled go live times plus automatic rollover to the winning thumbnail. */}
+                    <div className="space-y-2 rounded-md border border-dashed p-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-medium">Schedule and auto rollover</span>
+                        {t.live_variant ? (
+                          <Badge variant="secondary" className="text-[10px]">Live now: variant {t.live_variant}</Badge>
+                        ) : null}
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        <div>
+                          <Label className="text-[11px]">Variant A goes live</Label>
+                          <Input
+                            type="datetime-local"
+                            value={toLocalInput(t.a_go_live_at)}
+                            onChange={(e) =>
+                              void updateTest(t.id, { a_go_live_at: fromLocalInput(e.target.value) })
+                            }
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">Variant B goes live</Label>
+                          <Input
+                            type="datetime-local"
+                            value={toLocalInput(t.b_go_live_at)}
+                            onChange={(e) =>
+                              void updateTest(t.id, { b_go_live_at: fromLocalInput(e.target.value) })
+                            }
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">Test window ends</Label>
+                          <Input
+                            type="datetime-local"
+                            value={toLocalInput(t.test_ends_at)}
+                            onChange={(e) =>
+                              void updateTest(t.id, { test_ends_at: fromLocalInput(e.target.value) })
+                            }
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-2 text-[11px]">
+                          <input
+                            type="checkbox"
+                            className="h-3 w-3"
+                            checked={t.auto_rollover !== false}
+                            onChange={(e) => void updateTest(t.id, { auto_rollover: e.target.checked })}
+                          />
+                          Roll over to the winner automatically when the window ends
+                        </label>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={scheduling === t.id}
+                          onClick={() => void runSchedule(t)}
+                        >
+                          {scheduling === t.id ? (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          ) : (
+                            <RefreshCw className="mr-1 h-3 w-3" />
+                          )}
+                          Run schedule now
+                        </Button>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        {t.schedule_status ??
+                          "The scheduler checks every 15 minutes, swaps the thumbnail on YouTube at each go live time, then pulls the numbers and keeps the better performer."}
+                      </p>
+                      {t.rollover_applied_at ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          Rollover applied {new Date(t.rollover_applied_at).toLocaleString()}
+                        </p>
+                      ) : null}
+                    </div>
+
                     <div className="grid gap-3 sm:grid-cols-2">
 
                       {(["A", "B"] as const).map((side) => {
