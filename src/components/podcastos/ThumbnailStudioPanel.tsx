@@ -129,6 +129,7 @@ export default function ThumbnailStudioPanel({
   const [deletingId, setDeletingId] = useState<string>("");
   const [abPick, setAbPick] = useState<string[]>([]);
   const [tests, setTests] = useState<ABTest[]>([]);
+  const [syncing, setSyncing] = useState("");
   const [testBusy, setTestBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
   const [showSafeZones, setShowSafeZones] = useState(true);
@@ -188,7 +189,7 @@ export default function ThumbnailStudioPanel({
     const { data, error } = await supabase
       .from("pos_thumbnail_tests")
       .select(
-        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at",
+        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at, video_id, a_start, a_end, b_start, b_end, last_synced_at",
       )
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
@@ -305,6 +306,32 @@ export default function ThumbnailStudioPanel({
     setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
     const { error } = await supabase.from("pos_thumbnail_tests").update(patch).eq("id", id);
     if (error) toast({ title: "Could not save the numbers", description: error.message, variant: "destructive" });
+  };
+
+  /** Pull impressions and clicks for each variant window straight from YouTube analytics. */
+  const syncTest = async (t: ABTest) => {
+    setSyncing(t.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-yt-analytics", {
+        body: { project_id: projectId, test_id: t.id },
+      });
+      if (error) throw error;
+      const payload = data as { error?: string; note?: string | null };
+      if (payload?.error) throw new Error(payload.error);
+      await loadTests();
+      toast({
+        title: "YouTube numbers pulled",
+        description: payload?.note ?? "Impressions, clicks and the CTR leader are up to date.",
+      });
+    } catch (e) {
+      toast({
+        title: "Could not pull YouTube numbers",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setSyncing("");
+    }
   };
 
   const deleteTest = async (id: string) => {
