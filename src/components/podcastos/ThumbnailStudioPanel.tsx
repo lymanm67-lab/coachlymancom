@@ -120,6 +120,13 @@ export default function ThumbnailStudioPanel({
   const [pushRound, setPushRound] = useState(0);
   const [overrideGate, setOverrideGate] = useState(false);
   const [deletingId, setDeletingId] = useState<string>("");
+  const [abPick, setAbPick] = useState<string[]>([]);
+  const [tests, setTests] = useState<ABTest[]>([]);
+  const [testBusy, setTestBusy] = useState(false);
+  const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
+  const [showSafeZones, setShowSafeZones] = useState(true);
+
+
 
 
 
