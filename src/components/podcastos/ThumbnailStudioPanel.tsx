@@ -181,8 +181,10 @@ export default function ThumbnailStudioPanel({
     setVariants((prev) =>
       [...good, ...prev].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 12),
     );
-    return firstError;
+    const best = [...good].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
+    return { firstError, best };
   };
+
 
   const generate = async () => {
     if (!hostPath) {
