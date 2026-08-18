@@ -51,6 +51,10 @@ const STYLE_LIBRARY = [
 
 const HOST_KEY = "pos-host-photo-path";
 const BUCKET = "podcastos-media";
+/** Industry click through benchmark. Nothing ships below this score. */
+const TARGET_SCORE = 95;
+const MAX_PUSH_ROUNDS = 6;
+
 
 export default function ThumbnailStudioPanel({
   projectId,
@@ -77,6 +81,10 @@ export default function ThumbnailStudioPanel({
   const [variants, setVariants] = useState<Variant[]>([]);
   const [used, setUsed] = useState<string>("");
   const [saved, setSaved] = useState<SavedThumb[]>([]);
+  const [pushing, setPushing] = useState(false);
+  const [pushRound, setPushRound] = useState(0);
+  const [overrideGate, setOverrideGate] = useState(false);
+
 
   const loadSaved = useCallback(async () => {
     const { data, error } = await supabase
@@ -173,8 +181,10 @@ export default function ThumbnailStudioPanel({
     setVariants((prev) =>
       [...good, ...prev].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 12),
     );
-    return firstError;
+    const best = [...good].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
+    return { firstError, best };
   };
+
 
   const generate = async () => {
     if (!hostPath) {
@@ -187,9 +197,15 @@ export default function ThumbnailStudioPanel({
     }
     setBusy(true);
     try {
-      const firstError = await runGeneration();
+      const { firstError, best } = await runGeneration();
       if (firstError) toast({ title: "Some variants failed", description: firstError });
-      else toast({ title: "Thumbnails ready", description: "Pick the highest viral score and use it." });
+      else if ((best?.score ?? 0) >= TARGET_SCORE)
+        toast({ title: `Score ${best?.score} hits the bar`, description: "This one is cleared to publish." });
+      else
+        toast({
+          title: "Thumbnails ready",
+          description: `Best score ${best?.score ?? "n/a"}. Run "Push to ${TARGET_SCORE}" to close the gap.`,
+        });
     } catch (e) {
       toast({
         title: "Thumbnail generation failed",
@@ -201,16 +217,20 @@ export default function ThumbnailStudioPanel({
     }
   };
 
+  const overlayFor = (v: Variant) => {
+    const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
+    const fallbackOverlay = title.split(/[:.?!]/)[0].trim().slice(0, 28).toUpperCase();
+    return overlay.trim() || (wantsText ? fallbackOverlay : "");
+  };
+
   /** Regenerates one variant with its own score feedback and tips applied. */
   const improve = async (v: Variant) => {
     setImproving(v.path);
     try {
-      const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
-      const fallbackOverlay = title.split(/[:.?!]/)[0].trim().slice(0, 28).toUpperCase();
       await runGeneration({
         runs: 1,
         styleKey: v.style,
-        overlayText: overlay.trim() || (wantsText ? fallbackOverlay : ""),
+        overlayText: overlayFor(v),
         fixTips: v.tips,
         fixReason: v.reason,
       });
@@ -225,6 +245,53 @@ export default function ThumbnailStudioPanel({
       setImproving("");
     }
   };
+
+  /** Loops the score feedback back into new renders until the 95 bar is met. */
+  const pushToTarget = async () => {
+    const start = [...variants].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
+    if (!start) {
+      toast({ title: "Generate a thumbnail first", description: "Then I can push it up to the bar." });
+      return;
+    }
+    setPushing(true);
+    let current = start;
+    try {
+      for (let round = 1; round <= MAX_PUSH_ROUNDS; round++) {
+        if ((current.score ?? 0) >= TARGET_SCORE) break;
+        setPushRound(round);
+        const { best } = await runGeneration({
+          runs: 1,
+          styleKey: current.style,
+          overlayText: overlayFor(current),
+          fixTips: current.tips,
+          fixReason: current.reason,
+        });
+        if (!best) break;
+        if ((best.score ?? 0) >= (current.score ?? 0)) current = best;
+      }
+      if ((current.score ?? 0) >= TARGET_SCORE) {
+        toast({
+          title: `Cleared at ${current.score}`,
+          description: "Save it and use it for YouTube.",
+        });
+      } else {
+        toast({
+          title: `Stopped at ${current.score ?? "n/a"}`,
+          description: `Still under ${TARGET_SCORE}. Try a different style template or a sharper hook text, then push again.`,
+        });
+      }
+    } catch (e) {
+      toast({
+        title: "Push stopped early",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setPushing(false);
+      setPushRound(0);
+    }
+  };
+
 
   const saveThumb = async (v: Variant) => {
     setSavingPath(v.path);
@@ -268,10 +335,15 @@ export default function ThumbnailStudioPanel({
 
   const scoreTone = (score: number | null) => {
     if (score === null) return "bg-muted text-muted-foreground";
-    if (score >= 80) return "bg-primary text-primary-foreground";
-    if (score >= 60) return "bg-secondary text-secondary-foreground";
+    if (score >= TARGET_SCORE) return "bg-primary text-primary-foreground";
+    if (score >= 80) return "bg-secondary text-secondary-foreground";
+    if (score >= 60) return "bg-muted text-muted-foreground";
     return "bg-destructive/15 text-destructive";
   };
+
+  const bestScore = variants.reduce((m, v) => Math.max(m, v.score ?? 0), 0);
+  const cleared = bestScore >= TARGET_SCORE;
+
 
   return (
     <Card>
@@ -387,15 +459,54 @@ export default function ThumbnailStudioPanel({
           />
         </div>
 
-        <Button onClick={generate} disabled={busy || uploading !== null}>
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-          {busy ? "Generating thumbnails" : "Generate thumbnails"}
-        </Button>
-        {busy && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={generate} disabled={busy || pushing || uploading !== null}>
+            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+            {busy ? "Generating thumbnails" : "Generate thumbnails"}
+          </Button>
+          {variants.length > 0 && !cleared && (
+            <Button variant="outline" onClick={() => void pushToTarget()} disabled={busy || pushing}>
+              {pushing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+              {pushing ? `Pushing, round ${pushRound} of ${MAX_PUSH_ROUNDS}` : `Push to ${TARGET_SCORE}`}
+            </Button>
+          )}
+        </div>
+        {(busy || pushing) && (
           <p className="text-xs text-muted-foreground">
             Image generation takes up to a minute per variant. Keep this tab open.
           </p>
         )}
+
+        {variants.length > 0 && (
+          <div
+            className={cn(
+              "rounded-lg border p-3 text-sm",
+              cleared ? "border-primary/40 bg-primary/5" : "border-destructive/40 bg-destructive/5",
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">
+                Publish gate: best score {bestScore || "n/a"} of {TARGET_SCORE}
+              </span>
+              <Badge className={scoreTone(bestScore || null)}>
+                {cleared ? "Cleared to publish" : "Below the bar"}
+              </Badge>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded bg-muted">
+              <div
+                className={cn("h-full rounded", cleared ? "bg-primary" : "bg-destructive")}
+                style={{ width: `${Math.min(100, (bestScore / TARGET_SCORE) * 100)}%` }}
+              />
+            </div>
+            {!cleared && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Industry best practice for click through: one dominant face, readable 3 to 5 word hook, high contrast,
+                and a clear curiosity gap. Keep pushing until a variant scores {TARGET_SCORE} or higher.
+              </p>
+            )}
+          </div>
+        )}
+
 
         {variants.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -439,14 +550,28 @@ export default function ThumbnailStudioPanel({
                       size="sm"
                       variant={used === v.path ? "secondary" : "default"}
                       onClick={() => {
+                        if ((v.score ?? 0) < TARGET_SCORE && !overrideGate) {
+                          setOverrideGate(true);
+                          toast({
+                            title: `Score ${v.score ?? "n/a"} is under ${TARGET_SCORE}`,
+                            description: `Push it to ${TARGET_SCORE} first, or click again to use it anyway.`,
+                            variant: "destructive",
+                          });
+                          return;
+                        }
                         onUse(v.path, v.url ?? "");
                         setUsed(v.path);
                         toast({ title: "Thumbnail selected", description: "It will be set on the YouTube upload." });
                       }}
                     >
                       {used === v.path ? <Check className="mr-1 h-3 w-3" /> : null}
-                      {used === v.path ? "In use" : "Use for YouTube"}
+                      {used === v.path
+                        ? "In use"
+                        : (v.score ?? 0) < TARGET_SCORE && overrideGate
+                          ? "Use anyway"
+                          : "Use for YouTube"}
                     </Button>
+
                   </div>
                 </div>
                 {v.reason && <p className="text-xs text-muted-foreground">{v.reason}</p>}
