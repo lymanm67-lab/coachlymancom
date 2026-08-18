@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2 } from "lucide-react";
+import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,9 +49,16 @@ type ABTest = {
   winner: string | null;
   status: string;
   created_at: string;
+  video_id?: string | null;
+  a_start?: string | null;
+  a_end?: string | null;
+  b_start?: string | null;
+  b_end?: string | null;
+  last_synced_at?: string | null;
   urlA?: string | null;
   urlB?: string | null;
 };
+
 
 /** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
 const OVERLAY_MAX_CHARS = 24;
@@ -122,6 +129,7 @@ export default function ThumbnailStudioPanel({
   const [deletingId, setDeletingId] = useState<string>("");
   const [abPick, setAbPick] = useState<string[]>([]);
   const [tests, setTests] = useState<ABTest[]>([]);
+  const [syncing, setSyncing] = useState("");
   const [testBusy, setTestBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
   const [showSafeZones, setShowSafeZones] = useState(true);
@@ -181,7 +189,7 @@ export default function ThumbnailStudioPanel({
     const { data, error } = await supabase
       .from("pos_thumbnail_tests")
       .select(
-        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at",
+        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at, video_id, a_start, a_end, b_start, b_end, last_synced_at",
       )
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
@@ -298,6 +306,32 @@ export default function ThumbnailStudioPanel({
     setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
     const { error } = await supabase.from("pos_thumbnail_tests").update(patch).eq("id", id);
     if (error) toast({ title: "Could not save the numbers", description: error.message, variant: "destructive" });
+  };
+
+  /** Pull impressions and clicks for each variant window straight from YouTube analytics. */
+  const syncTest = async (t: ABTest) => {
+    setSyncing(t.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-yt-analytics", {
+        body: { project_id: projectId, test_id: t.id },
+      });
+      if (error) throw error;
+      const payload = data as { error?: string; note?: string | null };
+      if (payload?.error) throw new Error(payload.error);
+      await loadTests();
+      toast({
+        title: "YouTube numbers pulled",
+        description: payload?.note ?? "Impressions, clicks and the CTR leader are up to date.",
+      });
+    } catch (e) {
+      toast({
+        title: "Could not pull YouTube numbers",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setSyncing("");
+    }
   };
 
   const deleteTest = async (id: string) => {
@@ -1009,7 +1043,70 @@ export default function ThumbnailStudioPanel({
                         </Button>
                       </div>
                     </div>
+
+                    {/* Automatic YouTube pull: one video, one live window per variant. */}
+                    <div className="space-y-2 rounded-md bg-muted/40 p-2">
+                      <div className="grid gap-2 sm:grid-cols-5">
+                        <div className="sm:col-span-1">
+                          <Label className="text-[11px]">YouTube video ID</Label>
+                          <Input
+                            value={t.video_id ?? ""}
+                            placeholder="dQw4w9WgXcQ"
+                            onChange={(e) => void updateTest(t.id, { video_id: e.target.value.trim() })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">A live from</Label>
+                          <Input
+                            type="date"
+                            value={t.a_start ?? ""}
+                            onChange={(e) => void updateTest(t.id, { a_start: e.target.value || null })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">A live to</Label>
+                          <Input
+                            type="date"
+                            value={t.a_end ?? ""}
+                            onChange={(e) => void updateTest(t.id, { a_end: e.target.value || null })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">B live from</Label>
+                          <Input
+                            type="date"
+                            value={t.b_start ?? ""}
+                            onChange={(e) => void updateTest(t.id, { b_start: e.target.value || null })}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">B live to</Label>
+                          <Input
+                            type="date"
+                            value={t.b_end ?? ""}
+                            onChange={(e) => void updateTest(t.id, { b_end: e.target.value || null })}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" disabled={syncing === t.id} onClick={() => void syncTest(t)}>
+                          {syncing === t.id ? (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          ) : (
+                            <RefreshCw className="mr-1 h-3 w-3" />
+                          )}
+                          Pull YouTube numbers
+                        </Button>
+                        <span className="text-[11px] text-muted-foreground">
+                          {t.last_synced_at
+                            ? `Last synced ${new Date(t.last_synced_at).toLocaleString()}`
+                            : "Set the video ID and the dates each variant was live, then pull."}
+                        </span>
+                      </div>
+                    </div>
+
                     <div className="grid gap-3 sm:grid-cols-2">
+
                       {(["A", "B"] as const).map((side) => {
                         const url = side === "A" ? t.urlA : t.urlB;
                         const path = side === "A" ? t.variant_a_path : t.variant_b_path;

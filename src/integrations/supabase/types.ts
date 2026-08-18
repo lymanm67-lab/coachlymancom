@@ -9818,16 +9818,21 @@ export type Database = {
       pos_thumbnail_tests: {
         Row: {
           a_clicks: number
+          a_end: string | null
           a_ended_at: string | null
           a_impressions: number
+          a_start: string | null
           a_started_at: string | null
           b_clicks: number
+          b_end: string | null
           b_ended_at: string | null
           b_impressions: number
+          b_start: string | null
           b_started_at: string | null
           created_at: string
           id: string
           label: string | null
+          last_synced_at: string | null
           project_id: string
           status: string
           updated_at: string
@@ -9836,20 +9841,26 @@ export type Database = {
           variant_a_path: string
           variant_b_id: string | null
           variant_b_path: string
+          video_id: string | null
           winner: string | null
         }
         Insert: {
           a_clicks?: number
+          a_end?: string | null
           a_ended_at?: string | null
           a_impressions?: number
+          a_start?: string | null
           a_started_at?: string | null
           b_clicks?: number
+          b_end?: string | null
           b_ended_at?: string | null
           b_impressions?: number
+          b_start?: string | null
           b_started_at?: string | null
           created_at?: string
           id?: string
           label?: string | null
+          last_synced_at?: string | null
           project_id: string
           status?: string
           updated_at?: string
@@ -9858,20 +9869,26 @@ export type Database = {
           variant_a_path: string
           variant_b_id?: string | null
           variant_b_path: string
+          video_id?: string | null
           winner?: string | null
         }
         Update: {
           a_clicks?: number
+          a_end?: string | null
           a_ended_at?: string | null
           a_impressions?: number
+          a_start?: string | null
           a_started_at?: string | null
           b_clicks?: number
+          b_end?: string | null
           b_ended_at?: string | null
           b_impressions?: number
+          b_start?: string | null
           b_started_at?: string | null
           created_at?: string
           id?: string
           label?: string | null
+          last_synced_at?: string | null
           project_id?: string
           status?: string
           updated_at?: string
@@ -9880,6 +9897,7 @@ export type Database = {
           variant_a_path?: string
           variant_b_id?: string | null
           variant_b_path?: string
+          video_id?: string | null
           winner?: string | null
         }
         Relationships: [
