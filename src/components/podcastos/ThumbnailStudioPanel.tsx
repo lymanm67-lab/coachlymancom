@@ -335,10 +335,15 @@ export default function ThumbnailStudioPanel({
 
   const scoreTone = (score: number | null) => {
     if (score === null) return "bg-muted text-muted-foreground";
-    if (score >= 80) return "bg-primary text-primary-foreground";
-    if (score >= 60) return "bg-secondary text-secondary-foreground";
+    if (score >= TARGET_SCORE) return "bg-primary text-primary-foreground";
+    if (score >= 80) return "bg-secondary text-secondary-foreground";
+    if (score >= 60) return "bg-muted text-muted-foreground";
     return "bg-destructive/15 text-destructive";
   };
+
+  const bestScore = variants.reduce((m, v) => Math.max(m, v.score ?? 0), 0);
+  const cleared = bestScore >= TARGET_SCORE;
+
 
   return (
     <Card>
