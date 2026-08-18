@@ -5,6 +5,17 @@ const BUCKET = "podcastos-media";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 
 /** Thumbnail art directions. Kept server side so prompts stay consistent. */
+/** Overlay placement instructions keyed by the contrast analyzer zones. */
+const POSITIONS: Record<string, string> = {
+  "top-left": "Place the text block in the upper left third of the frame.",
+  "top-center": "Place the text block across the top center of the frame.",
+  "top-right": "Place the text block in the upper right third of the frame.",
+  "middle-left": "Place the text block on the left side at mid height.",
+  "middle-right": "Place the text block on the right side at mid height.",
+  "bottom-left": "Place the text block in the lower left third of the frame, well clear of the bottom right corner.",
+  "bottom-center": "Place the text block along the bottom center, well clear of the bottom right corner.",
+};
+
 const STYLES: Record<string, string> = {
   split:
     "Split screen composition: the first person on the left, the second person on the right, separated by a bold diagonal light streak. Both faces large, sharp and well lit.",
@@ -72,6 +83,10 @@ serve(async (req) => {
     const guestPath = String(body.guest_path ?? "");
     const styleKey = String(body.style ?? "split");
     const overlay = String(body.overlay_text ?? "").trim().slice(0, 40);
+    // Contrast safety: where the words go and what color they are.
+    const overlayPosition = String(body.overlay_position ?? "").trim().slice(0, 20);
+    const overlayColor = String(body.overlay_color ?? "").trim().slice(0, 40);
+    const overlayScrim = body.overlay_scrim === true;
     const extra = String(body.notes ?? "").trim().slice(0, 300);
     // Improvement pass: prior score feedback and tips are fed back into the prompt.
     const fixTips = Array.isArray(body.fix_tips)
@@ -95,7 +110,17 @@ serve(async (req) => {
         : "Use the supplied reference photo as the person. Keep the face recognizable and photorealistic, do not change identity, skin tone, glasses or facial hair.",
       style,
       overlay
-        ? `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline. Keep the text fully inside the central safe area, at least 5 percent away from every edge, never covering a face, and keep the bottom right corner clear because YouTube stamps a duration badge there.`
+        ? [
+            `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline.`,
+            "Keep the text fully inside the central safe area, at least 5 percent away from every edge, never covering a face, and keep the bottom right corner clear because YouTube stamps a duration badge there.",
+            POSITIONS[overlayPosition] ?? "",
+            overlayColor ? `Render the text in ${overlayColor}.` : "",
+            overlayScrim
+              ? "Place the text on a solid or heavily darkened color block so it stays readable against the busy background, with at least a 4.5 to 1 contrast ratio between text and the area right behind it."
+              : "Make sure the area right behind the text is simple and flat enough to keep at least a 4.5 to 1 contrast ratio with the text.",
+          ]
+            .filter(Boolean)
+            .join(" ")
 
         : "Do not add any text or lettering to the image.",
       extra,
