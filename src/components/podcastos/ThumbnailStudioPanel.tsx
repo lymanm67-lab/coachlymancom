@@ -84,6 +84,8 @@ export default function ThumbnailStudioPanel({
   const [pushing, setPushing] = useState(false);
   const [pushRound, setPushRound] = useState(0);
   const [overrideGate, setOverrideGate] = useState(false);
+  const [deletingId, setDeletingId] = useState<string>("");
+
 
 
   const loadSaved = useCallback(async () => {
