@@ -92,16 +92,25 @@ export default function ThumbnailStudioPanel({
       .select("id, path, style, overlay_text, notes, score, reason, tips, created_at")
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
-    if (error || !data) return;
+    if (error) {
+      toast({ title: "Could not load the saved library", description: error.message, variant: "destructive" });
+      return;
+    }
+    if (!data) return;
     const rows = data.map((r) => ({
       ...r,
       tips: Array.isArray(r.tips) ? (r.tips as string[]) : [],
     })) as SavedThumb[];
+    if (rows.length === 0) {
+      setSaved([]);
+      return;
+    }
     const signed = await supabase.storage
       .from(BUCKET)
       .createSignedUrls(rows.map((r) => r.path), 60 * 60 * 6);
     setSaved(rows.map((r, i) => ({ ...r, url: signed.data?.[i]?.signedUrl ?? null })));
-  }, [projectId]);
+  }, [projectId, toast]);
+
 
   useEffect(() => {
     void loadSaved();
