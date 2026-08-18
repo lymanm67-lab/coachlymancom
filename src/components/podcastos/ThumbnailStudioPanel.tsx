@@ -35,6 +35,39 @@ type SavedThumb = {
   url?: string | null;
 };
 
+type ABTest = {
+  id: string;
+  label: string | null;
+  variant_a_id: string | null;
+  variant_b_id: string | null;
+  variant_a_path: string;
+  variant_b_path: string;
+  a_impressions: number;
+  a_clicks: number;
+  b_impressions: number;
+  b_clicks: number;
+  winner: string | null;
+  status: string;
+  created_at: string;
+  urlA?: string | null;
+  urlB?: string | null;
+};
+
+/** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
+const OVERLAY_MAX_CHARS = 24;
+const OVERLAY_MAX_WORDS = 5;
+
+function overlayCheck(text: string) {
+  const clean = text.trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const issues: string[] = [];
+  if (clean.length > OVERLAY_MAX_CHARS) issues.push(`Trim to ${OVERLAY_MAX_CHARS} characters or fewer so it reads on a phone.`);
+  if (words > OVERLAY_MAX_WORDS) issues.push(`Use ${OVERLAY_MAX_WORDS} words or fewer.`);
+  if (clean && clean === clean.toLowerCase() && clean.length > 8) issues.push("All lowercase reads weak at small sizes. Use caps for the key words.");
+  return { clean, words, issues, safe: clean.length > 0 && issues.length === 0 };
+}
+
+
 /** Style library. `swatch` is a token based gradient used for the template card. */
 const STYLE_LIBRARY = [
   { value: "split", label: "Split screen", hint: "Host left, guest right, diagonal light streak", swatch: "from-primary/70 to-secondary" },
