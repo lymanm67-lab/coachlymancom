@@ -49,9 +49,16 @@ type ABTest = {
   winner: string | null;
   status: string;
   created_at: string;
+  video_id?: string | null;
+  a_start?: string | null;
+  a_end?: string | null;
+  b_start?: string | null;
+  b_end?: string | null;
+  last_synced_at?: string | null;
   urlA?: string | null;
   urlB?: string | null;
 };
+
 
 /** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
 const OVERLAY_MAX_CHARS = 24;
