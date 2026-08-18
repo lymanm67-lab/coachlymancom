@@ -55,6 +55,13 @@ type ABTest = {
   b_start?: string | null;
   b_end?: string | null;
   last_synced_at?: string | null;
+  a_go_live_at?: string | null;
+  b_go_live_at?: string | null;
+  test_ends_at?: string | null;
+  auto_rollover?: boolean | null;
+  live_variant?: string | null;
+  schedule_status?: string | null;
+  rollover_applied_at?: string | null;
   urlA?: string | null;
   urlB?: string | null;
 };
