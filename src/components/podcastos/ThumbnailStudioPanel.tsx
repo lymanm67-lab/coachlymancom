@@ -648,7 +648,25 @@ export default function ThumbnailStudioPanel({
               placeholder="I CANT TO I WILL"
               maxLength={40}
             />
+            {overlay.trim() && (
+              <div className="mt-1 space-y-1">
+                <p className="text-[11px] text-muted-foreground">
+                  {overlayCheck(overlay).clean.length}/{OVERLAY_MAX_CHARS} characters, {overlayCheck(overlay).words}/
+                  {OVERLAY_MAX_WORDS} words.{" "}
+                  {overlayCheck(overlay).safe ? "Safe for mobile." : "Tighten it for mobile."}
+                </p>
+                {overlayCheck(overlay).issues.map((i) => (
+                  <p key={i} className="text-[11px] text-destructive">
+                    {i}
+                  </p>
+                ))}
+                <p className="text-[11px] text-muted-foreground">
+                  Text is kept inside the safe frame, away from the bottom right duration badge.
+                </p>
+              </div>
+            )}
           </div>
+
           <div>
             <Label>Variants</Label>
             <Select value={count} onValueChange={setCount}>
