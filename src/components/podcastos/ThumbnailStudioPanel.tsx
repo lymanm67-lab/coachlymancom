@@ -563,6 +563,24 @@ export default function ThumbnailStudioPanel({
     }
   };
 
+  // Auto-check any new variant that carries overlay text so low contrast surfaces immediately.
+  useEffect(() => {
+    if (!overlay.trim()) return;
+    const pending = variants.filter((v) => v.url && !contrast[v.path]);
+    if (pending.length === 0) return;
+    void (async () => {
+      for (const v of pending) {
+        try {
+          const report = await analyzeOverlayContrast(v.url!, overlayZone, overlayColor);
+          setContrast((prev) => ({ ...prev, [v.path]: report }));
+        } catch {
+          // A single unreadable image should not block the rest.
+        }
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variants, overlay, overlayZone, overlayColor]);
+
   const overlayFor = (v: Variant) => {
     const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
     const fallbackOverlay = title.split(/[:.?!]/)[0].trim().slice(0, 28).toUpperCase();
