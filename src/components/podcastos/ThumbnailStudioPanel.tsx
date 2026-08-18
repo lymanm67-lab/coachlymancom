@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2, RefreshCw } from "lucide-react";
+import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2, RefreshCw, Contrast } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,6 +59,17 @@ type ABTest = {
   urlB?: string | null;
 };
 
+
+import {
+  analyzeOverlayContrast,
+  OVERLAY_ZONES,
+  TEXT_COLORS,
+  GOOD_CONTRAST,
+  MIN_CONTRAST,
+  type ContrastReport,
+  type OverlayZoneKey,
+  type TextColorKey,
+} from "@/lib/thumbnailContrast";
 
 /** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
 const OVERLAY_MAX_CHARS = 24;
@@ -133,6 +144,12 @@ export default function ThumbnailStudioPanel({
   const [testBusy, setTestBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
   const [showSafeZones, setShowSafeZones] = useState(true);
+  const [overlayZone, setOverlayZone] = useState<OverlayZoneKey>("top-left");
+  const [overlayColor, setOverlayColor] = useState<TextColorKey>("white");
+  const [overlayScrim, setOverlayScrim] = useState(false);
+  /** Contrast report per generated variant path. */
+  const [contrast, setContrast] = useState<Record<string, ContrastReport>>({});
+  const [checking, setChecking] = useState("");
 
 
 
@@ -405,6 +422,9 @@ export default function ThumbnailStudioPanel({
     overlayText?: string;
     fixTips?: string[];
     fixReason?: string;
+    zone?: OverlayZoneKey;
+    color?: TextColorKey;
+    scrim?: boolean;
   };
 
   const runGeneration = async (opts: RunOpts = {}) => {
@@ -419,6 +439,11 @@ export default function ThumbnailStudioPanel({
             guest_path: guestPath || undefined,
             style: opts.styleKey ?? style,
             overlay_text: (opts.overlayText ?? overlay).trim() || undefined,
+            overlay_position: (opts.overlayText ?? overlay).trim() ? (opts.zone ?? overlayZone) : undefined,
+            overlay_color: (opts.overlayText ?? overlay).trim()
+              ? TEXT_COLORS[opts.color ?? overlayColor].label.toLowerCase()
+              : undefined,
+            overlay_scrim: (opts.overlayText ?? overlay).trim() ? (opts.scrim ?? overlayScrim) : undefined,
             notes: notes.trim() || undefined,
             fix_tips: opts.fixTips?.length ? opts.fixTips : undefined,
             fix_reason: opts.fixReason || undefined,
@@ -476,6 +501,85 @@ export default function ThumbnailStudioPanel({
       setBusy(false);
     }
   };
+
+  /** Reads the rendered image and measures overlay readability in every safe zone. */
+  const checkContrast = async (v: Variant) => {
+    if (!v.url) return null;
+    setChecking(v.path);
+    try {
+      const report = await analyzeOverlayContrast(v.url, overlayZone, overlayColor);
+      setContrast((prev) => ({ ...prev, [v.path]: report }));
+      return report;
+    } catch (e) {
+      toast({
+        title: "Could not check contrast",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+      return null;
+    } finally {
+      setChecking("");
+    }
+  };
+
+  /** Applies the suggested zone and color, then regenerates that variant. */
+  const fixContrast = async (v: Variant) => {
+    const report = contrast[v.path] ?? (await checkContrast(v));
+    if (!report) return;
+    const zone = report.best.key;
+    const color = report.best.bestColor;
+    const scrim = report.best.busyness > 0.26 || report.best.contrast < GOOD_CONTRAST;
+    setOverlayZone(zone);
+    setOverlayColor(color);
+    setOverlayScrim(scrim);
+    setImproving(v.path);
+    try {
+      await runGeneration({
+        runs: 1,
+        styleKey: v.style,
+        overlayText: overlayFor(v) || overlay.trim(),
+        fixTips: [
+          `Put the overlay text in the ${OVERLAY_ZONES[zone].label.toLowerCase()} area.`,
+          `Render the text in ${TEXT_COLORS[color].label.toLowerCase()}.`,
+          scrim ? "Put the text on a solid color block so it stays readable." : "Keep the background behind the text flat.",
+        ],
+        fixReason: report.issues.join(" ") || "Overlay text contrast was too low against the background.",
+        zone,
+        color,
+        scrim,
+      });
+      toast({
+        title: "Regenerated with safer text",
+        description: `Text moved to ${OVERLAY_ZONES[zone].label.toLowerCase()} in ${TEXT_COLORS[color].label.toLowerCase()}.`,
+      });
+    } catch (e) {
+      toast({
+        title: "Could not regenerate",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setImproving("");
+    }
+  };
+
+  // Auto-check any new variant that carries overlay text so low contrast surfaces immediately.
+  useEffect(() => {
+    if (!overlay.trim()) return;
+    const pending = variants.filter((v) => v.url && !contrast[v.path]);
+    if (pending.length === 0) return;
+    void (async () => {
+      for (const v of pending) {
+        try {
+          const report = await analyzeOverlayContrast(v.url!, overlayZone, overlayColor);
+          setContrast((prev) => ({ ...prev, [v.path]: report }));
+        } catch {
+          // A single unreadable image should not block the rest.
+        }
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variants, overlay, overlayZone, overlayColor]);
 
   const overlayFor = (v: Variant) => {
     const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
@@ -726,6 +830,46 @@ export default function ThumbnailStudioPanel({
                 <p className="text-[11px] text-muted-foreground">
                   Text is kept inside the safe frame, away from the bottom right duration badge.
                 </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <Label className="text-[11px]">Text placement</Label>
+                    <Select value={overlayZone} onValueChange={(v) => setOverlayZone(v as OverlayZoneKey)}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(OVERLAY_ZONES) as OverlayZoneKey[]).map((k) => (
+                          <SelectItem key={k} value={k}>
+                            {OVERLAY_ZONES[k].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-[11px]">Text color</Label>
+                    <Select value={overlayColor} onValueChange={(v) => setOverlayColor(v as TextColorKey)}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(TEXT_COLORS) as TextColorKey[]).map((k) => (
+                          <SelectItem key={k} value={k}>
+                            {TEXT_COLORS[k].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={overlayScrim}
+                    onChange={(e) => setOverlayScrim(e.target.checked)}
+                  />
+                  Put the words on a solid color block for guaranteed contrast
+                </label>
               </div>
             )}
           </div>
@@ -894,6 +1038,87 @@ export default function ThumbnailStudioPanel({
 
                   </div>
                 </div>
+                {/* Low contrast detection with automatic color and position suggestions. */}
+                {v.url && (
+                  <div className="space-y-1 rounded-md bg-muted/40 p-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={checking === v.path}
+                        onClick={() => void checkContrast(v)}
+                      >
+                        {checking === v.path ? (
+                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                        ) : (
+                          <Contrast className="mr-1 h-3 w-3" />
+                        )}
+                        Check text contrast
+                      </Button>
+                      {contrast[v.path] && !contrast[v.path].passes && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={improving === v.path || busy}
+                          onClick={() => void fixContrast(v)}
+                        >
+                          <Wand2 className="mr-1 h-3 w-3" />
+                          Fix contrast and regenerate
+                        </Button>
+                      )}
+                    </div>
+                    {contrast[v.path] && (
+                      <div className="space-y-1">
+                        <p className="text-[11px]">
+                          {contrast[v.path].passes ? (
+                            <span className="text-primary">
+                              Overlay text reads clearly here (
+                              {contrast[v.path].currentContrast?.toFixed(1)} to 1 contrast).
+                            </span>
+                          ) : (
+                            <span className="text-destructive">
+                              Low contrast risk. Target {GOOD_CONTRAST} to 1, minimum {MIN_CONTRAST} to 1.
+                            </span>
+                          )}
+                        </p>
+                        {contrast[v.path].issues.map((i) => (
+                          <p key={i} className="text-[11px] text-destructive">
+                            {i}
+                          </p>
+                        ))}
+                        {contrast[v.path].suggestions.map((sg) => (
+                          <p key={sg} className="text-[11px] text-muted-foreground">
+                            Suggestion: {sg}
+                          </p>
+                        ))}
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {contrast[v.path].zones.slice(0, 4).map((z) => (
+                            <Badge key={z.key} variant="outline" className="text-[10px]">
+                              {z.label}: {z.contrast.toFixed(1)}:1 ({TEXT_COLORS[z.bestColor].label.split(" ")[0]})
+                            </Badge>
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              const r = contrast[v.path];
+                              setOverlayZone(r.best.key);
+                              setOverlayColor(r.best.bestColor);
+                              toast({
+                                title: "Suggestion applied",
+                                description: `Next render puts the text in ${OVERLAY_ZONES[r.best.key].label.toLowerCase()} using ${TEXT_COLORS[r.best.bestColor].label.toLowerCase()}.`,
+                              });
+                            }}
+                          >
+                            Use suggested placement and color
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {v.reason && <p className="text-xs text-muted-foreground">{v.reason}</p>}
                 {v.tips.length > 0 && (
                   <ul className="list-disc pl-4 text-xs text-muted-foreground">
