@@ -79,7 +79,8 @@ serve(async (req) => {
         : "Use the supplied reference photo as the person. Keep the face recognizable and photorealistic, do not change identity, skin tone, glasses or facial hair.",
       style,
       overlay
-        ? `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline, placed so it never covers a face.`
+        ? `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline. Keep the text fully inside the central safe area, at least 5 percent away from every edge, never covering a face, and keep the bottom right corner clear because YouTube stamps a duration badge there.`
+
         : "Do not add any text or lettering to the image.",
       extra,
       fixReason ? `The previous version was graded as follows, fix it: ${fixReason}` : "",

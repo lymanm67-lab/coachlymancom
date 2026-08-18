@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2 } from "lucide-react";
+import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,9 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+
 
 type Variant = {
   path: string;
@@ -32,6 +34,39 @@ type SavedThumb = {
   created_at: string;
   url?: string | null;
 };
+
+type ABTest = {
+  id: string;
+  label: string | null;
+  variant_a_id: string | null;
+  variant_b_id: string | null;
+  variant_a_path: string;
+  variant_b_path: string;
+  a_impressions: number;
+  a_clicks: number;
+  b_impressions: number;
+  b_clicks: number;
+  winner: string | null;
+  status: string;
+  created_at: string;
+  urlA?: string | null;
+  urlB?: string | null;
+};
+
+/** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
+const OVERLAY_MAX_CHARS = 24;
+const OVERLAY_MAX_WORDS = 5;
+
+function overlayCheck(text: string) {
+  const clean = text.trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const issues: string[] = [];
+  if (clean.length > OVERLAY_MAX_CHARS) issues.push(`Trim to ${OVERLAY_MAX_CHARS} characters or fewer so it reads on a phone.`);
+  if (words > OVERLAY_MAX_WORDS) issues.push(`Use ${OVERLAY_MAX_WORDS} words or fewer.`);
+  if (clean && clean === clean.toLowerCase() && clean.length > 8) issues.push("All lowercase reads weak at small sizes. Use caps for the key words.");
+  return { clean, words, issues, safe: clean.length > 0 && issues.length === 0 };
+}
+
 
 /** Style library. `swatch` is a token based gradient used for the template card. */
 const STYLE_LIBRARY = [
@@ -85,6 +120,13 @@ export default function ThumbnailStudioPanel({
   const [pushRound, setPushRound] = useState(0);
   const [overrideGate, setOverrideGate] = useState(false);
   const [deletingId, setDeletingId] = useState<string>("");
+  const [abPick, setAbPick] = useState<string[]>([]);
+  const [tests, setTests] = useState<ABTest[]>([]);
+  const [testBusy, setTestBusy] = useState(false);
+  const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
+  const [showSafeZones, setShowSafeZones] = useState(true);
+
+
 
 
 
@@ -114,9 +156,153 @@ export default function ThumbnailStudioPanel({
   }, [projectId, toast]);
 
 
+  const loadTests = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("pos_thumbnail_tests")
+      .select(
+        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at",
+      )
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: false });
+    if (error || !data) return;
+    const rows = data as ABTest[];
+    if (rows.length === 0) {
+      setTests([]);
+      return;
+    }
+    const paths = rows.flatMap((t) => [t.variant_a_path, t.variant_b_path]);
+    const signed = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    setTests(
+      rows.map((t, i) => ({
+        ...t,
+        urlA: signed.data?.[i * 2]?.signedUrl ?? null,
+        urlB: signed.data?.[i * 2 + 1]?.signedUrl ?? null,
+      })),
+    );
+  }, [projectId]);
+
   useEffect(() => {
     void loadSaved();
-  }, [loadSaved]);
+    void loadTests();
+  }, [loadSaved, loadTests]);
+
+  /** Save any thumbnail straight to the computer. */
+  const downloadThumb = async (url: string | null | undefined, filename: string) => {
+    if (!url) {
+      toast({ title: "No file to download", variant: "destructive" });
+      return;
+    }
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Could not fetch the image");
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+    } catch (e) {
+      toast({
+        title: "Download failed",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const safeName = (extra: string) =>
+    `${(title || "episode").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50)}-${extra}.jpg`;
+
+  const toggleAbPick = (id: string) => {
+    setAbPick((prev) => {
+      if (prev.includes(id)) return prev.filter((p) => p !== id);
+      if (prev.length >= 2) {
+        toast({ title: "Two variants max", description: "Unpick one before adding another." });
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const createTest = async () => {
+    if (abPick.length !== 2) return;
+    setTestBusy(true);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) throw new Error("You must be signed in to start a test.");
+      const a = saved.find((s) => s.id === abPick[0]);
+      const b = saved.find((s) => s.id === abPick[1]);
+      if (!a || !b) throw new Error("Pick two saved thumbnails first.");
+      const { error } = await supabase.from("pos_thumbnail_tests").insert({
+        user_id: userId,
+        project_id: projectId,
+        label: title ? `${title} thumbnail test` : "Thumbnail test",
+        variant_a_id: a.id,
+        variant_b_id: b.id,
+        variant_a_path: a.path,
+        variant_b_path: b.path,
+        a_started_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      setAbPick([]);
+      await loadTests();
+      toast({
+        title: "A/B test created",
+        description: "Publish variant A first, then swap to B after a few days and log the numbers here.",
+      });
+    } catch (e) {
+      toast({
+        title: "Could not create the test",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setTestBusy(false);
+    }
+  };
+
+  const updateTest = async (id: string, patch: Partial<ABTest>) => {
+    setTests((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+    const { error } = await supabase.from("pos_thumbnail_tests").update(patch).eq("id", id);
+    if (error) toast({ title: "Could not save the numbers", description: error.message, variant: "destructive" });
+  };
+
+  const deleteTest = async (id: string) => {
+    const { error } = await supabase.from("pos_thumbnail_tests").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Could not delete the test", description: error.message, variant: "destructive" });
+      return;
+    }
+    setTests((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const ctr = (clicks: number, impressions: number) =>
+    impressions > 0 ? `${((clicks / impressions) * 100).toFixed(2)}%` : "n/a";
+
+  const exportTestPack = async (t: ABTest) => {
+    await downloadThumb(t.urlA, safeName("variant-a"));
+    await downloadThumb(t.urlB, safeName("variant-b"));
+    const rows = [
+      "variant,impressions,clicks,ctr",
+      `A,${t.a_impressions},${t.a_clicks},${ctr(t.a_clicks, t.a_impressions)}`,
+      `B,${t.b_impressions},${t.b_clicks},${ctr(t.b_clicks, t.b_impressions)}`,
+    ].join("\n");
+    const blob = new Blob([rows], { type: "text/csv" });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = safeName("ab-results").replace(".jpg", ".csv");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(href);
+  };
+
+
 
   const uploadRef = async (file: File, kind: "host" | "guest") => {
     setUploading(kind);
@@ -462,7 +648,25 @@ export default function ThumbnailStudioPanel({
               placeholder="I CANT TO I WILL"
               maxLength={40}
             />
+            {overlay.trim() && (
+              <div className="mt-1 space-y-1">
+                <p className="text-[11px] text-muted-foreground">
+                  {overlayCheck(overlay).clean.length}/{OVERLAY_MAX_CHARS} characters, {overlayCheck(overlay).words}/
+                  {OVERLAY_MAX_WORDS} words.{" "}
+                  {overlayCheck(overlay).safe ? "Safe for mobile." : "Tighten it for mobile."}
+                </p>
+                {overlayCheck(overlay).issues.map((i) => (
+                  <p key={i} className="text-[11px] text-destructive">
+                    {i}
+                  </p>
+                ))}
+                <p className="text-[11px] text-muted-foreground">
+                  Text is kept inside the safe frame, away from the bottom right duration badge.
+                </p>
+              </div>
+            )}
           </div>
+
           <div>
             <Label>Variants</Label>
             <Select value={count} onValueChange={setCount}>
@@ -542,12 +746,23 @@ export default function ThumbnailStudioPanel({
             {variants.map((v) => (
               <div key={v.path} className="space-y-2 rounded-lg border p-3">
                 {v.url && (
-                  <img
-                    src={v.url}
-                    alt={`AI generated podcast thumbnail, ${v.style} style`}
-                    className="aspect-video w-full rounded object-cover"
-                  />
+                  <button
+                    type="button"
+                    className="relative block w-full"
+                    onClick={() => setPreview({ url: v.url!, label: `${v.style} variant`, path: v.path })}
+                    aria-label="Open larger preview"
+                  >
+                    <img
+                      src={v.url}
+                      alt={`AI generated podcast thumbnail, ${v.style} style`}
+                      className="aspect-video w-full rounded object-cover"
+                    />
+                    <span className="absolute bottom-1 right-1 rounded bg-background/80 p-1">
+                      <Maximize2 className="h-3 w-3" />
+                    </span>
+                  </button>
                 )}
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge className={scoreTone(v.score)}>
                     <Flame className="mr-1 h-3 w-3" />
@@ -562,6 +777,15 @@ export default function ThumbnailStudioPanel({
                       )}
                       Save
                     </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void downloadThumb(v.url, safeName(`variant-${v.score ?? "na"}`))}
+                    >
+                      <Download className="mr-1 h-3 w-3" />
+                      Save to computer
+                    </Button>
+
                     <Button
                       size="sm"
                       variant="outline"
@@ -634,13 +858,29 @@ export default function ThumbnailStudioPanel({
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               {saved.map((s) => (
-                <div key={s.id} className="space-y-2 rounded-lg border p-2">
+                <div
+                  key={s.id}
+                  className={cn(
+                    "space-y-2 rounded-lg border p-2",
+                    abPick.includes(s.id) && "border-primary ring-2 ring-primary/40",
+                  )}
+                >
                   {s.url ? (
-                    <img
-                      src={s.url}
-                      alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
-                      className="aspect-video w-full rounded object-cover"
-                    />
+                    <button
+                      type="button"
+                      className="relative block w-full"
+                      onClick={() => setPreview({ url: s.url!, label: s.style ?? "Saved thumbnail", path: s.path })}
+                      aria-label="Open larger preview"
+                    >
+                      <img
+                        src={s.url}
+                        alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
+                        className="aspect-video w-full rounded object-cover"
+                      />
+                      <span className="absolute bottom-1 right-1 rounded bg-background/80 p-1">
+                        <Maximize2 className="h-3 w-3" />
+                      </span>
+                    </button>
                   ) : (
                     <div className="flex aspect-video w-full items-center justify-center rounded bg-muted text-[11px] text-muted-foreground">
                       Preview unavailable
@@ -665,6 +905,14 @@ export default function ThumbnailStudioPanel({
                       <Button
                         size="sm"
                         variant="ghost"
+                        onClick={() => void downloadThumb(s.url, safeName(`saved-${s.score ?? "na"}`))}
+                        aria-label="Download to my computer"
+                      >
+                        <Download className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         disabled={deletingId === s.id}
                         onClick={() => void removeSaved(s.id, s.path)}
                         aria-label="Delete saved thumbnail"
@@ -677,13 +925,194 @@ export default function ThumbnailStudioPanel({
                       </Button>
                     </div>
                   </div>
+                  <Button
+                    size="sm"
+                    variant={abPick.includes(s.id) ? "secondary" : "outline"}
+                    className="w-full text-[11px]"
+                    onClick={() => toggleAbPick(s.id)}
+                  >
+                    {abPick.includes(s.id)
+                      ? `Picked ${abPick.indexOf(s.id) === 0 ? "A" : "B"}`
+                      : "Pick for A/B test"}
+                  </Button>
                 </div>
               ))}
             </div>
           )}
         </div>
 
+        {/* A/B thumbnail test workflow */}
+        <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label className="flex items-center gap-2">
+              <FlaskConical className="h-4 w-4 text-primary" />
+              A/B thumbnail tests
+            </Label>
+            <Button size="sm" disabled={abPick.length !== 2 || testBusy} onClick={() => void createTest()}>
+              {testBusy ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}
+              Start test with 2 picks
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Pick two saved thumbnails above, start a test, then download both and publish variant A. After 5 to 7 days
+            swap to variant B, and log impressions and clicks from YouTube Studio so the CTR winner is obvious.
+          </p>
+
+          {tests.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No tests yet for this episode.</p>
+          ) : (
+            <div className="space-y-3">
+              {tests.map((t) => {
+                const aCtr = t.a_impressions > 0 ? t.a_clicks / t.a_impressions : 0;
+                const bCtr = t.b_impressions > 0 ? t.b_clicks / t.b_impressions : 0;
+                const lead = t.a_impressions > 0 && t.b_impressions > 0 ? (aCtr > bCtr ? "A" : bCtr > aCtr ? "B" : null) : null;
+                return (
+                  <div key={t.id} className="space-y-3 rounded-lg border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-medium">{t.label ?? "Thumbnail test"}</span>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" onClick={() => void exportTestPack(t)}>
+                          <Download className="mr-1 h-3 w-3" />
+                          Export A/B pack
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => void deleteTest(t.id)} aria-label="Delete test">
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {(["A", "B"] as const).map((side) => {
+                        const url = side === "A" ? t.urlA : t.urlB;
+                        const path = side === "A" ? t.variant_a_path : t.variant_b_path;
+                        const impressions = side === "A" ? t.a_impressions : t.b_impressions;
+                        const clicks = side === "A" ? t.a_clicks : t.b_clicks;
+                        return (
+                          <div
+                            key={side}
+                            className={cn(
+                              "space-y-2 rounded-lg border p-2",
+                              t.winner === side && "border-primary ring-2 ring-primary/40",
+                            )}
+                          >
+                            {url && (
+                              <button
+                                type="button"
+                                className="block w-full"
+                                onClick={() => setPreview({ url, label: `Variant ${side}`, path })}
+                              >
+                                <img
+                                  src={url}
+                                  alt={`Thumbnail test variant ${side}`}
+                                  className="aspect-video w-full rounded object-cover"
+                                />
+                              </button>
+                            )}
+                            <div className="flex items-center justify-between gap-2">
+                              <Badge variant="outline">Variant {side}</Badge>
+                              <span className="text-xs text-muted-foreground">
+                                CTR {ctr(clicks, impressions)}
+                                {lead === side ? " (leading)" : ""}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <Label className="text-[11px]">Impressions</Label>
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  value={impressions}
+                                  onChange={(e) =>
+                                    void updateTest(t.id, {
+                                      [side === "A" ? "a_impressions" : "b_impressions"]: Number(e.target.value) || 0,
+                                    } as Partial<ABTest>)
+                                  }
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-[11px]">Clicks</Label>
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  value={clicks}
+                                  onChange={(e) =>
+                                    void updateTest(t.id, {
+                                      [side === "A" ? "a_clicks" : "b_clicks"]: Number(e.target.value) || 0,
+                                    } as Partial<ABTest>)
+                                  }
+                                />
+                              </div>
+                            </div>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="flex-1 text-[11px]"
+                                onClick={() => {
+                                  onUse(path, url ?? "");
+                                  setUsed(path);
+                                  toast({ title: `Variant ${side} selected for YouTube` });
+                                }}
+                              >
+                                Publish {side}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant={t.winner === side ? "secondary" : "ghost"}
+                                className="text-[11px]"
+                                onClick={() =>
+                                  void updateTest(t.id, { winner: side, status: "complete" })
+                                }
+                              >
+                                {t.winner === side ? "Winner" : "Mark winner"}
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{preview?.label ?? "Thumbnail preview"}</DialogTitle>
+            </DialogHeader>
+            {preview && (
+              <div className="space-y-3">
+                <div className="relative">
+                  <img src={preview.url} alt="Thumbnail preview" className="w-full rounded" />
+                  {showSafeZones && (
+                    <>
+                      <div className="pointer-events-none absolute inset-[5%] rounded border-2 border-dashed border-primary/60" />
+                      <div className="pointer-events-none absolute bottom-[6%] right-[4%] h-[12%] w-[18%] rounded border-2 border-dashed border-destructive/70 bg-destructive/10" />
+                    </>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setShowSafeZones((v) => !v)}>
+                    {showSafeZones ? "Hide safe zones" : "Show safe zones"}
+                  </Button>
+                  <Button size="sm" onClick={() => void downloadThumb(preview.url, safeName("thumbnail"))}>
+                    <Download className="mr-1 h-3 w-3" />
+                    Save to computer
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Keep faces and text inside the dashed frame. The red box is where YouTube stamps the duration badge,
+                  so nothing important should sit there.
+                </p>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
       </CardContent>
+
     </Card>
   );
 }

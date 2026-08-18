@@ -9815,6 +9815,97 @@ export type Database = {
           },
         ]
       }
+      pos_thumbnail_tests: {
+        Row: {
+          a_clicks: number
+          a_ended_at: string | null
+          a_impressions: number
+          a_started_at: string | null
+          b_clicks: number
+          b_ended_at: string | null
+          b_impressions: number
+          b_started_at: string | null
+          created_at: string
+          id: string
+          label: string | null
+          project_id: string
+          status: string
+          updated_at: string
+          user_id: string
+          variant_a_id: string | null
+          variant_a_path: string
+          variant_b_id: string | null
+          variant_b_path: string
+          winner: string | null
+        }
+        Insert: {
+          a_clicks?: number
+          a_ended_at?: string | null
+          a_impressions?: number
+          a_started_at?: string | null
+          b_clicks?: number
+          b_ended_at?: string | null
+          b_impressions?: number
+          b_started_at?: string | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          project_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          variant_a_id?: string | null
+          variant_a_path: string
+          variant_b_id?: string | null
+          variant_b_path: string
+          winner?: string | null
+        }
+        Update: {
+          a_clicks?: number
+          a_ended_at?: string | null
+          a_impressions?: number
+          a_started_at?: string | null
+          b_clicks?: number
+          b_ended_at?: string | null
+          b_impressions?: number
+          b_started_at?: string | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          project_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          variant_a_id?: string | null
+          variant_a_path?: string
+          variant_b_id?: string | null
+          variant_b_path?: string
+          winner?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_thumbnail_tests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pos_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_thumbnail_tests_variant_a_id_fkey"
+            columns: ["variant_a_id"]
+            isOneToOne: false
+            referencedRelation: "pos_thumbnails"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_thumbnail_tests_variant_b_id_fkey"
+            columns: ["variant_b_id"]
+            isOneToOne: false
+            referencedRelation: "pos_thumbnails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pos_thumbnails: {
         Row: {
           created_at: string
