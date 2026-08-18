@@ -728,12 +728,23 @@ export default function ThumbnailStudioPanel({
             {variants.map((v) => (
               <div key={v.path} className="space-y-2 rounded-lg border p-3">
                 {v.url && (
-                  <img
-                    src={v.url}
-                    alt={`AI generated podcast thumbnail, ${v.style} style`}
-                    className="aspect-video w-full rounded object-cover"
-                  />
+                  <button
+                    type="button"
+                    className="relative block w-full"
+                    onClick={() => setPreview({ url: v.url!, label: `${v.style} variant`, path: v.path })}
+                    aria-label="Open larger preview"
+                  >
+                    <img
+                      src={v.url}
+                      alt={`AI generated podcast thumbnail, ${v.style} style`}
+                      className="aspect-video w-full rounded object-cover"
+                    />
+                    <span className="absolute bottom-1 right-1 rounded bg-background/80 p-1">
+                      <Maximize2 className="h-3 w-3" />
+                    </span>
+                  </button>
                 )}
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge className={scoreTone(v.score)}>
                     <Flame className="mr-1 h-3 w-3" />
