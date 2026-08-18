@@ -600,6 +600,10 @@ export default function ThumbnailStudioPanel({
                           ? "Use anyway"
                           : "Use for YouTube"}
                     </Button>
+                    <Button size="sm" variant="ghost" onClick={() => discardVariant(v.path)}>
+                      <Trash2 className="mr-1 h-3 w-3" />
+                      Delete
+                    </Button>
 
                   </div>
                 </div>
@@ -616,18 +620,31 @@ export default function ThumbnailStudioPanel({
           </div>
         )}
 
-        {saved.length > 0 && (
-          <div className="space-y-2 border-t pt-4">
-            <Label>Saved thumbnails for this episode</Label>
+        <div className="space-y-2 border-t pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <Label>Saved thumbnail library ({saved.length})</Label>
+            <Button size="sm" variant="outline" onClick={() => void loadSaved()}>
+              Refresh
+            </Button>
+          </div>
+          {saved.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Nothing saved yet for this episode. Generate a thumbnail, then click Save to keep it here.
+            </p>
+          ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               {saved.map((s) => (
                 <div key={s.id} className="space-y-2 rounded-lg border p-2">
-                  {s.url && (
+                  {s.url ? (
                     <img
                       src={s.url}
                       alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
                       className="aspect-video w-full rounded object-cover"
                     />
+                  ) : (
+                    <div className="flex aspect-video w-full items-center justify-center rounded bg-muted text-[11px] text-muted-foreground">
+                      Preview unavailable
+                    </div>
                   )}
                   <div className="flex items-center justify-between gap-1">
                     <Badge variant="outline" className="text-[11px]">
@@ -645,16 +662,27 @@ export default function ThumbnailStudioPanel({
                       >
                         Use
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => void removeSaved(s.id)}>
-                        <Trash2 className="h-3 w-3" />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={deletingId === s.id}
+                        onClick={() => void removeSaved(s.id, s.path)}
+                        aria-label="Delete saved thumbnail"
+                      >
+                        {deletingId === s.id ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3 w-3" />
+                        )}
                       </Button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
+
       </CardContent>
     </Card>
   );
