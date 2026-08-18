@@ -762,6 +762,15 @@ export default function ThumbnailStudioPanel({
                     <Button
                       size="sm"
                       variant="outline"
+                      onClick={() => void downloadThumb(v.url, safeName(`variant-${v.score ?? "na"}`))}
+                    >
+                      <Download className="mr-1 h-3 w-3" />
+                      Save to computer
+                    </Button>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
                       disabled={improving === v.path || busy}
                       onClick={() => void improve(v)}
                     >
