@@ -81,6 +81,10 @@ export default function ThumbnailStudioPanel({
   const [variants, setVariants] = useState<Variant[]>([]);
   const [used, setUsed] = useState<string>("");
   const [saved, setSaved] = useState<SavedThumb[]>([]);
+  const [pushing, setPushing] = useState(false);
+  const [pushRound, setPushRound] = useState(0);
+  const [overrideGate, setOverrideGate] = useState(false);
+
 
   const loadSaved = useCallback(async () => {
     const { data, error } = await supabase
