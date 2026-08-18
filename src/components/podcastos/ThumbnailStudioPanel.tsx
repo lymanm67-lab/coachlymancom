@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2, RefreshCw } from "lucide-react";
+import { Loader2, Sparkles, Check, Flame, Save, Trash2, Wand2, Download, FlaskConical, Maximize2, RefreshCw, Contrast } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -812,6 +812,46 @@ export default function ThumbnailStudioPanel({
                 <p className="text-[11px] text-muted-foreground">
                   Text is kept inside the safe frame, away from the bottom right duration badge.
                 </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <Label className="text-[11px]">Text placement</Label>
+                    <Select value={overlayZone} onValueChange={(v) => setOverlayZone(v as OverlayZoneKey)}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(OVERLAY_ZONES) as OverlayZoneKey[]).map((k) => (
+                          <SelectItem key={k} value={k}>
+                            {OVERLAY_ZONES[k].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-[11px]">Text color</Label>
+                    <Select value={overlayColor} onValueChange={(v) => setOverlayColor(v as TextColorKey)}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(TEXT_COLORS) as TextColorKey[]).map((k) => (
+                          <SelectItem key={k} value={k}>
+                            {TEXT_COLORS[k].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={overlayScrim}
+                    onChange={(e) => setOverlayScrim(e.target.checked)}
+                  />
+                  Put the words on a solid color block for guaranteed contrast
+                </label>
               </div>
             )}
           </div>
@@ -980,6 +1020,87 @@ export default function ThumbnailStudioPanel({
 
                   </div>
                 </div>
+                {/* Low contrast detection with automatic color and position suggestions. */}
+                {v.url && (
+                  <div className="space-y-1 rounded-md bg-muted/40 p-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={checking === v.path}
+                        onClick={() => void checkContrast(v)}
+                      >
+                        {checking === v.path ? (
+                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                        ) : (
+                          <Contrast className="mr-1 h-3 w-3" />
+                        )}
+                        Check text contrast
+                      </Button>
+                      {contrast[v.path] && !contrast[v.path].passes && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={improving === v.path || busy}
+                          onClick={() => void fixContrast(v)}
+                        >
+                          <Wand2 className="mr-1 h-3 w-3" />
+                          Fix contrast and regenerate
+                        </Button>
+                      )}
+                    </div>
+                    {contrast[v.path] && (
+                      <div className="space-y-1">
+                        <p className="text-[11px]">
+                          {contrast[v.path].passes ? (
+                            <span className="text-primary">
+                              Overlay text reads clearly here (
+                              {contrast[v.path].currentContrast?.toFixed(1)} to 1 contrast).
+                            </span>
+                          ) : (
+                            <span className="text-destructive">
+                              Low contrast risk. Target {GOOD_CONTRAST} to 1, minimum {MIN_CONTRAST} to 1.
+                            </span>
+                          )}
+                        </p>
+                        {contrast[v.path].issues.map((i) => (
+                          <p key={i} className="text-[11px] text-destructive">
+                            {i}
+                          </p>
+                        ))}
+                        {contrast[v.path].suggestions.map((sg) => (
+                          <p key={sg} className="text-[11px] text-muted-foreground">
+                            Suggestion: {sg}
+                          </p>
+                        ))}
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {contrast[v.path].zones.slice(0, 4).map((z) => (
+                            <Badge key={z.key} variant="outline" className="text-[10px]">
+                              {z.label}: {z.contrast.toFixed(1)}:1 ({TEXT_COLORS[z.bestColor].label.split(" ")[0]})
+                            </Badge>
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              const r = contrast[v.path];
+                              setOverlayZone(r.best.key);
+                              setOverlayColor(r.best.bestColor);
+                              toast({
+                                title: "Suggestion applied",
+                                description: `Next render puts the text in ${OVERLAY_ZONES[r.best.key].label.toLowerCase()} using ${TEXT_COLORS[r.best.bestColor].label.toLowerCase()}.`,
+                              });
+                            }}
+                          >
+                            Use suggested placement and color
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {v.reason && <p className="text-xs text-muted-foreground">{v.reason}</p>}
                 {v.tips.length > 0 && (
                   <ul className="list-disc pl-4 text-xs text-muted-foreground">
