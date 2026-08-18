@@ -51,6 +51,22 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const projectId = String(body.project_id ?? "");
+
+    // Sign mode: hand back short lived preview URLs for paths the caller owns.
+    if (String(body.mode ?? "") === "sign") {
+      const admin = adminClient();
+      if (!(await ownedProject(admin, projectId, userId))) {
+        return posJson({ error: "Not your project" }, 403);
+      }
+      const paths = Array.isArray(body.paths) ? body.paths.map((p: unknown) => String(p)).slice(0, 60) : [];
+      const urls: Record<string, string> = {};
+      for (const p of paths) {
+        const { data } = await admin.storage.from(BUCKET).createSignedUrl(p, 60 * 60 * 6);
+        if (data?.signedUrl) urls[p] = data.signedUrl;
+      }
+      return posJson({ urls });
+    }
+
     const title = String(body.title ?? "").trim().slice(0, 120);
     const hostPath = String(body.host_path ?? "");
     const guestPath = String(body.guest_path ?? "");
