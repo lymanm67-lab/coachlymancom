@@ -55,6 +55,13 @@ type ABTest = {
   b_start?: string | null;
   b_end?: string | null;
   last_synced_at?: string | null;
+  a_go_live_at?: string | null;
+  b_go_live_at?: string | null;
+  test_ends_at?: string | null;
+  auto_rollover?: boolean | null;
+  live_variant?: string | null;
+  schedule_status?: string | null;
+  rollover_applied_at?: string | null;
   urlA?: string | null;
   urlB?: string | null;
 };
@@ -141,6 +148,7 @@ export default function ThumbnailStudioPanel({
   const [abPick, setAbPick] = useState<string[]>([]);
   const [tests, setTests] = useState<ABTest[]>([]);
   const [syncing, setSyncing] = useState("");
+  const [scheduling, setScheduling] = useState("");
   const [testBusy, setTestBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
   const [showSafeZones, setShowSafeZones] = useState(true);
@@ -206,7 +214,7 @@ export default function ThumbnailStudioPanel({
     const { data, error } = await supabase
       .from("pos_thumbnail_tests")
       .select(
-        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at, video_id, a_start, a_end, b_start, b_end, last_synced_at",
+        "id, label, variant_a_id, variant_b_id, variant_a_path, variant_b_path, a_impressions, a_clicks, b_impressions, b_clicks, winner, status, created_at, video_id, a_start, a_end, b_start, b_end, last_synced_at, a_go_live_at, b_go_live_at, test_ends_at, auto_rollover, live_variant, schedule_status, rollover_applied_at",
       )
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
@@ -348,6 +356,39 @@ export default function ThumbnailStudioPanel({
       });
     } finally {
       setSyncing("");
+    }
+  };
+
+  /** Turns a stored timestamp into the value a datetime-local input expects. */
+  const toLocalInput = (iso: string | null | undefined) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null);
+
+  /** Runs the scheduler now: pushes whichever variant is due and rolls over when the window closed. */
+  const runSchedule = async (t: ABTest) => {
+    setScheduling(t.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-ab-scheduler", {
+        body: { project_id: projectId, test_id: t.id },
+      });
+      if (error) throw error;
+      const payload = data as { error?: string; result?: string };
+      if (payload?.error) throw new Error(payload.error);
+      await loadTests();
+      toast({ title: "Schedule checked", description: payload?.result ?? "Up to date." });
+    } catch (e) {
+      toast({
+        title: "Could not run the schedule",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setScheduling("");
     }
   };
 
@@ -1328,6 +1369,81 @@ export default function ThumbnailStudioPanel({
                             : "Set the video ID and the dates each variant was live, then pull."}
                         </span>
                       </div>
+                    </div>
+
+                    {/* Scheduled go live times plus automatic rollover to the winning thumbnail. */}
+                    <div className="space-y-2 rounded-md border border-dashed p-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-medium">Schedule and auto rollover</span>
+                        {t.live_variant ? (
+                          <Badge variant="secondary" className="text-[10px]">Live now: variant {t.live_variant}</Badge>
+                        ) : null}
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        <div>
+                          <Label className="text-[11px]">Variant A goes live</Label>
+                          <Input
+                            type="datetime-local"
+                            value={toLocalInput(t.a_go_live_at)}
+                            onChange={(e) =>
+                              void updateTest(t.id, { a_go_live_at: fromLocalInput(e.target.value) })
+                            }
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">Variant B goes live</Label>
+                          <Input
+                            type="datetime-local"
+                            value={toLocalInput(t.b_go_live_at)}
+                            onChange={(e) =>
+                              void updateTest(t.id, { b_go_live_at: fromLocalInput(e.target.value) })
+                            }
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px]">Test window ends</Label>
+                          <Input
+                            type="datetime-local"
+                            value={toLocalInput(t.test_ends_at)}
+                            onChange={(e) =>
+                              void updateTest(t.id, { test_ends_at: fromLocalInput(e.target.value) })
+                            }
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-2 text-[11px]">
+                          <input
+                            type="checkbox"
+                            className="h-3 w-3"
+                            checked={t.auto_rollover !== false}
+                            onChange={(e) => void updateTest(t.id, { auto_rollover: e.target.checked })}
+                          />
+                          Roll over to the winner automatically when the window ends
+                        </label>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={scheduling === t.id}
+                          onClick={() => void runSchedule(t)}
+                        >
+                          {scheduling === t.id ? (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          ) : (
+                            <RefreshCw className="mr-1 h-3 w-3" />
+                          )}
+                          Run schedule now
+                        </Button>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        {t.schedule_status ??
+                          "The scheduler checks every 15 minutes, swaps the thumbnail on YouTube at each go live time, then pulls the numbers and keeps the better performer."}
+                      </p>
+                      {t.rollover_applied_at ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          Rollover applied {new Date(t.rollover_applied_at).toLocaleString()}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-2">
