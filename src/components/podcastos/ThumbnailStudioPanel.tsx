@@ -130,6 +130,19 @@ export default function ThumbnailStudioPanel({
 
 
 
+  /** Ask the server to sign paths the browser cannot sign itself (older non user prefixed files). */
+  const signViaServer = useCallback(
+    async (paths: string[]): Promise<Record<string, string>> => {
+      if (paths.length === 0) return {};
+      const { data, error } = await supabase.functions.invoke("podcastos-thumbnail", {
+        body: { mode: "sign", project_id: projectId, paths },
+      });
+      if (error) return {};
+      return (data as { urls?: Record<string, string> })?.urls ?? {};
+    },
+    [projectId],
+  );
+
   const loadSaved = useCallback(async () => {
     const { data, error } = await supabase
       .from("pos_thumbnails")
@@ -152,8 +165,16 @@ export default function ThumbnailStudioPanel({
     const signed = await supabase.storage
       .from(BUCKET)
       .createSignedUrls(rows.map((r) => r.path), 60 * 60 * 6);
-    setSaved(rows.map((r, i) => ({ ...r, url: signed.data?.[i]?.signedUrl ?? null })));
-  }, [projectId, toast]);
+    const withUrls = rows.map((r, i) => ({ ...r, url: signed.data?.[i]?.signedUrl ?? null }));
+    const missing = withUrls.filter((r) => !r.url).map((r) => r.path);
+    if (missing.length > 0) {
+      const map = await signViaServer(missing);
+      setSaved(withUrls.map((r) => (r.url ? r : { ...r, url: map[r.path] ?? null })));
+      return;
+    }
+    setSaved(withUrls);
+  }, [projectId, toast, signViaServer]);
+
 
 
   const loadTests = useCallback(async () => {
@@ -172,14 +193,22 @@ export default function ThumbnailStudioPanel({
     }
     const paths = rows.flatMap((t) => [t.variant_a_path, t.variant_b_path]);
     const signed = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+    const map: Record<string, string> = {};
+    paths.forEach((p, i) => {
+      const u = signed.data?.[i]?.signedUrl;
+      if (u) map[p] = u;
+    });
+    const missing = paths.filter((p) => !map[p]);
+    if (missing.length > 0) Object.assign(map, await signViaServer(missing));
     setTests(
-      rows.map((t, i) => ({
+      rows.map((t) => ({
         ...t,
-        urlA: signed.data?.[i * 2]?.signedUrl ?? null,
-        urlB: signed.data?.[i * 2 + 1]?.signedUrl ?? null,
+        urlA: map[t.variant_a_path] ?? null,
+        urlB: map[t.variant_b_path] ?? null,
       })),
     );
-  }, [projectId]);
+  }, [projectId, signViaServer]);
+
 
   useEffect(() => {
     void loadSaved();
