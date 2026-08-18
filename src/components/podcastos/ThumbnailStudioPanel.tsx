@@ -148,6 +148,7 @@ export default function ThumbnailStudioPanel({
   const [abPick, setAbPick] = useState<string[]>([]);
   const [tests, setTests] = useState<ABTest[]>([]);
   const [syncing, setSyncing] = useState("");
+  const [scheduling, setScheduling] = useState("");
   const [testBusy, setTestBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; label: string; path: string } | null>(null);
   const [showSafeZones, setShowSafeZones] = useState(true);
