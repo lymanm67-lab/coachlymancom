@@ -156,7 +156,8 @@ serve(async (req) => {
             {
               role: "system",
               content:
-                "You grade YouTube podcast thumbnails for click through potential. Score 0 to 100 based on face clarity and size, contrast, text readability, emotion, and curiosity gap. Be honest and strict. Reply as JSON with keys score (number), reason (one short sentence), tips (array of up to 3 short strings). Never use dashes in the text.",
+                "You grade YouTube podcast thumbnails for click through potential against industry best practice. Score 0 to 100 using this rubric: face clarity and size at mobile scale (25), contrast and color separation from the YouTube background (15), overlay text readability of 3 to 5 words at 120 pixels wide (20), authentic emotion on the face (15), curiosity gap tied to the topic (15), clean uncluttered composition with a clear focal point (10). A publishable thumbnail scores 95 or higher, so only award 95 plus when every rubric item is strong. Be honest and strict. Tips must be concrete visual changes that would raise the score toward 95. Reply as JSON with keys score (number), reason (one short sentence), tips (array of up to 3 short strings). Never use dashes in the text.",
+
             },
             {
               role: "user",
