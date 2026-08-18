@@ -84,6 +84,8 @@ export default function ThumbnailStudioPanel({
   const [pushing, setPushing] = useState(false);
   const [pushRound, setPushRound] = useState(0);
   const [overrideGate, setOverrideGate] = useState(false);
+  const [deletingId, setDeletingId] = useState<string>("");
+
 
 
   const loadSaved = useCallback(async () => {
@@ -92,16 +94,25 @@ export default function ThumbnailStudioPanel({
       .select("id, path, style, overlay_text, notes, score, reason, tips, created_at")
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
-    if (error || !data) return;
+    if (error) {
+      toast({ title: "Could not load the saved library", description: error.message, variant: "destructive" });
+      return;
+    }
+    if (!data) return;
     const rows = data.map((r) => ({
       ...r,
       tips: Array.isArray(r.tips) ? (r.tips as string[]) : [],
     })) as SavedThumb[];
+    if (rows.length === 0) {
+      setSaved([]);
+      return;
+    }
     const signed = await supabase.storage
       .from(BUCKET)
       .createSignedUrls(rows.map((r) => r.path), 60 * 60 * 6);
     setSaved(rows.map((r, i) => ({ ...r, url: signed.data?.[i]?.signedUrl ?? null })));
-  }, [projectId]);
+  }, [projectId, toast]);
+
 
   useEffect(() => {
     void loadSaved();
@@ -324,14 +335,32 @@ export default function ThumbnailStudioPanel({
     }
   };
 
-  const removeSaved = async (id: string) => {
-    const { error } = await supabase.from("pos_thumbnails").delete().eq("id", id);
-    if (error) {
-      toast({ title: "Could not remove it", description: error.message, variant: "destructive" });
-      return;
+  const removeSaved = async (id: string, path: string) => {
+    setDeletingId(id);
+    try {
+      const { error } = await supabase.from("pos_thumbnails").delete().eq("id", id);
+      if (error) throw error;
+      await supabase.storage.from(BUCKET).remove([path]);
+      setSaved((prev) => prev.filter((s) => s.id !== id));
+      if (used === path) setUsed("");
+      toast({ title: "Thumbnail deleted" });
+    } catch (e) {
+      toast({
+        title: "Could not delete it",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setDeletingId("");
     }
-    setSaved((prev) => prev.filter((s) => s.id !== id));
   };
+
+  const discardVariant = (path: string) => {
+    setVariants((prev) => prev.filter((v) => v.path !== path));
+    void supabase.storage.from(BUCKET).remove([path]);
+    if (used === path) setUsed("");
+  };
+
 
   const scoreTone = (score: number | null) => {
     if (score === null) return "bg-muted text-muted-foreground";
@@ -571,6 +600,10 @@ export default function ThumbnailStudioPanel({
                           ? "Use anyway"
                           : "Use for YouTube"}
                     </Button>
+                    <Button size="sm" variant="ghost" onClick={() => discardVariant(v.path)}>
+                      <Trash2 className="mr-1 h-3 w-3" />
+                      Delete
+                    </Button>
 
                   </div>
                 </div>
@@ -587,18 +620,31 @@ export default function ThumbnailStudioPanel({
           </div>
         )}
 
-        {saved.length > 0 && (
-          <div className="space-y-2 border-t pt-4">
-            <Label>Saved thumbnails for this episode</Label>
+        <div className="space-y-2 border-t pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <Label>Saved thumbnail library ({saved.length})</Label>
+            <Button size="sm" variant="outline" onClick={() => void loadSaved()}>
+              Refresh
+            </Button>
+          </div>
+          {saved.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Nothing saved yet for this episode. Generate a thumbnail, then click Save to keep it here.
+            </p>
+          ) : (
             <div className="grid gap-3 sm:grid-cols-3">
               {saved.map((s) => (
                 <div key={s.id} className="space-y-2 rounded-lg border p-2">
-                  {s.url && (
+                  {s.url ? (
                     <img
                       src={s.url}
                       alt={`Saved thumbnail, ${s.style ?? "custom"} style`}
                       className="aspect-video w-full rounded object-cover"
                     />
+                  ) : (
+                    <div className="flex aspect-video w-full items-center justify-center rounded bg-muted text-[11px] text-muted-foreground">
+                      Preview unavailable
+                    </div>
                   )}
                   <div className="flex items-center justify-between gap-1">
                     <Badge variant="outline" className="text-[11px]">
@@ -616,16 +662,27 @@ export default function ThumbnailStudioPanel({
                       >
                         Use
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => void removeSaved(s.id)}>
-                        <Trash2 className="h-3 w-3" />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={deletingId === s.id}
+                        onClick={() => void removeSaved(s.id, s.path)}
+                        aria-label="Delete saved thumbnail"
+                      >
+                        {deletingId === s.id ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3 w-3" />
+                        )}
                       </Button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
+
       </CardContent>
     </Card>
   );
