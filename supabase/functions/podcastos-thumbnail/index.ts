@@ -55,7 +55,7 @@ serve(async (req) => {
     // Sign mode: hand back short lived preview URLs for paths the caller owns.
     if (String(body.mode ?? "") === "sign") {
       const admin = adminClient();
-      if (!(await ownedProject(admin, projectId, userId))) {
+      if (!(await ownedProject(userId, projectId))) {
         return posJson({ error: "Not your project" }, 403);
       }
       const paths = Array.isArray(body.paths) ? body.paths.map((p: unknown) => String(p)).slice(0, 60) : [];
