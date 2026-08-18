@@ -197,9 +197,15 @@ export default function ThumbnailStudioPanel({
     }
     setBusy(true);
     try {
-      const firstError = await runGeneration();
+      const { firstError, best } = await runGeneration();
       if (firstError) toast({ title: "Some variants failed", description: firstError });
-      else toast({ title: "Thumbnails ready", description: "Pick the highest viral score and use it." });
+      else if ((best?.score ?? 0) >= TARGET_SCORE)
+        toast({ title: `Score ${best?.score} hits the bar`, description: "This one is cleared to publish." });
+      else
+        toast({
+          title: "Thumbnails ready",
+          description: `Best score ${best?.score ?? "n/a"}. Run "Push to ${TARGET_SCORE}" to close the gap.`,
+        });
     } catch (e) {
       toast({
         title: "Thumbnail generation failed",
@@ -211,16 +217,20 @@ export default function ThumbnailStudioPanel({
     }
   };
 
+  const overlayFor = (v: Variant) => {
+    const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
+    const fallbackOverlay = title.split(/[:.?!]/)[0].trim().slice(0, 28).toUpperCase();
+    return overlay.trim() || (wantsText ? fallbackOverlay : "");
+  };
+
   /** Regenerates one variant with its own score feedback and tips applied. */
   const improve = async (v: Variant) => {
     setImproving(v.path);
     try {
-      const wantsText = [v.reason, ...v.tips].join(" ").toLowerCase().includes("text");
-      const fallbackOverlay = title.split(/[:.?!]/)[0].trim().slice(0, 28).toUpperCase();
       await runGeneration({
         runs: 1,
         styleKey: v.style,
-        overlayText: overlay.trim() || (wantsText ? fallbackOverlay : ""),
+        overlayText: overlayFor(v),
         fixTips: v.tips,
         fixReason: v.reason,
       });
@@ -235,6 +245,53 @@ export default function ThumbnailStudioPanel({
       setImproving("");
     }
   };
+
+  /** Loops the score feedback back into new renders until the 95 bar is met. */
+  const pushToTarget = async () => {
+    const start = [...variants].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
+    if (!start) {
+      toast({ title: "Generate a thumbnail first", description: "Then I can push it up to the bar." });
+      return;
+    }
+    setPushing(true);
+    let current = start;
+    try {
+      for (let round = 1; round <= MAX_PUSH_ROUNDS; round++) {
+        if ((current.score ?? 0) >= TARGET_SCORE) break;
+        setPushRound(round);
+        const { best } = await runGeneration({
+          runs: 1,
+          styleKey: current.style,
+          overlayText: overlayFor(current),
+          fixTips: current.tips,
+          fixReason: current.reason,
+        });
+        if (!best) break;
+        if ((best.score ?? 0) >= (current.score ?? 0)) current = best;
+      }
+      if ((current.score ?? 0) >= TARGET_SCORE) {
+        toast({
+          title: `Cleared at ${current.score}`,
+          description: "Save it and use it for YouTube.",
+        });
+      } else {
+        toast({
+          title: `Stopped at ${current.score ?? "n/a"}`,
+          description: `Still under ${TARGET_SCORE}. Try a different style template or a sharper hook text, then push again.`,
+        });
+      }
+    } catch (e) {
+      toast({
+        title: "Push stopped early",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setPushing(false);
+      setPushRound(0);
+    }
+  };
+
 
   const saveThumb = async (v: Variant) => {
     setSavingPath(v.path);
