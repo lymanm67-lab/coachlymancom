@@ -149,7 +149,7 @@ serve(async (req) => {
     if (!b64) return posJson({ error: "The model returned no image. Try a different style." }, 502);
 
     const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const path = `${projectId}/youtube/ai-thumb-${Date.now()}-${crypto.randomUUID().slice(0, 6)}.jpg`;
+    const path = `${userId}/thumbnails/${projectId}-ai-thumb-${Date.now()}-${crypto.randomUUID().slice(0, 6)}.jpg`;
     const { error: upErr } = await admin.storage.from(BUCKET).upload(path, bin, {
       contentType: "image/jpeg",
       upsert: false,
