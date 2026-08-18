@@ -359,6 +359,39 @@ export default function ThumbnailStudioPanel({
     }
   };
 
+  /** Turns a stored timestamp into the value a datetime-local input expects. */
+  const toLocalInput = (iso: string | null | undefined) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null);
+
+  /** Runs the scheduler now: pushes whichever variant is due and rolls over when the window closed. */
+  const runSchedule = async (t: ABTest) => {
+    setScheduling(t.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-ab-scheduler", {
+        body: { project_id: projectId, test_id: t.id },
+      });
+      if (error) throw error;
+      const payload = data as { error?: string; result?: string };
+      if (payload?.error) throw new Error(payload.error);
+      await loadTests();
+      toast({ title: "Schedule checked", description: payload?.result ?? "Up to date." });
+    } catch (e) {
+      toast({
+        title: "Could not run the schedule",
+        description: e instanceof Error ? e.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setScheduling("");
+    }
+  };
+
   const deleteTest = async (id: string) => {
     const { error } = await supabase.from("pos_thumbnail_tests").delete().eq("id", id);
     if (error) {
