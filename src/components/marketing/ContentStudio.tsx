@@ -9,6 +9,7 @@ import { Copy, Sparkles, Loader2, FileText, MessageSquare, Mail, Mic, BookOpen, 
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import { BRANDS } from "./constants";
+import { DictationMicButton } from "@/components/DictationMicButton";
 
 const CONTENT_TYPES = [
   { id: "social", label: "Social Post", icon: MessageSquare },
@@ -132,13 +133,19 @@ const ContentStudio = () => {
         </Select>
       </div>
 
-      <Textarea
-        value={topic}
-        onChange={(e) => setTopic(e.target.value)}
-        placeholder="Describe what you want to create..."
-        rows={4}
-        className="resize-none"
-      />
+      <div className="relative">
+        <Textarea
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          placeholder="Describe what you want to create, or tap the mic and say it..."
+          rows={4}
+          className="resize-none pr-12"
+        />
+        <DictationMicButton
+          className="absolute right-2 bottom-2"
+          onText={(t) => setTopic((prev) => (prev ? `${prev} ${t}` : t))}
+        />
+      </div>
 
       <Button
         onClick={handleGenerate}
