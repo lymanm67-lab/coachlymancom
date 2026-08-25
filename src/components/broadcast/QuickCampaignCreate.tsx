@@ -13,6 +13,7 @@ import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
 import TemplateGallery from "./TemplateGallery";
 import { wrapPlainText } from "./emailLayout";
+import { DictationMicButton } from "@/components/DictationMicButton";
 
 // Tokens supported by the broadcast-send personalize() step.
 const MERGE_TAGS = [
@@ -371,14 +372,22 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
               </button>
             ))}
           </div>
-          <Textarea
-            ref={bodyRef}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            rows={mode === "html" ? 12 : 9}
-            className={mode === "html" ? "font-mono text-xs" : "text-sm"}
-            placeholder={mode === "html" ? "<div>…</div>" : "Paste the plain email here. Blank lines become paragraphs and we wrap it in your branded layout.\n\nClick a variable above to personalize, for example {{first_name}}."}
-          />
+          <div className="relative">
+            <Textarea
+              ref={bodyRef}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              rows={mode === "html" ? 12 : 9}
+              className={(mode === "html" ? "font-mono text-xs" : "text-sm") + (mode === "html" ? "" : " pr-12")}
+              placeholder={mode === "html" ? "<div>…</div>" : "Paste the plain email here, or tap the mic and speak it. Blank lines become paragraphs and we wrap it in your branded layout.\n\nClick a variable above to personalize, for example {{first_name}}."}
+            />
+            {mode !== "html" && (
+              <DictationMicButton
+                className="absolute right-2 top-2"
+                onText={(t) => setBody((b) => (b ? `${b}\n\n${t}` : t))}
+              />
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">
             Variables fill in per contact when the email sends. If a contact is missing the value we use a friendly fallback, so {"{{first_name}}"} becomes "there".
           </p>
