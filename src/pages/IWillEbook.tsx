@@ -10,6 +10,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { BookOpen, ChevronRight, ChevronLeft, XCircle, CheckCircle2, Brain, Heart, Hand, ArrowRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { downloadIWillEbookPdf } from "@/lib/generateIWillEbookPdf";
 
 const SITE_URL = "https://coachlyman.com";
 
@@ -378,6 +379,17 @@ const IWillEbook = () => {
             <motion.p variants={fadeUp} className="text-lg text-white/60 font-body leading-relaxed max-w-2xl mx-auto mb-8">
               Five chapters. Five lies that keep you stuck. Five shifts that set you free. Plus a bonus capstone for business owners. Based on the coaching framework by Dr. Lyman A. Montgomery.
             </motion.p>
+
+            <motion.div variants={fadeUp} className="mb-10">
+              <Button
+                size="lg"
+                onClick={() => downloadIWillEbookPdf(chapters)}
+                className="gap-2 font-body font-bold"
+              >
+                <Download className="h-4 w-4" />
+                Download Free PDF
+              </Button>
+            </motion.div>
 
             {/* Table of Contents */}
             <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 max-w-4xl mx-auto">
