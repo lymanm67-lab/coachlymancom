@@ -48,7 +48,36 @@ Deno.serve(async (req) => {
     }
 
     const json = await resp.json();
-    return new Response(JSON.stringify({ text: (json.text || "").trim() }), {
+    let text: string = (json.text || "").trim();
+
+    // AI cleanup pass: remove filler words, fix grammar, keep the speaker's voice.
+    if (text.length > 3) {
+      try {
+        const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "google/gemini-3-flash-preview",
+            messages: [
+              { role: "system", content: "You clean up raw voice dictation. Remove filler words (um, uh, like, you know), fix grammar and punctuation, and format into natural sentences. Keep the speaker's exact meaning, voice, and length. Output only the cleaned text, no quotes, no commentary. No em dashes." },
+              { role: "user", content: text },
+            ],
+            temperature: 0.2,
+          }),
+        });
+        if (clean.ok) {
+          const cj = await clean.json();
+          const cleaned = cj?.choices?.[0]?.message?.content?.trim();
+          if (cleaned) text = cleaned;
+        } else {
+          console.warn("[dictate] cleanup failed", clean.status);
+        }
+      } catch (e) {
+        console.warn("[dictate] cleanup error", e);
+      }
+    }
+
+    return new Response(JSON.stringify({ text }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

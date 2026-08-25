@@ -13,6 +13,7 @@ import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
 import TemplateGallery from "./TemplateGallery";
 import { wrapPlainText } from "./emailLayout";
+import { DictationMicButton } from "@/components/DictationMicButton";
 
 // Tokens supported by the broadcast-send personalize() step.
 const MERGE_TAGS = [
