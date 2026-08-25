@@ -269,11 +269,27 @@ const Books = () => {
                         )}
                       </div>
                       {/* CTA */}
-                      <div className="flex-shrink-0 self-center">
-                        <span className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body ${book.comingSoon ? 'bg-muted text-muted-foreground cursor-default' : 'btn-premium'}`}>
-                          {book.comingSoon ? 'Coming Soon' : 'Buy on Amazon'}
-                          {!book.comingSoon && <ExternalLink className="w-4 h-4" />}
-                        </span>
+                      <div className="flex-shrink-0 self-center flex flex-col gap-2">
+                        {book.comingSoon ? (
+                          <>
+                            <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body bg-muted text-muted-foreground cursor-default justify-center">
+                              Coming Soon
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => downloadIWillEbookPdf(iWillEbookChapters)}
+                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body btn-premium justify-center"
+                            >
+                              Download Free eBook
+                              <Download className="w-4 h-4" />
+                            </button>
+                          </>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body btn-premium">
+                            Buy on Amazon
+                            <ExternalLink className="w-4 h-4" />
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
