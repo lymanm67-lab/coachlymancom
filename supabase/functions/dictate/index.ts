@@ -1,9 +1,21 @@
 // Generic speech-to-text for in-app dictation (mic button in composers).
-// Client uploads a short audio blob; we forward to Lovable AI transcription.
+// Client uploads a short audio blob; we stream transcription back via SSE.
+// Options (form fields): intensity=off|light|strong, language=ISO-639-1 (optional), stream=1
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const CLEANUP_PROMPTS: Record<string, string> = {
+  light:
+    "You lightly clean up raw voice dictation. Remove filler words (um, uh, like, you know) and add punctuation. Do not rephrase; keep the speaker's exact wording otherwise. Output only the text, no quotes, no commentary. No em dashes.",
+  strong:
+    "You clean up raw voice dictation aggressively. Remove filler words (um, uh, like, you know), fix grammar and punctuation, tighten rambling, and format into natural sentences. Keep the speaker's exact meaning and voice. Output only the cleaned text, no quotes, no commentary. No em dashes.",
+};
+
+function sse(obj: unknown): string {
+  return `data: ${JSON.stringify(obj)}\n\n`;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -25,12 +37,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    const intensity = String(incoming.get("intensity") || "strong").toLowerCase();
+    const languageRaw = String(incoming.get("language") || "").trim().toLowerCase();
+    const language = /^[a-z]{2}$/.test(languageRaw) ? languageRaw : ""; // bare ISO-639-1 only
+
     const mime = (file.type || "audio/webm").split(";")[0];
     const ext = ({ "audio/webm": "webm", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg" } as Record<string, string>)[mime] ?? "webm";
 
     const upstream = new FormData();
     upstream.append("model", "openai/gpt-4o-mini-transcribe");
     upstream.append("file", file, `dictation.${ext}`);
+    upstream.append("stream", "true");
+    if (language) upstream.append("language", language);
 
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/audio/transcriptions", {
       method: "POST",
@@ -47,38 +65,79 @@ Deno.serve(async (req) => {
       });
     }
 
-    const json = await resp.json();
-    let text: string = (json.text || "").trim();
+    // Stream deltas to the client as they arrive; run cleanup after done.
+    const reader = resp.body!.getReader();
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
 
-    // AI cleanup pass: remove filler words, fix grammar, keep the speaker's voice.
-    if (text.length > 3) {
-      try {
-        const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "google/gemini-3-flash-preview",
-            messages: [
-              { role: "system", content: "You clean up raw voice dictation. Remove filler words (um, uh, like, you know), fix grammar and punctuation, and format into natural sentences. Keep the speaker's exact meaning, voice, and length. Output only the cleaned text, no quotes, no commentary. No em dashes." },
-              { role: "user", content: text },
-            ],
-            temperature: 0.2,
-          }),
-        });
-        if (clean.ok) {
-          const cj = await clean.json();
-          const cleaned = cj?.choices?.[0]?.message?.content?.trim();
-          if (cleaned) text = cleaned;
-        } else {
-          console.warn("[dictate] cleanup failed", clean.status);
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        let buffer = "";
+        let fullText = "";
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let idx: number;
+            while ((idx = buffer.indexOf("\n")) !== -1) {
+              let line = buffer.slice(0, idx);
+              buffer = buffer.slice(idx + 1);
+              if (line.endsWith("\r")) line = line.slice(0, -1);
+              if (!line.startsWith("data: ")) continue;
+              try {
+                const p = JSON.parse(line.slice(6));
+                if (p.type === "transcript.text.delta" && p.delta) {
+                  fullText += p.delta;
+                  controller.enqueue(encoder.encode(sse({ type: "delta", text: fullText })));
+                } else if (p.type === "transcript.text.done" && p.text) {
+                  fullText = p.text;
+                }
+              } catch { /* ignore keep-alives */ }
+            }
+          }
+
+          let finalText = fullText.trim();
+          const prompt = CLEANUP_PROMPTS[intensity];
+          if (prompt && finalText.length > 3) {
+            controller.enqueue(encoder.encode(sse({ type: "status", phase: "cleanup" })));
+            try {
+              const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  model: "google/gemini-3-flash-preview",
+                  messages: [
+                    { role: "system", content: prompt },
+                    { role: "user", content: finalText },
+                  ],
+                  temperature: 0.2,
+                }),
+              });
+              if (clean.ok) {
+                const cj = await clean.json();
+                const cleaned = cj?.choices?.[0]?.message?.content?.trim();
+                if (cleaned) finalText = cleaned;
+              } else {
+                console.warn("[dictate] cleanup failed", clean.status);
+              }
+            } catch (e) {
+              console.warn("[dictate] cleanup error", e);
+            }
+          }
+
+          controller.enqueue(encoder.encode(sse({ type: "done", text: finalText })));
+          controller.close();
+        } catch (e) {
+          console.error("[dictate] stream error", e);
+          controller.enqueue(encoder.encode(sse({ type: "error", error: "transcription stream failed" })));
+          controller.close();
         }
-      } catch (e) {
-        console.warn("[dictate] cleanup error", e);
-      }
-    }
+      },
+    });
 
-    return new Response(JSON.stringify({ text }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return new Response(stream, {
+      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
   } catch (e) {
     console.error("dictate error:", e);
