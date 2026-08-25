@@ -1,5 +1,7 @@
 import { Helmet } from "react-helmet-async";
-import { BookOpen, ExternalLink, GraduationCap } from "lucide-react";
+import { BookOpen, Download, ExternalLink, GraduationCap } from "lucide-react";
+import { chapters as iWillEbookChapters } from "@/pages/IWillEbook";
+import { downloadIWillEbookPdf } from "@/lib/generateIWillEbookPdf";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";

@@ -33,7 +33,7 @@ interface Chapter {
   closing: string;
 }
 
-const chapters: Chapter[] = [
+export const chapters: Chapter[] = [
   {
     number: 1,
     cantLetter: "I",
