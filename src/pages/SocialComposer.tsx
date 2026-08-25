@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Calendar as CalendarIcon, Send, Upload, Link2, Copy, Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { DictationMicButton } from "@/components/DictationMicButton";
 
 type Platform = "facebook" | "instagram" | "linkedin" | "twitter" | "threads" | "youtube";
 
@@ -269,7 +270,13 @@ export default function SocialComposer() {
           <Card className="p-6 space-y-4">
             <div>
               <label className="text-sm font-semibold mb-2 block">Post content</label>
-              <Textarea rows={6} value={content} onChange={(e) => setContent(e.target.value)} placeholder="What do you want to share?" />
+              <div className="relative">
+                <Textarea rows={6} value={content} onChange={(e) => setContent(e.target.value)} placeholder="What do you want to share? Tap the mic to dictate." className="pr-12" />
+                <DictationMicButton
+                  className="absolute right-2 bottom-2"
+                  onText={(t) => setContent((prev: string) => (prev ? `${prev} ${t}` : t))}
+                />
+              </div>
               <p className="text-xs text-muted-foreground mt-1">{content.length} chars</p>
             </div>
 
