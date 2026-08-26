@@ -385,6 +385,8 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
               <DictationMicButton
                 className="absolute right-2 top-2"
                 onText={(t) => setBody((b) => (b ? `${b}\n\n${t}` : t))}
+                getCurrentText={() => body}
+                onReplace={(t) => setBody(t)}
               />
             )}
           </div>

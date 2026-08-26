@@ -13,6 +13,44 @@ const CLEANUP_PROMPTS: Record<string, string> = {
     "You clean up raw voice dictation aggressively. Remove filler words (um, uh, like, you know), fix grammar and punctuation, tighten rambling, and format into natural sentences. Keep the speaker's exact meaning and voice. Output only the cleaned text, no quotes, no commentary. No em dashes.",
 };
 
+// Optional style presets applied on top of cleanup intensity.
+const PRESET_PROMPTS: Record<string, string> = {
+  email:
+    "Format the text as a professional email body: greeting line, short paragraphs, clear call to action. Keep the sender's voice.",
+  social:
+    "Format the text as a social media post: short punchy lines, light emoji use (max 2), and 3 to 5 relevant hashtags at the end.",
+  shownotes:
+    "Format the text as podcast show notes: a 2 sentence summary, then bullet-point highlights. Keep the speaker's voice.",
+};
+
+async function runCleanup(apiKey: string, text: string, intensity: string, preset: string): Promise<string> {
+  const base = CLEANUP_PROMPTS[intensity] || CLEANUP_PROMPTS.strong;
+  const style = PRESET_PROMPTS[preset] || "";
+  const prompt = style ? `${base}\n\nAdditional formatting: ${style}` : base;
+  try {
+    const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: prompt },
+          { role: "user", content: text },
+        ],
+        temperature: 0.2,
+      }),
+    });
+    if (clean.ok) {
+      const cj = await clean.json();
+      return cj?.choices?.[0]?.message?.content?.trim() || text;
+    }
+    console.warn("[dictate] cleanup failed", clean.status);
+  } catch (e) {
+    console.warn("[dictate] cleanup error", e);
+  }
+  return text;
+}
+
 function sse(obj: unknown): string {
   return `data: ${JSON.stringify(obj)}\n\n`;
 }
@@ -25,6 +63,18 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const incoming = await req.formData();
+    const intensity = String(incoming.get("intensity") || "strong").toLowerCase();
+    const preset = String(incoming.get("preset") || "").toLowerCase();
+
+    // Manual cleanup mode: client sends edited text, no audio. Returns cleaned text.
+    const textOnly = incoming.get("text");
+    if (typeof textOnly === "string" && textOnly.trim()) {
+      const cleaned = await runCleanup(LOVABLE_API_KEY, textOnly.trim(), intensity, preset);
+      return new Response(JSON.stringify({ text: cleaned }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const file = incoming.get("file");
     if (!(file instanceof File) || file.size === 0) {
       return new Response(JSON.stringify({ error: "audio file required" }), {
@@ -37,7 +87,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    const intensity = String(incoming.get("intensity") || "strong").toLowerCase();
     const languageRaw = String(incoming.get("language") || "").trim().toLowerCase();
     const language = /^[a-z]{2}$/.test(languageRaw) ? languageRaw : ""; // bare ISO-639-1 only
 
@@ -101,29 +150,7 @@ Deno.serve(async (req) => {
           const prompt = CLEANUP_PROMPTS[intensity];
           if (prompt && finalText.length > 3) {
             controller.enqueue(encoder.encode(sse({ type: "status", phase: "cleanup" })));
-            try {
-              const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-                method: "POST",
-                headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  model: "google/gemini-3-flash-preview",
-                  messages: [
-                    { role: "system", content: prompt },
-                    { role: "user", content: finalText },
-                  ],
-                  temperature: 0.2,
-                }),
-              });
-              if (clean.ok) {
-                const cj = await clean.json();
-                const cleaned = cj?.choices?.[0]?.message?.content?.trim();
-                if (cleaned) finalText = cleaned;
-              } else {
-                console.warn("[dictate] cleanup failed", clean.status);
-              }
-            } catch (e) {
-              console.warn("[dictate] cleanup error", e);
-            }
+            finalText = await runCleanup(LOVABLE_API_KEY, finalText, intensity, preset);
           }
 
           controller.enqueue(encoder.encode(sse({ type: "done", text: finalText })));
