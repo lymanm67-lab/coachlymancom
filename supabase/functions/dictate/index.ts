@@ -63,6 +63,18 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const incoming = await req.formData();
+    const intensity = String(incoming.get("intensity") || "strong").toLowerCase();
+    const preset = String(incoming.get("preset") || "").toLowerCase();
+
+    // Manual cleanup mode: client sends edited text, no audio. Returns cleaned text.
+    const textOnly = incoming.get("text");
+    if (typeof textOnly === "string" && textOnly.trim()) {
+      const cleaned = await runCleanup(LOVABLE_API_KEY, textOnly.trim(), intensity, preset);
+      return new Response(JSON.stringify({ text: cleaned }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const file = incoming.get("file");
     if (!(file instanceof File) || file.size === 0) {
       return new Response(JSON.stringify({ error: "audio file required" }), {
@@ -75,7 +87,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    const intensity = String(incoming.get("intensity") || "strong").toLowerCase();
     const languageRaw = String(incoming.get("language") || "").trim().toLowerCase();
     const language = /^[a-z]{2}$/.test(languageRaw) ? languageRaw : ""; // bare ISO-639-1 only
 
