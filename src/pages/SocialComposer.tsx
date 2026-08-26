@@ -275,6 +275,8 @@ export default function SocialComposer() {
                 <DictationMicButton
                   className="absolute right-2 bottom-2"
                   onText={(t) => setContent((prev: string) => (prev ? `${prev} ${t}` : t))}
+                  getCurrentText={() => content}
+                  onReplace={(t) => setContent(t)}
                 />
               </div>
               <p className="text-xs text-muted-foreground mt-1">{content.length} chars</p>

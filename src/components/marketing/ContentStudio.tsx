@@ -144,6 +144,8 @@ const ContentStudio = () => {
         <DictationMicButton
           className="absolute right-2 bottom-2"
           onText={(t) => setTopic((prev) => (prev ? `${prev} ${t}` : t))}
+          getCurrentText={() => topic}
+          onReplace={(t) => setTopic(t)}
         />
       </div>
 

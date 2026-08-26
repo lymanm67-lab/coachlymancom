@@ -17,6 +17,8 @@ interface DictationMicButtonProps {
   onPartial?: (text: string) => void;
   /** Returns the current field value, enabling the "Clean up text" manual action. */
   getCurrentText?: () => string;
+  /** Replaces the field value (used by manual cleanup). Falls back to onText. */
+  onReplace?: (text: string) => void;
   className?: string;
   size?: "sm" | "icon";
 }
