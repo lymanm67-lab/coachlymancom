@@ -150,29 +150,7 @@ Deno.serve(async (req) => {
           const prompt = CLEANUP_PROMPTS[intensity];
           if (prompt && finalText.length > 3) {
             controller.enqueue(encoder.encode(sse({ type: "status", phase: "cleanup" })));
-            try {
-              const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-                method: "POST",
-                headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  model: "google/gemini-3-flash-preview",
-                  messages: [
-                    { role: "system", content: prompt },
-                    { role: "user", content: finalText },
-                  ],
-                  temperature: 0.2,
-                }),
-              });
-              if (clean.ok) {
-                const cj = await clean.json();
-                const cleaned = cj?.choices?.[0]?.message?.content?.trim();
-                if (cleaned) finalText = cleaned;
-              } else {
-                console.warn("[dictate] cleanup failed", clean.status);
-              }
-            } catch (e) {
-              console.warn("[dictate] cleanup error", e);
-            }
+            finalText = await runCleanup(LOVABLE_API_KEY, finalText, intensity, preset);
           }
 
           controller.enqueue(encoder.encode(sse({ type: "done", text: finalText })));
