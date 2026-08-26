@@ -50,7 +50,7 @@ const LS_PRESET = "dictate_preset";
  * of already-typed text. Supports pause/resume without losing the recording.
  * Self-contained MediaRecorder segment (no timeslice) so every blob is decodable.
  */
-export function DictationMicButton({ onText, onPartial, getCurrentText, className, size = "icon" }: DictationMicButtonProps) {
+export function DictationMicButton({ onText, onPartial, getCurrentText, onReplace, className, size = "icon" }: DictationMicButtonProps) {
   const [recording, setRecording] = useState(false);
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -173,7 +173,7 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, classNam
       );
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.text) throw new Error(data?.error || `Cleanup failed (${resp.status})`);
-      onText(data.text.trim());
+      (onReplace || onText)(data.text.trim());
       toast.success("Text cleaned up");
     } catch (e: any) {
       toast.error(e?.message || "Cleanup failed");
