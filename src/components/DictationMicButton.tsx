@@ -15,6 +15,8 @@ interface DictationMicButtonProps {
   onText: (text: string) => void;
   /** Called with live partial transcript while transcribing (optional). */
   onPartial?: (text: string) => void;
+  /** Merges dictated text into the field value. Used for live preview and final replacement. */
+  mergeText?: (currentText: string, dictatedText: string) => string;
   /** Returns the current field value, enabling the "Clean up text" manual action. */
   getCurrentText?: () => string;
   /** Replaces the field value (used by manual cleanup). Falls back to onText. */
@@ -44,13 +46,41 @@ const LS_INTENSITY = "dictate_intensity";
 const LS_LANGUAGE = "dictate_language";
 const LS_PRESET = "dictate_preset";
 
+type BrowserSpeechRecognitionEvent = Event & {
+  resultIndex: number;
+  results: ArrayLike<{
+    isFinal: boolean;
+    0?: { transcript?: string };
+  }>;
+};
+
+type BrowserSpeechRecognition = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: BrowserSpeechRecognitionEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+type BrowserSpeechRecognitionConstructor = new () => BrowserSpeechRecognition;
+
+declare global {
+  interface Window {
+    SpeechRecognition?: BrowserSpeechRecognitionConstructor;
+    webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor;
+  }
+}
+
 /**
- * One-tap voice dictation: record a short clip, stream the transcription live,
+ * One-tap voice dictation: record a short clip, preview live browser speech,
  * optional AI cleanup (Off / Light / Strong), style presets, and manual cleanup
  * of already-typed text. Supports pause/resume without losing the recording.
  * Self-contained MediaRecorder segment (no timeslice) so every blob is decodable.
  */
-export function DictationMicButton({ onText, onPartial, getCurrentText, onReplace, className, size = "icon" }: DictationMicButtonProps) {
+export function DictationMicButton({ onText, onPartial, mergeText, getCurrentText, onReplace, className, size = "icon" }: DictationMicButtonProps) {
   const [recording, setRecording] = useState(false);
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -61,12 +91,84 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, onReplac
   const [language, setLanguage] = useState(() => localStorage.getItem(LS_LANGUAGE) || "");
   const [preset, setPreset] = useState(() => localStorage.getItem(LS_PRESET) || "");
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const baseTextRef = useRef("");
+  const liveFinalTextRef = useRef("");
+  const livePreviewActiveRef = useRef(false);
+  const recordingStateRef = useRef(false);
+  const pausedStateRef = useRef(false);
+  const restartSpeechRef = useRef(false);
 
   const stopStream = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+  };
+
+  const mergeDictatedText = (currentText: string, dictatedText: string) => {
+    const cleanText = dictatedText.trim();
+    if (!cleanText) return currentText;
+    if (mergeText) return mergeText(currentText, cleanText);
+    return currentText ? `${currentText} ${cleanText}` : cleanText;
+  };
+
+  const showLivePreview = (text: string) => {
+    const cleanText = text.trim();
+    if (!cleanText) return;
+    livePreviewActiveRef.current = true;
+    onPartial?.(cleanText);
+    if (onReplace) onReplace(mergeDictatedText(baseTextRef.current, cleanText));
+  };
+
+  const stopLiveRecognition = () => {
+    restartSpeechRef.current = false;
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    if (!recognition) return;
+    recognition.onend = null;
+    try {
+      recognition.stop();
+    } catch {
+      // Browser speech recognition may already be stopped.
+    }
+  };
+
+  const startLiveRecognition = () => {
+    if (!onReplace) return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = language || "";
+      restartSpeechRef.current = true;
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const transcript = event.results[i]?.[0]?.transcript?.trim() || "";
+          if (!transcript) continue;
+          if (event.results[i]?.isFinal) finalText = `${finalText} ${transcript}`.trim();
+          else interimText = `${interimText} ${transcript}`.trim();
+        }
+        if (finalText) liveFinalTextRef.current = `${liveFinalTextRef.current} ${finalText}`.trim();
+        const liveText = `${liveFinalTextRef.current} ${interimText}`.trim();
+        showLivePreview(liveText);
+      };
+      recognition.onerror = () => {
+        // Keep recording audio even if live browser speech recognition is unavailable.
+      };
+      recognition.onend = () => {
+        if (!restartSpeechRef.current || !recordingStateRef.current || pausedStateRef.current) return;
+        window.setTimeout(() => startLiveRecognition(), 250);
+      };
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+    }
   };
 
   const saveIntensity = (v: Intensity) => {
@@ -130,7 +232,7 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, onReplac
           if (!line.startsWith("data: ")) continue;
           try {
             const p = JSON.parse(line.slice(6));
-            if (p.type === "delta" && p.text) onPartial?.(p.text);
+            if (p.type === "delta" && p.text) showLivePreview(p.text);
             if (p.type === "done" && p.text) finalText = p.text;
             if (p.type === "error") throw new Error(p.error || "Transcription failed");
           } catch (e) {
@@ -144,7 +246,8 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, onReplac
         toast.error("No speech detected. Try again a little louder.");
         return;
       }
-      onText(text);
+      if (onReplace && livePreviewActiveRef.current) onReplace(mergeDictatedText(baseTextRef.current, text));
+      else onText(text);
       toast.success("Dictation added");
     } catch (e: any) {
       toast.error(e?.message || "Dictation failed");
@@ -187,15 +290,22 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, onReplac
     if (!rec) return;
     if (paused) {
       rec.resume();
+      pausedStateRef.current = false;
       setPaused(false);
+      startLiveRecognition();
     } else {
       rec.pause();
+      pausedStateRef.current = true;
       setPaused(true);
+      stopLiveRecognition();
     }
   };
 
   const toggle = async () => {
     if (recording) {
+      recordingStateRef.current = false;
+      pausedStateRef.current = false;
+      stopLiveRecognition();
       recorderRef.current?.stop();
       return;
     }
@@ -206,9 +316,14 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, onReplac
         typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m)
       );
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      baseTextRef.current = getCurrentText?.() || "";
+      liveFinalTextRef.current = "";
+      livePreviewActiveRef.current = false;
       chunksRef.current = [];
       rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
       rec.onstop = () => {
+        recordingStateRef.current = false;
+        pausedStateRef.current = false;
         setRecording(false);
         setPaused(false);
         stopStream();
@@ -216,7 +331,10 @@ export function DictationMicButton({ onText, onPartial, getCurrentText, onReplac
       };
       recorderRef.current = rec;
       rec.start();
+      recordingStateRef.current = true;
+      pausedStateRef.current = false;
       setRecording(true);
+      startLiveRecognition();
     } catch {
       toast.error("Microphone access is needed to dictate.");
     }
