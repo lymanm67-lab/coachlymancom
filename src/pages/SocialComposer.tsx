@@ -275,6 +275,7 @@ export default function SocialComposer() {
                 <DictationMicButton
                   className="absolute right-2 bottom-2"
                   onText={(t) => setContent((prev: string) => (prev ? `${prev} ${t}` : t))}
+                  mergeText={(current, dictated) => (current ? `${current} ${dictated}` : dictated)}
                   getCurrentText={() => content}
                   onReplace={(t) => setContent(t)}
                 />
