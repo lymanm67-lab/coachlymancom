@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Mic, Square, Loader2, Settings2 } from "lucide-react";
+import { Mic, Square, Loader2, Settings2, Pause, Play, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,6 +15,8 @@ interface DictationMicButtonProps {
   onText: (text: string) => void;
   /** Called with live partial transcript while transcribing (optional). */
   onPartial?: (text: string) => void;
+  /** Returns the current field value, enabling the "Clean up text" manual action. */
+  getCurrentText?: () => string;
   className?: string;
   size?: "sm" | "icon";
 }
@@ -29,21 +31,33 @@ const LANGUAGES = [
   { id: "it", label: "Italian" },
 ];
 
+const PRESETS = [
+  { id: "", label: "None (plain text)" },
+  { id: "email", label: "Email" },
+  { id: "social", label: "Social post" },
+  { id: "shownotes", label: "Show notes" },
+];
+
 const LS_INTENSITY = "dictate_intensity";
 const LS_LANGUAGE = "dictate_language";
+const LS_PRESET = "dictate_preset";
 
 /**
  * One-tap voice dictation: record a short clip, stream the transcription live,
- * optional AI cleanup (Off / Light / Strong), append the final text.
+ * optional AI cleanup (Off / Light / Strong), style presets, and manual cleanup
+ * of already-typed text. Supports pause/resume without losing the recording.
  * Self-contained MediaRecorder segment (no timeslice) so every blob is decodable.
  */
-export function DictationMicButton({ onText, onPartial, className, size = "icon" }: DictationMicButtonProps) {
+export function DictationMicButton({ onText, onPartial, getCurrentText, className, size = "icon" }: DictationMicButtonProps) {
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
   const [intensity, setIntensity] = useState<Intensity>(
     () => (localStorage.getItem(LS_INTENSITY) as Intensity) || "strong"
   );
   const [language, setLanguage] = useState(() => localStorage.getItem(LS_LANGUAGE) || "");
+  const [preset, setPreset] = useState(() => localStorage.getItem(LS_PRESET) || "");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
@@ -61,6 +75,19 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
     setLanguage(v);
     localStorage.setItem(LS_LANGUAGE, v);
   };
+  const savePreset = (v: string) => {
+    setPreset(v);
+    localStorage.setItem(LS_PRESET, v);
+  };
+
+  const authHeaders = async () => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    return {
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    } as Record<string, string>;
+  };
 
   const transcribe = async (blob: Blob) => {
     if (blob.size < 2000) {
@@ -69,23 +96,15 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
     }
     setBusy(true);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
       const fd = new FormData();
       fd.append("file", blob, `dictation.${blob.type.includes("mp4") ? "mp4" : "webm"}`);
       fd.append("intensity", intensity);
       if (language) fd.append("language", language);
+      if (preset) fd.append("preset", preset);
 
       const resp = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dictate`,
-        {
-          method: "POST",
-          headers: {
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: fd,
-        }
+        { method: "POST", headers: await authHeaders(), body: fd }
       );
       if (!resp.ok || !resp.body) {
         const err = await resp.json().catch(() => ({}));
@@ -132,6 +151,47 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
     }
   };
 
+  /** Manual cleanup: run the AI cleanup pass on the field's current (edited) text. */
+  const manualCleanup = async () => {
+    const current = getCurrentText?.().trim();
+    if (!current) {
+      toast.error("Type or dictate some text first.");
+      return;
+    }
+    setCleaning(true);
+    try {
+      const fd = new FormData();
+      fd.append("text", current);
+      fd.append("intensity", intensity === "off" ? "strong" : intensity);
+      if (preset) fd.append("preset", preset);
+
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dictate`,
+        { method: "POST", headers: await authHeaders(), body: fd }
+      );
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.text) throw new Error(data?.error || `Cleanup failed (${resp.status})`);
+      onText(data.text.trim());
+      toast.success("Text cleaned up");
+    } catch (e: any) {
+      toast.error(e?.message || "Cleanup failed");
+    } finally {
+      setCleaning(false);
+    }
+  };
+
+  const togglePause = () => {
+    const rec = recorderRef.current;
+    if (!rec) return;
+    if (paused) {
+      rec.resume();
+      setPaused(false);
+    } else {
+      rec.pause();
+      setPaused(true);
+    }
+  };
+
   const toggle = async () => {
     if (recording) {
       recorderRef.current?.stop();
@@ -148,6 +208,7 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
       rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
       rec.onstop = () => {
         setRecording(false);
+        setPaused(false);
         stopStream();
         void transcribe(new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" }));
       };
@@ -168,10 +229,21 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
         onClick={toggle}
         disabled={busy}
         title={recording ? "Stop and transcribe" : "Dictate with your voice"}
-        className={cn(recording && "animate-pulse")}
+        className={cn(recording && !paused && "animate-pulse")}
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : recording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
       </Button>
+      {recording && (
+        <Button
+          type="button"
+          variant="outline"
+          size={size}
+          onClick={togglePause}
+          title={paused ? "Resume recording" : "Pause recording"}
+        >
+          {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+        </Button>
+      )}
       <Popover>
         <PopoverTrigger asChild>
           <Button type="button" variant="ghost" size={size} title="Dictation settings">
@@ -191,6 +263,17 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
             </Select>
           </div>
           <div className="space-y-1.5">
+            <Label className="text-xs">Preset</Label>
+            <Select value={preset || "none"} onValueChange={(v) => savePreset(v === "none" ? "" : v)}>
+              <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {PRESETS.map((p) => (
+                  <SelectItem key={p.id || "none"} value={p.id || "none"}>{p.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
             <Label className="text-xs">Language</Label>
             <Select value={language || "auto"} onValueChange={(v) => saveLanguage(v === "auto" ? "" : v)}>
               <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
@@ -201,6 +284,19 @@ export function DictationMicButton({ onText, onPartial, className, size = "icon"
               </SelectContent>
             </Select>
           </div>
+          {getCurrentText && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="w-full"
+              onClick={manualCleanup}
+              disabled={cleaning || busy}
+            >
+              {cleaning ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Sparkles className="w-3.5 h-3.5 mr-1.5" />}
+              Clean up current text
+            </Button>
+          )}
         </PopoverContent>
       </Popover>
     </div>
