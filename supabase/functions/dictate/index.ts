@@ -13,6 +13,44 @@ const CLEANUP_PROMPTS: Record<string, string> = {
     "You clean up raw voice dictation aggressively. Remove filler words (um, uh, like, you know), fix grammar and punctuation, tighten rambling, and format into natural sentences. Keep the speaker's exact meaning and voice. Output only the cleaned text, no quotes, no commentary. No em dashes.",
 };
 
+// Optional style presets applied on top of cleanup intensity.
+const PRESET_PROMPTS: Record<string, string> = {
+  email:
+    "Format the text as a professional email body: greeting line, short paragraphs, clear call to action. Keep the sender's voice.",
+  social:
+    "Format the text as a social media post: short punchy lines, light emoji use (max 2), and 3 to 5 relevant hashtags at the end.",
+  shownotes:
+    "Format the text as podcast show notes: a 2 sentence summary, then bullet-point highlights. Keep the speaker's voice.",
+};
+
+async function runCleanup(apiKey: string, text: string, intensity: string, preset: string): Promise<string> {
+  const base = CLEANUP_PROMPTS[intensity] || CLEANUP_PROMPTS.strong;
+  const style = PRESET_PROMPTS[preset] || "";
+  const prompt = style ? `${base}\n\nAdditional formatting: ${style}` : base;
+  try {
+    const clean = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: prompt },
+          { role: "user", content: text },
+        ],
+        temperature: 0.2,
+      }),
+    });
+    if (clean.ok) {
+      const cj = await clean.json();
+      return cj?.choices?.[0]?.message?.content?.trim() || text;
+    }
+    console.warn("[dictate] cleanup failed", clean.status);
+  } catch (e) {
+    console.warn("[dictate] cleanup error", e);
+  }
+  return text;
+}
+
 function sse(obj: unknown): string {
   return `data: ${JSON.stringify(obj)}\n\n`;
 }
