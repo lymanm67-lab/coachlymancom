@@ -285,10 +285,10 @@ const Teleprompter = () => {
                       return;
                     }
                     try {
-                      await pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor, bgOpacity: 35 });
+                      await pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor, bgOpacity: pip.bgOpacity });
                       toast({
                         title: "Pop-out opened ✨",
-                        description: "It floats above ALL OS windows. Use the Fade slider inside it to dial the backdrop from see-through to solid, then press Play.",
+                        description: "It floats above ALL OS windows. Use the Fade slider (top-left of the pop-out, or here on this page) to dial the backdrop, then press Play.",
                         duration: 9000,
                       });
                     } catch (e: any) {
@@ -301,6 +301,20 @@ const Teleprompter = () => {
                 >
                   <PictureInPicture2 className="w-3 h-3 mr-1" /> {pip.isOpen ? "Close Pop-Out" : "Pop Out (Float on Top)"}
                 </Button>
+                <div
+                  className="flex items-center gap-2 rounded-md border border-white/20 bg-white/5 px-2 py-1"
+                  title="Backdrop fade for the pop-out overlay (0% = most see-through)"
+                >
+                  <span className="text-[10px] uppercase tracking-wide text-white/60">Fade</span>
+                  <input
+                    type="range" min={0} max={100} step={5}
+                    value={pip.bgOpacity}
+                    onChange={(e) => pip.setFade(Number(e.target.value))}
+                    className="w-24 accent-amber-500"
+                    aria-label="Pop-out backdrop fade"
+                  />
+                  <span className="text-[10px] text-white/70 w-8 text-right">{pip.bgOpacity}%</span>
+                </div>
                 <Button
                   onClick={() => {
                     const w = window.open("/teleprompter?popout=1", "teleprompter_popup",
