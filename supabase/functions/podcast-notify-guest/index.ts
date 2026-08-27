@@ -26,11 +26,35 @@ function shell(inner: string, headline: string) {
   </div>`;
 }
 
-function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string }) {
+function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string; questions?: string[] }) {
   const name = opts.guest_name || "there";
   const when = opts.scheduled_at
-    ? new Date(opts.scheduled_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })
+    ? new Date(opts.scheduled_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short", timeZone: "America/New_York", timeZoneName: "short" })
     : "to be confirmed";
+  const link = opts.riverside_studio_url || "";
+  const isZoom = /zoom\.us/i.test(link);
+  const platformLabel = isZoom ? "Zoom meeting link" : "Studio link";
+  const techList = isZoom
+    ? `<li>Join from the Zoom app, or Chrome or Edge on a desktop.</li>
+       <li>Wired headphones to avoid echo.</li>
+       <li>Quiet room with soft surfaces.</li>
+       <li>Window light in front of you, not behind.</li>
+       <li>Join 5 minutes early for a quick audio and video check.</li>`
+    : `<li>Use Chrome or Edge on a desktop (Riverside works best there).</li>
+       <li>Wired headphones to avoid echo.</li>
+       <li>Quiet room with soft surfaces.</li>
+       <li>Window light in front of you, not behind.</li>
+       <li>Join 5 minutes early for a quick audio check.</li>`;
+  const questionsBlock = opts.questions?.length
+    ? `<h3 style="margin:20px 0 8px;font-size:16px;">Questions I plan to ask</h3>
+       <p style="margin:0 0 10px;">These are a guide, not a script. The conversation can go wherever it needs to go.</p>
+       <ol style="margin:0 0 16px;padding-left:20px;">
+         ${opts.questions.map((q) => `<li style="margin-bottom:6px;">${q}</li>`).join("")}
+       </ol>
+       <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
+         <p style="margin:0;"><strong>Your turn:</strong> Is there anything you want me to ask you, a story or point you want to make sure we cover, or anything you would rather I avoid? Just reply to this email and I will work it in.</p>
+       </div>`
+    : "";
 
   if (kind === "received") {
     return {
