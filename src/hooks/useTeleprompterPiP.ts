@@ -75,6 +75,14 @@ export function useTeleprompterPiP() {
       throw new Error(msg);
     }
     if (winRef.current) { close(); }
+    const BG_KEY = "teleprompter_pip_bg_opacity";
+    let storedBg: number | null = null;
+    try {
+      const raw = window.localStorage.getItem(BG_KEY);
+      if (raw !== null && raw !== "" && !Number.isNaN(Number(raw))) storedBg = Number(raw);
+    } catch { /* ignore */ }
+    const defaultBg = opts.bgOpacity ?? 70;
+    const initialBg = storedBg ?? defaultBg;
     try {
       const pipWin: Window = await dpip.requestWindow({
         width: opts.width ?? 480,
@@ -90,13 +98,14 @@ export function useTeleprompterPiP() {
       style.textContent = `
         :root { color-scheme: dark; }
         html, body { margin: 0; padding: 0; height: 100%; background: transparent; color: ${opts.textColor ?? "#fff"}; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
-        .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; background: rgba(0,0,0,${(opts.bgOpacity ?? 70) / 100}); }
+        .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; background: rgba(0,0,0,${initialBg / 100}); }
         .content { text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9); }
         .scroll { flex: 1; overflow-y: auto; padding: 28% 24px 80% 24px; scroll-behavior: auto; }
         .scroll::-webkit-scrollbar { display: none; }
         .scroll { scrollbar-width: none; }
         .content { white-space: pre-wrap; line-height: 1.55; font-weight: 600; text-align: center; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
         .readline { position: absolute; top: 32%; left: 0; right: 0; height: 1px; background: rgba(239,68,68,0.55); pointer-events: none; z-index: 5; }
+        .badge { position: absolute; top: 6px; right: 8px; z-index: 6; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 2px 8px; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
         .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 8px; background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.12); flex: 0 0 auto; }
         .row { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 110px; }
         .bar button { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
@@ -104,21 +113,30 @@ export function useTeleprompterPiP() {
         .bar button.primary { background: #f59e0b; border-color: #f59e0b; color: #111; font-weight: 700; }
         .bar input[type=range] { flex: 1 1 40px; min-width: 40px; width: 100%; accent-color: #f59e0b; }
         .bar label { font-size: 10px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; }
+        /* Compact toolbar mode for very narrow pop-outs: Fade always on its own full-width row */
+        body.compact .bar { gap: 3px 4px; padding: 4px 6px; }
+        body.compact .bar button { padding: 3px 7px; font-size: 11px; }
+        body.compact .row { flex: 1 1 70px; min-width: 62px; }
+        body.compact .row label { display: none; }
+        body.compact .row-fade { order: -1; flex: 1 1 100%; min-width: 100%; }
+        body.compact .row-fade label { display: inline; }
       `;
       doc.head.appendChild(style);
 
       doc.body.innerHTML = `
         <div class="wrap">
           <div class="readline"></div>
+          <div class="badge" id="badge">Fade ${initialBg}%</div>
           <div class="scroll" id="scroll">
             <div class="content" id="content" style="font-size:${opts.fontSize}px"></div>
           </div>
-          <div class="bar">
+          <div class="bar" id="bar">
             <button id="play" class="primary">Play</button>
-            <button id="reset">Reset</button>
+            <button id="reset">Top</button>
+            <button id="resetlayout" title="Restore controls layout">Reset UI</button>
             <div class="row"><label>Speed</label><input id="speed" type="range" min="1" max="10" step="1" value="${opts.speed}" /></div>
             <div class="row"><label>Size</label><input id="size" type="range" min="20" max="80" step="2" value="${opts.fontSize}" /></div>
-            <div class="row"><label>Fade</label><input id="bg" type="range" min="0" max="100" step="5" value="${opts.bgOpacity ?? 70}" /><span id="bgval" style="font-size:10px;color:rgba(255,255,255,0.6);min-width:26px;text-align:right">${opts.bgOpacity ?? 70}%</span></div>
+            <div class="row row-fade"><label>Fade</label><input id="bg" type="range" min="0" max="100" step="5" value="${initialBg}" /><span id="bgval" style="font-size:10px;color:rgba(255,255,255,0.6);min-width:26px;text-align:right">${initialBg}%</span></div>
           </div>
         </div>
       `;
@@ -127,14 +145,34 @@ export function useTeleprompterPiP() {
       const contentEl = doc.getElementById("content") as HTMLDivElement;
       const playBtn = doc.getElementById("play") as HTMLButtonElement;
       const resetBtn = doc.getElementById("reset") as HTMLButtonElement;
+      const resetLayoutBtn = doc.getElementById("resetlayout") as HTMLButtonElement;
       const speedInput = doc.getElementById("speed") as HTMLInputElement;
       const sizeInput = doc.getElementById("size") as HTMLInputElement;
       const bgInput = doc.getElementById("bg") as HTMLInputElement;
       const wrapEl = doc.querySelector(".wrap") as HTMLDivElement;
+      const barEl = doc.getElementById("bar") as HTMLDivElement;
+      const badgeEl = doc.getElementById("badge") as HTMLDivElement;
+      const bgVal = doc.getElementById("bgval") as HTMLSpanElement | null;
 
       contentEl.textContent = opts.script;
       scrollElRef.current = scrollEl;
       contentElRef.current = contentEl;
+
+      const applyCompact = () => {
+        doc.body.classList.toggle("compact", pipWin.innerWidth < 420);
+      };
+      applyCompact();
+      pipWin.addEventListener("resize", applyCompact);
+
+      const applyBg = (value: number, persist: boolean) => {
+        wrapEl.style.background = `rgba(0,0,0,${value / 100})`;
+        if (bgVal) bgVal.textContent = `${value}%`;
+        if (badgeEl) badgeEl.textContent = `Fade ${value}%`;
+        if (persist) {
+          try { window.localStorage.setItem(BG_KEY, String(value)); } catch { /* ignore */ }
+        }
+      };
+      applyBg(initialBg, false);
 
       playBtn.addEventListener("click", () => {
         playingRef.current = !playingRef.current;
@@ -143,11 +181,20 @@ export function useTeleprompterPiP() {
       resetBtn.addEventListener("click", () => { scrollEl.scrollTop = 0; });
       speedInput.addEventListener("input", () => { speedRef.current = Number(speedInput.value); });
       sizeInput.addEventListener("input", () => { contentEl.style.fontSize = `${sizeInput.value}px`; });
-      const bgVal = doc.getElementById("bgval") as HTMLSpanElement | null;
-      bgInput.addEventListener("input", () => {
-        wrapEl.style.background = `rgba(0,0,0,${Number(bgInput.value) / 100})`;
-        if (bgVal) bgVal.textContent = `${bgInput.value}%`;
+      bgInput.addEventListener("input", () => { applyBg(Number(bgInput.value), true); });
+
+      resetLayoutBtn.addEventListener("click", () => {
+        // Restore default toolbar layout and bring the Fade slider back into view
+        barEl.removeAttribute("style");
+        barEl.querySelectorAll<HTMLElement>(".row").forEach((r) => r.removeAttribute("style"));
+        doc.body.classList.remove("compact");
+        applyCompact();
+        bgInput.value = String(defaultBg);
+        applyBg(defaultBg, true);
+        try { bgInput.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch { /* ignore */ }
+        bgInput.focus();
       });
+
 
       pipWin.addEventListener("pagehide", () => {
         stopLoop();
