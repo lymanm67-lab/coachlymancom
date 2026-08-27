@@ -14,6 +14,8 @@ import {
 import { useTeleprompterPiP } from "@/hooks/useTeleprompterPiP";
 import { TeleprompterHowTo } from "@/components/teleprompter/TeleprompterHowTo";
 import { TeleprompterInstall } from "@/components/teleprompter/TeleprompterInstall";
+import { ChromaKeyPanel, type ChromaMode } from "@/components/teleprompter/ChromaKeyPanel";
+
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
 import { useTeleprompterCamera } from "@/hooks/useTeleprompterCamera";
 import { useTeleprompterRecordings } from "@/hooks/useTeleprompterRecordings";
