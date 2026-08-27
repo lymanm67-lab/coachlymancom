@@ -27,6 +27,21 @@ export function useTeleprompterPiP() {
   const rafRef = useRef<number | null>(null);
   const playingRef = useRef(false);
   const speedRef = useRef(5);
+  const applyBgRef = useRef<((value: number, persist: boolean) => void) | null>(null);
+  const [bgOpacity, setBgOpacity] = useState<number>(() => {
+    try {
+      const raw = typeof window !== "undefined" ? window.localStorage.getItem("teleprompter_pip_bg_opacity") : null;
+      if (raw !== null && raw !== "" && !Number.isNaN(Number(raw))) return Number(raw);
+    } catch { /* ignore */ }
+    return 35;
+  });
+
+  const setFade = useCallback((value: number) => {
+    const v = Math.max(0, Math.min(100, Math.round(value)));
+    setBgOpacity(v);
+    try { window.localStorage.setItem("teleprompter_pip_bg_opacity", String(v)); } catch { /* ignore */ }
+    applyBgRef.current?.(v, true);
+  }, []);
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "documentPictureInPicture" in window);
@@ -106,6 +121,11 @@ export function useTeleprompterPiP() {
         .content { white-space: pre-wrap; line-height: 1.55; font-weight: 600; text-align: center; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
         .readline { position: absolute; top: 32%; left: 0; right: 0; height: 1px; background: rgba(239,68,68,0.55); pointer-events: none; z-index: 5; }
         .badge { position: absolute; top: 6px; right: 8px; z-index: 6; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 2px 8px; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+        /* Always-visible floating fade dock (works even if the bottom toolbar is off-screen) */
+        .fadedock { position: fixed; top: 4px; left: 6px; z-index: 20; display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 8px; }
+        .fadedock label { font-size: 9px; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 0.06em; }
+        .fadedock input[type=range] { width: 84px; accent-color: #f59e0b; }
+        .fadedock span { font-size: 10px; color: rgba(255,255,255,0.8); min-width: 26px; text-align: right; }
         .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 8px; background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.12); flex: 0 0 auto; }
         .row { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 110px; }
         .bar button { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
@@ -126,6 +146,7 @@ export function useTeleprompterPiP() {
       doc.body.innerHTML = `
         <div class="wrap">
           <div class="readline"></div>
+          <div class="fadedock"><label>Fade</label><input id="bgdock" type="range" min="0" max="100" step="5" value="${initialBg}" /><span id="bgdockval">${initialBg}%</span></div>
           <div class="badge" id="badge">Fade ${initialBg}%</div>
           <div class="scroll" id="scroll">
             <div class="content" id="content" style="font-size:${opts.fontSize}px"></div>
@@ -149,10 +170,13 @@ export function useTeleprompterPiP() {
       const speedInput = doc.getElementById("speed") as HTMLInputElement;
       const sizeInput = doc.getElementById("size") as HTMLInputElement;
       const bgInput = doc.getElementById("bg") as HTMLInputElement;
+      const bgDock = doc.getElementById("bgdock") as HTMLInputElement;
+      const bgDockVal = doc.getElementById("bgdockval") as HTMLSpanElement | null;
       const wrapEl = doc.querySelector(".wrap") as HTMLDivElement;
       const barEl = doc.getElementById("bar") as HTMLDivElement;
       const badgeEl = doc.getElementById("badge") as HTMLDivElement;
       const bgVal = doc.getElementById("bgval") as HTMLSpanElement | null;
+
 
       contentEl.textContent = opts.script;
       scrollElRef.current = scrollEl;
@@ -165,13 +189,19 @@ export function useTeleprompterPiP() {
       pipWin.addEventListener("resize", applyCompact);
 
       const applyBg = (value: number, persist: boolean) => {
-        wrapEl.style.background = `rgba(0,0,0,${value / 100})`;
-        if (bgVal) bgVal.textContent = `${value}%`;
-        if (badgeEl) badgeEl.textContent = `Fade ${value}%`;
+        const v = Math.max(0, Math.min(100, Math.round(value)));
+        wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+        if (bgVal) bgVal.textContent = `${v}%`;
+        if (bgDockVal) bgDockVal.textContent = `${v}%`;
+        if (badgeEl) badgeEl.textContent = `Fade ${v}%`;
+        if (bgInput.value !== String(v)) bgInput.value = String(v);
+        if (bgDock && bgDock.value !== String(v)) bgDock.value = String(v);
+        setBgOpacity(v);
         if (persist) {
-          try { window.localStorage.setItem(BG_KEY, String(value)); } catch { /* ignore */ }
+          try { window.localStorage.setItem(BG_KEY, String(v)); } catch { /* ignore */ }
         }
       };
+      applyBgRef.current = applyBg;
       applyBg(initialBg, false);
 
       playBtn.addEventListener("click", () => {
@@ -182,6 +212,8 @@ export function useTeleprompterPiP() {
       speedInput.addEventListener("input", () => { speedRef.current = Number(speedInput.value); });
       sizeInput.addEventListener("input", () => { contentEl.style.fontSize = `${sizeInput.value}px`; });
       bgInput.addEventListener("input", () => { applyBg(Number(bgInput.value), true); });
+      bgDock?.addEventListener("input", () => { applyBg(Number(bgDock.value), true); });
+
 
       resetLayoutBtn.addEventListener("click", () => {
         // Restore default toolbar layout and bring the Fade slider back into view
@@ -219,5 +251,5 @@ export function useTeleprompterPiP() {
 
   useEffect(() => () => close(), [close]);
 
-  return { supported, isOpen, error, open, close, updateScript };
+  return { supported, isOpen, error, open, close, updateScript, bgOpacity, setFade };
 }
