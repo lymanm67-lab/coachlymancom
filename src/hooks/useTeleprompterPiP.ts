@@ -32,23 +32,27 @@ export function useTeleprompterPiP() {
   }, []);
 
   const stopLoop = () => {
-    if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
+    if (rafRef.current !== null) {
+      const w = winRef.current;
+      // The loop is driven by the PiP window's own timer so it keeps running
+      // while the opener tab is hidden behind Zoom/Skool/OBS.
+      try { (w ?? window).clearInterval(rafRef.current); } catch { /* ignore */ }
+      rafRef.current = null;
+    }
   };
 
-  const startLoop = () => {
+  const startLoop = (win: Window) => {
     stopLoop();
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000; last = now;
+    let last = win.performance?.now?.() ?? Date.now();
+    rafRef.current = win.setInterval(() => {
+      const now = win.performance?.now?.() ?? Date.now();
+      const dt = Math.min(0.25, (now - last) / 1000); last = now;
       const el = scrollElRef.current;
       if (el && playingRef.current) {
-        // pixels per second roughly mapped from speed (1-10) -> 20-200 px/s
         const pxPerSec = 20 + speedRef.current * 18;
         el.scrollTop += pxPerSec * dt;
       }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
+    }, 16) as unknown as number;
   };
 
   const close = useCallback(() => {
@@ -64,7 +68,11 @@ export function useTeleprompterPiP() {
   const open = useCallback(async (opts: OpenOpts) => {
     setError(null);
     const dpip: any = (window as any).documentPictureInPicture;
-    if (!dpip) { setError("Picture-in-Picture is not supported in this browser. Use Chrome, Edge, or Brave on desktop."); return; }
+    if (!dpip) {
+      const msg = "Picture-in-Picture is not supported in this browser. Use Chrome, Edge, or Brave on desktop.";
+      setError(msg);
+      throw new Error(msg);
+    }
     if (winRef.current) { close(); }
     try {
       const pipWin: Window = await dpip.requestWindow({
@@ -139,10 +147,12 @@ export function useTeleprompterPiP() {
         setIsOpen(false);
       });
 
-      startLoop();
+      startLoop(pipWin);
       setIsOpen(true);
     } catch (e: any) {
-      setError(e?.message || "Could not open Picture-in-Picture window");
+      const msg = e?.message || "Could not open Picture-in-Picture window";
+      setError(msg);
+      throw new Error(msg);
     }
   }, [close]);
 
