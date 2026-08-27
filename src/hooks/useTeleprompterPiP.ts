@@ -189,12 +189,26 @@ export function useTeleprompterPiP() {
       applyCompact();
       pipWin.addEventListener("resize", applyCompact);
 
+      const MODE_KEY = "teleprompter_pip_bg_mode";
+      const bgModeSel = doc.getElementById("bgmode") as HTMLSelectElement | null;
+      const CHROMA: Record<string, string> = { green: "#00b140", magenta: "#ff00ff", blue: "#0047bb" };
+      let bgMode = "dim";
+      try {
+        const m = window.localStorage.getItem(MODE_KEY);
+        if (m && (m === "dim" || m in CHROMA)) bgMode = m;
+      } catch { /* ignore */ }
+      if (bgModeSel) bgModeSel.value = bgMode;
+
       const applyBg = (value: number, persist: boolean) => {
         const v = Math.max(0, Math.min(100, Math.round(value)));
-        wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+        if (bgMode !== "dim") {
+          wrapEl.style.background = CHROMA[bgMode];
+        } else {
+          wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+        }
         if (bgVal) bgVal.textContent = `${v}%`;
         if (bgDockVal) bgDockVal.textContent = `${v}%`;
-        if (badgeEl) badgeEl.textContent = `Fade ${v}%`;
+        if (badgeEl) badgeEl.textContent = bgMode === "dim" ? `Fade ${v}%` : `${bgMode} key`;
         if (bgInput.value !== String(v)) bgInput.value = String(v);
         if (bgDock && bgDock.value !== String(v)) bgDock.value = String(v);
         setBgOpacity(v);
@@ -204,6 +218,13 @@ export function useTeleprompterPiP() {
       };
       applyBgRef.current = applyBg;
       applyBg(initialBg, false);
+
+      bgModeSel?.addEventListener("change", () => {
+        bgMode = bgModeSel.value;
+        try { window.localStorage.setItem(MODE_KEY, bgMode); } catch { /* ignore */ }
+        applyBg(Number(bgInput.value), false);
+      });
+
 
       playBtn.addEventListener("click", () => {
         playingRef.current = !playingRef.current;
