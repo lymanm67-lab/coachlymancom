@@ -26,11 +26,44 @@ function shell(inner: string, headline: string) {
   </div>`;
 }
 
-function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string }) {
+function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string; questions?: string[] }) {
   const name = opts.guest_name || "there";
   const when = opts.scheduled_at
-    ? new Date(opts.scheduled_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })
+    ? new Date(opts.scheduled_at).toLocaleString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "America/New_York",
+        timeZoneName: "short",
+      })
     : "to be confirmed";
+  const link = opts.riverside_studio_url || "";
+  const isZoom = /zoom\.us/i.test(link);
+  const platformLabel = isZoom ? "Zoom meeting link" : "Studio link";
+  const techList = isZoom
+    ? `<li>Join from the Zoom app, or Chrome or Edge on a desktop.</li>
+       <li>Wired headphones to avoid echo.</li>
+       <li>Quiet room with soft surfaces.</li>
+       <li>Window light in front of you, not behind.</li>
+       <li>Join 5 minutes early for a quick audio and video check.</li>`
+    : `<li>Use Chrome or Edge on a desktop (Riverside works best there).</li>
+       <li>Wired headphones to avoid echo.</li>
+       <li>Quiet room with soft surfaces.</li>
+       <li>Window light in front of you, not behind.</li>
+       <li>Join 5 minutes early for a quick audio check.</li>`;
+  const questionsBlock = opts.questions?.length
+    ? `<h3 style="margin:20px 0 8px;font-size:16px;">Questions I plan to ask</h3>
+       <p style="margin:0 0 10px;">These are a guide, not a script. The conversation can go wherever it needs to go.</p>
+       <ol style="margin:0 0 16px;padding-left:20px;">
+         ${opts.questions.map((q) => `<li style="margin-bottom:6px;">${q}</li>`).join("")}
+       </ol>
+       <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
+         <p style="margin:0;"><strong>Your turn:</strong> Is there anything you want me to ask you, a story or point you want to make sure we cover, or anything you would rather I avoid? Just reply to this email and I will work it in.</p>
+       </div>`
+    : "";
 
   if (kind === "received") {
     return {
@@ -83,16 +116,13 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
         <p>You're all set. Here is everything you need for the recording.</p>
         <div style="background:#f9fafb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
           <p style="margin:0 0 8px;"><strong>Recording session:</strong> ${when}</p>
-          <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>
+          <p style="margin:0;"><strong>${platformLabel}:</strong> <a href="${link}" style="color:#0a1733;">${link}</a></p>
         </div>
         <h3 style="margin:20px 0 8px;font-size:16px;">Tech checklist</h3>
         <ul style="margin:0 0 16px;padding-left:20px;">
-          <li>Use Chrome or Edge on a desktop (Riverside works best there).</li>
-          <li>Wired headphones to avoid echo.</li>
-          <li>Quiet room with soft surfaces.</li>
-          <li>Window light in front of you, not behind.</li>
-          <li>Join 5 minutes early for a quick audio check.</li>
+          ${techList}
         </ul>
+        ${questionsBlock}
         <h3 style="margin:20px 0 8px;font-size:16px;">What to bring</h3>
         <ul style="margin:0 0 16px;padding-left:20px;">
           <li>Your real story — the shift from "I can't" to "I will."</li>
@@ -112,11 +142,11 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
       <p>Quick reminder, your <strong>From I CANT to I WILL Podcast</strong> recording is coming up.</p>
       <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
         <p style="margin:0 0 8px;"><strong>When:</strong> ${when}</p>
-        <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>
+        <p style="margin:0;"><strong>${platformLabel}:</strong> <a href="${link}" style="color:#0a1733;">${link}</a></p>
       </div>
       <p><strong>Quick prep:</strong></p>
       <ul style="margin:0 0 16px;padding-left:20px;">
-        <li>Open the studio link in Chrome or Edge on a desktop.</li>
+        <li>${isZoom ? "Open the Zoom link in the Zoom app, or Chrome or Edge on a desktop." : "Open the studio link in Chrome or Edge on a desktop."}</li>
         <li>Wired headphones plugged in.</li>
         <li>Quiet room, light in front of you.</li>
         <li>Join 5 minutes early so we can check audio.</li>
@@ -170,7 +200,7 @@ Deno.serve(async (req) => {
     // Load application
     const { data: app, error: appErr } = await admin
       .from("iwill_guest_applications")
-      .select("id, name, email, riverside_studio_url, scheduled_at, status")
+      .select("id, name, email, riverside_studio_url, scheduled_at, status, suggested_questions")
       .eq("id", application_id)
       .maybeSingle();
     if (appErr || !app) return json({ error: "application not found" }, 404);
@@ -189,15 +219,22 @@ Deno.serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) return json({ error: "Resend not configured" }, 500);
 
+    const rawQuestions = body.questions ?? app.suggested_questions;
+    const questions: string[] = Array.isArray(rawQuestions)
+      ? rawQuestions.map((q: unknown) => (typeof q === "string" ? q : String((q as { question?: string })?.question || ""))).filter(Boolean)
+      : [];
+
     const { subject, html } = render(kind, {
       guest_name: app.name,
       riverside_studio_url: studioUrl,
       scheduled_at: app.scheduled_at,
       decline_reason: body.decline_reason,
+      questions: kind === "scheduled" ? questions : [],
     });
 
-    // BCC admin on all guest letters so host has a paper trail
-    const ADMIN_BCC = ["lymanm67@gmail.com", "info@focuseddriven.com"];
+    // CC the host so the copy lands visibly in his inbox; keep ops on BCC
+    const ADMIN_CC = ["lymanm67@gmail.com"];
+    const ADMIN_BCC = ["info@focuseddriven.com"];
 
     // Insert pending row first so we have an ID for the tracking pixel
     const { data: emailRow } = await admin
@@ -224,6 +261,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: "Coach Lyman <hello@coachlyman.com>",
         to: [app.email],
+        cc: ADMIN_CC,
         bcc: ADMIN_BCC,
         subject,
         html: html + trackingPixel,
