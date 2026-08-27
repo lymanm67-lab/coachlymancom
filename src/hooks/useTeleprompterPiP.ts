@@ -220,25 +220,36 @@ export function useTeleprompterPiP() {
       pipWin.addEventListener("resize", applyCompact);
 
       const MODE_KEY = "teleprompter_pip_bg_mode";
+      const STRENGTH_KEY = "teleprompter_pip_chroma_strength";
       const bgModeSel = doc.getElementById("bgmode") as HTMLSelectElement | null;
       const CHROMA: Record<string, string> = { green: "#00b140", magenta: "#ff00ff", blue: "#0047bb" };
-      let bgMode = "dim";
+      let mode = "dim";
       try {
         const m = window.localStorage.getItem(MODE_KEY);
-        if (m && (m === "dim" || m in CHROMA)) bgMode = m;
+        if (m && (m === "dim" || m in CHROMA)) mode = m;
       } catch { /* ignore */ }
-      if (bgModeSel) bgModeSel.value = bgMode;
+      let strength = 100;
+      try {
+        const s = window.localStorage.getItem(STRENGTH_KEY);
+        if (s !== null && s !== "" && !Number.isNaN(Number(s))) strength = Math.max(40, Math.min(100, Number(s)));
+      } catch { /* ignore */ }
+      if (bgModeSel) bgModeSel.value = mode;
 
       const applyBg = (value: number, persist: boolean) => {
         const v = Math.max(0, Math.min(100, Math.round(value)));
-        if (bgMode !== "dim") {
-          wrapEl.style.background = CHROMA[bgMode];
+        if (mode !== "dim") {
+          // Solid key colour; strength blends the key toward black so a lighter
+          // key can be used when OBS/Zoom spill removal clips the text edges.
+          wrapEl.style.background = CHROMA[mode];
+          wrapEl.style.opacity = "1";
+          wrapEl.style.filter = `saturate(${strength}%) brightness(${60 + strength * 0.4}%)`;
         } else {
           wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+          wrapEl.style.filter = "none";
         }
         if (bgVal) bgVal.textContent = `${v}%`;
         if (bgDockVal) bgDockVal.textContent = `${v}%`;
-        if (badgeEl) badgeEl.textContent = bgMode === "dim" ? `Fade ${v}%` : `${bgMode} key`;
+        if (badgeEl) badgeEl.textContent = mode === "dim" ? `Fade ${v}%` : `${mode} key ${strength}%`;
         if (bgInput.value !== String(v)) bgInput.value = String(v);
         if (bgDock && bgDock.value !== String(v)) bgDock.value = String(v);
         setBgOpacity(v);
@@ -247,13 +258,24 @@ export function useTeleprompterPiP() {
         }
       };
       applyBgRef.current = applyBg;
+      applyModeRef.current = (next: string) => {
+        mode = next;
+        if (bgModeSel) bgModeSel.value = next;
+        applyBg(Number(bgInput.value), false);
+      };
+      applyStrengthRef.current = (next: number) => {
+        strength = Math.max(40, Math.min(100, Math.round(next)));
+        applyBg(Number(bgInput.value), false);
+      };
       applyBg(initialBg, false);
 
       bgModeSel?.addEventListener("change", () => {
-        bgMode = bgModeSel.value;
-        try { window.localStorage.setItem(MODE_KEY, bgMode); } catch { /* ignore */ }
+        mode = bgModeSel.value;
+        try { window.localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }
+        setBgModeState(mode);
         applyBg(Number(bgInput.value), false);
       });
+
 
 
       playBtn.addEventListener("click", () => {
