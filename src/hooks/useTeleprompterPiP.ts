@@ -126,6 +126,7 @@ export function useTeleprompterPiP() {
         .fadedock label { font-size: 9px; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 0.06em; }
         .fadedock input[type=range] { width: 84px; accent-color: #f59e0b; }
         .fadedock span { font-size: 10px; color: rgba(255,255,255,0.8); min-width: 26px; text-align: right; }
+        .fadedock select { font-size: 10px; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 1px 3px; }
         .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 8px; background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.12); flex: 0 0 auto; }
         .row { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 110px; }
         .bar button { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
@@ -146,7 +147,7 @@ export function useTeleprompterPiP() {
       doc.body.innerHTML = `
         <div class="wrap">
           <div class="readline"></div>
-          <div class="fadedock"><label>Fade</label><input id="bgdock" type="range" min="0" max="100" step="5" value="${initialBg}" /><span id="bgdockval">${initialBg}%</span></div>
+          <div class="fadedock"><label>Fade</label><input id="bgdock" type="range" min="0" max="100" step="5" value="${initialBg}" /><span id="bgdockval">${initialBg}%</span><select id="bgmode" title="Backdrop mode"><option value="dim">Dim</option><option value="green">Green key</option><option value="magenta">Magenta key</option><option value="blue">Blue key</option></select></div>
           <div class="badge" id="badge">Fade ${initialBg}%</div>
           <div class="scroll" id="scroll">
             <div class="content" id="content" style="font-size:${opts.fontSize}px"></div>
@@ -188,12 +189,26 @@ export function useTeleprompterPiP() {
       applyCompact();
       pipWin.addEventListener("resize", applyCompact);
 
+      const MODE_KEY = "teleprompter_pip_bg_mode";
+      const bgModeSel = doc.getElementById("bgmode") as HTMLSelectElement | null;
+      const CHROMA: Record<string, string> = { green: "#00b140", magenta: "#ff00ff", blue: "#0047bb" };
+      let bgMode = "dim";
+      try {
+        const m = window.localStorage.getItem(MODE_KEY);
+        if (m && (m === "dim" || m in CHROMA)) bgMode = m;
+      } catch { /* ignore */ }
+      if (bgModeSel) bgModeSel.value = bgMode;
+
       const applyBg = (value: number, persist: boolean) => {
         const v = Math.max(0, Math.min(100, Math.round(value)));
-        wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+        if (bgMode !== "dim") {
+          wrapEl.style.background = CHROMA[bgMode];
+        } else {
+          wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+        }
         if (bgVal) bgVal.textContent = `${v}%`;
         if (bgDockVal) bgDockVal.textContent = `${v}%`;
-        if (badgeEl) badgeEl.textContent = `Fade ${v}%`;
+        if (badgeEl) badgeEl.textContent = bgMode === "dim" ? `Fade ${v}%` : `${bgMode} key`;
         if (bgInput.value !== String(v)) bgInput.value = String(v);
         if (bgDock && bgDock.value !== String(v)) bgDock.value = String(v);
         setBgOpacity(v);
@@ -203,6 +218,13 @@ export function useTeleprompterPiP() {
       };
       applyBgRef.current = applyBg;
       applyBg(initialBg, false);
+
+      bgModeSel?.addEventListener("change", () => {
+        bgMode = bgModeSel.value;
+        try { window.localStorage.setItem(MODE_KEY, bgMode); } catch { /* ignore */ }
+        applyBg(Number(bgInput.value), false);
+      });
+
 
       playBtn.addEventListener("click", () => {
         playingRef.current = !playingRef.current;
