@@ -1,17 +1,19 @@
-## Goal
-Create a reusable "Growth Tools Partners" contact list from the 22 addresses you provided. No campaign, no send.
+# Switch tonight's recording to Zoom and email Mandy Horne
 
-## What I'll do
-1. Insert all 22 emails into the broadcast contacts table with:
-   - `tags`: `["growth-tools-partners"]`
-   - `source`: `growth-tools-partners`
-   - `status`: `active`
-2. Use an upsert on email so any address already in the list just gets the new tag added instead of duplicating.
-3. Verify the count comes back as 22 tagged contacts.
+Mandy Horne is already in the guest list as scheduled for tonight, Thu Aug 27 2026 at 7:00 PM Eastern. Her session has no meeting link saved yet, and the guest emails currently assume Riverside.
 
-## Where you'll see it
-Email Broadcast Center (`/admin/broadcasts`) — search or filter by the `growth-tools-partners` tag. When you're ready to send, that tag becomes the recipient segment in the Builder.
+## What will happen
+
+1. Save the Zoom link as tonight's meeting location for Mandy's session:
+   `https://us06web.zoom.us/j/86532473963?pwd=pzoh2WUXFytHbTCeS3a3IbWNQ9wpIJ.1`
+2. Make the guest email templates platform-aware so a Zoom session says "Zoom meeting link" and shows Zoom prep steps (join from Chrome/Edge or the Zoom app, wired headphones, join 5 minutes early) instead of Riverside instructions.
+3. Send her the "You're on the show, recording details inside" email to mandy@wellspringoflifecoaches.com with tonight's time (7:00 PM Eastern) and the Zoom link.
+4. You get a visible CC at lymanm67@gmail.com on this send (today it is a hidden BCC only), so the copy lands in your inbox as a real CC.
+5. Confirm the send succeeded and report the delivery result.
 
 ## Technical notes
-- Data-only change via the insert tool. No schema migration, no edge function changes, no frontend changes.
-- Emails included: nhenry@precisefinancialsolutionsinc.com, ligginslandscaping@gmail.com, rainshadowgal@gmail.com, dennis@e-quipus.org, ashworth44@iinet.net.au, spicyinterpreter@gmail.com, shidan024@gmail.com, guidesharon@gmail.com, brett@belargerthan.com, toyin@skillsultants.com, pearly@voiceforempathy.com, itshazeljune@gmail.com, kylajanefeudoacc@gmail.com, nswann22@gmail.com, jamie@pagestoplatform.com, plinnyphoenix@gmail.com, contact@estuarycourts.com, fabi@fabianastringa.com, djoumana.boughazi@gmail.com, tinylessons1@gmail.com, jody@jodymcroberts.com, tewnewsletters@gmail.com
+
+- Update `iwill_guest_applications` row for Mandy: set `riverside_studio_url` to the Zoom URL and add a meeting platform value so templates can branch (`zoom` vs `riverside`).
+- `supabase/functions/podcast-notify-guest/index.ts`: detect Zoom links (or an explicit platform field) and swap the label plus tech checklist; move `lymanm67@gmail.com` from BCC to CC while keeping `info@focuseddriven.com` on BCC.
+- Redeploy `podcast-notify-guest`, then invoke it with `kind: "scheduled"` for Mandy's application id.
+- The existing reminder cron and calendar sync will pick up the same Zoom link automatically since they read the same field.
