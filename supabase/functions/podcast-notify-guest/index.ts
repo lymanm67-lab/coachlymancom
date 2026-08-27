@@ -29,7 +29,16 @@ function shell(inner: string, headline: string) {
 function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string; questions?: string[] }) {
   const name = opts.guest_name || "there";
   const when = opts.scheduled_at
-    ? new Date(opts.scheduled_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short", timeZone: "America/New_York", timeZoneName: "short" })
+    ? new Date(opts.scheduled_at).toLocaleString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "America/New_York",
+        timeZoneName: "short",
+      })
     : "to be confirmed";
   const link = opts.riverside_studio_url || "";
   const isZoom = /zoom\.us/i.test(link);
