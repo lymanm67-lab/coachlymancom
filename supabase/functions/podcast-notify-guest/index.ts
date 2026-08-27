@@ -133,11 +133,11 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
       <p>Quick reminder, your <strong>From I CANT to I WILL Podcast</strong> recording is coming up.</p>
       <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
         <p style="margin:0 0 8px;"><strong>When:</strong> ${when}</p>
-        <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>
+        <p style="margin:0;"><strong>${platformLabel}:</strong> <a href="${link}" style="color:#0a1733;">${link}</a></p>
       </div>
       <p><strong>Quick prep:</strong></p>
       <ul style="margin:0 0 16px;padding-left:20px;">
-        <li>Open the studio link in Chrome or Edge on a desktop.</li>
+        <li>${isZoom ? "Open the Zoom link in the Zoom app, or Chrome or Edge on a desktop." : "Open the studio link in Chrome or Edge on a desktop."}</li>
         <li>Wired headphones plugged in.</li>
         <li>Quiet room, light in front of you.</li>
         <li>Join 5 minutes early so we can check audio.</li>
