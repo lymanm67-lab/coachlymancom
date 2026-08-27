@@ -358,6 +358,24 @@ const Teleprompter = () => {
 
               {showHowTo && <TeleprompterHowTo onClose={() => setShowHowTo(false)} />}
               {showInstall && <TeleprompterInstall onClose={() => setShowInstall(false)} />}
+              {showChroma && (
+                <ChromaKeyPanel
+                  mode={pip.bgMode}
+                  strength={pip.chromaStrength}
+                  fade={pip.bgOpacity}
+                  onModeChange={(m: ChromaMode) => {
+                    pip.setBgMode(m);
+                    toast({
+                      title: m === "dim" ? "Dim backdrop" : `${m[0].toUpperCase() + m.slice(1)} key applied`,
+                      description: m === "dim"
+                        ? "The pop-out uses a dark fade instead of a key colour."
+                        : `In OBS/Zoom set the Chroma Key colour to ${m}.`,
+                    });
+                  }}
+                  onStrengthChange={pip.setChromaStrength}
+                />
+              )}
+
 
               {showLibrary && (
                 <LibraryPanel
