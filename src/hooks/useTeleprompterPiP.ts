@@ -174,13 +174,19 @@ export function useTeleprompterPiP() {
       pipWin.addEventListener("resize", applyCompact);
 
       const applyBg = (value: number, persist: boolean) => {
-        wrapEl.style.background = `rgba(0,0,0,${value / 100})`;
-        if (bgVal) bgVal.textContent = `${value}%`;
-        if (badgeEl) badgeEl.textContent = `Fade ${value}%`;
+        const v = Math.max(0, Math.min(100, Math.round(value)));
+        wrapEl.style.background = `rgba(0,0,0,${v / 100})`;
+        if (bgVal) bgVal.textContent = `${v}%`;
+        if (bgDockVal) bgDockVal.textContent = `${v}%`;
+        if (badgeEl) badgeEl.textContent = `Fade ${v}%`;
+        if (bgInput.value !== String(v)) bgInput.value = String(v);
+        if (bgDock && bgDock.value !== String(v)) bgDock.value = String(v);
+        setBgOpacity(v);
         if (persist) {
-          try { window.localStorage.setItem(BG_KEY, String(value)); } catch { /* ignore */ }
+          try { window.localStorage.setItem(BG_KEY, String(v)); } catch { /* ignore */ }
         }
       };
+      applyBgRef.current = applyBg;
       applyBg(initialBg, false);
 
       playBtn.addEventListener("click", () => {
@@ -191,6 +197,8 @@ export function useTeleprompterPiP() {
       speedInput.addEventListener("input", () => { speedRef.current = Number(speedInput.value); });
       sizeInput.addEventListener("input", () => { contentEl.style.fontSize = `${sizeInput.value}px`; });
       bgInput.addEventListener("input", () => { applyBg(Number(bgInput.value), true); });
+      bgDock?.addEventListener("input", () => { applyBg(Number(bgDock.value), true); });
+
 
       resetLayoutBtn.addEventListener("click", () => {
         // Restore default toolbar layout and bring the Fade slider back into view
