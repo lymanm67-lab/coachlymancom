@@ -264,18 +264,26 @@ const Teleprompter = () => {
                   <Download className="w-3 h-3 mr-1" /> Install as App
                 </Button>
                 <Button
-                  onClick={() => {
+                  onClick={async () => {
                     if (pip.isOpen) { pip.close(); return; }
                     if (!pip.supported) {
                       toast({ title: "Not supported", description: "Pop-out window needs Chrome, Edge, or Brave on desktop.", variant: "destructive" });
                       return;
                     }
-                    pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor });
-                    toast({
-                      title: "Pop-out opened ✨",
-                      description: "It floats above ALL OS windows. If you don't see it over Skool, open Skool in a SEPARATE browser window (not the same tab as the teleprompter).",
-                      duration: 9000,
-                    });
+                    if (!script.trim()) {
+                      toast({ title: "Add a script first", description: "Paste or load a script, then pop it out.", variant: "destructive" });
+                      return;
+                    }
+                    try {
+                      await pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor });
+                      toast({
+                        title: "Pop-out opened ✨",
+                        description: "It floats above ALL OS windows. Press Play inside the floating window to scroll.",
+                        duration: 9000,
+                      });
+                    } catch (e: any) {
+                      toast({ title: "Could not open pop-out", description: e?.message || "Try again from a desktop Chrome, Edge, or Brave window.", variant: "destructive" });
+                    }
                   }}
                   variant="outline" size="sm"
                   className="border-fuchsia-300/40 text-fuchsia-200 hover:bg-fuchsia-300/10 text-xs"
