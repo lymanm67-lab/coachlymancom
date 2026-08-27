@@ -251,5 +251,5 @@ export function useTeleprompterPiP() {
 
   useEffect(() => () => close(), [close]);
 
-  return { supported, isOpen, error, open, close, updateScript };
+  return { supported, isOpen, error, open, close, updateScript, bgOpacity, setFade };
 }
