@@ -106,6 +106,11 @@ export function useTeleprompterPiP() {
         .content { white-space: pre-wrap; line-height: 1.55; font-weight: 600; text-align: center; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
         .readline { position: absolute; top: 32%; left: 0; right: 0; height: 1px; background: rgba(239,68,68,0.55); pointer-events: none; z-index: 5; }
         .badge { position: absolute; top: 6px; right: 8px; z-index: 6; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 2px 8px; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+        /* Always-visible floating fade dock (works even if the bottom toolbar is off-screen) */
+        .fadedock { position: fixed; top: 4px; left: 6px; z-index: 20; display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 3px 8px; }
+        .fadedock label { font-size: 9px; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 0.06em; }
+        .fadedock input[type=range] { width: 84px; accent-color: #f59e0b; }
+        .fadedock span { font-size: 10px; color: rgba(255,255,255,0.8); min-width: 26px; text-align: right; }
         .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 8px; background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.12); flex: 0 0 auto; }
         .row { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 110px; }
         .bar button { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
