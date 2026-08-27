@@ -19,6 +19,13 @@
   ],
   "shortcuts": [
     {
+      "name": "Teleprompter",
+      "short_name": "Teleprompter",
+      "description": "Open the full screen teleprompter",
+      "url": "/teleprompter",
+      "icons": [{ "src": "/favicon.png", "sizes": "512x512" }]
+    },
+    {
       "name": "Book a Clarity Call",
       "short_name": "Clarity Call",
       "url": "/strategy-call",
