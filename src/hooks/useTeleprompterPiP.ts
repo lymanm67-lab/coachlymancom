@@ -155,10 +155,13 @@ export function useTeleprompterPiP() {
       const speedInput = doc.getElementById("speed") as HTMLInputElement;
       const sizeInput = doc.getElementById("size") as HTMLInputElement;
       const bgInput = doc.getElementById("bg") as HTMLInputElement;
+      const bgDock = doc.getElementById("bgdock") as HTMLInputElement;
+      const bgDockVal = doc.getElementById("bgdockval") as HTMLSpanElement | null;
       const wrapEl = doc.querySelector(".wrap") as HTMLDivElement;
       const barEl = doc.getElementById("bar") as HTMLDivElement;
       const badgeEl = doc.getElementById("badge") as HTMLDivElement;
       const bgVal = doc.getElementById("bgval") as HTMLSpanElement | null;
+
 
       contentEl.textContent = opts.script;
       scrollElRef.current = scrollEl;
