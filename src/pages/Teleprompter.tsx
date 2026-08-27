@@ -9,11 +9,13 @@ import { Input } from "@/components/ui/input";
 import {
   Play, Pause, RotateCcw, Camera, CameraOff, Type, Maximize, Minimize, FlipHorizontal,
   ChevronUp, ChevronDown, FileText, Settings, Clipboard, Circle, Square, Download,
-  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle, PictureInPicture2,
+  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle, PictureInPicture2, Wand2,
 } from "lucide-react";
 import { useTeleprompterPiP } from "@/hooks/useTeleprompterPiP";
 import { TeleprompterHowTo } from "@/components/teleprompter/TeleprompterHowTo";
 import { TeleprompterInstall } from "@/components/teleprompter/TeleprompterInstall";
+import { ChromaKeyPanel, type ChromaMode } from "@/components/teleprompter/ChromaKeyPanel";
+
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
 import { useTeleprompterCamera } from "@/hooks/useTeleprompterCamera";
 import { useTeleprompterRecordings } from "@/hooks/useTeleprompterRecordings";
@@ -80,6 +82,8 @@ const Teleprompter = () => {
   const [showLibrary, setShowLibrary] = useState(false);
   const [showHowTo, setShowHowTo] = useState(false);
   const [showInstall, setShowInstall] = useState(false);
+  const [showChroma, setShowChroma] = useState(false);
+
   const [selectedScript, setSelectedScript] = useState<ScriptItem | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -316,6 +320,15 @@ const Teleprompter = () => {
                   <span className="text-[10px] text-white/70 w-8 text-right">{pip.bgOpacity}%</span>
                 </div>
                 <Button
+                  onClick={() => setShowChroma((s) => !s)}
+                  variant="outline" size="sm"
+                  className="border-emerald-300/40 text-emerald-200 hover:bg-emerald-300/10 text-xs"
+                  title="Preview and configure the chroma-key backdrop for OBS or Zoom"
+                >
+                  <Wand2 className="w-3 h-3 mr-1" /> Chroma Key
+                </Button>
+
+                <Button
                   onClick={() => {
                     const w = window.open("/teleprompter?popout=1", "teleprompter_popup",
                       "popup=yes,width=520,height=360,left=100,top=100,alwaysRaised=yes");
@@ -345,6 +358,24 @@ const Teleprompter = () => {
 
               {showHowTo && <TeleprompterHowTo onClose={() => setShowHowTo(false)} />}
               {showInstall && <TeleprompterInstall onClose={() => setShowInstall(false)} />}
+              {showChroma && (
+                <ChromaKeyPanel
+                  mode={pip.bgMode}
+                  strength={pip.chromaStrength}
+                  fade={pip.bgOpacity}
+                  onModeChange={(m: ChromaMode) => {
+                    pip.setBgMode(m);
+                    toast({
+                      title: m === "dim" ? "Dim backdrop" : `${m[0].toUpperCase() + m.slice(1)} key applied`,
+                      description: m === "dim"
+                        ? "The pop-out uses a dark fade instead of a key colour."
+                        : `In OBS/Zoom set the Chroma Key colour to ${m}.`,
+                    });
+                  }}
+                  onStrengthChange={pip.setChromaStrength}
+                />
+              )}
+
 
               {showLibrary && (
                 <LibraryPanel
