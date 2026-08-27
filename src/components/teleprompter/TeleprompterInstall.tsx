@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Chrome, Smartphone, Monitor, X, CheckCircle2, Copy, Check } from "lucide-react";
+import { Download, Chrome, Smartphone, Monitor, X, CheckCircle2, Copy, Check, Pin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Props { onClose: () => void; }
@@ -20,9 +20,65 @@ const STEPS_EXT = [
   "Pin the CoachLyman icon to your toolbar — one click opens the Teleprompter.",
 ];
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+const PIN_STEPS = [
+  'Right-click the "Teleprompter" app icon that appears in your taskbar (or find it in the Start menu).',
+  'Choose "Pin to taskbar".',
+  "It now sits in your icon ribbon. Right-click it any time for the Teleprompter jump-list shortcut.",
+];
+
 export function TeleprompterInstall({ onClose }: Props) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [showPinSteps, setShowPinSteps] = useState(false);
+  const isWindows = typeof navigator !== "undefined" && /Win/i.test(navigator.userAgent);
+
+  useEffect(() => {
+    const standalone = window.matchMedia?.("(display-mode: standalone)")?.matches;
+    if (standalone) { setInstalled(true); setShowPinSteps(true); }
+    const handler = (e: Event) => { e.preventDefault(); setInstallEvent(e as BeforeInstallPromptEvent); };
+    window.addEventListener("beforeinstallprompt", handler);
+    const onInstalled = () => { setInstalled(true); setShowPinSteps(true); };
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const pinToTaskbar = async () => {
+    try { if (window.self !== window.top) {
+      window.open("/teleprompter", "_blank", "noopener");
+      toast({ title: "Open in its own tab", description: "Installing is blocked inside the preview panel. I opened the teleprompter in a new tab, click Pin there.", duration: 8000 });
+      return;
+    } } catch { /* ignore */ }
+
+    if (installEvent) {
+      await installEvent.prompt();
+      const { outcome } = await installEvent.userChoice;
+      setInstallEvent(null);
+      if (outcome === "accepted") {
+        setInstalled(true);
+        setShowPinSteps(true);
+        toast({ title: "App installed", description: "Now right-click its taskbar icon and choose Pin to taskbar.", duration: 9000 });
+      }
+      return;
+    }
+    setShowPinSteps(true);
+    toast({
+      title: installed ? "Already installed" : "Install it first",
+      description: installed
+        ? "Right-click the Teleprompter icon in your taskbar and choose Pin to taskbar."
+        : "Use the install icon in the Chrome or Edge address bar, then right-click the taskbar icon and choose Pin to taskbar.",
+      duration: 9000,
+    });
+  };
 
   const downloadExtension = () => {
     fetch("/coachlyman-teleprompter.zip")
@@ -57,6 +113,33 @@ export function TeleprompterInstall({ onClose }: Props) {
         <Button onClick={onClose} size="sm" variant="ghost" className="h-7 w-7 p-0 text-white/50 hover:text-white">
           <X className="w-4 h-4" />
         </Button>
+      </div>
+
+      {/* Pin to Windows taskbar */}
+      <div className="bg-fuchsia-500/5 border border-fuchsia-400/20 rounded-md p-3 space-y-2">
+        <div className="flex items-center gap-2">
+          <Pin className="w-4 h-4 text-fuchsia-300" />
+          <h4 className="text-fuchsia-200 text-xs font-semibold uppercase tracking-wider">
+            Pin to {isWindows ? "Windows taskbar" : "taskbar or dock"}
+          </h4>
+        </div>
+        <p className="text-white/60 text-[11px]">
+          Puts the Teleprompter in your icon ribbon so it is one click away, and Float on Top works because it opens as its own window.
+        </p>
+        <Button onClick={pinToTaskbar} size="sm" className="w-full bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-semibold text-xs h-8">
+          <Pin className="w-3.5 h-3.5 mr-1.5" />
+          {installed ? "Show pin steps" : "Pin Teleprompter to taskbar"}
+        </Button>
+        {showPinSteps && (
+          <ol className="space-y-1.5 mt-2">
+            {PIN_STEPS.map((s, i) => (
+              <li key={i} className="text-white/70 text-[11px] leading-relaxed flex gap-2">
+                <span className="text-fuchsia-300 font-bold shrink-0">{i + 1}.</span>
+                <span>{s}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
