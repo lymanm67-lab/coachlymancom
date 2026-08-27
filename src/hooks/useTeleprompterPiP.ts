@@ -131,6 +131,7 @@ export function useTeleprompterPiP() {
       doc.body.innerHTML = `
         <div class="wrap">
           <div class="readline"></div>
+          <div class="fadedock"><label>Fade</label><input id="bgdock" type="range" min="0" max="100" step="5" value="${initialBg}" /><span id="bgdockval">${initialBg}%</span></div>
           <div class="badge" id="badge">Fade ${initialBg}%</div>
           <div class="scroll" id="scroll">
             <div class="content" id="content" style="font-size:${opts.fontSize}px"></div>
