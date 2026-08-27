@@ -27,6 +27,21 @@ export function useTeleprompterPiP() {
   const rafRef = useRef<number | null>(null);
   const playingRef = useRef(false);
   const speedRef = useRef(5);
+  const applyBgRef = useRef<((value: number, persist: boolean) => void) | null>(null);
+  const [bgOpacity, setBgOpacity] = useState<number>(() => {
+    try {
+      const raw = typeof window !== "undefined" ? window.localStorage.getItem("teleprompter_pip_bg_opacity") : null;
+      if (raw !== null && raw !== "" && !Number.isNaN(Number(raw))) return Number(raw);
+    } catch { /* ignore */ }
+    return 35;
+  });
+
+  const setFade = useCallback((value: number) => {
+    const v = Math.max(0, Math.min(100, Math.round(value)));
+    setBgOpacity(v);
+    try { window.localStorage.setItem("teleprompter_pip_bg_opacity", String(v)); } catch { /* ignore */ }
+    applyBgRef.current?.(v, true);
+  }, []);
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "documentPictureInPicture" in window);
