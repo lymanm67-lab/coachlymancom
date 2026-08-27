@@ -191,7 +191,7 @@ Deno.serve(async (req) => {
     // Load application
     const { data: app, error: appErr } = await admin
       .from("iwill_guest_applications")
-      .select("id, name, email, riverside_studio_url, scheduled_at, status")
+      .select("id, name, email, riverside_studio_url, scheduled_at, status, suggested_questions")
       .eq("id", application_id)
       .maybeSingle();
     if (appErr || !app) return json({ error: "application not found" }, 404);
