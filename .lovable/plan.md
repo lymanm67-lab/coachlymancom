@@ -17,5 +17,6 @@ Mandy Horne is already in the guest list as scheduled for tonight, Thu Aug 27 20
 
 - Update `iwill_guest_applications` row for Mandy: set `riverside_studio_url` to the Zoom URL and add a meeting platform value so templates can branch (`zoom` vs `riverside`).
 - `supabase/functions/podcast-notify-guest/index.ts`: detect Zoom links (or an explicit platform field) and swap the label plus tech checklist; move `lymanm67@gmail.com` from BCC to CC while keeping `info@focuseddriven.com` on BCC.
+- Generate questions from `topic_pitch`/`bio` and persist to `suggested_questions` on her application row, then render them in the scheduled email template.
 - Redeploy `podcast-notify-guest`, then invoke it with `kind: "scheduled"` for Mandy's application id.
 - The existing reminder cron and calendar sync will pick up the same Zoom link automatically since they read the same field.
