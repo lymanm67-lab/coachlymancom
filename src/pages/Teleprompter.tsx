@@ -82,6 +82,8 @@ const Teleprompter = () => {
   const [showLibrary, setShowLibrary] = useState(false);
   const [showHowTo, setShowHowTo] = useState(false);
   const [showInstall, setShowInstall] = useState(false);
+  const [showChroma, setShowChroma] = useState(false);
+
   const [selectedScript, setSelectedScript] = useState<ScriptItem | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
