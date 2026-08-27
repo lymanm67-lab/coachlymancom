@@ -12,6 +12,7 @@ interface OpenOpts {
   fontSize: number;
   speed: number; // 1-10
   textColor?: string;
+  bgOpacity?: number; // 0-100, 0 = fully see-through backdrop
   width?: number;
   height?: number;
 }
@@ -88,8 +89,9 @@ export function useTeleprompterPiP() {
       const style = doc.createElement("style");
       style.textContent = `
         :root { color-scheme: dark; }
-        html, body { margin: 0; padding: 0; height: 100%; background: #000; color: ${opts.textColor ?? "#fff"}; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
-        .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; }
+        html, body { margin: 0; padding: 0; height: 100%; background: transparent; color: ${opts.textColor ?? "#fff"}; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+        .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; background: rgba(0,0,0,${(opts.bgOpacity ?? 70) / 100}); }
+        .content { text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9); }
         .scroll { flex: 1; overflow-y: auto; padding: 28% 24px 80% 24px; scroll-behavior: auto; }
         .scroll::-webkit-scrollbar { display: none; }
         .scroll { scrollbar-width: none; }
@@ -117,6 +119,8 @@ export function useTeleprompterPiP() {
             <input id="speed" type="range" min="1" max="10" step="1" value="${opts.speed}" />
             <label>Size</label>
             <input id="size" type="range" min="20" max="80" step="2" value="${opts.fontSize}" />
+            <label>Fade</label>
+            <input id="bg" type="range" min="0" max="100" step="5" value="${opts.bgOpacity ?? 70}" />
           </div>
         </div>
       `;
@@ -127,6 +131,8 @@ export function useTeleprompterPiP() {
       const resetBtn = doc.getElementById("reset") as HTMLButtonElement;
       const speedInput = doc.getElementById("speed") as HTMLInputElement;
       const sizeInput = doc.getElementById("size") as HTMLInputElement;
+      const bgInput = doc.getElementById("bg") as HTMLInputElement;
+      const wrapEl = doc.querySelector(".wrap") as HTMLDivElement;
 
       contentEl.textContent = opts.script;
       scrollElRef.current = scrollEl;
@@ -139,6 +145,9 @@ export function useTeleprompterPiP() {
       resetBtn.addEventListener("click", () => { scrollEl.scrollTop = 0; });
       speedInput.addEventListener("input", () => { speedRef.current = Number(speedInput.value); });
       sizeInput.addEventListener("input", () => { contentEl.style.fontSize = `${sizeInput.value}px`; });
+      bgInput.addEventListener("input", () => {
+        wrapEl.style.background = `rgba(0,0,0,${Number(bgInput.value) / 100})`;
+      });
 
       pipWin.addEventListener("pagehide", () => {
         stopLoop();

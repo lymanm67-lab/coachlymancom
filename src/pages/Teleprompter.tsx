@@ -285,10 +285,10 @@ const Teleprompter = () => {
                       return;
                     }
                     try {
-                      await pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor });
+                      await pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor, bgOpacity: 35 });
                       toast({
                         title: "Pop-out opened ✨",
-                        description: "It floats above ALL OS windows. Press Play inside the floating window to scroll.",
+                        description: "It floats above ALL OS windows. Use the Fade slider inside it to dial the backdrop from see-through to solid, then press Play.",
                         duration: 9000,
                       });
                     } catch (e: any) {
