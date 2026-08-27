@@ -28,12 +28,28 @@ export function useTeleprompterPiP() {
   const playingRef = useRef(false);
   const speedRef = useRef(5);
   const applyBgRef = useRef<((value: number, persist: boolean) => void) | null>(null);
+  const applyModeRef = useRef<((mode: string) => void) | null>(null);
+  const applyStrengthRef = useRef<((value: number) => void) | null>(null);
   const [bgOpacity, setBgOpacity] = useState<number>(() => {
     try {
       const raw = typeof window !== "undefined" ? window.localStorage.getItem("teleprompter_pip_bg_opacity") : null;
       if (raw !== null && raw !== "" && !Number.isNaN(Number(raw))) return Number(raw);
     } catch { /* ignore */ }
     return 35;
+  });
+  const [bgMode, setBgModeState] = useState<string>(() => {
+    try {
+      const m = typeof window !== "undefined" ? window.localStorage.getItem("teleprompter_pip_bg_mode") : null;
+      if (m === "dim" || m === "green" || m === "magenta" || m === "blue") return m;
+    } catch { /* ignore */ }
+    return "dim";
+  });
+  const [chromaStrength, setChromaStrengthState] = useState<number>(() => {
+    try {
+      const raw = typeof window !== "undefined" ? window.localStorage.getItem("teleprompter_pip_chroma_strength") : null;
+      if (raw !== null && raw !== "" && !Number.isNaN(Number(raw))) return Number(raw);
+    } catch { /* ignore */ }
+    return 100;
   });
 
   const setFade = useCallback((value: number) => {
@@ -42,6 +58,20 @@ export function useTeleprompterPiP() {
     try { window.localStorage.setItem("teleprompter_pip_bg_opacity", String(v)); } catch { /* ignore */ }
     applyBgRef.current?.(v, true);
   }, []);
+
+  const setBgMode = useCallback((mode: string) => {
+    setBgModeState(mode);
+    try { window.localStorage.setItem("teleprompter_pip_bg_mode", mode); } catch { /* ignore */ }
+    applyModeRef.current?.(mode);
+  }, []);
+
+  const setChromaStrength = useCallback((value: number) => {
+    const v = Math.max(40, Math.min(100, Math.round(value)));
+    setChromaStrengthState(v);
+    try { window.localStorage.setItem("teleprompter_pip_chroma_strength", String(v)); } catch { /* ignore */ }
+    applyStrengthRef.current?.(v);
+  }, []);
+
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "documentPictureInPicture" in window);
