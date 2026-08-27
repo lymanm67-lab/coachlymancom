@@ -252,6 +252,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: "Coach Lyman <hello@coachlyman.com>",
         to: [app.email],
+        cc: ADMIN_CC,
         bcc: ADMIN_BCC,
         subject,
         html: html + trackingPixel,
