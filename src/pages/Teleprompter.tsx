@@ -266,6 +266,16 @@ const Teleprompter = () => {
                 <Button
                   onClick={async () => {
                     if (pip.isOpen) { pip.close(); return; }
+                    // Chrome blocks Document PiP inside iframes (Lovable preview panel).
+                    if (window.self !== window.top) {
+                      window.open(window.location.href, "_blank", "noopener");
+                      toast({
+                        title: "Open in its own tab first",
+                        description: "Float on Top is blocked inside the preview panel. I opened the teleprompter in a new tab, click Pop Out there.",
+                        duration: 9000,
+                      });
+                      return;
+                    }
                     if (!pip.supported) {
                       toast({ title: "Not supported", description: "Pop-out window needs Chrome, Edge, or Brave on desktop.", variant: "destructive" });
                       return;
