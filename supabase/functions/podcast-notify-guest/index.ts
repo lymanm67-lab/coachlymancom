@@ -210,15 +210,22 @@ Deno.serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) return json({ error: "Resend not configured" }, 500);
 
+    const rawQuestions = body.questions ?? app.suggested_questions;
+    const questions: string[] = Array.isArray(rawQuestions)
+      ? rawQuestions.map((q: unknown) => (typeof q === "string" ? q : String((q as { question?: string })?.question || ""))).filter(Boolean)
+      : [];
+
     const { subject, html } = render(kind, {
       guest_name: app.name,
       riverside_studio_url: studioUrl,
       scheduled_at: app.scheduled_at,
       decline_reason: body.decline_reason,
+      questions: kind === "scheduled" ? questions : [],
     });
 
-    // BCC admin on all guest letters so host has a paper trail
-    const ADMIN_BCC = ["lymanm67@gmail.com", "info@focuseddriven.com"];
+    // CC the host so the copy lands visibly in his inbox; keep ops on BCC
+    const ADMIN_CC = ["lymanm67@gmail.com"];
+    const ADMIN_BCC = ["info@focuseddriven.com"];
 
     // Insert pending row first so we have an ID for the tracking pixel
     const { data: emailRow } = await admin
