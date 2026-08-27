@@ -97,11 +97,12 @@ export function useTeleprompterPiP() {
         .scroll { scrollbar-width: none; }
         .content { white-space: pre-wrap; line-height: 1.55; font-weight: 600; text-align: center; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
         .readline { position: absolute; top: 32%; left: 0; right: 0; height: 1px; background: rgba(239,68,68,0.55); pointer-events: none; z-index: 5; }
-        .bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.12); }
+        .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 8px; background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.12); flex: 0 0 auto; }
+        .row { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 110px; }
         .bar button { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
         .bar button:hover { background: rgba(255,255,255,0.16); }
         .bar button.primary { background: #f59e0b; border-color: #f59e0b; color: #111; font-weight: 700; }
-        .bar input[type=range] { flex: 1; min-width: 60px; accent-color: #f59e0b; }
+        .bar input[type=range] { flex: 1 1 40px; min-width: 40px; width: 100%; accent-color: #f59e0b; }
         .bar label { font-size: 10px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; }
       `;
       doc.head.appendChild(style);
@@ -115,12 +116,9 @@ export function useTeleprompterPiP() {
           <div class="bar">
             <button id="play" class="primary">Play</button>
             <button id="reset">Reset</button>
-            <label>Speed</label>
-            <input id="speed" type="range" min="1" max="10" step="1" value="${opts.speed}" />
-            <label>Size</label>
-            <input id="size" type="range" min="20" max="80" step="2" value="${opts.fontSize}" />
-            <label>Fade</label>
-            <input id="bg" type="range" min="0" max="100" step="5" value="${opts.bgOpacity ?? 70}" />
+            <div class="row"><label>Speed</label><input id="speed" type="range" min="1" max="10" step="1" value="${opts.speed}" /></div>
+            <div class="row"><label>Size</label><input id="size" type="range" min="20" max="80" step="2" value="${opts.fontSize}" /></div>
+            <div class="row"><label>Fade</label><input id="bg" type="range" min="0" max="100" step="5" value="${opts.bgOpacity ?? 70}" /><span id="bgval" style="font-size:10px;color:rgba(255,255,255,0.6);min-width:26px;text-align:right">${opts.bgOpacity ?? 70}%</span></div>
           </div>
         </div>
       `;
@@ -145,8 +143,10 @@ export function useTeleprompterPiP() {
       resetBtn.addEventListener("click", () => { scrollEl.scrollTop = 0; });
       speedInput.addEventListener("input", () => { speedRef.current = Number(speedInput.value); });
       sizeInput.addEventListener("input", () => { contentEl.style.fontSize = `${sizeInput.value}px`; });
+      const bgVal = doc.getElementById("bgval") as HTMLSpanElement | null;
       bgInput.addEventListener("input", () => {
         wrapEl.style.background = `rgba(0,0,0,${Number(bgInput.value) / 100})`;
+        if (bgVal) bgVal.textContent = `${bgInput.value}%`;
       });
 
       pipWin.addEventListener("pagehide", () => {
