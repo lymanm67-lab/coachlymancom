@@ -320,6 +320,15 @@ const Teleprompter = () => {
                   <span className="text-[10px] text-white/70 w-8 text-right">{pip.bgOpacity}%</span>
                 </div>
                 <Button
+                  onClick={() => setShowChroma((s) => !s)}
+                  variant="outline" size="sm"
+                  className="border-emerald-300/40 text-emerald-200 hover:bg-emerald-300/10 text-xs"
+                  title="Preview and configure the chroma-key backdrop for OBS or Zoom"
+                >
+                  <Wand2 className="w-3 h-3 mr-1" /> Chroma Key
+                </Button>
+
+                <Button
                   onClick={() => {
                     const w = window.open("/teleprompter?popout=1", "teleprompter_popup",
                       "popup=yes,width=520,height=360,left=100,top=100,alwaysRaised=yes");
