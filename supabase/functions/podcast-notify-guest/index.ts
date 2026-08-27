@@ -107,16 +107,13 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
         <p>You're all set. Here is everything you need for the recording.</p>
         <div style="background:#f9fafb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
           <p style="margin:0 0 8px;"><strong>Recording session:</strong> ${when}</p>
-          <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>
+          <p style="margin:0;"><strong>${platformLabel}:</strong> <a href="${link}" style="color:#0a1733;">${link}</a></p>
         </div>
         <h3 style="margin:20px 0 8px;font-size:16px;">Tech checklist</h3>
         <ul style="margin:0 0 16px;padding-left:20px;">
-          <li>Use Chrome or Edge on a desktop (Riverside works best there).</li>
-          <li>Wired headphones to avoid echo.</li>
-          <li>Quiet room with soft surfaces.</li>
-          <li>Window light in front of you, not behind.</li>
-          <li>Join 5 minutes early for a quick audio check.</li>
+          ${techList}
         </ul>
+        ${questionsBlock}
         <h3 style="margin:20px 0 8px;font-size:16px;">What to bring</h3>
         <ul style="margin:0 0 16px;padding-left:20px;">
           <li>Your real story — the shift from "I can't" to "I will."</li>
