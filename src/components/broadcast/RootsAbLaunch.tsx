@@ -13,16 +13,11 @@ import {
   type RootsSegment,
 } from "./templates/rootsRoundtables";
 
-// EBN is always excluded from partner-swap sends.
-const ALWAYS_EXCLUDE = ["ebn"];
-
 type SegmentKey = Exclude<RootsSegment, "default">;
 
-const TESTABLE_SEGMENTS = ROOTS_SEGMENTS.filter((s) => s.value !== "default") as {
-  value: SegmentKey;
-  label: string;
-  tag: string;
-}[];
+const TESTABLE_SEGMENTS = ROOTS_SEGMENTS.filter(
+  (s): s is (typeof ROOTS_SEGMENTS)[number] & { value: SegmentKey } => s.value !== "default"
+);
 
 export default function RootsAbLaunch({ onCreated }: { onCreated?: () => void }) {
   const [selected, setSelected] = useState<SegmentKey[]>(
@@ -52,8 +47,12 @@ export default function RootsAbLaunch({ onCreated }: { onCreated?: () => void })
         scheduled_at: null,
         brand: null,
         segment_filter: {
-          tags: [seg.tag],
-          exclude_tags: ALWAYS_EXCLUDE,
+          tags: seg.tags,
+          exclude_tags: seg.excludeTags,
+          from_email: "lyman@coachlyman.com",
+          from_name: "Dr. Lyman A. Montgomery",
+          reply_to: "lymanm67@gmail.com",
+          resend_campaign_tag: `roots-${segKey}-${v.value.toLowerCase()}`,
           ab_test_id: abTestId,
           ab_group: v.value,
           ab_split: 50,
@@ -94,7 +93,7 @@ export default function RootsAbLaunch({ onCreated }: { onCreated?: () => void })
           <label key={s.value} className="flex items-center gap-2 text-sm">
             <Checkbox checked={selected.includes(s.value)} onCheckedChange={() => toggle(s.value)} />
             <span>{s.label}</span>
-            <Badge variant="outline" className="text-[10px]">{s.tag}</Badge>
+            <Badge variant="outline" className="text-[10px]">{s.tags.join(", ")}</Badge>
           </label>
         ))}
         <p className="text-xs text-muted-foreground">
