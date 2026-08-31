@@ -102,9 +102,23 @@ function textLink(url: string, label: string): string {
   return `<a href="${escapeHtml(url)}" target="_blank" style="color:#0f1b3d;text-decoration:underline;font-weight:600">${label}</a>`;
 }
 
-/** Build the full ROOTS Roundtables HTML email. */
-export function buildRootsRoundtablesHtml(name?: string | null): string {
-  const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
+export type RootsBuildOptions = {
+  name?: string | null;
+  variant?: RootsVariant;
+  segment?: RootsSegment;
+};
+
+/** Build the full ROOTS Roundtables HTML email for a variant + audience segment. */
+export function buildRootsRoundtablesHtml(
+  nameOrOptions?: string | null | RootsBuildOptions
+): string {
+  const opts: RootsBuildOptions =
+    typeof nameOrOptions === "string" || nameOrOptions == null
+      ? { name: nameOrOptions ?? null }
+      : nameOrOptions;
+  const copy = VARIANT_COPY[opts.variant ?? "A"];
+  const segmentLine = SEGMENT_COPY[opts.segment ?? "default"];
+  const greeting = opts.name?.trim() ? `Hi ${escapeHtml(opts.name.trim())},` : "Hi there,";
 
   return `<!DOCTYPE html>
 <html lang="en">
