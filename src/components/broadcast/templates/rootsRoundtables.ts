@@ -129,7 +129,7 @@ export function buildRootsRoundtablesHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="supported-color-schemes" content="light">
-  <title>${escapeHtml(ROOTS_SUBJECT)}</title>
+  <title>${escapeHtml(copy.subject)}</title>
   <!--[if mso]>
   <noscript>
     <xml>
@@ -142,7 +142,7 @@ export function buildRootsRoundtablesHtml(
 </head>
 <body style="margin:0;padding:0;background:#f4f6fa;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
   <!-- Hidden preview text / preheader -->
-  <div style="display:none;font-size:1px;color:#f4f6fa;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all">${escapeHtml(ROOTS_PREVIEW_TEXT)}</div>
+  <div style="display:none;font-size:1px;color:#f4f6fa;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all">${escapeHtml(copy.preview)}</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6fa">
     <tr>
       <td align="center" style="padding:24px 16px">
@@ -152,7 +152,7 @@ export function buildRootsRoundtablesHtml(
             <td style="background:#0f1b3d;padding:38px 32px 32px;text-align:center">
               ${ROOT_MOTIF_SVG}
               <span style="display:block;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#f0d78c;margin-bottom:12px">Coach Lyman</span>
-              <h1 style="margin:0;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(ROOTS_SUBJECT)}</h1>
+              <h1 style="margin:0;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(copy.subject)}</h1>
             </td>
           </tr>
 
