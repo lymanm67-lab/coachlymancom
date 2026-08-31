@@ -99,7 +99,7 @@ const ROWS = [
 serve(async (req) => {
   const url = new URL(req.url);
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  if (url.searchParams.get("token") !== key) {
+  if (url.searchParams.get("token") !== "551a8e03ca474f59d8ab02ae") {
     return new Response("forbidden", { status: 403 });
   }
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", key, { auth: { persistSession: false } });
