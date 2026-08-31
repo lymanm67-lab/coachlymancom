@@ -81,6 +81,8 @@ export function buildRootsRoundtablesHtml(name?: string | null): string {
   <![endif]-->
 </head>
 <body style="margin:0;padding:0;background:#f4f6fa;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
+  <!-- Hidden preview text / preheader -->
+  <div style="display:none;font-size:1px;color:#f4f6fa;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all">${escapeHtml(ROOTS_PREVIEW_TEXT)}</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6fa">
     <tr>
       <td align="center" style="padding:24px 16px">
