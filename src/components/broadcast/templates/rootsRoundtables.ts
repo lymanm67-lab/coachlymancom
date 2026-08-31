@@ -46,10 +46,27 @@ export const ROOTS_VARIANTS: { value: RootsVariant; label: string; subject: stri
   { value: "B", label: "Variant B (direct hook)", subject: ROOTS_SUBJECT_B },
 ];
 
-export const ROOTS_SEGMENTS: { value: RootsSegment; label: string; tag: string }[] = [
-  { value: "growth-tools", label: "Growth Tools (founders and consultants)", tag: "growth-tools" },
-  { value: "dodd-provider", label: "DODD providers", tag: "dodd-provider" },
-  { value: "default", label: "Everyone else", tag: "" },
+/** EBN is never included in partner-swap or partner-promo sends. */
+export const ROOTS_EXCLUDE_TAGS = ["ebn-akron-canton", "ebn-out-of-state"];
+
+export const ROOTS_SEGMENTS: {
+  value: RootsSegment;
+  label: string;
+  tags: string[];
+  excludeTags: string[];
+}[] = [
+  {
+    value: "growth-tools",
+    label: "Growth Tools partners (founders and consultants)",
+    tags: ["growth-tools-partners"],
+    excludeTags: ROOTS_EXCLUDE_TAGS,
+  },
+  {
+    value: "dodd-provider",
+    label: "DODD providers (main list)",
+    tags: ["focusos-import"],
+    excludeTags: [...ROOTS_EXCLUDE_TAGS, "growth-tools-partners"],
+  },
 ];
 
 export const ROOTS_SENDER_NAME = "Dr. Lyman A. Montgomery";
