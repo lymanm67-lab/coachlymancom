@@ -20,6 +20,7 @@ export type CampaignStarter = {
 
 
 export const CAMPAIGN_STARTERS: CampaignStarter[] = [
+  ROOTS_STARTER,
   {
     id: "partner-swap",
     label: "Partner swap intro",
@@ -108,5 +109,4 @@ Pre-order here: https://www.coachlyman.com/preorder-i-will
 
 Dr. Lyman Montgomery`,
   },
-  ROOTS_STARTER,
 ];
