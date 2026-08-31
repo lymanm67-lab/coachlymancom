@@ -5,8 +5,52 @@
 
 export const ROOTS_SUBJECT = "You look good on paper, BUT...";
 
+/** Variant B subject: states the tension plainly instead of teasing it. */
+export const ROOTS_SUBJECT_B = "Successful on paper, exhausted underneath";
+
 export const ROOTS_PREVIEW_TEXT =
   "What if the real issue is not doing more, but healing the roots beneath it?";
+
+export const ROOTS_PREVIEW_TEXT_B =
+  "The problem is rarely effort. It is usually the roots underneath the effort.";
+
+export type RootsVariant = "A" | "B";
+export type RootsSegment = "default" | "growth-tools" | "dodd-provider";
+
+/** Headline + opening hook per test variant. Everything else stays identical. */
+const VARIANT_COPY: Record<RootsVariant, { subject: string; preview: string; hook: string }> = {
+  A: {
+    subject: ROOTS_SUBJECT,
+    preview: ROOTS_PREVIEW_TEXT,
+    hook: "Have you ever felt like you are doing everything you are supposed to do, yet somehow you still end up feeling like it is not enough?",
+  },
+  B: {
+    subject: ROOTS_SUBJECT_B,
+    preview: ROOTS_PREVIEW_TEXT_B,
+    hook: "You can hit every goal on the list and still carry a quiet exhaustion that no win seems to touch.",
+  },
+};
+
+/** One segment-specific paragraph so each list hears the invitation in its own language. */
+const SEGMENT_COPY: Record<RootsSegment, string> = {
+  default:
+    "If you lead people, build something of your own, or carry more than most people see, this one is for you.",
+  "growth-tools":
+    "As a founder or consultant, you already know how to build the plan and work the plan. What rarely gets addressed is the internal soil that decides whether the growth actually lasts.",
+  "dodd-provider":
+    "As a provider, you spend your days carrying other people's hardest seasons. This is a rare hour where someone helps you tend to your own roots instead of everyone else's.",
+};
+
+export const ROOTS_VARIANTS: { value: RootsVariant; label: string; subject: string }[] = [
+  { value: "A", label: "Variant A (curiosity hook)", subject: ROOTS_SUBJECT },
+  { value: "B", label: "Variant B (direct hook)", subject: ROOTS_SUBJECT_B },
+];
+
+export const ROOTS_SEGMENTS: { value: RootsSegment; label: string; tag: string }[] = [
+  { value: "growth-tools", label: "Growth Tools (founders and consultants)", tag: "growth-tools" },
+  { value: "dodd-provider", label: "DODD providers", tag: "dodd-provider" },
+  { value: "default", label: "Everyone else", tag: "" },
+];
 
 export const ROOTS_SENDER_NAME = "Dr. Lyman A. Montgomery";
 
