@@ -13,6 +13,7 @@ const THUMB_H = 260;
 type Device = "desktop" | "mobile";
 
 function starterHtml(s: CampaignStarter) {
+  if (s.mode === "html" && s.html_body) return s.html_body;
   return wrapPlainText(s.body, s.subject);
 }
 

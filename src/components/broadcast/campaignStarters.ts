@@ -108,4 +108,5 @@ Pre-order here: https://www.coachlyman.com/preorder-i-will
 
 Dr. Lyman Montgomery`,
   },
+  ROOTS_STARTER,
 ];
