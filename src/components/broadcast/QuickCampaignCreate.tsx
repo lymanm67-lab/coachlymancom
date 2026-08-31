@@ -258,6 +258,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
             <TemplateGallery selectedId={starterId} onSelect={applyStarter} />
           )}
 
+          {source === "template" && starterId === "roots-roundtables" && (
+            <RootsAbLaunch onCreated={onCreated} />
+          )}
+
           {source === "clone" && (
             <div>
               <Label className="text-xs">Choose a past campaign</Label>
