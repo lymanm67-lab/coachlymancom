@@ -12,6 +12,7 @@ import { Loader2, Rocket, Eye, Monitor, Smartphone, Wand2, Copy, FileText, PenLi
 import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
 import TemplateGallery from "./TemplateGallery";
+import RootsAbLaunch from "./RootsAbLaunch";
 import { wrapPlainText } from "./emailLayout";
 import { DictationMicButton } from "@/components/DictationMicButton";
 
@@ -256,6 +257,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
 
           {source === "template" && (
             <TemplateGallery selectedId={starterId} onSelect={applyStarter} />
+          )}
+
+          {source === "template" && starterId === "roots-roundtables" && (
+            <RootsAbLaunch onCreated={onCreated} />
           )}
 
           {source === "clone" && (

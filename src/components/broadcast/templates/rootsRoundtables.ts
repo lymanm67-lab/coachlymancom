@@ -5,8 +5,52 @@
 
 export const ROOTS_SUBJECT = "You look good on paper, BUT...";
 
+/** Variant B subject: states the tension plainly instead of teasing it. */
+export const ROOTS_SUBJECT_B = "Successful on paper, exhausted underneath";
+
 export const ROOTS_PREVIEW_TEXT =
   "What if the real issue is not doing more, but healing the roots beneath it?";
+
+export const ROOTS_PREVIEW_TEXT_B =
+  "The problem is rarely effort. It is usually the roots underneath the effort.";
+
+export type RootsVariant = "A" | "B";
+export type RootsSegment = "default" | "growth-tools" | "dodd-provider";
+
+/** Headline + opening hook per test variant. Everything else stays identical. */
+const VARIANT_COPY: Record<RootsVariant, { subject: string; preview: string; hook: string }> = {
+  A: {
+    subject: ROOTS_SUBJECT,
+    preview: ROOTS_PREVIEW_TEXT,
+    hook: "Have you ever felt like you are doing everything you are supposed to do, yet somehow you still end up feeling like it is not enough?",
+  },
+  B: {
+    subject: ROOTS_SUBJECT_B,
+    preview: ROOTS_PREVIEW_TEXT_B,
+    hook: "You can hit every goal on the list and still carry a quiet exhaustion that no win seems to touch.",
+  },
+};
+
+/** One segment-specific paragraph so each list hears the invitation in its own language. */
+const SEGMENT_COPY: Record<RootsSegment, string> = {
+  default:
+    "If you lead people, build something of your own, or carry more than most people see, this one is for you.",
+  "growth-tools":
+    "As a founder or consultant, you already know how to build the plan and work the plan. What rarely gets addressed is the internal soil that decides whether the growth actually lasts.",
+  "dodd-provider":
+    "As a provider, you spend your days carrying other people's hardest seasons. This is a rare hour where someone helps you tend to your own roots instead of everyone else's.",
+};
+
+export const ROOTS_VARIANTS: { value: RootsVariant; label: string; subject: string }[] = [
+  { value: "A", label: "Variant A (curiosity hook)", subject: ROOTS_SUBJECT },
+  { value: "B", label: "Variant B (direct hook)", subject: ROOTS_SUBJECT_B },
+];
+
+export const ROOTS_SEGMENTS: { value: RootsSegment; label: string; tag: string }[] = [
+  { value: "growth-tools", label: "Growth Tools (founders and consultants)", tag: "growth-tools" },
+  { value: "dodd-provider", label: "DODD providers", tag: "dodd-provider" },
+  { value: "default", label: "Everyone else", tag: "" },
+];
 
 export const ROOTS_SENDER_NAME = "Dr. Lyman A. Montgomery";
 
@@ -58,9 +102,25 @@ function textLink(url: string, label: string): string {
   return `<a href="${escapeHtml(url)}" target="_blank" style="color:#0f1b3d;text-decoration:underline;font-weight:600">${label}</a>`;
 }
 
-/** Build the full ROOTS Roundtables HTML email. */
-export function buildRootsRoundtablesHtml(name?: string | null): string {
-  const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
+export type RootsBuildOptions = {
+  name?: string | null;
+  variant?: RootsVariant;
+  segment?: RootsSegment;
+};
+
+/** Build the full ROOTS Roundtables HTML email for a variant + audience segment. */
+export function buildRootsRoundtablesHtml(
+  nameOrOptions?: string | null | RootsBuildOptions
+): string {
+  const opts: RootsBuildOptions =
+    nameOrOptions == null
+      ? {}
+      : typeof nameOrOptions === "string"
+        ? { name: nameOrOptions }
+        : nameOrOptions;
+  const copy = VARIANT_COPY[opts.variant ?? "A"];
+  const segmentLine = SEGMENT_COPY[opts.segment ?? "default"];
+  const greeting = opts.name?.trim() ? `Hi ${escapeHtml(opts.name.trim())},` : "Hi there,";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -69,7 +129,7 @@ export function buildRootsRoundtablesHtml(name?: string | null): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="supported-color-schemes" content="light">
-  <title>${escapeHtml(ROOTS_SUBJECT)}</title>
+  <title>${escapeHtml(copy.subject)}</title>
   <!--[if mso]>
   <noscript>
     <xml>
@@ -82,7 +142,7 @@ export function buildRootsRoundtablesHtml(name?: string | null): string {
 </head>
 <body style="margin:0;padding:0;background:#f4f6fa;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
   <!-- Hidden preview text / preheader -->
-  <div style="display:none;font-size:1px;color:#f4f6fa;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all">${escapeHtml(ROOTS_PREVIEW_TEXT)}</div>
+  <div style="display:none;font-size:1px;color:#f4f6fa;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all">${escapeHtml(copy.preview)}</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6fa">
     <tr>
       <td align="center" style="padding:24px 16px">
@@ -92,7 +152,7 @@ export function buildRootsRoundtablesHtml(name?: string | null): string {
             <td style="background:#0f1b3d;padding:38px 32px 32px;text-align:center">
               ${ROOT_MOTIF_SVG}
               <span style="display:block;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#f0d78c;margin-bottom:12px">Coach Lyman</span>
-              <h1 style="margin:0;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(ROOTS_SUBJECT)}</h1>
+              <h1 style="margin:0;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(copy.subject)}</h1>
             </td>
           </tr>
 
@@ -101,11 +161,13 @@ export function buildRootsRoundtablesHtml(name?: string | null): string {
             <td style="padding:40px 32px 28px">
               <p style="margin:0 0 18px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">${greeting}</p>
 
-              <p style="margin:0 0 18px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.65;font-weight:600;color:#0f1b3d">Have you ever felt like you are doing everything you are supposed to do, yet somehow you still end up feeling like it is not enough?</p>
+              <p style="margin:0 0 18px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.65;font-weight:600;color:#0f1b3d">${escapeHtml(copy.hook)}</p>
 
               <p style="margin:0 0 14px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">You are successful at work, but your relationships are holding on by a thread.</p>
 
-              <p style="margin:0 0 22px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">Your life looks successful on paper, but your heart feels unfulfilled.</p>
+              <p style="margin:0 0 14px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">Your life looks successful on paper, but your heart feels unfulfilled.</p>
+
+              <p style="margin:0 0 22px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">${escapeHtml(segmentLine)}</p>
 
               ${GOLD_LINE}
 
