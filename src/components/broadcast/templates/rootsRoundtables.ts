@@ -113,9 +113,11 @@ export function buildRootsRoundtablesHtml(
   nameOrOptions?: string | null | RootsBuildOptions
 ): string {
   const opts: RootsBuildOptions =
-    typeof nameOrOptions === "string" || nameOrOptions == null
-      ? { name: nameOrOptions ?? null }
-      : nameOrOptions;
+    nameOrOptions == null
+      ? {}
+      : typeof nameOrOptions === "string"
+        ? { name: nameOrOptions }
+        : nameOrOptions;
   const copy = VARIANT_COPY[opts.variant ?? "A"];
   const segmentLine = SEGMENT_COPY[opts.segment ?? "default"];
   const greeting = opts.name?.trim() ? `Hi ${escapeHtml(opts.name.trim())},` : "Hi there,";
