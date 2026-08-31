@@ -1,6 +1,8 @@
 // Built-in starting points for new broadcast campaigns.
 // Each starter fills the create form; everything stays editable afterward.
 
+import { ROOTS_STARTER } from "./templates/rootsRoundtables";
+
 export type CampaignStarter = {
   id: string;
   label: string;
@@ -10,7 +12,12 @@ export type CampaignStarter = {
   excludeTags?: string;
   /** Plain text body: blank lines become paragraphs, wrapped in the branded layout. */
   body: string;
+  /** Optional pre-built HTML body. When set, the builder switches to HTML mode. */
+  html_body?: string;
+  /** Editor mode to open when this starter is selected. */
+  mode?: "text" | "html";
 };
+
 
 export const CAMPAIGN_STARTERS: CampaignStarter[] = [
   {
@@ -101,4 +108,5 @@ Pre-order here: https://www.coachlyman.com/preorder-i-will
 
 Dr. Lyman Montgomery`,
   },
+  ROOTS_STARTER,
 ];

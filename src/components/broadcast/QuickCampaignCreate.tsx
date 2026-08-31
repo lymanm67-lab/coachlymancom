@@ -137,9 +137,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
     setStarterId(id);
     const s = CAMPAIGN_STARTERS.find((x) => x.id === id);
     if (!s) return;
-    setMode("text");
+    const useHtml = s.mode === "html" && s.html_body;
+    setMode(useHtml ? "html" : "text");
     setSubject(s.subject);
-    setBody(s.body);
+    setBody(useHtml ? s.html_body! : s.body);
     setTags(s.tags ?? "");
     setExcludeTags(s.excludeTags ?? "");
     if (!name.trim()) setName(s.label);
