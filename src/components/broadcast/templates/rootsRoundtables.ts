@@ -145,11 +145,13 @@ export function buildRootsRoundtablesHtml(name?: string | null): string {
             <td style="padding:40px 32px 28px">
               <p style="margin:0 0 18px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">${greeting}</p>
 
-              <p style="margin:0 0 18px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.65;font-weight:600;color:#0f1b3d">Have you ever felt like you are doing everything you are supposed to do, yet somehow you still end up feeling like it is not enough?</p>
+              <p style="margin:0 0 18px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.65;font-weight:600;color:#0f1b3d">${escapeHtml(copy.hook)}</p>
 
               <p style="margin:0 0 14px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">You are successful at work, but your relationships are holding on by a thread.</p>
 
-              <p style="margin:0 0 22px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">Your life looks successful on paper, but your heart feels unfulfilled.</p>
+              <p style="margin:0 0 14px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">Your life looks successful on paper, but your heart feels unfulfilled.</p>
+
+              <p style="margin:0 0 22px;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#1f2937">${escapeHtml(segmentLine)}</p>
 
               ${GOLD_LINE}
 
