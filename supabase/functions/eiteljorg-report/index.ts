@@ -138,6 +138,8 @@ Deno.serve(async (req) => {
     "## Suggested Metrics to Track",
     "## Next Steps for Leadership",
     "In Key Findings, cite the actual averages and percentages. In Recommendations, make each item specific, assign a likely owner, and state the expected outcome.",
+    "## About Dr. Lyman Montgomery",
+    aboutSection,
   ].join("\n");
 
   const system = mode === "alignment" ? alignmentSystem : standardSystem;
