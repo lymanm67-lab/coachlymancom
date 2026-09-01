@@ -37,7 +37,7 @@ function fmt(d: string | null) {
 }
 
 export default function EBNAgendaOpens() {
-  const { loading: authLoading } = useRequireAdmin();
+  const { checking: authLoading } = useRequireAdmin();
   const [opens, setOpens] = useState<OpenRow[]>([]);
   const [sends, setSends] = useState<SendRow[]>([]);
   const [loading, setLoading] = useState(true);
