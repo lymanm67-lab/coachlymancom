@@ -37,9 +37,11 @@ Deno.serve(async (req) => {
   if (!auth.ok) return json({ error: auth.error }, auth.status);
 
   let summary: Summary;
+  let mode: "standard" | "alignment" = "standard";
   try {
     const body = await req.json();
     summary = body?.summary;
+    if (body?.mode === "alignment") mode = "alignment";
     if (!summary?.forms?.length) return json({ error: "No results to report on" }, 400);
   } catch {
     return json({ error: "Invalid request body" }, 400);
@@ -50,6 +52,7 @@ Deno.serve(async (req) => {
 
   // Trim free-text to keep the prompt bounded.
   const compact = {
+    mode,
     organization: summary.organization ?? "Eiteljorg Museum",
     forms: summary.forms.map((f) => ({
       name: f.name,
@@ -76,7 +79,31 @@ Deno.serve(async (req) => {
     return guard.cachedResponse(cached);
   }
 
-  const system = [
+  const alignmentSystem = [
+    "You are Dr. Lyman Montgomery, an organizational development and employee engagement consultant.",
+    "You write client-ready alignment reports that put staff results and leadership results side by side.",
+    "Write in clear, direct, plain language. Never use em dashes or en dashes. Use commas or periods instead.",
+    "Ground every claim in the numbers and quotes provided. Never invent data.",
+    "Return GitHub-flavored Markdown only, no preamble.",
+    "Use exactly these top level sections:",
+    "# Eiteljorg Staff and Leadership Alignment Report",
+    "## Executive Summary",
+    "## Side by Side Scorecard",
+    "## Where Staff and Leadership Agree",
+    "## Where They See It Differently (Perception Gaps)",
+    "## Root Causes Behind the Gaps",
+    "## Shared Wins to Build On",
+    "## Joint Action Plan (First 30 Days, 60 to 90 Days, 6 Months)",
+    "## How to Work Together (Meeting Cadence, Feedback Loops, Shared Ownership)",
+    "## Harmony Scorecard and Metrics to Track",
+    "## Facilitated Conversation Guide (questions to ask in a joint session)",
+    "In Side by Side Scorecard, output a markdown table with columns: Theme, Staff Score, Leadership Score, Gap, What It Means.",
+    "Match questions across the two surveys by topic even when the wording differs, and say so when a topic only appears on one survey.",
+    "In Joint Action Plan, every item names a staff owner and a leadership owner, the shared commitment, and the expected outcome.",
+    "Frame every gap as a solvable problem the two groups fix together, not as blame.",
+  ].join("\n");
+
+  const standardSystem = [
     "You are Dr. Lyman Montgomery, an organizational development and employee engagement consultant.",
     "You write client-ready assessment reports for museum and nonprofit leadership teams.",
     "Write in clear, direct, plain language. Never use em dashes or en dashes. Use commas or periods instead.",
@@ -95,6 +122,8 @@ Deno.serve(async (req) => {
     "## Next Steps for Leadership",
     "In Key Findings, cite the actual averages and percentages. In Recommendations, make each item specific, assign a likely owner, and state the expected outcome.",
   ].join("\n");
+
+  const system = mode === "alignment" ? alignmentSystem : standardSystem;
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
@@ -127,7 +156,7 @@ Deno.serve(async (req) => {
   const markdown: string = data?.choices?.[0]?.message?.content ?? "";
   if (!markdown.trim()) return json({ error: "The model returned an empty report" }, 502);
 
-  const payload = { markdown, generatedAt: new Date().toISOString(), model: MODEL };
+  const payload = { markdown, mode, generatedAt: new Date().toISOString(), model: MODEL };
   await guard.saveCache(compact, payload);
   await guard.logUsage(false);
   return json(payload);

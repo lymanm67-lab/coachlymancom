@@ -29,10 +29,18 @@ export type ReportSummary = {
 export default function EiteljorgReportDialog({
   summary,
   disabled,
+  mode = "standard",
+  label,
 }: {
   summary: ReportSummary;
   disabled?: boolean;
+  mode?: "standard" | "alignment";
+  label?: string;
 }) {
+  const isAlignment = mode === "alignment";
+  const title = isAlignment
+    ? "Staff and leadership alignment report"
+    : "Engagement assessment report";
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [markdown, setMarkdown] = useState<string | null>(null);
@@ -40,7 +48,7 @@ export default function EiteljorgReportDialog({
   const generate = useCallback(async () => {
     setBusy(true);
     const { data, error } = await supabase.functions.invoke("eiteljorg-report", {
-      body: { summary },
+      body: { summary, mode },
     });
     if (error) {
       console.error("eiteljorg-report failed:", error);
@@ -52,7 +60,7 @@ export default function EiteljorgReportDialog({
       toast.success("Report ready");
     }
     setBusy(false);
-  }, [summary]);
+  }, [summary, mode]);
 
   const openAndGenerate = useCallback(() => {
     setOpen(true);
@@ -64,10 +72,12 @@ export default function EiteljorgReportDialog({
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "eiteljorg-engagement-report.md";
+    link.download = isAlignment
+      ? "eiteljorg-alignment-report.md"
+      : "eiteljorg-engagement-report.md";
     link.click();
     URL.revokeObjectURL(link.href);
-  }, [markdown]);
+  }, [markdown, isAlignment]);
 
   const print = useCallback(() => {
     const node = document.getElementById("eiteljorg-report-body");
@@ -75,7 +85,7 @@ export default function EiteljorgReportDialog({
     const win = window.open("", "_blank", "width=900,height=1200");
     if (!win) return;
     win.document.write(
-      `<html><head><title>Eiteljorg Engagement Assessment Report</title>` +
+      `<html><head><title>${title}</title>` +
         `<style>body{font-family:Georgia,serif;max-width:46rem;margin:2rem auto;line-height:1.6;padding:0 1rem}` +
         `h1{font-size:1.8rem}h2{margin-top:2rem;border-bottom:1px solid #ddd;padding-bottom:.25rem}` +
         `table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.4rem}</style>` +
@@ -84,18 +94,18 @@ export default function EiteljorgReportDialog({
     win.document.close();
     win.focus();
     win.print();
-  }, []);
+  }, [title]);
 
   return (
     <>
       <Button variant="outline" onClick={openAndGenerate} disabled={disabled}>
-        <FileText className="h-4 w-4 mr-2" /> Generate report
+        <FileText className="h-4 w-4 mr-2" /> {label ?? "Generate report"}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Engagement assessment report</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
 
           {busy && !markdown ? (
@@ -120,7 +130,13 @@ export default function EiteljorgReportDialog({
                   size="sm"
                   onClick={() => {
                     try {
-                      generateEiteljorgReportPdf(markdown);
+                      generateEiteljorgReportPdf(
+                        markdown,
+                        isAlignment
+                          ? "eiteljorg-alignment-report.pdf"
+                          : "eiteljorg-engagement-report.pdf",
+                        title,
+                      );
                       toast.success("PDF downloaded");
                     } catch (e) {
                       console.error("PDF export failed:", e);
