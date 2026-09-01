@@ -116,6 +116,8 @@ Deno.serve(async (req) => {
     "Match questions across the two surveys by topic even when the wording differs, and say so when a topic only appears on one survey.",
     "In Joint Action Plan, every item names a staff owner and a leadership owner, the shared commitment, and the expected outcome.",
     "Frame every gap as a solvable problem the two groups fix together, not as blame.",
+    "## About Dr. Lyman Montgomery",
+    aboutSection,
   ].join("\n");
 
   const standardSystem = [
