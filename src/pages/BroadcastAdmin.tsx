@@ -141,6 +141,21 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
   useEffect(() => { if (isAdmin) fetchAll(); }, [isAdmin, fetchAll]);
 
+  // Deep link: /admin/broadcasts?campaign=<id> opens that campaign's preview
+  const [deepLinkHandled, setDeepLinkHandled] = useState(false);
+  useEffect(() => {
+    if (deepLinkHandled || !deepLinkCampaignId || campaigns.length === 0) return;
+    const found = campaigns.find((c) => c.id === deepLinkCampaignId);
+    setDeepLinkHandled(true);
+    if (found) {
+      setBrandFilter("all");
+      setTab("campaigns");
+      setViewCampaign(found);
+    } else {
+      toast.error("That campaign could not be found");
+    }
+  }, [deepLinkCampaignId, campaigns, deepLinkHandled]);
+
   const handleCsvImport = async () => {
     if (!csvText.trim()) { toast.error("Paste CSV data first"); return; }
     setImporting(true);
