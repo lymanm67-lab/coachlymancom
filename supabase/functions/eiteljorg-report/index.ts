@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
 
   // Trim free-text to keep the prompt bounded.
   const compact = {
+    v: 2, // bump to invalidate cached reports written before the About section
     mode,
     organization: summary.organization ?? "Eiteljorg Museum",
     forms: summary.forms.map((f) => ({
@@ -79,6 +80,21 @@ Deno.serve(async (req) => {
     return guard.cachedResponse(cached);
   }
 
+  // Fixed credibility block. Reproduce verbatim so the client sees the same bio every time.
+  const aboutSection = [
+    "End every report with this exact final section, reproduced word for word:",
+    "## About Dr. Lyman Montgomery",
+    "Dr. Lyman A. Montgomery, Ph.D., is a human resources scholar, organizational development consultant, and employee engagement strategist with more than 25 years of experience helping leadership teams turn people problems into performance gains.",
+    "",
+    "His doctoral research focused on employee engagement, motivation, and opportunity, the AMO framework, and how leadership behavior shapes discretionary effort. He translates that research into practical systems leaders can run without adding headcount.",
+    "",
+    "He is a Certified Manager, an IPMA Certified Professional, a Lean Six Sigma Black Belt, a certified mediator, and a certified business consultant. He is the author of From I CANT to I WILL and host of the From I CANT to I WILL Podcast.",
+    "",
+    "He advises museums, nonprofits, public agencies, and growth stage companies on engagement measurement, culture repair, compliance readiness, and leadership development.",
+    "",
+    "Learn more at www.coachlyman.com.",
+  ].join("\n");
+
   const alignmentSystem = [
     "You are Dr. Lyman Montgomery, an organizational development and employee engagement consultant.",
     "You write client-ready alignment reports that put staff results and leadership results side by side.",
@@ -101,6 +117,8 @@ Deno.serve(async (req) => {
     "Match questions across the two surveys by topic even when the wording differs, and say so when a topic only appears on one survey.",
     "In Joint Action Plan, every item names a staff owner and a leadership owner, the shared commitment, and the expected outcome.",
     "Frame every gap as a solvable problem the two groups fix together, not as blame.",
+    "## About Dr. Lyman Montgomery",
+    aboutSection,
   ].join("\n");
 
   const standardSystem = [
@@ -121,6 +139,8 @@ Deno.serve(async (req) => {
     "## Suggested Metrics to Track",
     "## Next Steps for Leadership",
     "In Key Findings, cite the actual averages and percentages. In Recommendations, make each item specific, assign a likely owner, and state the expected outcome.",
+    "## About Dr. Lyman Montgomery",
+    aboutSection,
   ].join("\n");
 
   const system = mode === "alignment" ? alignmentSystem : standardSystem;
