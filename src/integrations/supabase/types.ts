@@ -5157,6 +5157,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_agenda_opens: {
+        Row: {
+          created_at: string
+          email: string
+          first_opened_at: string | null
+          id: string
+          last_opened_at: string | null
+          open_count: number
+          stage: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          first_opened_at?: string | null
+          id?: string
+          last_opened_at?: string | null
+          open_count?: number
+          stage: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_opened_at?: string | null
+          id?: string
+          last_opened_at?: string | null
+          open_count?: number
+          stage?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       ebn_agenda_sends: {
         Row: {
           created_at: string
