@@ -532,20 +532,24 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                                 )}
                               </div>
                             </div>
-                            {(c.status === "draft" || c.status === "scheduled") && (
-                              <div className="flex gap-2 shrink-0">
+                            <div className="flex flex-wrap gap-2 shrink-0 justify-end">
+                              <Button onClick={() => setViewCampaign(c)} size="sm" variant="outline">
+                                <Eye className="h-4 w-4 mr-1" />
+                                View
+                              </Button>
+                              {(c.status === "draft" || c.status === "scheduled") && (
                                 <Button onClick={() => setScheduleCampaign(c)} size="sm" variant="outline">
                                   <CalendarClock className="h-4 w-4 mr-1" />
                                   {c.status === "scheduled" ? "Reschedule" : "Schedule"}
                                 </Button>
-                                {c.status === "draft" && (
-                                  <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
-                                    <Send className="h-4 w-4 mr-1" />
-                                    Preview & Send
-                                  </Button>
-                                )}
-                              </div>
-                            )}
+                              )}
+                              {c.status === "draft" && (
+                                <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
+                                  <Send className="h-4 w-4 mr-1" />
+                                  Preview & Send
+                                </Button>
+                              )}
+                            </div>
                           </CardContent>
                         </Card>
                       );
