@@ -60,7 +60,13 @@ function esc(s: string) {
   );
 }
 
-function buildHtml(stage: Stage, firstName: string, graphicUrl: string) {
+function trackingPixel(stage: Stage, email: string) {
+  const base = Deno.env.get("SUPABASE_URL") || "";
+  const e = btoa(email).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `<img src="${base}/functions/v1/ebn-agenda-track?stage=${stage}&e=${e}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`;
+}
+
+function buildHtml(stage: Stage, firstName: string, graphicUrl: string, email: string) {
   const c = COPY[stage];
   return `
   <div style="font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;color:#12261c;">
@@ -94,6 +100,7 @@ function buildHtml(stage: Stage, firstName: string, graphicUrl: string) {
     <div style="background:#0b3d24;padding:14px 26px;color:#c9d8ce;font-size:11px;">
       Ebony Bobcat Network, an affiliate of the Ohio University Alumni Association.
     </div>
+    ${trackingPixel(stage, email)}
   </div>`;
 }
 
@@ -218,7 +225,7 @@ Deno.serve(async (req) => {
             to: [r.email],
             reply_to: REPLY_TO,
             subject,
-            html: buildHtml(stage, firstNameOf(r.name, r.email), graphicUrl),
+            html: buildHtml(stage, firstNameOf(r.name, r.email), graphicUrl, r.email),
             attachments: files,
           }),
         });
