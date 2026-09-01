@@ -5,7 +5,7 @@ import jsPDF from "jspdf";
  * branded, multi page PDF. Handles headings, bullets, numbered lists,
  * bold inline text and simple markdown tables.
  */
-export function generateEiteljorgReportPdf(markdown: string, fileName?: string) {
+export function generateEiteljorgReportPdf(markdown: string, fileName?: string, heading?: string) {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -72,7 +72,7 @@ export function generateEiteljorgReportPdf(markdown: string, fileName?: string) 
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(22);
-  doc.text("Engagement Assessment Report", margin, 68, { maxWidth: contentW });
+  doc.text(heading || "Engagement Assessment Report", margin, 68, { maxWidth: contentW });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(215, 219, 228);

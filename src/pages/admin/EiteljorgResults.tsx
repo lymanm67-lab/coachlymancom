@@ -275,6 +275,12 @@ export default function EiteljorgResults() {
           </div>
           <div className="flex flex-wrap gap-2">
             <EiteljorgReportDialog summary={reportSummary} disabled={loading || forms.length === 0} />
+            <EiteljorgReportDialog
+              summary={reportSummary}
+              disabled={loading || forms.length === 0}
+              mode="alignment"
+              label="Staff + leadership alignment report"
+            />
             <Button variant="outline" onClick={() => void enableAlerts()} disabled={alertsBusy}>
 
               {alertsBusy
