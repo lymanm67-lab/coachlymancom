@@ -140,21 +140,18 @@ export function generateEiteljorgReportPdf(markdown: string, fileName?: string) 
     }
 
     if (/^#\s+/.test(line)) {
-      ensure(46);
-      doc.setTextColor(navy[0], navy[1], navy[2]);
-      writeLines(strip(line.replace(/^#\s+/, "")), 17, "bold", 0, 8);
+      // The document title already lives on the cover band.
       continue;
     }
     if (/^##\s+/.test(line)) {
-      ensure(42);
-      y += 8;
+      ensure(56);
+      y += 14;
       doc.setTextColor(navy[0], navy[1], navy[2]);
-      writeLines(strip(line.replace(/^##\s+/, "")), 13, "bold", 0, 2);
+      writeLines(strip(line.replace(/^##\s+/, "")), 13, "bold", 0, 0);
       doc.setDrawColor(gold[0], gold[1], gold[2]);
       doc.setLineWidth(1.2);
-      ensure(10);
-      doc.line(margin, y - 2, margin + 70, y - 2);
-      y += 10;
+      doc.line(margin, y - 4, margin + 70, y - 4);
+      y += 12;
       continue;
     }
     if (/^###\s+/.test(line)) {
