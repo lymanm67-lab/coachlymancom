@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 
   // Trim free-text to keep the prompt bounded.
   const compact = {
-    v: 2, // bump to invalidate cached reports written before the About section
+    v: 3, // bump to invalidate cached reports written before the client corrections
     mode,
     organization: summary.organization ?? "Eiteljorg Museum",
     forms: summary.forms.map((f) => ({
@@ -143,7 +143,18 @@ Deno.serve(async (req) => {
     aboutSection,
   ].join("\n");
 
-  const system = mode === "alignment" ? alignmentSystem : standardSystem;
+  // Client verified corrections. These override anything implied by survey comments.
+  const corrections = [
+    "VERIFIED CLIENT FACTS. These are confirmed by the organization and override any impression given by open ended survey comments. Never contradict them.",
+    "1. The organization has 25 organizational goals, not 50. Never state or imply 50 goals.",
+    "2. Open ended survey comments are perceptions, not verified facts. Always label them as staff perception and interpret them within the full survey results. Never present a single comment as an organizational fact.",
+    "3. A compensation study has been completed. Staff are positioned at the median to high end of the market range. Do not claim pay is below market or that compensation has not been studied.",
+    "4. No current projects are unfunded. Do not describe projects as unfunded or underfunded.",
+    "5. Leadership is actively holding staff accountable and has implemented accountability processes and expectations. Credit that existing work, and frame any accountability item as reinforcing or communicating the processes already in place, not as creating them from scratch.",
+    "Where staff perception conflicts with these verified facts, name it as a communication or perception gap and recommend closing the gap, rather than repeating the perception as fact.",
+  ].join("\n");
+
+  const system = (mode === "alignment" ? alignmentSystem : standardSystem) + "\n" + corrections;
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
