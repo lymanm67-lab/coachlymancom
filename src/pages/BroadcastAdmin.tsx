@@ -82,7 +82,10 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [sendLogs, setSendLogs] = useState<SendLog[]>([]);
   const [stats, setStats] = useState({ total: 0, active: 0, sent: 0, failed: 0 });
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("builder");
+  const [searchParams] = useSearchParams();
+  const deepLinkCampaignId = searchParams.get("campaign");
+  const deepLinkTab = searchParams.get("tab");
+  const [tab, setTab] = useState(deepLinkCampaignId || deepLinkTab === "campaigns" ? "campaigns" : "builder");
 
   // CSV Import state
   const [csvText, setCsvText] = useState("");
