@@ -79,6 +79,21 @@ Deno.serve(async (req) => {
     return guard.cachedResponse(cached);
   }
 
+  // Fixed credibility block. Reproduce verbatim so the client sees the same bio every time.
+  const aboutSection = [
+    "End every report with this exact final section, reproduced word for word:",
+    "## About Dr. Lyman Montgomery",
+    "Dr. Lyman A. Montgomery, Ph.D., is a human resources scholar, organizational development consultant, and employee engagement strategist with more than 25 years of experience helping leadership teams turn people problems into performance gains.",
+    "",
+    "His doctoral research focused on employee engagement, motivation, and opportunity, the AMO framework, and how leadership behavior shapes discretionary effort. He translates that research into practical systems leaders can run without adding headcount.",
+    "",
+    "He is a Certified Manager, an IPMA Certified Professional, a Lean Six Sigma Black Belt, a certified mediator, and a certified business consultant. He is the author of From I CANT to I WILL and host of the From I CANT to I WILL Podcast.",
+    "",
+    "He advises museums, nonprofits, public agencies, and growth stage companies on engagement measurement, culture repair, compliance readiness, and leadership development.",
+    "",
+    "Learn more at www.coachlyman.com.",
+  ].join("\n");
+
   const alignmentSystem = [
     "You are Dr. Lyman Montgomery, an organizational development and employee engagement consultant.",
     "You write client-ready alignment reports that put staff results and leadership results side by side.",
