@@ -5,3 +5,6 @@
 - [x] Generate v3 DOCX + PDF with both links
 - [x] Visual QA all pages
 - [x] Present updated agenda files
+- [x] Add Join It membership/dues link to EBN 9/9 agenda
+- [x] Revise agenda to 75 minutes (7:00-8:15 PM ET)
+- [x] Generate v5 DOCX + PDF and visual QA
