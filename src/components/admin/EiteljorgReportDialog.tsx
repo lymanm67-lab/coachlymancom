@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { FileText, Loader2, Copy, Download, RefreshCw, Printer } from "lucide-react";
+import { FileText, Loader2, Copy, Download, RefreshCw, Printer, FileDown } from "lucide-react";
+import { generateEiteljorgReportPdf } from "@/lib/eiteljorgReportPdf";
 
 export type ReportSummary = {
   organization?: string;
