@@ -774,6 +774,55 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           onScheduled={fetchAll}
         />
       )}
+
+      {viewCampaign && (
+        <Dialog open={!!viewCampaign} onOpenChange={(o) => !o && setViewCampaign(null)}>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle className="pr-8">{viewCampaign.name}</DialogTitle>
+              <DialogDescription>
+                Subject: {viewCampaign.subject} · Status: {viewCampaign.status}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="rounded-lg border bg-white overflow-hidden">
+              <iframe
+                title="Email preview"
+                srcDoc={viewCampaign.html_body || "<p style='font-family:sans-serif;padding:24px'>This campaign has no email body yet.</p>"}
+                className="w-full h-[65vh] bg-white"
+                sandbox=""
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {viewCampaign.status === "draft" && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    const c = viewCampaign;
+                    setViewCampaign(null);
+                    setPreviewCampaign(c);
+                  }}
+                >
+                  <Send className="h-4 w-4 mr-1" /> Preview recipients & send
+                </Button>
+              )}
+              {(viewCampaign.status === "draft" || viewCampaign.status === "scheduled") && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const c = viewCampaign;
+                    setViewCampaign(null);
+                    setScheduleCampaign(c);
+                  }}
+                >
+                  <CalendarClock className="h-4 w-4 mr-1" /> Schedule
+                </Button>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </>
+
   );
 }
