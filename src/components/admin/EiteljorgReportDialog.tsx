@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { FileText, Loader2, Copy, Download, RefreshCw, Printer } from "lucide-react";
+import { FileText, Loader2, Copy, Download, RefreshCw, Printer, FileDown } from "lucide-react";
+import { generateEiteljorgReportPdf } from "@/lib/eiteljorgReportPdf";
 
 export type ReportSummary = {
   organization?: string;
@@ -115,8 +116,22 @@ export default function EiteljorgReportDialog({
                 >
                   <Copy className="h-4 w-4 mr-2" /> Copy
                 </Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    try {
+                      generateEiteljorgReportPdf(markdown);
+                      toast.success("PDF downloaded");
+                    } catch (e) {
+                      console.error("PDF export failed:", e);
+                      toast.error("Could not build the PDF");
+                    }
+                  }}
+                >
+                  <FileDown className="h-4 w-4 mr-2" /> Download PDF
+                </Button>
                 <Button size="sm" variant="outline" onClick={download}>
-                  <Download className="h-4 w-4 mr-2" /> Download
+                  <Download className="h-4 w-4 mr-2" /> Markdown
                 </Button>
                 <Button size="sm" variant="outline" onClick={print}>
                   <Printer className="h-4 w-4 mr-2" /> Print or PDF
