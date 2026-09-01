@@ -5157,6 +5157,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_agenda_sends: {
+        Row: {
+          created_at: string
+          detail: Json | null
+          failed: number
+          id: string
+          recipients: number
+          sent: number
+          stage: string
+          subject: string | null
+        }
+        Insert: {
+          created_at?: string
+          detail?: Json | null
+          failed?: number
+          id?: string
+          recipients?: number
+          sent?: number
+          stage: string
+          subject?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: Json | null
+          failed?: number
+          id?: string
+          recipients?: number
+          sent?: number
+          stage?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
       email_ab_tests: {
         Row: {
           campaign_id: string | null
