@@ -27,8 +27,22 @@ Deno.serve(async (req) => {
     const html = String(body.html || "").trim();
     const from = String(body.from || "Dr. Lyman Montgomery <hello@coachlyman.com>");
     const replyTo = String(body.reply_to || "info@focuseddriven.com");
+    // Optional attachments: [{ filename, path }] or [{ filename, content: base64 }]
+    const attachments = Array.isArray(body.attachments)
+      ? body.attachments
+          .slice(0, 10)
+          .map((a: Record<string, unknown>) => {
+            const filename = String(a?.filename || "").trim();
+            if (!filename) return null;
+            if (a?.path) return { filename, path: String(a.path) };
+            if (a?.content) return { filename, content: String(a.content) };
+            return null;
+          })
+          .filter(Boolean)
+      : [];
 
     if (!to.length || !subject || !html) return json({ error: "to, subject and html required" }, 400);
+
     const bad = to.find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
     if (bad) return json({ error: `Invalid email: ${bad}` }, 400);
 
