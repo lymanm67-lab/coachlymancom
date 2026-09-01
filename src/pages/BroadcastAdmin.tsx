@@ -95,6 +95,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [brandFilter, setBrandFilter] = useState<string>("all");
   const [sending, setSending] = useState(false);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
+  const [viewCampaign, setViewCampaign] = useState<Campaign | null>(null);
   const [scheduleCampaign, setScheduleCampaign] = useState<Campaign | null>(null);
 
   // Sequence form
