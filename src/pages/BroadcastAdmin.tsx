@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import TagDot from "@/components/broadcast/TagDot";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,7 +82,10 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [sendLogs, setSendLogs] = useState<SendLog[]>([]);
   const [stats, setStats] = useState({ total: 0, active: 0, sent: 0, failed: 0 });
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("builder");
+  const [searchParams] = useSearchParams();
+  const deepLinkCampaignId = searchParams.get("campaign");
+  const deepLinkTab = searchParams.get("tab");
+  const [tab, setTab] = useState(deepLinkCampaignId || deepLinkTab === "campaigns" ? "campaigns" : "builder");
 
   // CSV Import state
   const [csvText, setCsvText] = useState("");
@@ -93,6 +98,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [brandFilter, setBrandFilter] = useState<string>("all");
   const [sending, setSending] = useState(false);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
+  const [viewCampaign, setViewCampaign] = useState<Campaign | null>(null);
   const [scheduleCampaign, setScheduleCampaign] = useState<Campaign | null>(null);
 
   // Sequence form
@@ -134,6 +140,21 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   }, []);
 
   useEffect(() => { if (isAdmin) fetchAll(); }, [isAdmin, fetchAll]);
+
+  // Deep link: /admin/broadcasts?campaign=<id> opens that campaign's preview
+  const [deepLinkHandled, setDeepLinkHandled] = useState(false);
+  useEffect(() => {
+    if (deepLinkHandled || !deepLinkCampaignId || campaigns.length === 0) return;
+    const found = campaigns.find((c) => c.id === deepLinkCampaignId);
+    setDeepLinkHandled(true);
+    if (found) {
+      setBrandFilter("all");
+      setTab("campaigns");
+      setViewCampaign(found);
+    } else {
+      toast.error("That campaign could not be found");
+    }
+  }, [deepLinkCampaignId, campaigns, deepLinkHandled]);
 
   const handleCsvImport = async () => {
     if (!csvText.trim()) { toast.error("Paste CSV data first"); return; }
@@ -511,20 +532,24 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                                 )}
                               </div>
                             </div>
-                            {(c.status === "draft" || c.status === "scheduled") && (
-                              <div className="flex gap-2 shrink-0">
+                            <div className="flex flex-wrap gap-2 shrink-0 justify-end">
+                              <Button onClick={() => setViewCampaign(c)} size="sm" variant="outline">
+                                <Eye className="h-4 w-4 mr-1" />
+                                View
+                              </Button>
+                              {(c.status === "draft" || c.status === "scheduled") && (
                                 <Button onClick={() => setScheduleCampaign(c)} size="sm" variant="outline">
                                   <CalendarClock className="h-4 w-4 mr-1" />
                                   {c.status === "scheduled" ? "Reschedule" : "Schedule"}
                                 </Button>
-                                {c.status === "draft" && (
-                                  <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
-                                    <Send className="h-4 w-4 mr-1" />
-                                    Preview & Send
-                                  </Button>
-                                )}
-                              </div>
-                            )}
+                              )}
+                              {c.status === "draft" && (
+                                <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
+                                  <Send className="h-4 w-4 mr-1" />
+                                  Preview & Send
+                                </Button>
+                              )}
+                            </div>
                           </CardContent>
                         </Card>
                       );
@@ -749,6 +774,55 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           onScheduled={fetchAll}
         />
       )}
+
+      {viewCampaign && (
+        <Dialog open={!!viewCampaign} onOpenChange={(o) => !o && setViewCampaign(null)}>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle className="pr-8">{viewCampaign.name}</DialogTitle>
+              <DialogDescription>
+                Subject: {viewCampaign.subject} · Status: {viewCampaign.status}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="rounded-lg border bg-white overflow-hidden">
+              <iframe
+                title="Email preview"
+                srcDoc={viewCampaign.html_body || "<p style='font-family:sans-serif;padding:24px'>This campaign has no email body yet.</p>"}
+                className="w-full h-[65vh] bg-white"
+                sandbox=""
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {viewCampaign.status === "draft" && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    const c = viewCampaign;
+                    setViewCampaign(null);
+                    setPreviewCampaign(c);
+                  }}
+                >
+                  <Send className="h-4 w-4 mr-1" /> Preview recipients & send
+                </Button>
+              )}
+              {(viewCampaign.status === "draft" || viewCampaign.status === "scheduled") && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const c = viewCampaign;
+                    setViewCampaign(null);
+                    setScheduleCampaign(c);
+                  }}
+                >
+                  <CalendarClock className="h-4 w-4 mr-1" /> Schedule
+                </Button>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </>
+
   );
 }
