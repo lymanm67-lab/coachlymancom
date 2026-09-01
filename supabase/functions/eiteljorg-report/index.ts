@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
 
   // Trim free-text to keep the prompt bounded.
   const compact = {
+    v: 2, // bump to invalidate cached reports written before the About section
     mode,
     organization: summary.organization ?? "Eiteljorg Museum",
     forms: summary.forms.map((f) => ({
