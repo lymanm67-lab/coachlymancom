@@ -21,6 +21,7 @@ export type CampaignStarter = {
 
 
 export const CAMPAIGN_STARTERS: CampaignStarter[] = [
+  BRETT_STARTER,
   ROOTS_STARTER,
   {
     id: "partner-swap",
