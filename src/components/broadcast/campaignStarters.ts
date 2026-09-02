@@ -2,6 +2,7 @@
 // Each starter fills the create form; everything stays editable afterward.
 
 import { ROOTS_STARTER } from "./templates/rootsRoundtables";
+import { BRETT_STARTER } from "./templates/brettGuide";
 
 export type CampaignStarter = {
   id: string;
