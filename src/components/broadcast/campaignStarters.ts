@@ -2,6 +2,7 @@
 // Each starter fills the create form; everything stays editable afterward.
 
 import { ROOTS_STARTER } from "./templates/rootsRoundtables";
+import { BRETT_STARTER } from "./templates/brettGuide";
 
 export type CampaignStarter = {
   id: string;
@@ -20,6 +21,7 @@ export type CampaignStarter = {
 
 
 export const CAMPAIGN_STARTERS: CampaignStarter[] = [
+  BRETT_STARTER,
   ROOTS_STARTER,
   {
     id: "partner-swap",
