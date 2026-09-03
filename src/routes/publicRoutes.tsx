@@ -116,6 +116,8 @@ const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssueRouter"));
 const IWillPodcastPage = lazy(() => import("@/pages/IWillPodcastPage"));
 const IWillEpisodePage = lazy(() => import("@/pages/IWillEpisodePage"));
 const IWillBeAGuest = lazy(() => import("@/pages/IWillBeAGuest"));
+const IWillEpisodeLibrary = lazy(() => import("@/pages/IWillEpisodeLibrary"));
+const AICommandCenter = lazy(() => import("@/pages/AICommandCenter"));
 const IWillFramework = lazy(() => import("@/pages/IWillFramework"));
 const SocialGroupApproval = lazy(() => import("@/pages/SocialGroupApproval"));
 
@@ -178,6 +180,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/podcast/sacred-greeks", element: <P><PodcastPromo /></P> },
   { path: "/podcast/i-cant-to-i-will", element: <P><IWillPodcastPage /></P> },
   { path: "/podcast/i-cant-to-i-will/be-a-guest", element: <P><IWillBeAGuest /></P> },
+  { path: "/podcast/i-cant-to-i-will/episodes", element: <P><IWillEpisodeLibrary /></P> },
+  { path: "/ai-command-center", element: <P><AICommandCenter /></P> },
   { path: "/podcast/i-cant-to-i-will/:slug", element: <P><IWillEpisodePage /></P> },
   { path: "/roi-calculator", element: <P><ROICalculatorPage /></P> },
   { path: "/products", element: <P><Products /></P> },
