@@ -255,7 +255,17 @@ serve(async (req) => {
         ? "Use the two supplied reference photos as the two people. Keep both faces recognizable and photorealistic, do not change their identity, skin tone, glasses or facial hair."
         : "Use the supplied reference photo as the person. Keep the face recognizable and photorealistic, do not change identity, skin tone, glasses or facial hair.",
       style,
-      overlay
+      overlay && localText
+        ? [
+            "Do not add any text, lettering, numbers, captions or logos to the image. The words are added later by the app.",
+            `Leave a clean flat area with room for a short headline, with simple low detail background there so text stays readable. ${
+              POSITIONS[overlayPosition] ?? ""
+            }`,
+            "Keep both faces clear of that area, and keep the bottom right corner clear because YouTube stamps a duration badge there.",
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : overlay
         ? [
             `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline.`,
             "Keep the text fully inside the central safe area, at least 5 percent away from every edge, never covering a face, and keep the bottom right corner clear because YouTube stamps a duration badge there.",
@@ -269,6 +279,7 @@ serve(async (req) => {
             .join(" ")
 
         : "Do not add any text or lettering to the image.",
+
       extra,
       fixReason ? `The previous version was graded as follows, fix it: ${fixReason}` : "",
       fixTips.length
