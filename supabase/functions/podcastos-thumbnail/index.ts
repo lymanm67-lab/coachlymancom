@@ -78,6 +78,50 @@ serve(async (req) => {
       return posJson({ urls });
     }
 
+    // Art direction mode: write clickable art direction language for the notes box.
+    if (String(body.mode ?? "") === "art_direction") {
+      if (!(await ownedProject(userId, projectId))) return posJson({ error: "Not your project" }, 403);
+      const epTitle = String(body.title ?? "").trim().slice(0, 160);
+      const styleKey = String(body.style ?? "split");
+      const overlayText = String(body.overlay_text ?? "").trim().slice(0, 40);
+      const seed = String(body.seed ?? "").trim().slice(0, 200);
+      const res = await fetch(`${GATEWAY}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "google/gemini-3.6-flash",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are an art director for high performing YouTube podcast thumbnails. Write art direction notes that an image model can follow: concrete color grade, lighting, background, props, wardrobe, expression, and composition. Each option is one or two sentences, under 240 characters, no text or lettering instructions, no dashes, plain language. Reply as JSON with key options, an array of exactly 3 strings.",
+            },
+            {
+              role: "user",
+              content: `Episode title: ${epTitle || "leadership and personal growth podcast"}. Base style: ${
+                STYLES[styleKey] ?? STYLES.split
+              }${overlayText ? `. Overlay words on the image: "${overlayText}"` : ""}${
+                seed ? `. Host direction to build on: ${seed}` : ""
+              }. Give 3 distinct art direction options.`,
+            },
+          ],
+        }),
+      });
+      if (!res.ok) {
+        const details = await res.text().catch(() => "");
+        if (res.status === 402) return posJson({ error: "AI credits are used up. Add credits, then try again." }, 402);
+        return posJson({ error: "Could not write art direction", details }, res.status);
+      }
+      const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const parsed = JSON.parse(j.choices?.[0]?.message?.content ?? "{}") as { options?: unknown };
+      const options = Array.isArray(parsed.options)
+        ? parsed.options.map((o) => String(o).trim()).filter(Boolean).slice(0, 3)
+        : [];
+      if (!options.length) return posJson({ error: "The assistant returned nothing. Try again." }, 502);
+      return posJson({ options });
+    }
+
     const title = String(body.title ?? "").trim().slice(0, 120);
     const hostPath = String(body.host_path ?? "");
     const guestPath = String(body.guest_path ?? "");
