@@ -18,6 +18,7 @@ interface Episode {
   published_at: string | null;
   audio_url: string | null;
   duration_seconds: number | null;
+  status: string | null;
 }
 
 const PAGE_URL = "https://www.coachlyman.com/podcast/i-cant-to-i-will/episodes";
@@ -30,6 +31,11 @@ function formatDate(value: string | null) {
     day: "numeric",
     year: "numeric",
   });
+}
+
+function formatTime(value: string | null) {
+  if (!value) return null;
+  return new Date(value).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 }
 
 function formatDuration(seconds: number | null) {
@@ -50,9 +56,9 @@ export default function IWillEpisodeLibrary() {
         (supabase as any)
           .from("iwill_episodes")
           .select(
-            "id,slug,episode_number,title,description,guest_name,recorded_at,published_at,audio_url,duration_seconds",
+            "id,slug,episode_number,title,description,guest_name,recorded_at,published_at,audio_url,duration_seconds,status",
           )
-          .eq("status", "published")
+          .in("status", ["published", "scheduled"])
           .order("recorded_at", { ascending: false, nullsFirst: false }),
         (supabase as any).from("podcast_settings").select("default_riverside_studio_url").eq("id", 1).maybeSingle(),
       ]);
@@ -61,6 +67,7 @@ export default function IWillEpisodeLibrary() {
       setLoading(false);
     })();
   }, []);
+
 
   const copy = async (value: string, key: string) => {
     await navigator.clipboard.writeText(value);
