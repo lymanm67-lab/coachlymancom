@@ -575,6 +575,15 @@ export default function IWillPodcastAdmin() {
                 <Textarea rows={6} value={editing.transcript || ""} onChange={(e) => setEditing({ ...editing, transcript: e.target.value })} placeholder="Paste full transcript here" />
               </div>
               <div><Label>Show notes (markdown)</Label><Textarea rows={8} value={editing.show_notes_md || ""} onChange={(e) => setEditing({ ...editing, show_notes_md: e.target.value })} /></div>
+              <div>
+                <Label>Guest resources (links mentioned in the episode)</Label>
+                <Textarea
+                  rows={3}
+                  value={editing.guest_resources || ""}
+                  onChange={(e) => setEditing({ ...editing, guest_resources: e.target.value })}
+                  placeholder={"One per line, e.g.\nFree guide - https://gift.example.com/lyman\nWebsite - https://example.com"}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div><Label>SEO title</Label><Input value={editing.seo_title || ""} onChange={(e) => setEditing({ ...editing, seo_title: e.target.value })} /></div>
