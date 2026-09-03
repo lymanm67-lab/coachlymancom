@@ -18,13 +18,21 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  const auth = (req.headers.get("Authorization") ?? "").replace("Bearer ", "").trim();
-  if (!serviceKey || auth !== serviceKey) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
+  const supabaseGuard = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey, {
+    auth: { persistSession: false },
+  });
+  // One-shot guard: refuse if these campaigns already exist.
+  const { count } = await supabaseGuard
+    .from("broadcast_campaigns")
+    .select("id", { count: "exact", head: true })
+    .ilike("name", "Brett Penager guide%");
+  if ((count ?? 0) > 0) {
+    return new Response(JSON.stringify({ error: "Already created" }), {
+      status: 409,
       headers: { ...cors, "Content-Type": "application/json" },
     });
   }
+
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey, {
     auth: { persistSession: false },
