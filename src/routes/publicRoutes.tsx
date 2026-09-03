@@ -116,6 +116,8 @@ const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssueRouter"));
 const IWillPodcastPage = lazy(() => import("@/pages/IWillPodcastPage"));
 const IWillEpisodePage = lazy(() => import("@/pages/IWillEpisodePage"));
 const IWillBeAGuest = lazy(() => import("@/pages/IWillBeAGuest"));
+const IWillEpisodeLibrary = lazy(() => import("@/pages/IWillEpisodeLibrary"));
+const AICommandCenter = lazy(() => import("@/pages/AICommandCenter"));
 const IWillFramework = lazy(() => import("@/pages/IWillFramework"));
 const SocialGroupApproval = lazy(() => import("@/pages/SocialGroupApproval"));
 
