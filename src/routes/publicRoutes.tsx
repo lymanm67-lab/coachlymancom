@@ -180,6 +180,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/podcast/sacred-greeks", element: <P><PodcastPromo /></P> },
   { path: "/podcast/i-cant-to-i-will", element: <P><IWillPodcastPage /></P> },
   { path: "/podcast/i-cant-to-i-will/be-a-guest", element: <P><IWillBeAGuest /></P> },
+  { path: "/podcast/i-cant-to-i-will/episodes", element: <P><IWillEpisodeLibrary /></P> },
+  { path: "/ai-command-center", element: <P><AICommandCenter /></P> },
   { path: "/podcast/i-cant-to-i-will/:slug", element: <P><IWillEpisodePage /></P> },
   { path: "/roi-calculator", element: <P><ROICalculatorPage /></P> },
   { path: "/products", element: <P><Products /></P> },
