@@ -7343,6 +7343,7 @@ export type Database = {
           guest_company: string | null
           guest_headshot_url: string | null
           guest_name: string | null
+          guest_resources: string | null
           guest_social_links: Json | null
           id: string
           jellypod_embed_url: string | null
@@ -7379,6 +7380,7 @@ export type Database = {
           guest_company?: string | null
           guest_headshot_url?: string | null
           guest_name?: string | null
+          guest_resources?: string | null
           guest_social_links?: Json | null
           id?: string
           jellypod_embed_url?: string | null
@@ -7415,6 +7417,7 @@ export type Database = {
           guest_company?: string | null
           guest_headshot_url?: string | null
           guest_name?: string | null
+          guest_resources?: string | null
           guest_social_links?: Json | null
           id?: string
           jellypod_embed_url?: string | null

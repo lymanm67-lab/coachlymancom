@@ -1,0 +1,1 @@
+ALTER TABLE public.iwill_episodes ADD COLUMN IF NOT EXISTS guest_resources text;
