@@ -343,52 +343,20 @@ serve(async (req) => {
 
     const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 6);
 
-    // Viral score: a second, cheap vision pass rates click appeal.
-    let score: number | null = null;
-    let reason = "";
-    let tips: string[] = [];
-    try {
-      const scoreRes = await fetch(`${GATEWAY}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "google/gemini-3.6-flash",
-          response_format: { type: "json_object" },
-          messages: [
-            {
-              role: "system",
-              content:
-                "You grade YouTube podcast thumbnails for click through potential against industry best practice. Score 0 to 100 using this rubric: face clarity and size at mobile scale (25), contrast and color separation from the YouTube background (15), overlay text readability of 3 to 5 words at 120 pixels wide (20), authentic emotion on the face (15), curiosity gap tied to the topic (15), clean uncluttered composition with a clear focal point (10). A publishable thumbnail scores 95 or higher, so only award 95 plus when every rubric item is strong. Be honest and strict. Tips must be concrete visual changes that would raise the score toward 95. Reply as JSON with keys score (number), reason (one short sentence), tips (array of up to 3 short strings). Never use dashes in the text.",
+    // Viral score: a second, cheap vision pass rates click appeal. Skipped when the
+    // hook text is still missing, because the app burns it in and then rescores.
+    const graded = localText && overlay
+      ? { score: null as number | null, reason: "", tips: [] as string[] }
+      : await gradeImage(signed?.signedUrl ?? `data:image/jpeg;base64,${b64}`, title);
 
-            },
-            {
-              role: "user",
-              content: [
-                { type: "text", text: `Episode title: ${title || "Untitled episode"}. Grade this thumbnail.` },
-                { type: "image_url", image_url: { url: signed?.signedUrl ?? `data:image/jpeg;base64,${b64}` } },
-              ],
-            },
-          ],
-        }),
-      });
-      if (scoreRes.ok) {
-        const sj = (await scoreRes.json()) as { choices?: { message?: { content?: string } }[] };
-        const parsed = JSON.parse(sj.choices?.[0]?.message?.content ?? "{}") as {
-          score?: number;
-          reason?: string;
-          tips?: string[];
-        };
-        if (typeof parsed.score === "number") score = Math.max(0, Math.min(100, Math.round(parsed.score)));
-        reason = String(parsed.reason ?? "");
-        tips = Array.isArray(parsed.tips) ? parsed.tips.map((t) => String(t)).slice(0, 3) : [];
-      } else {
-        console.error(`viral score failed [${scoreRes.status}]`);
-      }
-    } catch (e) {
-      console.error("viral score error:", e);
-    }
+    return posJson({
+      path,
+      url: signed?.signedUrl ?? null,
+      ...graded,
+      style: styleKey,
+      awaiting_text: localText && Boolean(overlay),
+    });
 
-    return posJson({ path, url: signed?.signedUrl ?? null, score, reason, tips, style: styleKey });
   } catch (e) {
     console.error("podcastos-thumbnail error:", e);
     return posJson({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
