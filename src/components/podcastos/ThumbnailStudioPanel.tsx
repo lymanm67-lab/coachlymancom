@@ -634,7 +634,18 @@ export default function ThumbnailStudioPanel({
     }
     setBusy(true);
     try {
-      const { firstError, best } = await runGeneration();
+      // Auto add text: a thumbnail with no hook cannot clear the score bar, so the
+      // app writes a short hook that is different from the show title.
+      let hook = overlay.trim();
+      if (!hook) {
+        const ideas = await suggestHooks();
+        hook = ideas[0] ?? "";
+        if (hook) {
+          setOverlay(hook);
+          toast({ title: `Added hook text "${hook}"`, description: "Change it any time, or pick another idea." });
+        }
+      }
+      const { firstError, best } = await runGeneration(hook ? { overlayText: hook } : {});
       if (firstError) toast({ title: "Some variants failed", description: firstError });
       else if ((best?.score ?? 0) >= TARGET_SCORE)
         toast({ title: `Score ${best?.score} hits the bar`, description: "This one is cleared to publish." });
@@ -960,15 +971,43 @@ export default function ThumbnailStudioPanel({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label>Overlay text (optional)</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label>Hook text on the image</Label>
+              <Button type="button" size="sm" variant="ghost" onClick={() => void suggestHooks()} disabled={hookBusy}>
+                {hookBusy ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-2 h-3.5 w-3.5" />}
+                {hookBusy ? "Writing" : "Hook ideas"}
+              </Button>
+            </div>
             <Input
               value={overlay}
               onChange={(e) => setOverlay(e.target.value)}
               placeholder="I CANT TO I WILL"
               maxLength={40}
             />
+            {hookIdeas.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {hookIdeas.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => setOverlay(h)}
+                    className="rounded border border-border/60 bg-muted/40 px-2 py-1 text-[11px] font-semibold hover:bg-muted"
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+            )}
             {overlay.trim() && (
               <div className="mt-1 space-y-1">
+                {overlay.trim().toLowerCase() === title.trim().toLowerCase() && (
+                  <p className="text-[11px] text-destructive">
+                    This is the same as the episode title. Use a short different hook, for example THE 3 RS.
+                  </p>
+                )}
+                <p className="text-[11px] text-muted-foreground">
+                  The app draws these exact words on the image after it renders, so nothing is misspelled or cropped.
+                </p>
                 <p className="text-[11px] text-muted-foreground">
                   {overlayCheck(overlay).clean.length}/{OVERLAY_MAX_CHARS} characters, {overlayCheck(overlay).words}/
                   {OVERLAY_MAX_WORDS} words.{" "}
