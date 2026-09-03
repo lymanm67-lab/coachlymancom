@@ -499,8 +499,59 @@ export default function ThumbnailStudioPanel({
     scrim?: boolean;
   };
 
+  /**
+   * Burns the hook text onto a freshly rendered image in the browser, uploads the
+   * composite and rescores it. Image models misspell and crop lettering, so the
+   * words are never left to the model when overlay text is set.
+   */
+  const applyTextAndScore = async (v: Variant, text: string): Promise<Variant> => {
+    if (!v.url || !text.trim()) return v;
+    try {
+      // Pick the most readable plate automatically so the text always clears contrast.
+      let zone = overlayZone;
+      let color = overlayColor;
+      let scrim = overlayScrim;
+      try {
+        const report = await analyzeOverlayContrast(v.url, overlayZone, overlayColor);
+        zone = report.best.key;
+        color = report.best.bestColor;
+        scrim = report.best.busyness > 0.26 || report.best.contrast < GOOD_CONTRAST;
+        setContrast((prev) => ({ ...prev, [v.path]: report }));
+      } catch {
+        // Fall back to the chosen placement when the image cannot be sampled.
+      }
+
+      const { blob, url: localUrl } = await composeOverlay(v.url, { text, zone, color, scrim });
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) return { ...v, url: localUrl };
+      const path = `${userId}/thumbnails/${projectId}-text-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, {
+        contentType: "image/jpeg",
+        upsert: true,
+      });
+      if (upErr) return { ...v, url: localUrl };
+
+      const { data } = await supabase.functions.invoke("podcastos-thumbnail", {
+        body: { mode: "score", project_id: projectId, path, title, style: v.style },
+      });
+      const scored = data as { url?: string; score?: number; reason?: string; tips?: string[] } | null;
+      return {
+        ...v,
+        path,
+        url: scored?.url ?? localUrl,
+        score: typeof scored?.score === "number" ? scored.score : v.score,
+        reason: scored?.reason ?? v.reason,
+        tips: scored?.tips ?? v.tips,
+      };
+    } catch {
+      return v;
+    }
+  };
+
   const runGeneration = async (opts: RunOpts = {}) => {
     const runs = opts.runs ?? (Number(count) || 1);
+    const hookText = (opts.overlayText ?? overlay).trim();
     const results = await Promise.all(
       Array.from({ length: runs }).map(() =>
         supabase.functions.invoke("podcastos-thumbnail", {
@@ -510,12 +561,12 @@ export default function ThumbnailStudioPanel({
             host_path: hostPath,
             guest_path: guestPath || undefined,
             style: opts.styleKey ?? style,
-            overlay_text: (opts.overlayText ?? overlay).trim() || undefined,
-            overlay_position: (opts.overlayText ?? overlay).trim() ? (opts.zone ?? overlayZone) : undefined,
-            overlay_color: (opts.overlayText ?? overlay).trim()
-              ? TEXT_COLORS[opts.color ?? overlayColor].label.toLowerCase()
-              : undefined,
-            overlay_scrim: (opts.overlayText ?? overlay).trim() ? (opts.scrim ?? overlayScrim) : undefined,
+            overlay_text: hookText || undefined,
+            // The browser draws the words, so the model only reserves a clean plate.
+            text_render: hookText ? "local" : undefined,
+            overlay_position: hookText ? (opts.zone ?? overlayZone) : undefined,
+            overlay_color: hookText ? TEXT_COLORS[opts.color ?? overlayColor].label.toLowerCase() : undefined,
+            overlay_scrim: hookText ? (opts.scrim ?? overlayScrim) : undefined,
             notes: notes.trim() || undefined,
             fix_tips: opts.fixTips?.length ? opts.fixTips : undefined,
             fix_reason: opts.fixReason || undefined,
@@ -524,7 +575,7 @@ export default function ThumbnailStudioPanel({
       ),
     );
 
-    const good: Variant[] = [];
+    let good: Variant[] = [];
     let firstError = "";
     for (const r of results) {
       const payload = r.data as (Variant & { error?: string }) | null;
@@ -535,12 +586,14 @@ export default function ThumbnailStudioPanel({
       if (payload?.path) good.push(payload);
     }
     if (!good.length) throw new Error(firstError || "No thumbnails were generated");
+    if (hookText) good = await Promise.all(good.map((v) => applyTextAndScore(v, hookText)));
     setVariants((prev) =>
       [...good, ...prev].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 12),
     );
     const best = [...good].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
     return { firstError, best };
   };
+
 
 
   const generate = async () => {
