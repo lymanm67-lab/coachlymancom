@@ -123,71 +123,98 @@ export default function IWillEpisodeLibrary() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-12 md:py-16">
+      <section className="container mx-auto px-4 py-12 md:py-16 space-y-14">
         {loading ? (
           <p className="text-white/60">Loading episodes...</p>
         ) : episodes.length === 0 ? (
-          <p className="text-white/60">No published episodes yet. New episodes post after each live recording.</p>
+          <p className="text-white/60">No episodes listed yet. New episodes post after each live recording.</p>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {episodes.map((ep) => (
-              <Card key={ep.id} className="bg-white/5 border-white/10">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-amber-300 font-bold">
-                    {ep.episode_number ? `Episode ${ep.episode_number}` : "Episode"}
-                    {formatDuration(ep.duration_seconds) && (
-                      <span className="text-white/40 normal-case tracking-normal font-medium">
-                        · {formatDuration(ep.duration_seconds)}
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="mt-2 text-xl font-bold text-white leading-snug">{ep.title}</h2>
-                  {ep.guest_name && <p className="mt-1 text-sm text-white/60">with {ep.guest_name}</p>}
+          [
+            { key: "scheduled", heading: "Upcoming live recordings", rows: upcoming },
+            { key: "published", heading: "Published episodes", rows: published },
+          ]
+            .filter((group) => group.rows.length > 0)
+            .map((group) => (
+              <div key={group.key}>
+                <h2 className="text-2xl font-bold text-white">{group.heading}</h2>
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                  {group.rows.map((ep) => {
+                    const isUpcoming = group.key === "scheduled";
+                    return (
+                      <Card key={ep.id} className="bg-white/5 border-white/10">
+                        <CardContent className="p-6">
+                          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-amber-300 font-bold">
+                            {ep.episode_number ? `Episode ${ep.episode_number}` : "Episode"}
+                            {formatDuration(ep.duration_seconds) && (
+                              <span className="text-white/40 normal-case tracking-normal font-medium">
+                                · {formatDuration(ep.duration_seconds)}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-2 text-xl font-bold text-white leading-snug">{ep.title}</h3>
+                          {ep.guest_name && <p className="mt-1 text-sm text-white/60">with {ep.guest_name}</p>}
 
-                  <div className="mt-4 flex items-center gap-2 text-sm text-white/70">
-                    <Calendar className="w-4 h-4 text-amber-300" />
-                    Recorded {formatDate(ep.recorded_at ?? ep.published_at)}
-                  </div>
+                          <div className="mt-4 flex items-center gap-2 text-sm text-white/70">
+                            <Calendar className="w-4 h-4 text-amber-300" />
+                            {isUpcoming ? "Records" : "Recorded"} {formatDate(ep.recorded_at ?? ep.published_at)}
+                            {isUpcoming && formatTime(ep.recorded_at) && ` at ${formatTime(ep.recorded_at)}`}
+                          </div>
 
-                  {ep.description && (
-                    <p className="mt-3 text-sm text-white/60 line-clamp-3">{ep.description}</p>
-                  )}
+                          {ep.description && (
+                            <p className="mt-3 text-sm text-white/60 line-clamp-3">{ep.description}</p>
+                          )}
 
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {ep.audio_url ? (
-                      <a href={ep.audio_url} download target="_blank" rel="noopener noreferrer">
-                        <Button size="sm" className="gap-2">
-                          <Download className="w-4 h-4" /> Download audio
-                        </Button>
-                      </a>
-                    ) : (
-                      <Button size="sm" variant="outline" disabled className="gap-2 border-white/20 bg-transparent">
-                        <Download className="w-4 h-4" /> Audio coming soon
-                      </Button>
-                    )}
-                    {zoomUrl && (
-                      <a href={zoomUrl} target="_blank" rel="noopener noreferrer">
-                        <Button size="sm" variant="outline" className="gap-2 border-white/20 bg-transparent hover:bg-white/10">
-                          <Video className="w-4 h-4" /> Zoom room
-                        </Button>
-                      </a>
-                    )}
-                    <Link to={`/podcast/i-cant-to-i-will/${ep.slug}`}>
-                      <Button size="sm" variant="ghost" className="gap-2 text-white/70 hover:text-white hover:bg-white/10">
-                        Episode page <ArrowRight className="w-4 h-4" />
-                      </Button>
-                    </Link>
-                  </div>
+                          <div className="mt-5 flex flex-wrap gap-2">
+                            {ep.audio_url ? (
+                              <a href={ep.audio_url} download target="_blank" rel="noopener noreferrer">
+                                <Button size="sm" className="gap-2">
+                                  <Download className="w-4 h-4" /> Download audio
+                                </Button>
+                              </a>
+                            ) : (
+                              <Button size="sm" variant="outline" disabled className="gap-2 border-white/20 bg-transparent">
+                                <Download className="w-4 h-4" /> Audio after recording
+                              </Button>
+                            )}
+                            {zoomUrl && (
+                              <>
+                                <a href={zoomUrl} target="_blank" rel="noopener noreferrer">
+                                  <Button size="sm" variant="outline" className="gap-2 border-white/20 bg-transparent hover:bg-white/10">
+                                    <Video className="w-4 h-4" /> Zoom room
+                                  </Button>
+                                </a>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="gap-2 text-white/70 hover:text-white hover:bg-white/10"
+                                  onClick={() => copy(zoomUrl, ep.id)}
+                                >
+                                  {copied === ep.id ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} Copy Zoom link
+                                </Button>
+                              </>
+                            )}
+                            {!isUpcoming && (
+                              <Link to={`/podcast/i-cant-to-i-will/${ep.slug}`}>
+                                <Button size="sm" variant="ghost" className="gap-2 text-white/70 hover:text-white hover:bg-white/10">
+                                  Episode page <ArrowRight className="w-4 h-4" />
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
 
-                  {ep.audio_url && (
-                    <audio controls preload="none" src={ep.audio_url} className="mt-4 w-full" />
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                          {ep.audio_url && (
+                            <audio controls preload="none" src={ep.audio_url} className="mt-4 w-full" />
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            ))
         )}
       </section>
+
     </main>
   );
 }
