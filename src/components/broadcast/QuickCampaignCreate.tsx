@@ -13,6 +13,7 @@ import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
 import TemplateGallery from "./TemplateGallery";
 import RootsAbLaunch from "./RootsAbLaunch";
+import BrettAbLaunch from "./BrettAbLaunch";
 import { wrapPlainText } from "./emailLayout";
 import { DictationMicButton } from "@/components/DictationMicButton";
 
@@ -261,6 +262,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
 
           {source === "template" && starterId === "roots-roundtables" && (
             <RootsAbLaunch onCreated={onCreated} />
+          )}
+
+          {source === "template" && starterId === "brett-be-larger-than" && (
+            <BrettAbLaunch onCreated={onCreated} />
           )}
 
           {source === "clone" && (
