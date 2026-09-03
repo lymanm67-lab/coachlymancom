@@ -263,6 +263,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
             <RootsAbLaunch onCreated={onCreated} />
           )}
 
+          {source === "template" && starterId === "brett-be-larger-than" && (
+            <BrettAbLaunch onCreated={onCreated} />
+          )}
+
           {source === "clone" && (
             <div>
               <Label className="text-xs">Choose a past campaign</Label>
