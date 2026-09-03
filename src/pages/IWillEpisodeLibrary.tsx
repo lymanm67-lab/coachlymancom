@@ -123,7 +123,7 @@ export default function IWillEpisodeLibrary() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-12 md:py-16 space-y-14"info-placeholder>
+      <section className="container mx-auto px-4 py-12 md:py-16 space-y-14">
         {loading ? (
           <p className="text-white/60">Loading episodes...</p>
         ) : episodes.length === 0 ? (
