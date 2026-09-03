@@ -229,6 +229,9 @@ serve(async (req) => {
     const guestPath = String(body.guest_path ?? "");
     const styleKey = String(body.style ?? "split");
     const overlay = String(body.overlay_text ?? "").trim().slice(0, 40);
+    // When the browser burns the hook text in afterwards, the model must leave the plate empty.
+    const localText = String(body.text_render ?? "") === "local";
+
     // Contrast safety: where the words go and what color they are.
     const overlayPosition = String(body.overlay_position ?? "").trim().slice(0, 20);
     const overlayColor = String(body.overlay_color ?? "").trim().slice(0, 40);
