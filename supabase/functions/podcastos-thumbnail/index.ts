@@ -78,7 +78,109 @@ serve(async (req) => {
       return posJson({ urls });
     }
 
+    /** Shared vision grader so both fresh renders and text composites are scored the same way. */
+    const gradeImage = async (imageUrl: string, epTitle: string) => {
+      let score: number | null = null;
+      let reason = "";
+      let tips: string[] = [];
+      try {
+        const scoreRes = await fetch(`${GATEWAY}/chat/completions`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "google/gemini-3.6-flash",
+            response_format: { type: "json_object" },
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You grade YouTube podcast thumbnails for click through potential against industry best practice. Score 0 to 100 using this rubric: face clarity and size at mobile scale (25), contrast and color separation from the YouTube background (15), overlay text readability of 3 to 5 words at 120 pixels wide (20), authentic emotion on the face (15), curiosity gap tied to the topic (15), clean uncluttered composition with a clear focal point (10). A publishable thumbnail scores 95 or higher, so only award 95 plus when every rubric item is strong. Be honest and strict. Tips must be concrete visual changes that would raise the score toward 95. Reply as JSON with keys score (number), reason (one short sentence), tips (array of up to 3 short strings). Never use dashes in the text.",
+              },
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: `Episode title: ${epTitle || "Untitled episode"}. Grade this thumbnail.` },
+                  { type: "image_url", image_url: { url: imageUrl } },
+                ],
+              },
+            ],
+          }),
+        });
+        if (scoreRes.ok) {
+          const sj = (await scoreRes.json()) as { choices?: { message?: { content?: string } }[] };
+          const parsed = JSON.parse(sj.choices?.[0]?.message?.content ?? "{}") as {
+            score?: number;
+            reason?: string;
+            tips?: string[];
+          };
+          if (typeof parsed.score === "number") score = Math.max(0, Math.min(100, Math.round(parsed.score)));
+          reason = String(parsed.reason ?? "");
+          tips = Array.isArray(parsed.tips) ? parsed.tips.map((t) => String(t)).slice(0, 3) : [];
+        } else {
+          console.error(`viral score failed [${scoreRes.status}]`);
+        }
+      } catch (e) {
+        console.error("viral score error:", e);
+      }
+      return { score, reason, tips };
+    };
+
+    // Score mode: grade an image that already lives in storage, for example after
+    // the browser burned the hook text onto it.
+    if (String(body.mode ?? "") === "score") {
+      if (!(await ownedProject(userId, projectId))) return posJson({ error: "Not your project" }, 403);
+      const admin = adminClient();
+      const path = String(body.path ?? "");
+      if (!path.startsWith(`${userId}/`)) return posJson({ error: "Not your file" }, 403);
+      const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 6);
+      if (!signed?.signedUrl) return posJson({ error: "Could not read that image" }, 404);
+      const graded = await gradeImage(signed.signedUrl, String(body.title ?? ""));
+      return posJson({ path, url: signed.signedUrl, ...graded, style: String(body.style ?? "") });
+    }
+
+    // Hook mode: short punchy overlay lines that are deliberately different from the show title.
+    if (String(body.mode ?? "") === "hook") {
+      if (!(await ownedProject(userId, projectId))) return posJson({ error: "Not your project" }, 403);
+      const epTitle = String(body.title ?? "").trim().slice(0, 200);
+      const showTitle = String(body.show_title ?? "From I CANT to I WILL").trim().slice(0, 120);
+      const res = await fetch(`${GATEWAY}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "google/gemini-3.6-flash",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "You write thumbnail hook text for YouTube podcast episodes. Rules: 2 to 4 words, 20 characters or fewer, ALL CAPS, plain words that read at phone size, a clear curiosity gap, no dashes, no punctuation except a question mark, and never the show name or the full episode title. Reply as JSON with key options, an array of exactly 5 strings.",
+            },
+            {
+              role: "user",
+              content: `Show name to avoid repeating: "${showTitle}". Episode title: "${epTitle}". Give 5 short hook options.`,
+            },
+          ],
+        }),
+      });
+      if (!res.ok) {
+        const details = await res.text().catch(() => "");
+        if (res.status === 402) return posJson({ error: "AI credits are used up. Add credits, then try again." }, 402);
+        return posJson({ error: "Could not write hook ideas", details }, res.status);
+      }
+      const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const parsed = JSON.parse(j.choices?.[0]?.message?.content ?? "{}") as { options?: unknown };
+      const options = Array.isArray(parsed.options)
+        ? parsed.options
+            .map((o) => String(o).trim().toUpperCase().replace(/["'.]/g, ""))
+            .filter((o) => o && o.length <= 24 && o.toLowerCase() !== showTitle.toLowerCase())
+            .slice(0, 5)
+        : [];
+      if (!options.length) return posJson({ error: "The assistant returned nothing. Try again." }, 502);
+      return posJson({ options });
+    }
+
     // Art direction mode: write clickable art direction language for the notes box.
+
     if (String(body.mode ?? "") === "art_direction") {
       if (!(await ownedProject(userId, projectId))) return posJson({ error: "Not your project" }, 403);
       const epTitle = String(body.title ?? "").trim().slice(0, 160);
@@ -127,6 +229,9 @@ serve(async (req) => {
     const guestPath = String(body.guest_path ?? "");
     const styleKey = String(body.style ?? "split");
     const overlay = String(body.overlay_text ?? "").trim().slice(0, 40);
+    // When the browser burns the hook text in afterwards, the model must leave the plate empty.
+    const localText = String(body.text_render ?? "") === "local";
+
     // Contrast safety: where the words go and what color they are.
     const overlayPosition = String(body.overlay_position ?? "").trim().slice(0, 20);
     const overlayColor = String(body.overlay_color ?? "").trim().slice(0, 40);
@@ -153,7 +258,17 @@ serve(async (req) => {
         ? "Use the two supplied reference photos as the two people. Keep both faces recognizable and photorealistic, do not change their identity, skin tone, glasses or facial hair."
         : "Use the supplied reference photo as the person. Keep the face recognizable and photorealistic, do not change identity, skin tone, glasses or facial hair.",
       style,
-      overlay
+      overlay && localText
+        ? [
+            "Do not add any text, lettering, numbers, captions or logos to the image. The words are added later by the app.",
+            `Leave a clean flat area with room for a short headline, with simple low detail background there so text stays readable. ${
+              POSITIONS[overlayPosition] ?? ""
+            }`,
+            "Keep both faces clear of that area, and keep the bottom right corner clear because YouTube stamps a duration badge there.",
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : overlay
         ? [
             `Include short bold uppercase text reading exactly "${overlay}" in a heavy sans serif with a strong outline.`,
             "Keep the text fully inside the central safe area, at least 5 percent away from every edge, never covering a face, and keep the bottom right corner clear because YouTube stamps a duration badge there.",
@@ -167,6 +282,7 @@ serve(async (req) => {
             .join(" ")
 
         : "Do not add any text or lettering to the image.",
+
       extra,
       fixReason ? `The previous version was graded as follows, fix it: ${fixReason}` : "",
       fixTips.length
@@ -227,52 +343,20 @@ serve(async (req) => {
 
     const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 6);
 
-    // Viral score: a second, cheap vision pass rates click appeal.
-    let score: number | null = null;
-    let reason = "";
-    let tips: string[] = [];
-    try {
-      const scoreRes = await fetch(`${GATEWAY}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "google/gemini-3.6-flash",
-          response_format: { type: "json_object" },
-          messages: [
-            {
-              role: "system",
-              content:
-                "You grade YouTube podcast thumbnails for click through potential against industry best practice. Score 0 to 100 using this rubric: face clarity and size at mobile scale (25), contrast and color separation from the YouTube background (15), overlay text readability of 3 to 5 words at 120 pixels wide (20), authentic emotion on the face (15), curiosity gap tied to the topic (15), clean uncluttered composition with a clear focal point (10). A publishable thumbnail scores 95 or higher, so only award 95 plus when every rubric item is strong. Be honest and strict. Tips must be concrete visual changes that would raise the score toward 95. Reply as JSON with keys score (number), reason (one short sentence), tips (array of up to 3 short strings). Never use dashes in the text.",
+    // Viral score: a second, cheap vision pass rates click appeal. Skipped when the
+    // hook text is still missing, because the app burns it in and then rescores.
+    const graded = localText && overlay
+      ? { score: null as number | null, reason: "", tips: [] as string[] }
+      : await gradeImage(signed?.signedUrl ?? `data:image/jpeg;base64,${b64}`, title);
 
-            },
-            {
-              role: "user",
-              content: [
-                { type: "text", text: `Episode title: ${title || "Untitled episode"}. Grade this thumbnail.` },
-                { type: "image_url", image_url: { url: signed?.signedUrl ?? `data:image/jpeg;base64,${b64}` } },
-              ],
-            },
-          ],
-        }),
-      });
-      if (scoreRes.ok) {
-        const sj = (await scoreRes.json()) as { choices?: { message?: { content?: string } }[] };
-        const parsed = JSON.parse(sj.choices?.[0]?.message?.content ?? "{}") as {
-          score?: number;
-          reason?: string;
-          tips?: string[];
-        };
-        if (typeof parsed.score === "number") score = Math.max(0, Math.min(100, Math.round(parsed.score)));
-        reason = String(parsed.reason ?? "");
-        tips = Array.isArray(parsed.tips) ? parsed.tips.map((t) => String(t)).slice(0, 3) : [];
-      } else {
-        console.error(`viral score failed [${scoreRes.status}]`);
-      }
-    } catch (e) {
-      console.error("viral score error:", e);
-    }
+    return posJson({
+      path,
+      url: signed?.signedUrl ?? null,
+      ...graded,
+      style: styleKey,
+      awaiting_text: localText && Boolean(overlay),
+    });
 
-    return posJson({ path, url: signed?.signedUrl ?? null, score, reason, tips, style: styleKey });
   } catch (e) {
     console.error("podcastos-thumbnail error:", e);
     return posJson({ error: e instanceof Error ? e.message : "Unknown error" }, 500);

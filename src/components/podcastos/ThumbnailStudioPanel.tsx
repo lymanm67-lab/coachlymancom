@@ -77,6 +77,7 @@ import {
   type OverlayZoneKey,
   type TextColorKey,
 } from "@/lib/thumbnailContrast";
+import { composeOverlay } from "@/lib/thumbnailTextOverlay";
 
 /** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
 const OVERLAY_MAX_CHARS = 24;
@@ -160,6 +161,32 @@ export default function ThumbnailStudioPanel({
   const [checking, setChecking] = useState("");
   const [artBusy, setArtBusy] = useState(false);
   const [artIdeas, setArtIdeas] = useState<string[]>([]);
+  const [hookBusy, setHookBusy] = useState(false);
+  const [hookIdeas, setHookIdeas] = useState<string[]>([]);
+
+  /** Short hook lines that are deliberately different from the show title. */
+  const suggestHooks = async (): Promise<string[]> => {
+    setHookBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-thumbnail", {
+        body: { mode: "hook", project_id: projectId, title, show_title: "From I CANT to I WILL" },
+      });
+      const payload = data as { options?: string[]; error?: string } | null;
+      if (error || payload?.error) {
+        toast({
+          title: "Could not write hook ideas",
+          description: payload?.error ?? error?.message,
+          variant: "destructive",
+        });
+        return [];
+      }
+      const options = payload?.options ?? [];
+      setHookIdeas(options);
+      return options;
+    } finally {
+      setHookBusy(false);
+    }
+  };
 
   /** Asks the AI art director for three ready to use art direction notes. */
   const suggestArtDirection = async () => {
@@ -499,8 +526,59 @@ export default function ThumbnailStudioPanel({
     scrim?: boolean;
   };
 
+  /**
+   * Burns the hook text onto a freshly rendered image in the browser, uploads the
+   * composite and rescores it. Image models misspell and crop lettering, so the
+   * words are never left to the model when overlay text is set.
+   */
+  const applyTextAndScore = async (v: Variant, text: string): Promise<Variant> => {
+    if (!v.url || !text.trim()) return v;
+    try {
+      // Pick the most readable plate automatically so the text always clears contrast.
+      let zone = overlayZone;
+      let color = overlayColor;
+      let scrim = overlayScrim;
+      try {
+        const report = await analyzeOverlayContrast(v.url, overlayZone, overlayColor);
+        zone = report.best.key;
+        color = report.best.bestColor;
+        scrim = report.best.busyness > 0.26 || report.best.contrast < GOOD_CONTRAST;
+        setContrast((prev) => ({ ...prev, [v.path]: report }));
+      } catch {
+        // Fall back to the chosen placement when the image cannot be sampled.
+      }
+
+      const { blob, url: localUrl } = await composeOverlay(v.url, { text, zone, color, scrim });
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session.session?.user?.id;
+      if (!userId) return { ...v, url: localUrl };
+      const path = `${userId}/thumbnails/${projectId}-text-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, {
+        contentType: "image/jpeg",
+        upsert: true,
+      });
+      if (upErr) return { ...v, url: localUrl };
+
+      const { data } = await supabase.functions.invoke("podcastos-thumbnail", {
+        body: { mode: "score", project_id: projectId, path, title, style: v.style },
+      });
+      const scored = data as { url?: string; score?: number; reason?: string; tips?: string[] } | null;
+      return {
+        ...v,
+        path,
+        url: scored?.url ?? localUrl,
+        score: typeof scored?.score === "number" ? scored.score : v.score,
+        reason: scored?.reason ?? v.reason,
+        tips: scored?.tips ?? v.tips,
+      };
+    } catch {
+      return v;
+    }
+  };
+
   const runGeneration = async (opts: RunOpts = {}) => {
     const runs = opts.runs ?? (Number(count) || 1);
+    const hookText = (opts.overlayText ?? overlay).trim();
     const results = await Promise.all(
       Array.from({ length: runs }).map(() =>
         supabase.functions.invoke("podcastos-thumbnail", {
@@ -510,12 +588,12 @@ export default function ThumbnailStudioPanel({
             host_path: hostPath,
             guest_path: guestPath || undefined,
             style: opts.styleKey ?? style,
-            overlay_text: (opts.overlayText ?? overlay).trim() || undefined,
-            overlay_position: (opts.overlayText ?? overlay).trim() ? (opts.zone ?? overlayZone) : undefined,
-            overlay_color: (opts.overlayText ?? overlay).trim()
-              ? TEXT_COLORS[opts.color ?? overlayColor].label.toLowerCase()
-              : undefined,
-            overlay_scrim: (opts.overlayText ?? overlay).trim() ? (opts.scrim ?? overlayScrim) : undefined,
+            overlay_text: hookText || undefined,
+            // The browser draws the words, so the model only reserves a clean plate.
+            text_render: hookText ? "local" : undefined,
+            overlay_position: hookText ? (opts.zone ?? overlayZone) : undefined,
+            overlay_color: hookText ? TEXT_COLORS[opts.color ?? overlayColor].label.toLowerCase() : undefined,
+            overlay_scrim: hookText ? (opts.scrim ?? overlayScrim) : undefined,
             notes: notes.trim() || undefined,
             fix_tips: opts.fixTips?.length ? opts.fixTips : undefined,
             fix_reason: opts.fixReason || undefined,
@@ -524,7 +602,7 @@ export default function ThumbnailStudioPanel({
       ),
     );
 
-    const good: Variant[] = [];
+    let good: Variant[] = [];
     let firstError = "";
     for (const r of results) {
       const payload = r.data as (Variant & { error?: string }) | null;
@@ -535,12 +613,14 @@ export default function ThumbnailStudioPanel({
       if (payload?.path) good.push(payload);
     }
     if (!good.length) throw new Error(firstError || "No thumbnails were generated");
+    if (hookText) good = await Promise.all(good.map((v) => applyTextAndScore(v, hookText)));
     setVariants((prev) =>
       [...good, ...prev].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 12),
     );
     const best = [...good].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
     return { firstError, best };
   };
+
 
 
   const generate = async () => {
@@ -554,7 +634,18 @@ export default function ThumbnailStudioPanel({
     }
     setBusy(true);
     try {
-      const { firstError, best } = await runGeneration();
+      // Auto add text: a thumbnail with no hook cannot clear the score bar, so the
+      // app writes a short hook that is different from the show title.
+      let hook = overlay.trim();
+      if (!hook) {
+        const ideas = await suggestHooks();
+        hook = ideas[0] ?? "";
+        if (hook) {
+          setOverlay(hook);
+          toast({ title: `Added hook text "${hook}"`, description: "Change it any time, or pick another idea." });
+        }
+      }
+      const { firstError, best } = await runGeneration(hook ? { overlayText: hook } : {});
       if (firstError) toast({ title: "Some variants failed", description: firstError });
       else if ((best?.score ?? 0) >= TARGET_SCORE)
         toast({ title: `Score ${best?.score} hits the bar`, description: "This one is cleared to publish." });
@@ -880,15 +971,43 @@ export default function ThumbnailStudioPanel({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label>Overlay text (optional)</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label>Hook text on the image</Label>
+              <Button type="button" size="sm" variant="ghost" onClick={() => void suggestHooks()} disabled={hookBusy}>
+                {hookBusy ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-2 h-3.5 w-3.5" />}
+                {hookBusy ? "Writing" : "Hook ideas"}
+              </Button>
+            </div>
             <Input
               value={overlay}
               onChange={(e) => setOverlay(e.target.value)}
               placeholder="I CANT TO I WILL"
               maxLength={40}
             />
+            {hookIdeas.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {hookIdeas.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => setOverlay(h)}
+                    className="rounded border border-border/60 bg-muted/40 px-2 py-1 text-[11px] font-semibold hover:bg-muted"
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+            )}
             {overlay.trim() && (
               <div className="mt-1 space-y-1">
+                {overlay.trim().toLowerCase() === title.trim().toLowerCase() && (
+                  <p className="text-[11px] text-destructive">
+                    This is the same as the episode title. Use a short different hook, for example THE 3 RS.
+                  </p>
+                )}
+                <p className="text-[11px] text-muted-foreground">
+                  The app draws these exact words on the image after it renders, so nothing is misspelled or cropped.
+                </p>
                 <p className="text-[11px] text-muted-foreground">
                   {overlayCheck(overlay).clean.length}/{OVERLAY_MAX_CHARS} characters, {overlayCheck(overlay).words}/
                   {OVERLAY_MAX_WORDS} words.{" "}
