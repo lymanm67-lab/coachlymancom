@@ -293,8 +293,9 @@ export const ROOTS_STARTER = {
   label: "ROOTS Roundtables partner invite",
   description: "Emily Johnson’s free Relationship Roundtable Series with warm, faith-friendly tone and dual CTAs.",
   subject: ROOTS_SUBJECT,
-  tags: "growth-tools,dodd-provider",
-  excludeTags: "ebn",
+  tags: "growth-tools-partners,focusos-import",
+  excludeTags: "ebn-akron-canton,ebn-out-of-state",
+
   mode: "html" as const,
   html_body: buildRootsRoundtablesHtml(),
   body: "", // not used when html_body is provided
