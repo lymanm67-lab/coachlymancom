@@ -68,6 +68,9 @@ export default function IWillEpisodeLibrary() {
     })();
   }, []);
 
+  const upcoming = episodes.filter((e) => e.status === "scheduled");
+  const published = episodes.filter((e) => e.status !== "scheduled");
+
 
   const copy = async (value: string, key: string) => {
     await navigator.clipboard.writeText(value);
