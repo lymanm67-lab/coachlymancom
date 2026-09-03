@@ -77,6 +77,7 @@ import {
   type OverlayZoneKey,
   type TextColorKey,
 } from "@/lib/thumbnailContrast";
+import { composeOverlay } from "@/lib/thumbnailTextOverlay";
 
 /** YouTube safe zones: keep the hook text out of the bottom right timestamp badge and the very edges. */
 const OVERLAY_MAX_CHARS = 24;
@@ -160,6 +161,32 @@ export default function ThumbnailStudioPanel({
   const [checking, setChecking] = useState("");
   const [artBusy, setArtBusy] = useState(false);
   const [artIdeas, setArtIdeas] = useState<string[]>([]);
+  const [hookBusy, setHookBusy] = useState(false);
+  const [hookIdeas, setHookIdeas] = useState<string[]>([]);
+
+  /** Short hook lines that are deliberately different from the show title. */
+  const suggestHooks = async (): Promise<string[]> => {
+    setHookBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-thumbnail", {
+        body: { mode: "hook", project_id: projectId, title, show_title: "From I CANT to I WILL" },
+      });
+      const payload = data as { options?: string[]; error?: string } | null;
+      if (error || payload?.error) {
+        toast({
+          title: "Could not write hook ideas",
+          description: payload?.error ?? error?.message,
+          variant: "destructive",
+        });
+        return [];
+      }
+      const options = payload?.options ?? [];
+      setHookIdeas(options);
+      return options;
+    } finally {
+      setHookBusy(false);
+    }
+  };
 
   /** Asks the AI art director for three ready to use art direction notes. */
   const suggestArtDirection = async () => {
