@@ -13,6 +13,7 @@ import { BRANDS } from "@/components/marketing/constants";
 import { CAMPAIGN_STARTERS } from "./campaignStarters";
 import TemplateGallery from "./TemplateGallery";
 import RootsAbLaunch from "./RootsAbLaunch";
+import BrettAbLaunch from "./BrettAbLaunch";
 import { wrapPlainText } from "./emailLayout";
 import { DictationMicButton } from "@/components/DictationMicButton";
 
