@@ -21,12 +21,21 @@ export function generateEiteljorgReportPdf(markdown: string, fileName?: string, 
   let page = 0;
 
   const footer = () => {
+    // Preserve the caller's typography so text continuing onto the next page
+    // does not inherit the small grey footer style.
+    const prevFont = doc.getFont();
+    const prevSize = doc.getFontSize();
+    const prevColor = doc.getTextColor();
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(muted[0], muted[1], muted[2]);
     doc.text("Dr. Lyman Montgomery, Ph.D.  |  www.coachlyman.com", margin, pageH - 28);
     doc.text(String(page), pageW - margin, pageH - 28, { align: "right" });
+    doc.setFont(prevFont.fontName, prevFont.fontStyle);
+    doc.setFontSize(prevSize);
+    doc.setTextColor(prevColor);
   };
+
 
   const newPage = (first = false) => {
     if (!first) {
