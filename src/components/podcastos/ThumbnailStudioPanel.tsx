@@ -931,13 +931,34 @@ export default function ThumbnailStudioPanel({
         </div>
 
         <div>
-          <Label>Art direction notes (optional)</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label>Art direction notes (optional)</Label>
+            <Button type="button" size="sm" variant="ghost" onClick={suggestArtDirection} disabled={artBusy}>
+              {artBusy ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-2 h-3.5 w-3.5" />}
+              {artBusy ? "Writing" : "AI assist"}
+            </Button>
+          </div>
           <Textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             placeholder="Navy and gold color scheme, city skyline behind us"
           />
+          {artIdeas.length > 0 && (
+            <div className="mt-2 space-y-2 rounded-md border border-border/60 bg-muted/30 p-2">
+              <p className="text-xs text-muted-foreground">Tap an option to use it, or tap again to add it to what you wrote.</p>
+              {artIdeas.map((idea, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setNotes((prev) => (prev.trim() ? `${prev.trim()} ${idea}` : idea))}
+                  className="w-full rounded border border-border/50 bg-background p-2 text-left text-xs hover:bg-muted"
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
