@@ -44,6 +44,30 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
+// YouTube rejects tags containing <, > or quotes, empty tags, and a combined
+// tag length over 500 characters. Clean and cap before sending.
+function sanitizeTags(input: unknown): string[] {
+  const raw = Array.isArray(input) ? input : [];
+  const out: string[] = [];
+  let total = 0;
+  for (const item of raw) {
+    const tag = String(item ?? "")
+      .replace(/["'<>]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 60);
+    if (!tag) continue;
+    if (out.includes(tag)) continue;
+    const cost = tag.length + (tag.includes(" ") ? 2 : 0) + 1;
+    if (total + cost > 480) break;
+    total += cost;
+    out.push(tag);
+    if (out.length >= 30) break;
+  }
+  return out;
+}
+
+
 async function uploadVideoToYouTube(
   accessToken: string,
   videoUrl: string,
@@ -291,7 +315,7 @@ Deno.serve(async (req: Request) => {
       video_url,
       title,
       description,
-      tags.map((t: unknown) => String(t).slice(0, 60)),
+      sanitizeTags(tags),
       String(category_id),
       privacy_status
     );
