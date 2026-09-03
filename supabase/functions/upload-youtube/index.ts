@@ -291,7 +291,7 @@ Deno.serve(async (req: Request) => {
       video_url,
       title,
       description,
-      tags.map((t: unknown) => String(t).slice(0, 60)),
+      sanitizeTags(tags),
       String(category_id),
       privacy_status
     );
