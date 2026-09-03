@@ -158,6 +158,37 @@ export default function ThumbnailStudioPanel({
   /** Contrast report per generated variant path. */
   const [contrast, setContrast] = useState<Record<string, ContrastReport>>({});
   const [checking, setChecking] = useState("");
+  const [artBusy, setArtBusy] = useState(false);
+  const [artIdeas, setArtIdeas] = useState<string[]>([]);
+
+  /** Asks the AI art director for three ready to use art direction notes. */
+  const suggestArtDirection = async () => {
+    setArtBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-thumbnail", {
+        body: {
+          mode: "art_direction",
+          project_id: projectId,
+          title,
+          style,
+          overlay_text: overlay.trim() || undefined,
+          seed: notes.trim() || undefined,
+        },
+      });
+      const payload = data as { options?: string[]; error?: string } | null;
+      if (error || payload?.error) {
+        toast({
+          title: "Could not write art direction",
+          description: payload?.error ?? error?.message,
+          variant: "destructive",
+        });
+        return;
+      }
+      setArtIdeas(payload?.options ?? []);
+    } finally {
+      setArtBusy(false);
+    }
+  };
 
 
 
