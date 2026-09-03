@@ -30,12 +30,13 @@ function formatDate(value: string | null) {
     month: "long",
     day: "numeric",
     year: "numeric",
+    timeZone: "America/New_York",
   });
 }
 
 function formatTime(value: string | null) {
   if (!value) return null;
-  return new Date(value).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  return new Date(value).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 }
 
 function formatDuration(seconds: number | null) {
