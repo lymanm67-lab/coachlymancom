@@ -14,6 +14,7 @@ import { CAMPAIGN_STARTERS } from "./campaignStarters";
 import TemplateGallery from "./TemplateGallery";
 import RootsAbLaunch from "./RootsAbLaunch";
 import BrettAbLaunch from "./BrettAbLaunch";
+import NathanAbLaunch from "./NathanAbLaunch";
 import PodcastInviteAbLaunch from "./PodcastInviteAbLaunch";
 import { wrapPlainText } from "./emailLayout";
 import { DictationMicButton } from "@/components/DictationMicButton";
@@ -267,6 +268,10 @@ export default function QuickCampaignCreate({ onCreated }: { onCreated?: () => v
 
           {source === "template" && starterId === "brett-be-larger-than" && (
             <BrettAbLaunch onCreated={onCreated} />
+          )}
+
+          {source === "template" && starterId === "nathan-henry-bankable" && (
+            <NathanAbLaunch onCreated={onCreated} />
           )}
 
           {source === "template" && starterId === "podcast-live-invite" && (

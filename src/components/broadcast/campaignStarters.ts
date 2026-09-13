@@ -4,6 +4,7 @@
 import { ROOTS_STARTER } from "./templates/rootsRoundtables";
 import { BRETT_STARTER } from "./templates/brettGuide";
 import { PODCAST_INVITE_STARTER } from "./templates/podcastInvite";
+import { NATHAN_STARTER } from "./templates/nathanHenry";
 
 export type CampaignStarter = {
   id: string;
@@ -22,6 +23,7 @@ export type CampaignStarter = {
 
 
 export const CAMPAIGN_STARTERS: CampaignStarter[] = [
+  NATHAN_STARTER,
   PODCAST_INVITE_STARTER,
   BRETT_STARTER,
   ROOTS_STARTER,
