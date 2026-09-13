@@ -18,7 +18,27 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const token = Deno.env.get("ADHOC_EMAIL_TOKEN");
-  if (!token || req.headers.get("x-adhoc-token") !== token) {
+  const headerToken = req.headers.get("x-adhoc-token");
+  const authHeader = req.headers.get("Authorization") || "";
+
+  let authorized = !!token && headerToken === token;
+
+  // Allow in-app admins (signed in with their own account) to send previews without
+  // ever seeing the shared token. Authorization is verified server-side.
+  if (!authorized && authHeader.startsWith("Bearer ")) {
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
+    );
+    const { data: { user } } = await admin.auth.getUser();
+    if (user) {
+      const { data: isAdmin } = await admin.rpc("has_role", { _user_id: user.id, _role: "admin" });
+      authorized = !!isAdmin;
+    }
+  }
+
+  if (!authorized) {
     return json({ error: "Unauthorized" }, 401);
   }
 
