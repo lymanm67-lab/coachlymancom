@@ -27,7 +27,7 @@ const dbToGain = (db: number) => Math.pow(10, db / 20);
 
 export interface ShowFlowResult {
   buffer: AudioBuffer;
-  applied: { intro: boolean; outro: boolean; ads: number };
+  applied: { intro: boolean; outro: boolean; voiceover: boolean; ads: number };
 }
 
 /** Resolves the cold open cuts for an episode, newest multi-clip field first. */
@@ -51,7 +51,9 @@ export function resolveColdOpenClips(flow?: PosShowFlow | null, maxDuration = In
 export function hasShowFlow(flow?: PosShowFlow | null) {
   if (!flow) return false;
   const coldOpen = resolveColdOpenClips(flow).length > 0;
-  return Boolean(flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length || coldOpen);
+  return Boolean(
+    flow.highlight_voiceover_asset_id || flow.intro_asset_id || flow.outro_asset_id || flow.ad_breaks?.length || coldOpen,
+  );
 }
 
 
@@ -64,9 +66,11 @@ export async function assembleShowFlow(
   const pathOf = (id?: string | null) =>
     id ? assets.find((a) => a.id === id)?.storage_path ?? null : null;
 
-  onProgress?.("Loading intro, outro and commercials");
+  onProgress?.("Loading voiceover, intro, outro and commercials");
+  const voiceoverPath = pathOf(flow.highlight_voiceover_asset_id);
   const introPath = pathOf(flow.intro_asset_id);
   const outroPath = pathOf(flow.outro_asset_id);
+  const voiceover = voiceoverPath ? await loadAsset(voiceoverPath) : null;
   const intro = introPath ? await loadAsset(introPath) : null;
   const outro = outroPath ? await loadAsset(outroPath) : null;
 
@@ -83,12 +87,14 @@ export async function assembleShowFlow(
   const coldClips = resolveColdOpenClips(flow, main.duration);
   const hasColdOpen = coldClips.length > 0;
   const coldGap = hasColdOpen ? Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6)) : 0;
+  const voiceoverGap = voiceover ? Math.max(0, Number(flow.highlight_voiceover_gap_seconds ?? 2)) : 0;
+  const voiceoverLead = voiceover ? voiceover.duration + voiceoverGap : 0;
   const coldLead = hasColdOpen
     ? coldClips.reduce((sum, c) => sum + (c.end - c.start) + coldGap, 0)
     : 0;
 
-  if (!intro && !outro && !ads.length && !hasColdOpen) {
-    return { buffer: main, applied: { intro: false, outro: false, ads: 0 } };
+  if (!voiceover && !intro && !outro && !ads.length && !hasColdOpen) {
+    return { buffer: main, applied: { intro: false, outro: false, voiceover: false, ads: 0 } };
   }
 
 
@@ -96,7 +102,7 @@ export async function assembleShowFlow(
   const duck = dbToGain(flow.music_duck_db ?? -14);
   const introTrim = Number(flow.intro_trim_seconds ?? 0);
   const introDuration = intro ? (introTrim > 0.2 ? Math.min(introTrim, intro.duration) : intro.duration) : 0;
-  const introOverlap = intro ? Math.min(flow.intro_overlap_seconds ?? 0, introDuration - 0.05) : 0;
+  const introGap = intro ? Math.max(0, Number(flow.intro_to_episode_gap_seconds ?? 2)) : 0;
   const outroOverlap = outro ? Math.min(flow.outro_overlap_seconds ?? 0, outro.duration - 0.05) : 0;
 
 
@@ -107,14 +113,18 @@ export async function assembleShowFlow(
     if (cuts[i + 1] - cuts[i] > 0.01) pieces.push({ start: cuts[i], end: cuts[i + 1] });
   }
 
-  const introStart = coldLead;
+  const coldStart = voiceoverLead;
+  const introStart = coldStart + coldLead;
   const introEnd = introStart + introDuration;
-  const mainStart = Math.max(coldLead, introEnd - introOverlap);
+  const mainStart = intro ? introEnd + introGap : introStart;
 
   type Placement = { buffer: AudioBuffer; at: number; offset: number; duration: number };
   const placements: Placement[] = [];
+  if (voiceover) {
+    placements.push({ buffer: voiceover, at: 0, offset: 0, duration: voiceover.duration });
+  }
   if (hasColdOpen) {
-    let coldCursor = 0;
+    let coldCursor = coldStart;
     coldClips.forEach((c) => {
       placements.push({ buffer: main, at: coldCursor, offset: c.start, duration: c.end - c.start });
       coldCursor += c.end - c.start + coldGap;
@@ -135,7 +145,12 @@ export async function assembleShowFlow(
   const outroStart = outro ? Math.max(mainStart, mainEnd - outroOverlap) : mainEnd;
   const total = outro ? outroStart + outro.duration : mainEnd;
 
-  const channels = Math.max(main.numberOfChannels, intro?.numberOfChannels ?? 1, outro?.numberOfChannels ?? 1);
+  const channels = Math.max(
+    main.numberOfChannels,
+    voiceover?.numberOfChannels ?? 1,
+    intro?.numberOfChannels ?? 1,
+    outro?.numberOfChannels ?? 1,
+  );
   const ctx = new OfflineAudioContext(channels, Math.ceil(total * main.sampleRate) + 1, main.sampleRate);
 
   onProgress?.("Blending music and commercials");
@@ -154,14 +169,7 @@ export async function assembleShowFlow(
     src.connect(gain).connect(ctx.destination);
     gain.gain.setValueAtTime(0, introStart);
     gain.gain.linearRampToValueAtTime(1, introStart + Math.min(fade, introDuration / 2));
-    if (introOverlap > 0.1) {
-      gain.gain.setValueAtTime(1, mainStart);
-      gain.gain.linearRampToValueAtTime(duck, Math.min(introEnd, mainStart + 0.6));
-    }
-    gain.gain.setValueAtTime(
-      introOverlap > 0.1 ? duck : 1,
-      Math.max(introStart, introEnd - fade),
-    );
+    gain.gain.setValueAtTime(1, Math.max(introStart, introEnd - fade));
     gain.gain.linearRampToValueAtTime(0, introEnd);
     src.start(introStart, 0, introDuration);
   }
@@ -184,7 +192,10 @@ export async function assembleShowFlow(
   }
 
   const rendered = await ctx.startRendering();
-  return { buffer: rendered, applied: { intro: Boolean(intro), outro: Boolean(outro), ads: ads.length } };
+  return {
+    buffer: rendered,
+    applied: { intro: Boolean(intro), outro: Boolean(outro), voiceover: Boolean(voiceover), ads: ads.length },
+  };
 }
 
 /**
@@ -200,6 +211,9 @@ export function showFlowRenderOptions(
   const pathOf = (id?: string | null) =>
     id ? assets.find((a) => a.id === id)?.storage_path ?? null : null;
   return {
+    highlight_voiceover_path: pathOf(flow.highlight_voiceover_asset_id),
+    highlight_voiceover_gap_seconds: flow.highlight_voiceover_gap_seconds ?? 2,
+    intro_to_episode_gap_seconds: flow.intro_to_episode_gap_seconds ?? 2,
     intro_path: pathOf(flow.intro_asset_id),
     outro_path: pathOf(flow.outro_asset_id),
     transition_style: flow.transition_style,

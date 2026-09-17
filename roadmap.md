@@ -9,3 +9,4 @@
 - [x] Revise agenda to 75 minutes (7:00-8:15 PM ET)
 - [x] Generate v5 DOCX + PDF and visual QA
 - [ ] Brett Penager guide campaign: A/B drafts for Growth Tools + DODD (link https://gift.belargerthan.com/lyman), EBN excluded, preview to lymanm67@gmail.com
+- [ ] Add female podcast opening cue and exact two-second pauses to previews and master renders

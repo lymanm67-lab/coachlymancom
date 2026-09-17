@@ -44,6 +44,12 @@ export interface PosAdBreak {
 export interface PosShowFlow {
   intro_asset_id: string | null;
   outro_asset_id: string | null;
+  /** Female announcer cue played before the approved highlight cuts. */
+  highlight_voiceover_asset_id: string | null;
+  /** Silence after the announcer cue before the highlights. */
+  highlight_voiceover_gap_seconds: number;
+  /** Silence after the intro song before the episode begins. */
+  intro_to_episode_gap_seconds: number;
   transition_style: "crossfade" | "fade" | "cut" | "stinger";
   transition_seconds: number;
   music_duck_db: number;
