@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Music, Plus, Trash2, Upload, Megaphone, Captions, Scissors } from "lucide-react";
+import { Loader2, Music, Plus, Trash2, Upload, Megaphone, Captions, Scissors, Mic2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import VoiceAdsPanel from "@/components/podcastos/VoiceAdsPanel";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
 import { suggestColdOpenCuts, type ColdOpenSuggestion } from "@/lib/posColdOpen";
 import ColdCutPlayer from "@/components/podcastos/ColdCutPlayer";
@@ -131,6 +133,7 @@ export default function ShowFlowPanel({
   mediaUrl,
 }: Props) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { data: assets = [], isLoading } = usePosShowAssets();
   const upload = useUploadShowAsset();
   const remove = useDeleteShowAsset();
@@ -138,6 +141,7 @@ export default function ShowFlowPanel({
 
   const [uploadingKind, setUploadingKind] = useState<PosAssetKind | null>(null);
   const [uploadPct, setUploadPct] = useState(0);
+  const [creatingOpeningCue, setCreatingOpeningCue] = useState(false);
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const [draft, setDraft] = useState<PosShowFlow>(flow);
@@ -279,6 +283,38 @@ export default function ShowFlowPanel({
       toast({ title: "Upload failed", description: (e as Error).message, variant: "destructive" });
     } finally {
       setUploadingKind(null);
+    }
+  };
+
+  const createOpeningCue = async () => {
+    setCreatingOpeningCue(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("podcastos-voice-ad", {
+        body: {
+          script: "Today on the podcast.",
+          name: "Today on the podcast",
+          purpose: "opening_highlights",
+          brand_id: brandId ?? null,
+        },
+      });
+      if (error) throw error;
+      const assetId = (data as { asset?: { id?: string } })?.asset?.id;
+      if (!assetId) throw new Error("The voiceover was created without an audio file.");
+      patch({
+        highlight_voiceover_asset_id: assetId,
+        highlight_voiceover_gap_seconds: 2,
+        intro_to_episode_gap_seconds: 2,
+        intro_overlap_seconds: 0,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["pos-show-assets"] }),
+        queryClient.invalidateQueries({ queryKey: ["pos-showflow-preview", projectId] }),
+      ]);
+      toast({ title: "Opening voiceover ready", description: "Two-second pauses are locked into the opening sequence." });
+    } catch (e) {
+      toast({ title: "Could not create voiceover", description: (e as Error).message, variant: "destructive" });
+    } finally {
+      setCreatingOpeningCue(false);
     }
   };
 
@@ -607,6 +643,24 @@ export default function ShowFlowPanel({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
+          <div className="rounded-lg border p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <Label>Highlights announcer</Label>
+                <p className="text-xs text-muted-foreground">
+                  Female voice: “Today on the podcast.” Then two seconds before the highlights.
+                </p>
+              </div>
+              <Button size="sm" onClick={createOpeningCue} disabled={creatingOpeningCue}>
+                {creatingOpeningCue ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mic2 className="mr-2 h-4 w-4" />}
+                {draft.highlight_voiceover_asset_id ? "Refresh voiceover" : "Create voiceover"}
+              </Button>
+            </div>
+            {draft.highlight_voiceover_asset_id && (
+              <Badge variant="secondary">Voiceover on · 2s pause · highlights · intro · 2s pause · episode</Badge>
+            )}
+          </div>
+
           <div className="rounded-lg border p-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -828,7 +882,7 @@ export default function ShowFlowPanel({
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  patch({ intro_trim_seconds: 8, ...MUSIC_PRESETS[2].values });
+                   patch({ intro_trim_seconds: 8, ...MUSIC_PRESETS[2].values, intro_overlap_seconds: 0, intro_to_episode_gap_seconds: 2 });
                   toast({ title: "8 second sting applied", description: "Radio Ramp overlap preset set." });
                 }}
               >

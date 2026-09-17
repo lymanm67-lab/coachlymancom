@@ -9648,10 +9648,13 @@ export type Database = {
           guest_org: string | null
           guest_title: string | null
           guest_website: string | null
+          highlight_voiceover_asset_id: string | null
+          highlight_voiceover_gap_seconds: number
           host_name: string | null
           id: string
           intro_asset_id: string | null
           intro_overlap_seconds: number
+          intro_to_episode_gap_seconds: number
           intro_trim_seconds: number
           loudness_target_lufs: number
           lower_thirds: Json
@@ -9698,10 +9701,13 @@ export type Database = {
           guest_org?: string | null
           guest_title?: string | null
           guest_website?: string | null
+          highlight_voiceover_asset_id?: string | null
+          highlight_voiceover_gap_seconds?: number
           host_name?: string | null
           id?: string
           intro_asset_id?: string | null
           intro_overlap_seconds?: number
+          intro_to_episode_gap_seconds?: number
           intro_trim_seconds?: number
           loudness_target_lufs?: number
           lower_thirds?: Json
@@ -9748,10 +9754,13 @@ export type Database = {
           guest_org?: string | null
           guest_title?: string | null
           guest_website?: string | null
+          highlight_voiceover_asset_id?: string | null
+          highlight_voiceover_gap_seconds?: number
           host_name?: string | null
           id?: string
           intro_asset_id?: string | null
           intro_overlap_seconds?: number
+          intro_to_episode_gap_seconds?: number
           intro_trim_seconds?: number
           loudness_target_lufs?: number
           lower_thirds?: Json
@@ -9781,6 +9790,13 @@ export type Database = {
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "pos_brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pos_projects_highlight_voiceover_asset_id_fkey"
+            columns: ["highlight_voiceover_asset_id"]
+            isOneToOne: false
+            referencedRelation: "pos_show_assets"
             referencedColumns: ["id"]
           },
           {

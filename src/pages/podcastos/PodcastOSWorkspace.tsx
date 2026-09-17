@@ -59,6 +59,14 @@ export default function PodcastOSWorkspace() {
   const showFlow: PosShowFlow = {
     intro_asset_id: (project as never as Record<string, string | null>)?.intro_asset_id ?? null,
     outro_asset_id: (project as never as Record<string, string | null>)?.outro_asset_id ?? null,
+    highlight_voiceover_asset_id:
+      (project as never as Record<string, string | null>)?.highlight_voiceover_asset_id ?? null,
+    highlight_voiceover_gap_seconds: Number(
+      (project as never as Record<string, number>)?.highlight_voiceover_gap_seconds ?? 2,
+    ),
+    intro_to_episode_gap_seconds: Number(
+      (project as never as Record<string, number>)?.intro_to_episode_gap_seconds ?? 2,
+    ),
     transition_style:
       ((project as never as Record<string, string>)?.transition_style as PosShowFlow["transition_style"]) ??
       "crossfade",

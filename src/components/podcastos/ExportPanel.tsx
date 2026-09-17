@@ -131,7 +131,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
         showFlow: withFlow ? { flow: showFlow!, assets: showAssets } : undefined,
       });
       const parts = res.showFlow
-        ? [res.showFlow.intro && "intro", res.showFlow.ads ? `${res.showFlow.ads} ad(s)` : null, res.showFlow.outro && "outro"].filter(Boolean)
+        ? [res.showFlow.voiceover && "opening voiceover", res.showFlow.intro && "intro", res.showFlow.ads ? `${res.showFlow.ads} ad(s)` : null, res.showFlow.outro && "outro"].filter(Boolean)
         : [];
       toast({
         title: "Render finished",
@@ -148,9 +148,11 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   /** Resolves show flow ids into storage paths the render worker can download. */
   const showFlowOption = () => showFlowRenderOptions(showFlow, showAssets);
 
-  /** The flow needs a worker build that understands cold cuts and the trimmed intro sting. */
+  /** The flow needs a worker build that understands the complete opening sequence. */
   const needsColdOpenWorker = Boolean(
-    showFlow?.cold_open_enabled || Number(showFlow?.intro_trim_seconds ?? 0) > 0.2,
+    showFlow?.cold_open_enabled ||
+      Boolean(showFlow?.highlight_voiceover_asset_id) ||
+      Number(showFlow?.intro_trim_seconds ?? 0) > 0.2,
   );
 
   /** Last known worker capabilities, reported by the render worker on each job it claims. */
@@ -159,8 +161,12 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
       .map((j) => (j.options as { worker_features?: string[] } | null)?.worker_features)
       .find((f) => Array.isArray(f) && f.length);
     if (!reported) return false;
-    return reported.includes("cold_open") && reported.includes("intro_trim");
-  }, [jobs]);
+    return (
+      reported.includes("cold_open") &&
+      reported.includes("intro_trim") &&
+      (!showFlow?.highlight_voiceover_asset_id || reported.includes("opening_voiceover"))
+    );
+  }, [jobs, showFlow?.highlight_voiceover_asset_id]);
 
   const queueAudioMaster = async () => {
     const flow = showFlowOption();
