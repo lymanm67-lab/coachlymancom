@@ -108,6 +108,13 @@ export default function ProductionCheckPanel({ project, segments, speakers, show
           : "Set intro and outro in the music and ads tab for a polished open and close.",
     },
     {
+      label: "Highlights opening voiceover",
+      level: showFlow.highlight_voiceover_asset_id ? "pass" : "warn",
+      detail: showFlow.highlight_voiceover_asset_id
+        ? "Female cue and both two-second pauses are set."
+        : "Create the female opening cue in the Show flow tab before the final render.",
+    },
+    {
       label: "Render jobs healthy",
       level: failedJobs.length ? "fail" : "pass",
       detail: failedJobs.length ? `${failedJobs.length} failed job(s). Retry below.` : `${jobs.length} job(s), none failed.`,

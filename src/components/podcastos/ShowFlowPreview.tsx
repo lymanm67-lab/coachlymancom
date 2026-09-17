@@ -17,11 +17,36 @@ interface Props {
 }
 
 type Step =
+  | { kind: "voiceover"; label: string; url: string; start: number; end: number }
+  | { kind: "pause"; label: string; url: string; start: number; end: number }
   | { kind: "cold"; label: string; url: string; start: number; end: number }
   | { kind: "sting"; label: string; url: string; start: number; end: number }
   | { kind: "episode"; label: string; url: string; start: number; end: number };
 
 const EPISODE_TAIL_SECONDS = 20;
+
+function silentWavUrl(seconds: number) {
+  const sampleRate = 8000;
+  const samples = Math.round(sampleRate * seconds);
+  const buffer = new ArrayBuffer(44 + samples * 2);
+  const view = new DataView(buffer);
+  const write = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i += 1) view.setUint8(offset + i, value.charCodeAt(i));
+  };
+  write(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  write(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  write(36, "data");
+  view.setUint32(40, samples * 2, true);
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
 
 async function sign(path?: string | null) {
   if (!path) return null;
@@ -38,6 +63,8 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
+  const pauseUrl = useMemo(() => silentWavUrl(2), []);
+  useEffect(() => () => URL.revokeObjectURL(pauseUrl), [pauseUrl]);
 
   const { data, isLoading } = useQuery({
     queryKey: ["pos-showflow-preview", projectId, mediaPath],
@@ -45,7 +72,7 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
       const { data: project } = await supabase
         .from("pos_projects")
         .select(
-          "intro_asset_id, intro_trim_seconds, cold_open_enabled, cold_open_start, cold_open_end, cold_open_clips, cold_open_gap_seconds",
+          "highlight_voiceover_asset_id, highlight_voiceover_gap_seconds, intro_to_episode_gap_seconds, intro_asset_id, intro_trim_seconds, cold_open_enabled, cold_open_start, cold_open_end, cold_open_clips, cold_open_gap_seconds",
         )
         .eq("id", projectId)
         .maybeSingle();
@@ -53,12 +80,19 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
         .from("pos_show_assets")
         .select("id, name, storage_path, duration");
       const intro = (assets ?? []).find((a) => a.id === project?.intro_asset_id) ?? null;
-      const [mediaUrl, introUrl] = await Promise.all([sign(mediaPath), sign(intro?.storage_path)]);
+      const voiceover = (assets ?? []).find((a) => a.id === project?.highlight_voiceover_asset_id) ?? null;
+      const [mediaUrl, introUrl, voiceoverUrl] = await Promise.all([
+        sign(mediaPath),
+        sign(intro?.storage_path),
+        sign(voiceover?.storage_path),
+      ]);
       return {
         flow: (project ?? null) as unknown as PosShowFlow | null,
         intro,
+        voiceover,
         mediaUrl,
         introUrl,
+        voiceoverUrl,
       };
     },
     enabled: Boolean(projectId),
@@ -68,6 +102,16 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
     if (!data) return [];
     const list: Step[] = [];
     const clips = resolveColdOpenClips(data.flow);
+    if (data.voiceoverUrl) {
+      list.push({
+        kind: "voiceover",
+        label: "Female voice: Today on the podcast",
+        url: data.voiceoverUrl,
+        start: 0,
+        end: Number(data.voiceover?.duration ?? 0) || 2,
+      });
+      list.push({ kind: "pause", label: "2-second pause", url: pauseUrl, start: 0, end: 2 });
+    }
     if (data.mediaUrl) {
       clips.forEach((c, i) => {
         list.push({
@@ -90,6 +134,7 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
         start: 0,
         end,
       });
+      list.push({ kind: "pause", label: "2-second pause before episode", url: pauseUrl, start: 0, end: 2 });
     }
     if (data.mediaUrl) {
       list.push({
@@ -101,7 +146,7 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
       });
     }
     return list;
-  }, [data]);
+  }, [data, pauseUrl]);
 
   const current = steps[index];
 
@@ -178,10 +223,10 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Music className="h-4 w-4" /> Cold open and intro sting preview
+          <Music className="h-4 w-4" /> Podcast opening preview
         </CardTitle>
         <CardDescription>
-          Hear your cold cuts and the trimmed intro in running order. This plays live from the show flow
+          Hear the female cue, exact pauses, highlights, trimmed intro, and episode opening in running order. This plays live from the show flow
           settings, so it reflects changes even before a new master render finishes.
         </CardDescription>
       </CardHeader>
@@ -230,7 +275,15 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
                 >
                   <span className="truncate">{s.label}</span>
                   <Badge variant={i === index ? "default" : "secondary"}>
-                    {s.kind === "cold" ? "Cold open" : s.kind === "sting" ? "Music" : "Episode"}
+                    {s.kind === "voiceover"
+                      ? "Voiceover"
+                      : s.kind === "pause"
+                        ? "Pause"
+                        : s.kind === "cold"
+                          ? "Highlight"
+                          : s.kind === "sting"
+                            ? "Music"
+                            : "Episode"}
                   </Badge>
                 </li>
               ))}
