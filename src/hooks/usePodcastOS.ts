@@ -714,7 +714,7 @@ export function useBrowserRender(projectId?: string, mediaPath?: string | null) 
         const cut = await renderRanges(source, ranges, setProgress);
         const polished = polish ? await polishAudio(cut, polish, setProgress) : cut;
         let rendered = polished;
-        let flowApplied = { intro: false, outro: false, ads: 0 };
+        let flowApplied = { intro: false, outro: false, voiceover: false, ads: 0 };
         if (showFlow) {
           setProgress({ stage: "encoding", percent: 72 });
           const assembled = await assembleShowFlow(polished, showFlow.flow, showFlow.assets);

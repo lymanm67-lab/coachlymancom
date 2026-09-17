@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
 import { suggestColdOpenCuts, type ColdOpenSuggestion } from "@/lib/posColdOpen";
 import ColdCutPlayer from "@/components/podcastos/ColdCutPlayer";
