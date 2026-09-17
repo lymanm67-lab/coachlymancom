@@ -185,12 +185,18 @@ export default function ShowFlowPreview({ projectId, mediaPath }: Props) {
         }
       }
     };
+    const onEnded = () => {
+      if (index < steps.length - 1) setIndex(index + 1);
+      else setPlaying(false);
+    };
     el.addEventListener("loadedmetadata", onLoaded);
     el.addEventListener("timeupdate", onTime);
+    el.addEventListener("ended", onEnded);
     if (el.readyState >= 1) onLoaded();
     return () => {
       el.removeEventListener("loadedmetadata", onLoaded);
       el.removeEventListener("timeupdate", onTime);
+      el.removeEventListener("ended", onEnded);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, index, steps.length]);

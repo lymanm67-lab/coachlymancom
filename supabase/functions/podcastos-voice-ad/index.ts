@@ -14,9 +14,6 @@ serve(async (req) => {
     const userId = await requireUser(req);
     if (!userId) return posJson({ error: "Not signed in" }, 401);
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) return posJson({ error: "AI voice is not configured yet." }, 500);
-
     const body = await req.json().catch(() => ({}));
     const script = String(body.script ?? "").trim();
     const name = String(body.name ?? "Podcast ad").trim().slice(0, 80) || "Podcast ad";
@@ -41,6 +38,8 @@ serve(async (req) => {
     }
 
     const elevenLabsKey = Deno.env.get("ELEVENLABS_API_KEY");
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!elevenLabsKey && !apiKey) return posJson({ error: "AI voice is not configured yet." }, 500);
     const tts = openingCue && elevenLabsKey
       ? await fetch(
           `https://api.elevenlabs.io/v1/text-to-speech/${SARAH_VOICE_ID}?output_format=mp3_44100_128`,
@@ -56,7 +55,7 @@ serve(async (req) => {
         )
       : await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
           method: "POST",
-          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${apiKey!}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             model: "openai/gpt-4o-mini-tts",
             input: script,

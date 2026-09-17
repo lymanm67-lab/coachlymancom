@@ -10,6 +10,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
 import { suggestColdOpenCuts, type ColdOpenSuggestion } from "@/lib/posColdOpen";
 import ColdCutPlayer from "@/components/podcastos/ColdCutPlayer";
@@ -132,6 +133,7 @@ export default function ShowFlowPanel({
   mediaUrl,
 }: Props) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { data: assets = [], isLoading } = usePosShowAssets();
   const upload = useUploadShowAsset();
   const remove = useDeleteShowAsset();
@@ -304,6 +306,10 @@ export default function ShowFlowPanel({
         intro_to_episode_gap_seconds: 2,
         intro_overlap_seconds: 0,
       });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["pos-show-assets"] }),
+        queryClient.invalidateQueries({ queryKey: ["pos-showflow-preview", projectId] }),
+      ]);
       toast({ title: "Opening voiceover ready", description: "Two-second pauses are locked into the opening sequence." });
     } catch (e) {
       toast({ title: "Could not create voiceover", description: (e as Error).message, variant: "destructive" });
