@@ -131,7 +131,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
         showFlow: withFlow ? { flow: showFlow!, assets: showAssets } : undefined,
       });
       const parts = res.showFlow
-        ? [res.showFlow.intro && "intro", res.showFlow.ads ? `${res.showFlow.ads} ad(s)` : null, res.showFlow.outro && "outro"].filter(Boolean)
+        ? [res.showFlow.voiceover && "opening voiceover", res.showFlow.intro && "intro", res.showFlow.ads ? `${res.showFlow.ads} ad(s)` : null, res.showFlow.outro && "outro"].filter(Boolean)
         : [];
       toast({
         title: "Render finished",
