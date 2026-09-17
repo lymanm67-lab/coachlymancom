@@ -29,8 +29,8 @@ const TOKEN = required("POS_RENDER_WORKER_TOKEN");
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
 // Bumped whenever the show flow assembly changes so the app can warn about stale workers.
-const WORKER_VERSION = "2026-08-17.cold-open";
-const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness"];
+const WORKER_VERSION = "2026-09-17.opening-cue";
+const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
 function required(name) {
@@ -246,6 +246,21 @@ async function normalize(input, output, withVideo, width, height) {
       output,
     ]);
   });
+  return output;
+}
+
+/** Creates exact silence, with a black video track when the output is video. */
+async function makeSilence(output, seconds, withVideo, width, height) {
+  const duration = Math.max(0, Number(seconds) || 0);
+  if (duration < 0.01) return null;
+  const args = withVideo
+    ? [
+        "-y", "-f", "lavfi", "-i", `color=c=black:s=${width}x${height}:r=${TARGET_FPS}:d=${duration}`,
+        "-f", "lavfi", "-i", `anullsrc=r=${TARGET_AR}:cl=stereo:d=${duration}`,
+        "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k", output,
+      ]
+    : ["-y", "-f", "lavfi", "-i", `anullsrc=r=${TARGET_AR}:cl=stereo:d=${duration}`, "-c:a", "pcm_s16le", output];
+  await run(args);
   return output;
 }
 
@@ -731,7 +746,7 @@ async function handle(claim) {
         flow.cold_open_clips.some((c) => Number(c?.end ?? 0) - Number(c?.start ?? 0) > 0.2)) ||
         Number(flow?.cold_open_end ?? 0) - Number(flow?.cold_open_start ?? 0) > 0.2);
     const hasFlow =
-      !isSocial && Boolean(flow && (flow.intro_path || flow.outro_path || ads.length || hasColdOpenFlow));
+      !isSocial && Boolean(flow && (flow.highlight_voiceover_path || flow.intro_path || flow.outro_path || ads.length || hasColdOpenFlow));
 
     if (hasFlow) {
       console.log(`[${job.id}] adding intro/outro music and ${ads.length} ad break(s)`);
@@ -777,10 +792,13 @@ async function handle(claim) {
       };
 
       const clips = [];
+      const voiceover = flow.highlight_voiceover_path ? await prep(flow.highlight_voiceover_path, "opening-voiceover") : null;
       const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro", introTrim) : null;
       const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
       // Audio masters blend the music under the first and last words; video keeps sequential clips.
-      const blendAudio = !withVideo && Boolean(intro || outro) && (introOverlap > 0.1 || outroOverlap > 0.1);
+      const fixedIntroGap = Math.max(0, Number(flow.intro_to_episode_gap_seconds ?? 2));
+      const voiceoverGap = Math.max(0, Number(flow.highlight_voiceover_gap_seconds ?? 2));
+      const blendAudio = !withVideo && !intro && Boolean(outro) && outroOverlap > 0.1;
 
       // Cold open: up to three clips lifted from the episode that play before the intro music.
       const coldGap = Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6));
@@ -826,26 +844,36 @@ async function handle(claim) {
       }
 
 
-      if (coldOpen && !blendAudio) clips.push(coldOpen);
-      if (intro && !blendAudio) clips.push(intro);
+      const opening = [];
+      if (voiceover) {
+        opening.push(voiceover);
+        const pause = await makeSilence(path.join(dir, `voiceover-gap.${ext}`), voiceoverGap, withVideo, width, height);
+        if (pause) opening.push(pause);
+      }
+      if (coldOpen) opening.push(coldOpen);
+      if (intro) {
+        opening.push(intro);
+        const pause = await makeSilence(path.join(dir, `intro-gap.${ext}`), fixedIntroGap, withVideo, width, height);
+        if (pause) opening.push(pause);
+      }
 
+      const bodyAndAds = [];
       for (let i = 0; i < bodyParts.length; i += 1) {
-        clips.push(bodyParts[i]);
+        bodyAndAds.push(bodyParts[i]);
         const ad = ads[i];
         if (ad && i < bodyParts.length - 1) {
           let adClip = await prep(ad.path, `ad-${i}`);
           if (adClip && matchLoudness) {
             adClip = await normalizeLoudness(adClip, path.join(dir, `ad-${i}-lufs.${ext}`), musicTarget, withVideo, `ad ${i + 1}`);
           }
-          if (adClip) clips.push(adClip);
+          if (adClip) bodyAndAds.push(adClip);
         }
       }
-
-      if (outro && !blendAudio) clips.push(outro);
+      if (outro && !blendAudio) bodyAndAds.push(outro);
 
       let joined = await joinClips(
-        clips,
-        path.join(dir, `joined.${ext}`),
+        bodyAndAds,
+        path.join(dir, `body-and-ads.${ext}`),
         flow.transition_style === "wipe" ? "wipe" : flow.transition_style || "crossfade",
         Number(flow.transition_seconds ?? 0.8),
         withVideo,
@@ -859,16 +887,11 @@ async function handle(claim) {
           fadeSeconds,
           duckDb,
         });
-        if (coldOpen) {
-          joined = await joinClips(
-            [coldOpen, joined],
-            path.join(dir, `with-cold-open.${ext}`),
-            "cut",
-            0,
-            withVideo,
-            dir,
-          );
-        }
+      }
+
+      if (opening.length) {
+        const openingTrack = await joinClips(opening, path.join(dir, `opening.${ext}`), "cut", 0, withVideo, dir);
+        joined = await joinClips([openingTrack, joined], path.join(dir, `with-opening.${ext}`), "cut", 0, withVideo, dir);
       }
 
       if (joined !== output) {
