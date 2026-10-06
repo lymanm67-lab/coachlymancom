@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.scheduling_host_is_public(_host_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT EXISTS (SELECT 1 FROM public.scheduling_hosts WHERE id = _host_id AND active = true AND slug IS NOT NULL AND slug <> '') $$;
+REVOKE ALL ON FUNCTION public.scheduling_host_is_public(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.scheduling_host_is_public(uuid) TO anon, authenticated, service_role;
+ALTER POLICY "Public can read recurring blocks" ON public.scheduling_recurring_blocks USING (public.scheduling_host_is_public(host_id));
