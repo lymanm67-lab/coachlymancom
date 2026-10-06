@@ -1,0 +1,1 @@
+ALTER POLICY "Public can read overrides" ON public.availability_overrides USING (private.scheduling_host_is_public(host_id));
