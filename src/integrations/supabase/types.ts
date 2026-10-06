@@ -14863,6 +14863,10 @@ export type Database = {
       pos_is_project_owner: { Args: { _project_id: string }; Returns: boolean }
       pos_owns_project: { Args: { _project_id: string }; Returns: boolean }
       pos_project_role: { Args: { _project_id: string }; Returns: string }
+      scheduling_host_is_public: {
+        Args: { _host_id: string }
+        Returns: boolean
+      }
       set_social_group_approval: {
         Args: {
           _approver_email: string
