@@ -14,21 +14,30 @@ const DashboardCTASettings = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [assignedUsers, setAssignedUsers] = useState("");
   const [form, setForm] = useState({ title: "", description: "", button_text: "", url: "" });
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase
         .from("dashboard_cta_settings")
-        .select("title, description, button_text, url")
+        .select("title, description, button_text, url, assigned_user_ids")
         .eq("key", CTA_KEY)
         .maybeSingle();
-      if (data) setForm(data as any);
+      if (data) {
+        setForm({ title: data.title, description: data.description, button_text: data.button_text, url: data.url });
+        setAssignedUsers(data.assigned_user_ids.join("\n"));
+      }
       setLoading(false);
     })();
   }, []);
 
   const handleSave = async () => {
+    const assigned_user_ids = [...new Set(assignedUsers.split(/[\s,]+/).filter(Boolean))];
+    if (assigned_user_ids.some(id => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) {
+      toast({ title: "Invalid user ID", description: "Enter valid user IDs, one per line.", variant: "destructive" });
+      return;
+    }
     if (!form.url || !/^https?:\/\//i.test(form.url)) {
       toast({ title: "Invalid URL", description: "URL must start with http:// or https://", variant: "destructive" });
       return;
@@ -37,7 +46,7 @@ const DashboardCTASettings = () => {
     const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase
       .from("dashboard_cta_settings")
-      .update({ ...form, updated_by: user?.id })
+      .update({ ...form, assigned_user_ids, updated_by: user?.id })
       .eq("key", CTA_KEY);
     setSaving(false);
     if (error) {
@@ -96,6 +105,10 @@ const DashboardCTASettings = () => {
                   placeholder="https://..."
                 />
               </div>
+            </div>
+            <div>
+              <Label htmlFor="promotion-assigned-users">Assigned user IDs</Label>
+              <Textarea id="promotion-assigned-users" value={assignedUsers} onChange={e => setAssignedUsers(e.target.value)} rows={3} className="mt-1.5" />
             </div>
             <Button onClick={handleSave} disabled={saving}>
               <Save className="h-4 w-4 mr-1.5" />
