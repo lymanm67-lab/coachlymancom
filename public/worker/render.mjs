@@ -798,7 +798,7 @@ async function handle(claim) {
       // Audio masters blend the music under the first and last words; video keeps sequential clips.
       const fixedIntroGap = Math.max(0, Number(flow.intro_to_episode_gap_seconds ?? 2));
       const voiceoverGap = Math.max(0, Number(flow.highlight_voiceover_gap_seconds ?? 2));
-      const blendAudio = !withVideo && !intro && Boolean(outro) && outroOverlap > 0.1;
+      const blendAudio = !withVideo && Boolean(outro) && outroOverlap > 0.1; // intro stays sequential for the fixed gap
 
       // Cold open: up to three clips lifted from the episode that play before the intro music.
       const coldGap = Math.max(0, Number(flow.cold_open_gap_seconds ?? 0.6));
@@ -881,7 +881,7 @@ async function handle(claim) {
       );
 
       if (blendAudio) {
-        joined = await blendMusicBed(joined, intro, outro, path.join(dir, `blended.${ext}`), dir, {
+        joined = await blendMusicBed(joined, null, outro, path.join(dir, `blended.${ext}`), dir, {
           introOverlap,
           outroOverlap,
           fadeSeconds,
