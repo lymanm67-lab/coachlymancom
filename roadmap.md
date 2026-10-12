@@ -10,3 +10,6 @@
 - [x] Generate v5 DOCX + PDF and visual QA
 - [ ] Brett Penager guide campaign: A/B drafts for Growth Tools + DODD (link https://gift.belargerthan.com/lyman), EBN excluded, preview to lymanm67@gmail.com
 - [x] Add female podcast opening cue and exact two-second pauses to previews and master renders
+- [ ] Restrict promotions to assigned users and admins
+- [ ] Preserve public flipbook reading without public source-file access
+- [ ] Verify and mark the two named security findings fixed
