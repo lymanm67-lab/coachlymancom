@@ -5084,6 +5084,7 @@ export type Database = {
       }
       dashboard_cta_settings: {
         Row: {
+          assigned_user_ids: string[]
           button_text: string
           description: string
           id: string
@@ -5094,6 +5095,7 @@ export type Database = {
           url: string
         }
         Insert: {
+          assigned_user_ids?: string[]
           button_text?: string
           description?: string
           id?: string
@@ -5104,6 +5106,7 @@ export type Database = {
           url?: string
         }
         Update: {
+          assigned_user_ids?: string[]
           button_text?: string
           description?: string
           id?: string

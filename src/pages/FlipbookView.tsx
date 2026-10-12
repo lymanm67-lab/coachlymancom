@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import HTMLFlipBook from "react-pageflip";
 import { supabase } from "@/integrations/supabase/client";
-import { signStorageUrl, signStorageUrls } from "@/lib/storageSign";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Share2, Download } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -36,28 +35,15 @@ export default function FlipbookView() {
   useEffect(() => {
     if (!slug) return;
     (async () => {
-      const { data, error } = await supabase
-        .from("flipbooks")
-        .select("id,slug,title,description,cover_image_url,source_pdf_url,page_image_urls,page_count,published")
-        .eq("slug", slug)
-        .eq("published", true)
-        .maybeSingle();
-      if (error) setError(error.message);
-      else if (!data) setError("Flipbook not found");
-      else {
-        const [pages, pdf, cover] = await Promise.all([
-          signStorageUrls("flipbooks", (data.page_image_urls as string[]) || [], 7200),
-          signStorageUrl("flipbooks", data.source_pdf_url, 7200),
-          signStorageUrl("flipbooks", data.cover_image_url, 7200),
-        ]);
-        setFlipbook({
-          ...(data as Flipbook),
-          page_image_urls: pages,
-          source_pdf_url: pdf,
-          cover_image_url: cover,
-        });
-      }
-      setLoading(false);
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/flipbook-public-reader?slug=${encodeURIComponent(slug)}`);
+        if (!response.ok) throw new Error("Flipbook not found");
+        setFlipbook(await response.json());
+      } catch {
+        setError("Flipbook not found");
+      } finally { setLoading(false); }
     })();
   }, [slug]);
 
