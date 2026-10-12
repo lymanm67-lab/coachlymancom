@@ -151,11 +151,18 @@ serve(async (req) => {
           const addr = String(rawAddr).trim();
           if (!addr) continue;
           try {
-            const previewContact = { email: addr, name: "Sharon", metadata_json: { first_name: "Sharon" } };
+            // Use the recipient's real saved contact name when available
+            const { data: realContact } = await serviceClient
+              .from("broadcast_contacts")
+              .select("email, name, metadata_json")
+              .ilike("email", addr)
+              .limit(1)
+              .maybeSingle();
+            const previewContact = realContact ?? { email: addr, name: "", metadata_json: {} };
             const html = personalize(campaign.html_body, previewContact);
             const id = await sendEmail({
               to: addr,
-              subject: `[PREVIEW] ${campaign.subject}`,
+              subject: body.exact_copy === true ? campaign.subject : `[PREVIEW] ${campaign.subject}`,
               html,
               from,
               replyTo,
