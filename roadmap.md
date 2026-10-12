@@ -13,3 +13,4 @@
 - [ ] Restrict promotions to assigned users and admins
 - [ ] Preserve public flipbook reading without public source-file access
 - [ ] Verify and mark the two named security findings fixed
+- [ ] Add EBN join QR code to all four unsent October newsletter drafts
