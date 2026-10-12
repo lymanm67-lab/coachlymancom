@@ -14,3 +14,4 @@
 - [x] Preserve public flipbook reading without public source-file access
 - [x] Verify and mark the two named security findings fixed
 - [x] Add EBN join QR code to all four unsent October newsletter drafts
+- [x] Refresh all four October EBN drafts to match the first newsletter, disperse captioned photos, and verify unsent previews
