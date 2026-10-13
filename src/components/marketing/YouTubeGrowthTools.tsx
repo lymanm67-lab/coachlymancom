@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Trash2, Radar, Gauge, Copy } from "lucide-react";
+import { Loader2, Plus, Trash2, Radar, Gauge, Copy, Compass, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 const errMsg = async (error: any) => {
@@ -127,6 +127,59 @@ export function TitleScore() {
             ))}
           </div>
           {res.suggestedTags?.length > 0 && <p className="text-xs text-muted-foreground">Suggested tags: {res.suggestedTags.join(", ")}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function NicheExplorer({ onPick }: { onPick?: (niche: string) => void }) {
+  const [topic, setTopic] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [res, setRes] = useState<{ niches: any[]; cached: boolean } | null>(null);
+  const run = async () => {
+    if (topic.trim().length < 2) return toast.error("Enter a broad topic");
+    setLoading(true);
+    const { data, error } = await supabase.functions.invoke("youtube-niche-explorer", { body: { topic: topic.trim() } });
+    setLoading(false);
+    if (error) return toast.error(await errMsg(error));
+    setRes(data);
+  };
+  const bar = (v: number) => <div className="h-1.5 w-full rounded bg-muted"><div className="h-1.5 rounded bg-accent" style={{ width: `${v}%` }} /></div>;
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+      <div>
+        <h3 className="font-semibold text-card-foreground flex items-center gap-2"><Compass className="w-4 h-4 text-accent" /> Niche explorer</h3>
+        <p className="text-xs text-muted-foreground mt-1">Type a broad topic. Each related niche is scored on demand (views on recent top videos and how much people search it) versus coverage (how many videos already exist). Higher opportunity = more demand, less competition.</p>
+      </div>
+      <div className="flex gap-2">
+        <Input value={topic} onChange={(e) => setTopic(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} placeholder="small business, leadership, faith..." aria-label="Broad topic" />
+        <Button onClick={run} disabled={loading} className="gap-1 bg-accent hover:bg-accent/90 text-accent-foreground">
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />} Explore
+        </Button>
+      </div>
+      {res && res.niches.length === 0 && <p className="text-sm text-muted-foreground">No related niches found. Try a different or broader word.</p>}
+      {res && res.niches.length > 0 && (
+        <div className="space-y-3">
+          {res.cached && <p className="text-xs text-muted-foreground">Saved result, no quota used.</p>}
+          {res.niches.map((n) => (
+            <div key={n.niche} className="border-t border-border pt-3 grid sm:grid-cols-[1fr_auto] gap-3 items-center">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-accent text-accent-foreground">{n.opportunity}</Badge>
+                  <p className="font-semibold text-card-foreground">{n.niche}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs text-muted-foreground">
+                  <div>Demand {n.demand} · {fmt(n.medianViews)} typical views{bar(n.demand)}</div>
+                  <div>Coverage {n.saturation} · {fmt(n.coverage)} videos{bar(n.saturation)}</div>
+                </div>
+              </div>
+              <div className="flex gap-1">
+                <Button size="sm" variant="outline" onClick={() => onPick?.(n.niche)}>Find outliers</Button>
+                {n.topVideoId && <Button size="sm" variant="ghost" asChild aria-label="Top video"><a href={`https://www.youtube.com/watch?v=${n.topVideoId}`} target="_blank" rel="noreferrer"><ExternalLink className="w-3.5 h-3.5" /></a></Button>}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
