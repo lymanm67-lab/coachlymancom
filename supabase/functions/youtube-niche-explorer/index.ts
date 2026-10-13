@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
     const topic = parsed.data.topic.toLowerCase();
 
-    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${FN}|v1|${topic}`))))
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${FN}|v2|${topic}`))))
       .map((b) => b.toString(16).padStart(2, "0")).join("");
     const { data: cached } = await admin.from("ai_response_cache").select("response, expires_at").eq("cache_key", hash).maybeSingle();
     if (cached && new Date(cached.expires_at).getTime() > Date.now() && (cached.response as any)?.niches) {
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
         }
         const medViews = median(views);
         const coverage = Number(search.pageInfo?.totalResults ?? 0);
-        const demand = clamp((Math.log10(medViews + 1) / 6.5) * 80 + (sub.length / 10) * 20);
+        const demand = clamp((Math.log10(medViews + 1) / 7.5) * 80 + (sub.length / 10) * 20);
         const saturation = clamp((Math.log10(coverage + 1) / 6) * 100);
         const opportunity = clamp(demand * 0.65 + (100 - saturation) * 0.35);
         niches.push({ niche: n, demand, saturation, opportunity, medianViews: Math.round(medViews), coverage, searches: sub.length, topVideoId: ids[0] ?? null });
