@@ -99,6 +99,8 @@ Deno.serve(async (req) => {
         const chans = await yt("channels", { part: "contentDetails,snippet,statistics", id: chIds.join(",") }, key);
         const medians: Record<string, { median: number; title: string; subs: number }> = {};
         for (const c of chans.items ?? []) {
+          const country = c.snippet?.country;
+          if (country && !EN_REGIONS.has(country)) continue; // keep channels with no country set
           let med = 0;
           try {
             const pl = await yt("playlistItems", { part: "contentDetails", playlistId: c.contentDetails.relatedPlaylists.uploads, maxResults: "15" }, key);
