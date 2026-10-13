@@ -46,6 +46,7 @@ const categories: Category[] = [
       { name: "Viral Lab", path: "/admin/viral-lab", description: "Hook templates + AI reel coach", type: "admin" },
       { name: "SEO Dashboard", path: "/seo-dashboard", description: "SEO tracking", type: "admin" },
       { name: "Broadcasts", path: "/admin/broadcasts", description: "Email & SMS", type: "admin" },
+      { name: "YouTube Growth", path: "/admin/marketing/creation?tab=outliers", description: "Outliers, niches, thumbnails, channel tracker, title score", type: "admin" },
       { name: "A/B Testing", path: "/admin/ab-testing", description: "Split tests", type: "admin" },
       { name: "Analytics", path: "/admin/marketing-analytics", description: "Performance", type: "admin" },
     ],
