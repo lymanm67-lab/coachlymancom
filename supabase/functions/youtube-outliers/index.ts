@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("YOUTUBE_API_KEY");
     if (!key) return json({ error: "YouTube API key is not configured" }, 500);
 
-    const raw = `${FN}|${JSON.stringify({ topic: topic.toLowerCase(), window })}`;
+    const raw = `${FN}|en-noshorts|${JSON.stringify({ topic: topic.toLowerCase(), window })}`;
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw))))
       .map((b) => b.toString(16).padStart(2, "0")).join("");
 
