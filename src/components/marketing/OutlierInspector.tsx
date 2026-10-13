@@ -71,7 +71,7 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
         <p className="text-sm text-muted-foreground mt-1">Find videos beating their channel's typical views. Score = views ÷ channel median of the last 15 uploads.</p>
       </div>
 
-      <NicheExplorer onPick={(n) => { setTopic(n); window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }} />
+      <NicheExplorer onPick={(n) => { setTopic(n); globalThis.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }} />
 
       <div className="grid lg:grid-cols-2 gap-4">
         <TitleScore />
