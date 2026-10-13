@@ -20,10 +20,10 @@ const CONTENT_TYPES = [
   { id: "landing", label: "Landing Page Copy", icon: Globe },
 ];
 
-const ContentStudio = () => {
+const ContentStudio = ({ initialTopic }: { initialTopic?: string } = {}) => {
   const [contentType, setContentType] = useState("social");
   const [brand, setBrand] = useState<string>(BRANDS[0]);
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialTopic ?? "");
   const [output, setOutput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
