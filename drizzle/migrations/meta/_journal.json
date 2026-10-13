@@ -8,6 +8,13 @@
       "when": 1791812956000,
       "tag": "0000_scope_promotions_and_private_flipbook_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791933060180,
+      "tag": "0001_migration",
+      "breakpoints": true
     }
   ]
 }

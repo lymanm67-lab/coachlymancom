@@ -14327,6 +14327,45 @@ export type Database = {
         }
         Relationships: []
       }
+      youtube_tracked_channels: {
+        Row: {
+          alerted_video_ids: string[]
+          channel_id: string
+          created_at: string
+          id: string
+          last_alerts: Json
+          last_checked_at: string | null
+          subscribers: number | null
+          thumbnail: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          alerted_video_ids?: string[]
+          channel_id: string
+          created_at?: string
+          id?: string
+          last_alerts?: Json
+          last_checked_at?: string | null
+          subscribers?: number | null
+          thumbnail?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          alerted_video_ids?: string[]
+          channel_id?: string
+          created_at?: string
+          id?: string
+          last_alerts?: Json
+          last_checked_at?: string | null
+          subscribers?: number | null
+          thumbnail?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       yt_opportunity_library: {
         Row: {
           audience_score: number | null
