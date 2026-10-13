@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Search, ExternalLink, Copy, Wand2, TrendingUp, LayoutGrid, List, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
-import { ChannelTracker, TitleScore } from "./YouTubeGrowthTools";
+import { ChannelTracker, TitleScore, NicheExplorer } from "./YouTubeGrowthTools";
 
 type Video = {
   id: string; title: string; channel: string; thumbnail?: string; publishedAt: string;
@@ -70,6 +70,8 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
         </h2>
         <p className="text-sm text-muted-foreground mt-1">Find videos beating their channel's typical views. Score = views ÷ channel median of the last 15 uploads.</p>
       </div>
+
+      <NicheExplorer onPick={(n) => { setTopic(n); window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }} />
 
       <div className="grid lg:grid-cols-2 gap-4">
         <TitleScore />
