@@ -10,7 +10,7 @@ import {
   CreditCard, Receipt, LogOut, Newspaper, Globe, PenLine, Mail,
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
-  LayoutDashboard, UserCircle, School, Gift, AppWindow,
+  LayoutDashboard, TrendingUp, UserCircle, School, Gift, AppWindow,
   Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
   ShoppingBag, Flame, FileSignature, Rocket,
 } from "lucide-react";
@@ -100,6 +100,7 @@ const adminContentNav = [
   { title: "Offer Launchpad", url: "/admin/offer-launchpad", icon: Rocket, color: iconColors.admin },
   { title: "Brand Voice", url: "/admin/brand-voice", icon: Mic, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
+  { title: "YouTube Outliers", url: "/admin/marketing/creation?tab=outliers", icon: TrendingUp, color: iconColors.admin },
   { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
 ];
 
