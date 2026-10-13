@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Globe, Palette, BookmarkPlus, Video, TrendingUp } from "lucide-react";
 import ContentStudio from "../ContentStudio";
@@ -9,7 +10,7 @@ import OutlierInspector from "../OutlierInspector";
 import AIAvatarStudio from "@/pages/AIAvatarStudio";
 
 const CreationHub = () => {
-  const [tab, setTab] = useState("write");
+  const [tab, setTab] = useState(useSearchParams()[0].get("tab") || "write");
   const [seed, setSeed] = useState<{ text: string; n: number } | null>(null);
   return (
     <div className="p-6 lg:p-8">
