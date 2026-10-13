@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
           } catch (e) { console.warn("median failed", c.id, e); }
           medians[c.id] = { median: med, title: c.snippet.title, subs: Number(c.statistics?.subscriberCount ?? 0) };
         }
-        all = (vids.items ?? []).map((v: any) => {
+        all = longForm.filter((v: any) => medians[v.snippet.channelId]).map((v: any) => {
           const views = Number(v.statistics.viewCount ?? 0);
           const m = medians[v.snippet.channelId]?.median ?? 0;
           return {
