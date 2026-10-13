@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Search, ExternalLink, Copy, Wand2, TrendingUp } from "lucide-react";
+import { Loader2, Search, ExternalLink, Copy, Wand2, TrendingUp, LayoutGrid, List, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 
 type Video = {
@@ -21,6 +21,25 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
   const [minScore, setMinScore] = useState("3");
   const [loading, setLoading] = useState(false);
   const [videos, setVideos] = useState<Video[] | null>(null);
+  const [view, setView] = useState<"cards" | "thumbs">("cards");
+  const [ideas, setIdeas] = useState<{ title: string; hook: string; angle: string }[] | null>(null);
+  const [ideaLoading, setIdeaLoading] = useState(false);
+  const clean = (t: string) => new DOMParser().parseFromString(t, "text/html").body.textContent || t;
+  const genIdeas = async () => {
+    if (!videos?.length) return;
+    if (!confirm(`Generate 10 ideas from ${Math.min(videos.length, 15)} outliers? This uses 1 AI request.`)) return;
+    setIdeaLoading(true);
+    const { data, error } = await supabase.functions.invoke("youtube-outlier-ideas", {
+      body: { topic: topic.trim(), titles: videos.slice(0, 15).map((v) => ({ title: clean(v.title), score: v.score, channel: v.channel })) },
+    });
+    setIdeaLoading(false);
+    if (error) {
+      let msg = error.message;
+      if (error instanceof FunctionsHttpError) { try { const j = await error.context.json(); msg = typeof j.error === "string" ? j.error : JSON.stringify(j.error); } catch {} }
+      return toast.error(msg);
+    }
+    setIdeas(data.ideas);
+  };
   const [meta, setMeta] = useState<{ scanned: number; cached: boolean } | null>(null);
 
   const run = async () => {
@@ -38,6 +57,7 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
       return toast.error(msg);
     }
     setVideos(data.videos);
+    setIdeas(null);
     setMeta({ scanned: data.scanned, cached: data.cached });
   };
 
@@ -81,13 +101,60 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
         </p>
       )}
 
+      {videos && videos.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant={view === "cards" ? "default" : "outline"} className="gap-1" onClick={() => setView("cards")}><List className="w-4 h-4" /> Details</Button>
+          <Button size="sm" variant={view === "thumbs" ? "default" : "outline"} className="gap-1" onClick={() => setView("thumbs")}><LayoutGrid className="w-4 h-4" /> Thumbnails</Button>
+          <Button size="sm" onClick={genIdeas} disabled={ideaLoading} className="gap-1 ml-auto bg-accent hover:bg-accent/90 text-accent-foreground">
+            {ideaLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lightbulb className="w-4 h-4" />} Generate 10 ideas
+          </Button>
+        </div>
+      )}
+
+      {ideas && (
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h3 className="font-semibold text-card-foreground flex items-center gap-2"><Lightbulb className="w-4 h-4 text-accent" /> Ideas for your audience</h3>
+          {ideas.map((i, n) => (
+            <div key={n} className="border-t border-border pt-3 flex gap-3 items-start">
+              <div className="flex-1">
+                <p className="font-semibold text-card-foreground">{n + 1}. {i.title}</p>
+                <p className="text-sm text-card-foreground mt-1">{i.hook}</p>
+                <p className="text-xs text-muted-foreground mt-1">Borrows: {i.angle}</p>
+              </div>
+              <Button size="sm" variant="outline" className="gap-1" onClick={() => onUseHook?.(`Title: ${i.title}\n\nHook: ${i.hook}\n\nWrite the full script for entrepreneurs and founders.`)}><Wand2 className="w-3.5 h-3.5" /> Use</Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {view === "thumbs" && videos && videos.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          {videos.map((v) => (
+            <div key={v.id} className="group relative rounded-lg overflow-hidden border border-border">
+              {v.thumbnail && <img src={v.thumbnail.replace(/(mq|hq|sd)default/, "hqdefault")} alt={clean(v.title)} className="w-full aspect-video object-cover" loading="lazy" />}
+              <Badge className="absolute top-2 left-2 bg-accent text-accent-foreground font-bold">{v.score}x</Badge>
+              <div className="absolute inset-0 bg-background/90 opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-between">
+                <p className="text-xs font-semibold text-foreground line-clamp-3">{clean(v.title)}</p>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" className="flex-1 text-xs" onClick={() => {
+                    navigator.clipboard.writeText(`Thumbnail style reference (${v.score}x outlier): ${v.thumbnail}\nTitle: ${clean(v.title)}`);
+                    toast.success("Thumbnail reference copied. Paste it into your thumbnail maker.");
+                  }}><Copy className="w-3 h-3" /> Use style</Button>
+                  <Button size="sm" variant="ghost" asChild aria-label="Open on YouTube"><a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer"><ExternalLink className="w-3 h-3" /></a></Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {videos && videos.length === 0 && (
         <div className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
           No outliers at this score. Lower the minimum score or widen the time window.
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {view === "cards" && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {videos?.map((v) => (
           <div key={v.id} className="rounded-xl border border-border bg-card overflow-hidden flex flex-col">
             <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" className="relative block">
@@ -114,7 +181,7 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
             </div>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
