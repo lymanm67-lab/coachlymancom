@@ -33,6 +33,20 @@ const median = (a: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
+const EN_REGIONS = new Set(["US", "GB", "CA", "AU", "IE", "NZ"]);
+
+// ISO 8601 duration (PT#H#M#S) to seconds
+const isoDuration = (d: string) => {
+  const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d ?? "");
+  return m ? Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0;
+};
+
+const isShort = (v: any) => {
+  const secs = isoDuration(v.contentDetails?.duration ?? "");
+  const url = `https://www.youtube.com/watch?v=${v.id}`;
+  return (secs > 0 && secs <= 60) || (v.snippet?.description ?? "").includes("youtube.com/shorts/") || url.includes("/shorts/");
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
@@ -53,7 +67,7 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("YOUTUBE_API_KEY");
     if (!key) return json({ error: "YouTube API key is not configured" }, 500);
 
-    const raw = `${FN}|${JSON.stringify({ topic: topic.toLowerCase(), window })}`;
+    const raw = `${FN}|en-noshorts|${JSON.stringify({ topic: topic.toLowerCase(), window })}`;
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw))))
       .map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -73,17 +87,20 @@ Deno.serve(async (req) => {
       const after = new Date(Date.now() - days * 864e5).toISOString();
       const search = await yt("search", {
         part: "snippet", type: "video", order: "viewCount", q: topic,
-        publishedAfter: after, maxResults: "25", relevanceLanguage: "en",
+        publishedAfter: after, maxResults: "25", relevanceLanguage: "en", regionCode: "US",
       }, key);
       const ids: string[] = (search.items ?? []).map((i: any) => i.id?.videoId).filter(Boolean);
       if (!ids.length) {
         all = [];
       } else {
-        const vids = await yt("videos", { part: "snippet,statistics", id: ids.join(",") }, key);
-        const chIds = [...new Set<string>((vids.items ?? []).map((v: any) => v.snippet.channelId))];
+        const vids = await yt("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") }, key);
+        const longForm = (vids.items ?? []).filter((v: any) => !isShort(v));
+        const chIds = [...new Set<string>(longForm.map((v: any) => v.snippet.channelId))];
         const chans = await yt("channels", { part: "contentDetails,snippet,statistics", id: chIds.join(",") }, key);
         const medians: Record<string, { median: number; title: string; subs: number }> = {};
         for (const c of chans.items ?? []) {
+          const country = c.snippet?.country;
+          if (country && !EN_REGIONS.has(country)) continue; // keep channels with no country set
           let med = 0;
           try {
             const pl = await yt("playlistItems", { part: "contentDetails", playlistId: c.contentDetails.relatedPlaylists.uploads, maxResults: "15" }, key);
@@ -95,7 +112,7 @@ Deno.serve(async (req) => {
           } catch (e) { console.warn("median failed", c.id, e); }
           medians[c.id] = { median: med, title: c.snippet.title, subs: Number(c.statistics?.subscriberCount ?? 0) };
         }
-        all = (vids.items ?? []).map((v: any) => {
+        all = longForm.filter((v: any) => medians[v.snippet.channelId]).map((v: any) => {
           const views = Number(v.statistics.viewCount ?? 0);
           const m = medians[v.snippet.channelId]?.median ?? 0;
           return {
