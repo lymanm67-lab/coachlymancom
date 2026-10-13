@@ -93,8 +93,9 @@ Deno.serve(async (req) => {
       if (!ids.length) {
         all = [];
       } else {
-        const vids = await yt("videos", { part: "snippet,statistics", id: ids.join(",") }, key);
-        const chIds = [...new Set<string>((vids.items ?? []).map((v: any) => v.snippet.channelId))];
+        const vids = await yt("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") }, key);
+        const longForm = (vids.items ?? []).filter((v: any) => !isShort(v));
+        const chIds = [...new Set<string>(longForm.map((v: any) => v.snippet.channelId))];
         const chans = await yt("channels", { part: "contentDetails,snippet,statistics", id: chIds.join(",") }, key);
         const medians: Record<string, { median: number; title: string; subs: number }> = {};
         for (const c of chans.items ?? []) {
