@@ -16,7 +16,7 @@ export function ScaledSlide({ children, className = "" }: { children: ReactNode;
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
+    <div ref={ref} className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative "}overflow-hidden ${className}`}>
       <div style={{ position: "absolute", width: 1920, height: 1080, left: "50%", top: "50%", marginLeft: -960, marginTop: -540, transform: `scale(${scale})`, transformOrigin: "center center" }}>
         {children}
       </div>

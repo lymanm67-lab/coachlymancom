@@ -32,7 +32,7 @@ export default function PublicDeck() {
       const d = data as any;
       setDeck({ title: d.title, theme: d.theme, slides: parseSlides(d.slides).slides });
       setState("ok");
-      supabase.rpc("record_deck_view" as any, { _slug: slug, _session_id: sessionId() });
+      supabase.rpc("record_deck_view" as any, { _slug: slug, _session_id: sessionId() }).then(() => {});
       setUrls(await publicImageUrls(slug));
     })();
   }, [slug]);
