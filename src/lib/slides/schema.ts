@@ -13,8 +13,8 @@ const img = z.object({ path: z.string().nullable().default(null), alt: z.string(
 const strs = z.array(z.string()).default([]);
 
 export const SlideSchema = z.discriminatedUnion("layout", [
-  z.object({ ...base, layout: z.literal("title"), title: z.string().default(""), subtitle: z.string().default("") }),
-  z.object({ ...base, layout: z.literal("bullets"), title: z.string().default(""), bullets: strs }),
+  z.object({ ...base, layout: z.literal("title"), title: z.string().default(""), subtitle: z.string().default(""), image: img.optional() }),
+  z.object({ ...base, layout: z.literal("bullets"), title: z.string().default(""), bullets: strs, image: img.optional() }),
   z.object({ ...base, layout: z.literal("stat"), title: z.string().default(""), stat: z.string().default(""), statLabel: z.string().default(""), body: z.string().default("") }),
   z.object({ ...base, layout: z.literal("two_columns"), title: z.string().default(""), leftTitle: z.string().default(""), left: strs, rightTitle: z.string().default(""), right: strs }),
   z.object({ ...base, layout: z.literal("quote"), quote: z.string().default(""), attribution: z.string().default("") }),
@@ -95,7 +95,18 @@ export function overflowWarnings(s: Slide): string[] {
 }
 
 export function imagePaths(slides: Slide[]): string[] {
-  return slides.map((s) => (s.layout === "image_text" ? s.image.path : null)).filter((p): p is string => !!p);
+  return slides.map((s) => slideImagePath(s)).filter((p): p is string => !!p);
+}
+
+/** Layouts that can hold a photo. */
+export const PHOTO_LAYOUTS: LayoutType[] = ["title", "bullets", "image_text"];
+export const canHavePhoto = (s: Slide) => PHOTO_LAYOUTS.includes(s.layout);
+export function slideImagePath(s?: Slide | null): string | null {
+  return (s && canHavePhoto(s) && (s as any).image?.path) || null;
+}
+export function slideImageUrl(s: Slide | null | undefined, urls: Record<string, string>): string | null {
+  const p = slideImagePath(s);
+  return p ? urls[p] || null : null;
 }
 
 export function cloneSlidesWithNewIds(slides: Slide[]): Slide[] {

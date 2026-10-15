@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { slideImageUrl } from "@/lib/slides/schema";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -87,7 +88,7 @@ export default function SlidePresent() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-foreground" style={{ cursor: chrome ? "default" : "none" }}>
-      {s && <ScaledSlide className="absolute inset-0"><SlideCanvas slide={s} theme={theme} imageUrl={s.layout === "image_text" && s.image.path ? urls[s.image.path] : null} /></ScaledSlide>}
+      {s && <ScaledSlide className="absolute inset-0"><SlideCanvas slide={s} theme={theme} imageUrl={slideImageUrl(s, urls)} /></ScaledSlide>}
       <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 shadow transition-opacity ${chrome ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         <Button size="icon" variant="ghost" aria-label="Previous slide" onClick={() => go(idx - 1)} disabled={idx === 0}><ChevronLeft className="w-4 h-4" /></Button>
         <span className="text-sm tabular-nums px-2">{idx + 1} / {total}</span>

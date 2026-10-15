@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { slideImageUrl, slideImagePath, canHavePhoto } from "@/lib/slides/schema";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,15 +143,16 @@ export default function SlideEditor() {
   };
 
   const regenImage = async () => {
-    if (!cur || cur.layout !== "image_text") return;
-    const prompt = cur.image.alt || cur.title || cur.body;
+    if (!cur || !canHavePhoto(cur)) return;
+    const c = cur as any;
+    const prompt = c.image?.alt || c.title || c.body || "";
     if (!prompt.trim()) { toast({ title: "Add alt text describing the photo first" }); return; }
     setImgBusy(true);
     try {
       const r = await generateSlideImage(id, `${prompt}. Context: ${cur.title}`);
       if (r.url) setUrls((u) => ({ ...u, [r.path]: r.url! }));
       const target = cur.id;
-      setSlides((arr) => arr.map((x) => (x.id === target && x.layout === "image_text" ? { ...x, image: { ...x.image, path: r.path } } : x)));
+      setSlides((arr) => arr.map((x) => (x.id === target ? ({ ...x, image: { alt: (x as any).image?.alt || "", path: r.path } } as Slide) : x)));
     } catch (e: any) { toast({ title: "Image failed", description: `${e.message}. Your slide is unchanged.`, variant: "destructive" }); }
     setImgBusy(false);
   };
@@ -223,7 +225,7 @@ export default function SlideEditor() {
             <div key={s.id} draggable onDragStart={() => setDragFrom(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (dragFrom !== null) move(dragFrom, i); setDragFrom(null); }}
               className={`relative shrink-0 w-40 md:w-full rounded-md border-2 ${i === sel ? "border-primary" : "border-transparent"}`}>
               <button type="button" onClick={() => setSel(i)} aria-label={`Slide ${i + 1}: ${LAYOUT_LABELS[s.layout]}`} aria-current={i === sel} className="block w-full">
-                <ScaledSlide className="aspect-video rounded"><SlideCanvas slide={s} theme={theme} imageUrl={s.layout === "image_text" && s.image.path ? urls[s.image.path] : null} /></ScaledSlide>
+                <ScaledSlide className="aspect-video rounded"><SlideCanvas slide={s} theme={theme} imageUrl={slideImageUrl(s, urls)} /></ScaledSlide>
               </button>
               <span className="absolute top-1 left-1 text-[10px] bg-background/80 rounded px-1">{i + 1}</span>
               {overflowWarnings(s).length > 0 && <AlertTriangle className="absolute top-1 right-1 w-3 h-3 text-destructive" aria-label="Content may overflow" />}
@@ -246,7 +248,7 @@ export default function SlideEditor() {
                 <DropdownMenuItem onClick={() => runRewrite("formal")}>More formal</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            {cur.layout === "image_text" && <Button size="sm" variant="outline" onClick={regenImage} disabled={imgBusy}>{imgBusy ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}{cur.image.path ? "Regenerate image" : "Generate image"}</Button>}
+            {canHavePhoto(cur) && <Button size="sm" variant="outline" onClick={regenImage} disabled={imgBusy}>{imgBusy ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}{slideImagePath(cur) ? "Regenerate photo" : "Add photo"}</Button>}
             <div className="flex-1" />
             <Button size="icon" variant="ghost" aria-label="Move slide up" onClick={() => move(sel, sel - 1)} disabled={sel === 0}><ArrowUp className="w-4 h-4" /></Button>
             <Button size="icon" variant="ghost" aria-label="Move slide down" onClick={() => move(sel, sel + 1)} disabled={sel === slides.length - 1}><ArrowDown className="w-4 h-4" /></Button>
@@ -263,16 +265,17 @@ export default function SlideEditor() {
 
           <div className="flex-1 min-h-[220px] p-4">
             <ScaledSlide className="w-full h-full rounded-lg shadow-lg">
-              <SlideCanvas key={cur.id} slide={cur} theme={theme} editable onChange={updateCur} imageUrl={cur.layout === "image_text" && cur.image.path ? urls[cur.image.path] : null} />
+              <SlideCanvas key={cur.id} slide={cur} theme={theme} editable onChange={updateCur} imageUrl={slideImageUrl(cur, urls)} />
             </ScaledSlide>
           </div>
 
           <div className="border-t p-3 grid md:grid-cols-[1fr_320px] gap-3">
             <div><Label htmlFor="notes">Speaker notes (private)</Label>
               <Textarea id="notes" rows={3} value={cur.notes} onChange={(e) => updateCur({ ...cur, notes: e.target.value } as Slide)} placeholder="What to say on this slide" /></div>
-            {cur.layout === "image_text" && (
-              <div><Label htmlFor="alt">Image alt text / photo description</Label>
-                <Textarea id="alt" rows={3} value={cur.image.alt} onChange={(e) => updateCur({ ...cur, image: { ...cur.image, alt: e.target.value } })} /></div>
+            {canHavePhoto(cur) && (
+              <div><Label htmlFor="alt">Photo description</Label>
+                <Textarea id="alt" rows={3} value={(cur as any).image?.alt || ""} onChange={(e) => updateCur({ ...cur, image: { path: (cur as any).image?.path ?? null, alt: e.target.value } } as Slide)} />
+                {slideImagePath(cur) && cur.layout !== "image_text" && <Button size="sm" variant="ghost" className="mt-1" onClick={() => updateCur({ ...cur, image: undefined } as Slide)}>Remove photo</Button>}</div>
             )}
           </div>
         </main>
@@ -295,8 +298,8 @@ export default function SlideEditor() {
           {rewrite?.error && <p role="alert" className="text-destructive">{rewrite.error}</p>}
           {rewrite?.result && (
             <div className="grid md:grid-cols-2 gap-3">
-              <div><p className="text-xs mb-1 text-muted-foreground">Current</p><ScaledSlide className="aspect-video rounded border"><SlideCanvas slide={cur} theme={theme} imageUrl={cur.layout === "image_text" && cur.image.path ? urls[cur.image.path] : null} /></ScaledSlide></div>
-              <div><p className="text-xs mb-1 text-muted-foreground">Rewritten</p><ScaledSlide className="aspect-video rounded border"><SlideCanvas slide={rewrite.result} theme={theme} imageUrl={rewrite.result.layout === "image_text" && rewrite.result.image.path ? urls[rewrite.result.image.path] : null} /></ScaledSlide></div>
+              <div><p className="text-xs mb-1 text-muted-foreground">Current</p><ScaledSlide className="aspect-video rounded border"><SlideCanvas slide={cur} theme={theme} imageUrl={slideImageUrl(cur, urls)} /></ScaledSlide></div>
+              <div><p className="text-xs mb-1 text-muted-foreground">Rewritten</p><ScaledSlide className="aspect-video rounded border"><SlideCanvas slide={rewrite.result} theme={theme} imageUrl={slideImageUrl(rewrite.result, urls)} /></ScaledSlide></div>
             </div>
           )}
           <DialogFooter><Button variant="outline" onClick={() => setRewrite(null)}>Keep original</Button>

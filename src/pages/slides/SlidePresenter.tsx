@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { slideImageUrl } from "@/lib/slides/schema";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -50,7 +51,7 @@ export default function SlidePresenter() {
   const theme = getTheme(deck.theme);
   const cur = deck.slides[idx], next = deck.slides[idx + 1];
   const secs = Math.floor((now - start) / 1000);
-  const img = (s?: Slide) => (s && s.layout === "image_text" && s.image.path ? urls[s.image.path] : null);
+  const img = (s?: Slide) => slideImageUrl(s, urls);
 
   return (
     <div className="min-h-screen bg-background p-4 grid gap-4 lg:grid-cols-[2fr_1fr]">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { slideImageUrl } from "@/lib/slides/schema";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -58,7 +59,7 @@ export default function PublicDeck() {
   return (
     <div className="fixed inset-0 z-[100] bg-foreground flex flex-col">
       <Helmet><title>{`${deck.title}`}</title><meta name="robots" content="noindex" /></Helmet>
-      <div className="flex-1 relative">{s && <ScaledSlide className="absolute inset-0"><SlideCanvas slide={s} theme={getTheme(deck.theme)} imageUrl={s.layout === "image_text" && s.image.path ? urls[s.image.path] : null} /></ScaledSlide>}</div>
+      <div className="flex-1 relative">{s && <ScaledSlide className="absolute inset-0"><SlideCanvas slide={s} theme={getTheme(deck.theme)} imageUrl={slideImageUrl(s, urls)} /></ScaledSlide>}</div>
       <div className="flex items-center justify-center gap-2 p-2 bg-background">
         <Button size="icon" variant="ghost" aria-label="Previous slide" onClick={() => go(idx - 1)} disabled={idx === 0}><ChevronLeft className="w-4 h-4" /></Button>
         <span className="text-sm tabular-nums">{idx + 1} / {total}</span>
