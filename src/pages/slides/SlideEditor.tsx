@@ -149,7 +149,7 @@ export default function SlideEditor() {
     if (!prompt.trim()) { toast({ title: "Add alt text describing the photo first" }); return; }
     setImgBusy(true);
     try {
-      const r = await generateSlideImage(id, `${prompt}. Context: ${cur.title}`);
+      const r = await generateSlideImage(id, `${prompt}. Context: ${c.title || ""}`);
       if (r.url) setUrls((u) => ({ ...u, [r.path]: r.url! }));
       const target = cur.id;
       setSlides((arr) => arr.map((x) => (x.id === target ? ({ ...x, image: { alt: (x as any).image?.alt || "", path: r.path } } as Slide) : x)));
