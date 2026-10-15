@@ -56,7 +56,7 @@ const categories: Category[] = [
     apps: [
       { name: "AI Sales Coach", path: "/admin/sales-coach", description: "Score call transcripts (COD rubric)", type: "admin" },
       { name: "Auction Campaign Playbook", path: "/admin/auction-playbook", description: "96-hour scarcity launch generator", type: "admin" },
-      { name: "Deck Generator", path: "/admin/deck-generator", description: "Outline → conversion deck in 90s", type: "admin" },
+      { name: "Slide Studio", path: "/admin/slides", description: "AI decks, themes, present, share, PowerPoint", type: "admin" },
       { name: "Card Decline Recovery", path: "/admin/financing-recovery", description: "Recover failed Stripe charges", type: "admin" },
       { name: "Client Financing", path: "/admin/financing", description: "Affirm, Klarna, Afterpay, BNPL config", type: "admin" },
       { name: "Funnel Manager", path: "/admin/funnels", description: "Manage funnels", type: "admin" },

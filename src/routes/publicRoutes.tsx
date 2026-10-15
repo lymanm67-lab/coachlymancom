@@ -50,6 +50,7 @@ const SacredGreeksEbook = lazy(() => import("@/pages/SacredGreeksEbook"));
 const CoachFirst90DaysEbook = lazy(() => import("@/pages/CoachFirst90DaysEbook"));
 const MaskAtWorkEbook = lazy(() => import("@/pages/MaskAtWorkEbook"));
 const FlipbookView = lazy(() => import("@/pages/FlipbookView"));
+const PublicDeck = lazy(() => import("@/pages/slides/PublicDeck"));
 const PublicBooking = lazy(() => import("@/pages/PublicBooking"));
 const PublicBookingIndex = lazy(() => import("@/pages/PublicBookingIndex"));
 const BookingManage = lazy(() => import("@/pages/BookingManage"));
@@ -239,6 +240,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/poll/:joinCode", element: <AudiencePollView /> },
   { path: "/embed/poll/:pollId", element: <EmbedPollResults /> },
   { path: "/flipbook/:slug", element: <P><FlipbookView /></P> },
+  { path: "/d/:slug", element: <PublicDeck /> },
   { path: "/book", element: <P><PublicBookingIndex /></P> },
   { path: "/book/:slug", element: <PublicBooking /> },
   { path: "/booking/:token/manage", element: <BookingManage /> },
