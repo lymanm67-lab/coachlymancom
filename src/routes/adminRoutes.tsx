@@ -69,7 +69,11 @@ const QuickSendPicker = lazy(() => import("@/pages/QuickSendPicker"));
 const ScreenDropPopout = lazy(() => import("@/pages/ScreenDropPopout"));
 const SalesCoach = lazy(() => import("@/pages/SalesCoach"));
 const AuctionPlaybook = lazy(() => import("@/pages/AuctionPlaybook"));
-const DeckGenerator = lazy(() => import("@/pages/DeckGenerator"));
+const SlidesLibrary = lazy(() => import("@/pages/slides/SlidesLibrary"));
+const SlideEditor = lazy(() => import("@/pages/slides/SlideEditor"));
+const SlidePresent = lazy(() => import("@/pages/slides/SlidePresent"));
+const SlidePresenter = lazy(() => import("@/pages/slides/SlidePresenter"));
+const SlidesPrint = lazy(() => import("@/pages/slides/SlidesPrint"));
 const FinancingRecovery = lazy(() => import("@/pages/FinancingRecovery"));
 const AdminFinancing = lazy(() => import("@/pages/AdminFinancing"));
 const AdminTracks = lazy(() => import("@/pages/AdminTracks"));
@@ -166,7 +170,12 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/screendrop/popout", element: <ScreenDropPopout /> },
   { path: "/admin/sales-coach", element: <P><SalesCoach /></P> },
   { path: "/admin/auction-playbook", element: <P><AuctionPlaybook /></P> },
-  { path: "/admin/deck-generator", element: <P><DeckGenerator /></P> },
+  { path: "/admin/deck-generator", element: <Navigate to="/admin/slides" replace /> },
+  { path: "/admin/slides", element: <P><SlidesLibrary /></P> },
+  { path: "/admin/slides/:id", element: <SlideEditor /> },
+  { path: "/admin/slides/:id/present", element: <SlidePresent /> },
+  { path: "/admin/slides/:id/presenter", element: <SlidePresenter /> },
+  { path: "/admin/slides/:id/print", element: <SlidesPrint /> },
   { path: "/admin/financing-recovery", element: <P><FinancingRecovery /></P> },
   { path: "/admin/financing", element: <P><AdminFinancing /></P> },
   { path: "/admin/tracks", element: <P><AdminTracks /></P> },

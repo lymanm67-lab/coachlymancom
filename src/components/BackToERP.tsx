@@ -25,7 +25,9 @@ const BackToERP = () => {
   }, []);
 
   const hiddenPaths = ["/admin/erp", "/login", "/"];
-  if (!isAdmin || hiddenPaths.includes(location.pathname)) return null;
+  // Full-screen slide views (present, presenter, print, public deck) must stay distraction-free.
+  const fullscreenView = /^\/admin\/slides\/[^/]+\/(present|presenter|print)$/.test(location.pathname) || location.pathname.startsWith("/d/");
+  if (!isAdmin || fullscreenView || hiddenPaths.includes(location.pathname)) return null;
 
   return (
     <div className="fixed top-20 left-4 z-50">

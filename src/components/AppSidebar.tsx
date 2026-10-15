@@ -101,6 +101,7 @@ const adminContentNav = [
   { title: "Brand Voice", url: "/admin/brand-voice", icon: Mic, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
   { title: "YouTube Outliers", url: "/admin/marketing/creation?tab=outliers", icon: TrendingUp, color: iconColors.admin },
+  { title: "Slide Studio", url: "/admin/slides", icon: Presentation, color: iconColors.admin },
   { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
 ];
 

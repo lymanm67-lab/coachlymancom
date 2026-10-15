@@ -5118,6 +5118,32 @@ export type Database = {
         }
         Relationships: []
       }
+      deck_views: {
+        Row: {
+          created_at: string
+          deck_id: string
+          session_id: string
+        }
+        Insert: {
+          created_at?: string
+          deck_id: string
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          deck_id?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deck_views_deck_id_fkey"
+            columns: ["deck_id"]
+            isOneToOne: false
+            referencedRelation: "generated_decks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_templates: {
         Row: {
           brand: string
@@ -6838,10 +6864,18 @@ export type Database = {
           deck_json: Json | null
           goal: string | null
           id: string
+          is_public: boolean
           outline_input: string | null
+          revision: number
+          schema_version: number
+          settings: Json
+          share_slug: string | null
+          slides: Json
+          theme: string
           title: string
           updated_at: string
           user_id: string
+          view_count: number
         }
         Insert: {
           audience?: string | null
@@ -6849,10 +6883,18 @@ export type Database = {
           deck_json?: Json | null
           goal?: string | null
           id?: string
+          is_public?: boolean
           outline_input?: string | null
+          revision?: number
+          schema_version?: number
+          settings?: Json
+          share_slug?: string | null
+          slides?: Json
+          theme?: string
           title: string
           updated_at?: string
           user_id: string
+          view_count?: number
         }
         Update: {
           audience?: string | null
@@ -6860,10 +6902,18 @@ export type Database = {
           deck_json?: Json | null
           goal?: string | null
           id?: string
+          is_public?: boolean
           outline_input?: string | null
+          revision?: number
+          schema_version?: number
+          settings?: Json
+          share_slug?: string | null
+          slides?: Json
+          theme?: string
           title?: string
           updated_at?: string
           user_id?: string
+          view_count?: number
         }
         Relationships: []
       }
@@ -14829,6 +14879,7 @@ export type Database = {
       }
       get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
       get_proposal_by_token: { Args: { _token: string }; Returns: Json }
+      get_public_deck: { Args: { _slug: string }; Returns: Json }
       get_quick_send_video_by_slug: {
         Args: { _slug: string }
         Returns: {
@@ -14905,6 +14956,10 @@ export type Database = {
       pos_is_project_owner: { Args: { _project_id: string }; Returns: boolean }
       pos_owns_project: { Args: { _project_id: string }; Returns: boolean }
       pos_project_role: { Args: { _project_id: string }; Returns: string }
+      record_deck_view: {
+        Args: { _session_id: string; _slug: string }
+        Returns: undefined
+      }
       set_social_group_approval: {
         Args: {
           _approver_email: string
