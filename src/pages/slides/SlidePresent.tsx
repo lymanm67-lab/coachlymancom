@@ -86,7 +86,7 @@ export default function SlidePresent() {
   const theme = getTheme(deck.theme);
 
   return (
-    <div className="fixed inset-0 bg-foreground" style={{ cursor: chrome ? "default" : "none" }}>
+    <div className="fixed inset-0 z-[100] bg-foreground" style={{ cursor: chrome ? "default" : "none" }}>
       {s && <ScaledSlide className="absolute inset-0"><SlideCanvas slide={s} theme={theme} imageUrl={s.layout === "image_text" && s.image.path ? urls[s.image.path] : null} /></ScaledSlide>}
       <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 shadow transition-opacity ${chrome ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         <Button size="icon" variant="ghost" aria-label="Previous slide" onClick={() => go(idx - 1)} disabled={idx === 0}><ChevronLeft className="w-4 h-4" /></Button>

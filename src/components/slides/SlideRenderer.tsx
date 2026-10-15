@@ -90,7 +90,7 @@ export function SlideCanvas({ slide, theme: t, imageUrl, editable, onChange, ind
   const set = (patch: Partial<Slide>) => onChange?.({ ...slide, ...patch } as Slide);
   const alt = slide.layout === "title" || slide.layout === "quote";
   const bg = alt ? t.bgAlt : t.bg;
-  const fg = alt ? t.textOnAlt : t.text;
+  const fg = hex(alt ? t.textOnAlt : t.text);
   const H: CSSProperties = { fontFamily: t.headingFont, color: fg, fontSize: 84, lineHeight: 1.06, fontWeight: 700, letterSpacing: "-0.02em" };
   const B: CSSProperties = { fontFamily: t.bodyFont, color: fg, fontSize: 38, lineHeight: 1.3 };
   const M: CSSProperties = { ...B, color: hex(alt ? t.textOnAlt : t.muted), fontSize: 34 };

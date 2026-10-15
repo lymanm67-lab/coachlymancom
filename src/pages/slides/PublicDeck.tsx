@@ -56,7 +56,7 @@ export default function PublicDeck() {
   );
   const s = deck.slides[idx];
   return (
-    <div className="fixed inset-0 bg-foreground flex flex-col">
+    <div className="fixed inset-0 z-[100] bg-foreground flex flex-col">
       <Helmet><title>{`${deck.title}`}</title><meta name="robots" content="noindex" /></Helmet>
       <div className="flex-1 relative">{s && <ScaledSlide className="absolute inset-0"><SlideCanvas slide={s} theme={getTheme(deck.theme)} imageUrl={s.layout === "image_text" && s.image.path ? urls[s.image.path] : null} /></ScaledSlide>}</div>
       <div className="flex items-center justify-center gap-2 p-2 bg-background">
