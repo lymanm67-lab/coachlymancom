@@ -100,22 +100,44 @@ export function SlideCanvas({ slide, theme: t, imageUrl, editable, onChange, ind
   let content: ReactNode = null;
   switch (slide.layout) {
     case "title":
-      content = (
+      content = imageUrl ? (
+        <>
+          <img src={imageUrl} alt={s.image?.alt || ""} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          <div style={{ position: "absolute", inset: 0, background: `linear-gradient(90deg, ${hex(t.bgAlt)} 0%, ${hex(t.bgAlt)}e6 38%, ${hex(t.bgAlt)}40 75%, transparent 100%)` }} />
+          <div style={{ ...pad, justifyContent: "center" }}>
+            <div style={{ width: 140, height: 10, borderRadius: 5, background: hex(t.accent), marginBottom: 56 }} />
+            <Editable value={slide.title} editable={editable} placeholder="Deck title" onChange={(v) => set({ title: v })} style={{ ...H, fontSize: 112, maxWidth: 1150, textShadow: "0 4px 24px rgba(0,0,0,0.35)" }} />
+            <Editable value={slide.subtitle} editable={editable} placeholder="Subtitle" onChange={(v) => set({ subtitle: v })} style={{ ...M, fontSize: 44, marginTop: 40, maxWidth: 1000, opacity: 0.92 }} />
+          </div>
+        </>
+      ) : (
         <div style={{ ...pad, justifyContent: "center" }}>
-          <div style={{ width: 140, height: 10, background: hex(t.accent), marginBottom: 56 }} />
+          <div style={{ width: 140, height: 10, borderRadius: 5, background: hex(t.accent), marginBottom: 56 }} />
           <Editable value={slide.title} editable={editable} placeholder="Deck title" onChange={(v) => set({ title: v })} style={{ ...H, fontSize: 112, maxWidth: 1500 }} />
           <Editable value={slide.subtitle} editable={editable} placeholder="Subtitle" onChange={(v) => set({ subtitle: v })} style={{ ...M, fontSize: 44, marginTop: 40, maxWidth: 1300, opacity: 0.9 }} />
         </div>
       );
       break;
-    case "bullets":
-      content = (
+    case "bullets": {
+      const list = <EditableList items={slide.bullets} editable={editable} onChange={(v) => set({ bullets: v })} itemStyle={{ ...B, fontSize: imageUrl ? 38 : 42 }} bullet="▸" theme={t} />;
+      content = imageUrl ? (
+        <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "1.25fr 1fr" }}>
+          <div style={{ padding: "110px 70px 100px 130px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <Editable value={slide.title} editable={editable} placeholder="Slide title" onChange={(v) => set({ title: v })} style={{ ...H, fontSize: 72, marginBottom: 56 }} />
+            {list}
+          </div>
+          <div style={{ padding: 60, display: "flex" }}>
+            <img src={imageUrl} alt={s.image?.alt || ""} style={{ flex: 1, width: "100%", height: "100%", objectFit: "cover", borderRadius: 32, boxShadow: "0 30px 80px rgba(0,0,0,0.28)" }} />
+          </div>
+        </div>
+      ) : (
         <div style={pad}>
           <Editable value={slide.title} editable={editable} placeholder="Slide title" onChange={(v) => set({ title: v })} style={{ ...H, marginBottom: 64, maxWidth: 1600 }} />
-          <EditableList items={slide.bullets} editable={editable} onChange={(v) => set({ bullets: v })} itemStyle={{ ...B, fontSize: 42 }} bullet="▸" theme={t} />
+          <div style={{ background: hex(t.card), borderRadius: 28, padding: "56px 64px", boxShadow: "0 20px 60px rgba(0,0,0,0.12)", borderLeft: `10px solid ${hex(t.accent)}` }}>{list}</div>
         </div>
       );
       break;
+    }
     case "stat":
       content = (
         <div style={{ ...pad, justifyContent: "center" }}>
@@ -132,7 +154,7 @@ export function SlideCanvas({ slide, theme: t, imageUrl, editable, onChange, ind
           <Editable value={slide.title} editable={editable} placeholder="Slide title" onChange={(v) => set({ title: v })} style={{ ...H, marginBottom: 56 }} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, flex: 1 }}>
             {(["left", "right"] as const).map((side) => (
-              <div key={side} style={{ background: hex(t.card), borderTop: `8px solid ${hex(side === "left" ? t.accent : t.accent2)}`, borderRadius: 16, padding: "44px 48px" }}>
+              <div key={side} style={{ background: hex(t.card), borderTop: `8px solid ${hex(side === "left" ? t.accent : t.accent2)}`, borderRadius: 28, padding: "48px 52px", boxShadow: "0 20px 60px rgba(0,0,0,0.12)" }}>
                 <Editable value={s[`${side}Title`]} editable={editable} placeholder="Column heading" onChange={(v) => set({ [`${side}Title`]: v } as any)} style={{ ...B, fontWeight: 700, fontSize: 44, marginBottom: 32 }} />
                 <EditableList items={s[side]} editable={editable} onChange={(v) => set({ [side]: v } as any)} itemStyle={{ ...B, fontSize: 36 }} bullet="•" theme={t} />
               </div>
@@ -157,7 +179,7 @@ export function SlideCanvas({ slide, theme: t, imageUrl, editable, onChange, ind
             <Editable value={slide.title} editable={editable} placeholder="Slide title" onChange={(v) => set({ title: v })} style={{ ...H, fontSize: 72, marginBottom: 40 }} />
             <Editable value={slide.body} editable={editable} placeholder="Supporting text" onChange={(v) => set({ body: v })} style={{ ...B }} />
           </div>
-          <div style={{ background: hex(t.card), position: "relative" }}>
+          <div style={{ background: hex(t.card), position: "relative", margin: 60, borderRadius: 32, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.28)" }}>
             {imageUrl ? (
               <img src={imageUrl} alt={slide.image.alt || ""} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
@@ -208,6 +230,7 @@ export function SlideCanvas({ slide, theme: t, imageUrl, editable, onChange, ind
 
   return (
     <div style={{ width: 1920, height: 1080, position: "relative", overflow: "hidden", background: hex(bg) }}>
+      {!alt && <div aria-hidden style={{ position: "absolute", right: -260, top: -260, width: 900, height: 900, borderRadius: "50%", background: `radial-gradient(circle, ${hex(t.accent)}22 0%, transparent 70%)`, pointerEvents: "none" }} />}
       {content}
       {typeof index === "number" && typeof total === "number" && (
         <div style={{ position: "absolute", right: 60, bottom: 40, fontFamily: t.bodyFont, fontSize: 22, color: hex(alt ? t.textOnAlt : t.muted), opacity: 0.7 }}>{index + 1} / {total}</div>

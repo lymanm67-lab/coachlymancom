@@ -24,7 +24,7 @@ const SLIDE_SCHEMA = {
     leftTitle: ns, left: nsArr, rightTitle: ns, right: nsArr, quote: ns, attribution: ns,
     items: { type: ["array", "null"], items: { type: "object", additionalProperties: false, required: ["label", "text"], properties: { label: { type: "string" }, text: { type: "string" } } } },
     questions: nsArr,
-    imagePrompt: { ...ns, description: "Photorealistic scene description for image_text slides, no text in image" },
+    imagePrompt: { ...ns, description: "Photorealistic scene description when this slide should have a photo, no text in image; otherwise null" },
     notes: { type: "string", description: "Speaker notes that add context, not a repeat of slide text" },
   },
 };
@@ -89,7 +89,7 @@ async function streamResponses(apiKey: string, body: Record<string, unknown>, si
 function cleanSlide(s: any) {
   const out: Record<string, unknown> = { id: crypto.randomUUID(), layout: LAYOUTS.includes(s.layout) ? s.layout : "bullets", notes: s.notes || "" };
   for (const k of Object.keys(SLIDE_SCHEMA.properties)) if (k !== "layout" && k !== "notes" && s[k] != null) out[k] = s[k];
-  if (out.layout === "image_text") out.image = { path: null, alt: s.imagePrompt ? String(s.imagePrompt).slice(0, 140) : "" };
+  if (out.layout === "image_text" || ((out.layout === "title" || out.layout === "bullets") && s.imagePrompt)) out.image = { path: null, alt: s.imagePrompt ? String(s.imagePrompt).slice(0, 140) : "" };
   return out;
 }
 
@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
       const count = Math.max(5, Math.min(20, Number(body.slideCount) || 10));
       if (source.trim().length < 20) return json({ error: "Please add at least a sentence of topic or notes." }, 400);
       const settings = { audience: String(body.audience || "").slice(0, 200), goal: String(body.goal || "").slice(0, 300), tone: String(body.tone || "professional").slice(0, 60), images: !!body.images };
-      const cacheKey = { v: 3, userId, source, count, ...settings };
+      const cacheKey = { v: 4, userId, source, count, ...settings };
       const cached = await guard.getCached(cacheKey);
       const enc = new TextEncoder();
       const stream = new ReadableStream({
@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
             send({ type: "progress", chars: 0 });
             let lastSent = 0;
             const text = await streamResponses(apiKey, {
-              instructions: `You design clear, persuasive presentation decks.\n${RULES}\nChoose layouts to fit content and vary them; do not repeat the same layout more than twice in a row. First slide uses the title layout.${settings.images ? " Use image_text for 1 to 3 slides where a photo helps, with a vivid imagePrompt." : " Do not use the image_text layout."}`,
+              instructions: `You design clear, persuasive presentation decks.\n${RULES}\nChoose layouts to fit content and vary them; do not repeat the same layout more than twice in a row. First slide uses the title layout.${settings.images ? " Add photos to 3 to 5 slides total: always give the first title slide an imagePrompt, use image_text for 1 or 2 slides, and give 1 or 2 bullets slides an imagePrompt. Write vivid, specific photorealistic imagePrompts. Leave imagePrompt null on other slides." : " Do not use the image_text layout."}`,
               input: [{ role: "user", content: `Create exactly ${count} slides.\nAudience: ${settings.audience || "general business audience"}\nGoal: ${settings.goal || "inform and persuade"}\nTone: ${settings.tone}\n\n<source_material>\n${source}\n</source_material>` }],
               text: { format: { type: "json_schema", name: "deck", strict: true, schema: DECK_SCHEMA } },
             }, req.signal, (n) => { if (n - lastSent > 300) { lastSent = n; send({ type: "progress", chars: n }); } });

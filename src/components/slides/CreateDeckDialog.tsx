@@ -27,7 +27,7 @@ export function CreateDeckDialog({ open, onOpenChange }: { open: boolean; onOpen
   const [tone, setTone] = useState("professional");
   const [count, setCount] = useState(10);
   const [theme, setTheme] = useState("focusos");
-  const [images, setImages] = useState(false);
+  const [images, setImages] = useState(true);
   const [progress, setProgress] = useState({ pct: 0, label: "" });
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -58,7 +58,7 @@ export function CreateDeckDialog({ open, onOpenChange }: { open: boolean; onOpen
       }).select("id").single();
       if (e) throw e;
       if (images) {
-        const imgSlides = deck.slides.filter((s) => s.layout === "image_text");
+        const imgSlides = deck.slides.filter((s) => (s as any).image && (s as any).image.alt).slice(0, 5);
         let slides = deck.slides; let failed = 0;
         for (let i = 0; i < imgSlides.length; i++) {
           if (ctrl.signal.aborted) break;
@@ -81,7 +81,7 @@ export function CreateDeckDialog({ open, onOpenChange }: { open: boolean; onOpen
     }
   };
 
-  const imgCost = images ? " plus 1 per photo (up to 3)" : "";
+  const imgCost = images ? " plus 1 per photo (up to 5)" : "";
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (step !== "running") onOpenChange(o); }}>

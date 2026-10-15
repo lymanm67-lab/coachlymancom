@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { slideImageUrl } from "@/lib/slides/schema";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -41,7 +42,7 @@ export default function SlidesPrint() {
       <style>{`@page { size: 1920px 1080px; margin: 0 } @media print { .no-print { display: none !important } body { margin: 0 } } .print-page { width: 1920px; height: 1080px; break-after: page; page-break-after: always; overflow: hidden }`}</style>
       <div className="no-print p-4 flex items-center gap-3 border-b"><Button onClick={() => window.print()}><Printer className="w-4 h-4 mr-2" />Save as PDF</Button><span className="text-sm text-muted-foreground">Choose "Save as PDF" as the printer. {deck.slides.length} pages.</span></div>
       {deck.slides.map((s) => (
-        <div key={s.id} className="print-page"><SlideCanvas slide={s} theme={theme} imageUrl={s.layout === "image_text" && s.image.path ? urls[s.image.path] : null} /></div>
+        <div key={s.id} className="print-page"><SlideCanvas slide={s} theme={theme} imageUrl={slideImageUrl(s, urls)} /></div>
       ))}
     </div>
   );
