@@ -105,7 +105,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/ai-workers", element: <P><AIWorkers /></P> },
   { path: "/ai-workers/:slug", element: <P><WorkerPage /></P> },
   { path: "/history", element: <P><WorkerHistory /></P> },
-  { path: "/admin", element: <P><AdminDashboard /></P> },
+  { path: "/admin/dashboard", element: <P><AdminDashboard /></P> },
   { path: "/image-generator", element: <P><ImageGeneratorPage /></P> },
   { path: "/video-generator", element: <P><VideoGeneratorPage /></P> },
   { path: "/media-gallery", element: <P><MediaGallery /></P> },
