@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -97,7 +97,7 @@ export default function EmailUnsubscribe() {
   return (
     <>
       <Helmet><title>Email Preferences | Coach Lyman</title></Helmet>
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-background p-4">
         <Card className="max-w-lg w-full">
           {step === "preferences" && (
             <>
@@ -192,6 +192,25 @@ export default function EmailUnsubscribe() {
               <p className="text-muted-foreground">You've been resubscribed to all emails.</p>
             </CardContent>
           )}
+        </Card>
+
+        <Card className="max-w-lg w-full">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg">Before you go</CardTitle>
+            <CardDescription>Free tools and ideas from Dr. Lyman Montgomery</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-2">
+            {[
+              { to: "/clarity-score", label: "Take the free Clarity Score", hint: "See where you stand in 2 minutes" },
+              { to: "/podcast", label: "Listen to the latest podcast", hint: "Real talk for founders and leaders" },
+              { to: "/blog", label: "Read the blog", hint: "Practical leadership and growth tips" },
+            ].map((l) => (
+              <Link key={l.to} to={l.to} className="block p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors">
+                <span className="text-sm font-medium">{l.label}</span>
+                <span className="block text-xs text-muted-foreground">{l.hint}</span>
+              </Link>
+            ))}
+          </CardContent>
         </Card>
       </div>
     </>

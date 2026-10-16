@@ -234,6 +234,15 @@ const EcosystemGateway = () => {
               Not sure? Take the 30-second path finder
             </Button>
           </motion.div>
+          <div className="max-w-4xl mx-auto text-center -mt-4 mb-8">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="text-sm text-white/60 underline underline-offset-4 hover:text-white"
+            >
+              Skip to the home page
+            </button>
+          </div>
 
           {/* Path cards */}
           <motion.div
