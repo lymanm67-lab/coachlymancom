@@ -95,3 +95,15 @@ export async function saveDeck(id: string, revision: number, patch: { title?: st
   if (!data || data.length === 0) return "conflict";
   return data[0].revision as number;
 }
+
+export interface AssistMessage { role: "user" | "assistant"; content: string }
+export interface AssistResult { reply: string; changed: boolean; title: string; slides: Slide[]; cached?: boolean }
+export async function assistDeck(args: { title: string; slides: Slide[]; selected: number; messages: AssistMessage[] }, signal?: AbortSignal): Promise<AssistResult> {
+  const resp = await fetch(FN_URL, { method: "POST", signal, headers: await authHeaders(), body: JSON.stringify({ action: "assist", ...args }) });
+  if (!resp.ok) throw await errorFrom(resp);
+  const r = await resp.json();
+  if (!r.changed) return { ...r, slides: args.slides };
+  const parsed = SlidesSchema.safeParse(r.slides);
+  if (!parsed.success) throw new Error("The assistant's slides did not pass validation. Try rephrasing.");
+  return { ...r, slides: parsed.data };
+}
