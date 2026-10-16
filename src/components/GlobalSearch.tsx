@@ -150,7 +150,7 @@ export function GlobalSearch() {
     const { data, error } = await supabase.functions.invoke("search-index", { body: { action: "reindex" } });
     setIndexing(false);
     if (error || data?.error) return toast.error("Could not refresh the file index");
-    toast.success(`Search updated: ${data.indexed} items`);
+    toast.success(data.pdfsPending ? `Search updated. ${data.pdfsPending} more PDFs left, run again to finish.` : `Search updated: ${data.indexed} items`);
   }, []);
 
   const snippet = (body: string) => {
