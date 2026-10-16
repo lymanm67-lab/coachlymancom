@@ -43,7 +43,7 @@ async function listAll(db: any, bucket: string, prefix = ""): Promise<string[]> 
 async function pdfText(db: any, bucket: string, path: string): Promise<string> {
   try {
     const { data } = await db.storage.from(bucket).download(path);
-    if (!data || data.size > 25_000_000) return "";
+    if (!data || data.size > 8_000_000) return "";
     const pdf = await getDocumentProxy(new Uint8Array(await data.arrayBuffer()));
     const { text } = await extractText(pdf, { mergePages: true });
     return String(text ?? "");
@@ -105,9 +105,10 @@ Deno.serve(async (req) => {
       const ref = `${bucket}/${path}`;
       const name = path.split("/").pop() ?? path;
       let text = known.get(ref) ?? "";
-      if (!known.has(ref) && /\.pdf$/i.test(name) && extracted < 40) {
+      if (!known.has(ref) && /\.pdf$/i.test(name) && extracted < 4) {
         text = clip(await pdfText(db, bucket, path));
         extracted++;
+        await db.from("search_index").upsert({ source: "file", ref_id: ref, title: name, subtitle: `File · ${bucket}`, bucket, object_path: path, body: text }, { onConflict: "source,ref_id" });
       }
       rows.push({ source: "file", ref_id: ref, title: name, subtitle: `File · ${bucket}`, bucket, object_path: path, body: text });
     }
@@ -124,5 +125,6 @@ Deno.serve(async (req) => {
   const stale = (all ?? []).filter((r: any) => !keep.has(`${r.source}|${r.ref_id}`)).map((r: any) => r.id);
   if (stale.length) await db.from("search_index").delete().in("id", stale);
 
-  return json({ indexed: rows.length, pdfsExtracted: extracted, removed: stale.length });
+  const pending = rows.filter((r) => r.source === "file" && /\.pdf$/i.test(r.title) && !known.has(r.ref_id)).length - extracted;
+  return json({ indexed: rows.length, pdfsExtracted: extracted, pdfsPending: Math.max(0, pending), removed: stale.length });
 });
