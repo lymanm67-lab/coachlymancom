@@ -32,6 +32,11 @@ const staticPages = [
   { title: "Free Guide", path: "/free-guide", icon: Sparkles, keywords: "download lead magnet freebie" },
   { title: "Pay Now", path: "/pay", icon: CreditCard, keywords: "payment invoice checkout" },
   { title: "Sacred Not Sinful", path: "/sacred-not-sinful", icon: BookOpen, keywords: "book sexuality faith" },
+  { title: "Eiteljorg Survey Results", path: "/admin/eiteljorg-results", icon: ClipboardList, keywords: "eiteljorg museum survey results leaders leadership staff questionnaire tally report alignment inga harrington" },
+  { title: "Slide Studio", path: "/admin/slides", icon: Sparkles, keywords: "slides deck presentation powerpoint pptx gamma" },
+  { title: "Documents", path: "/admin/documents", icon: BookOpen, keywords: "documents files pdf proposals agreements contracts" },
+  { title: "ERP Control Center", path: "/admin/erp", icon: Home, keywords: "erp admin dashboard modules" },
+  { title: "PodcastOS Studio", path: "/podcastos", icon: Mic, keywords: "podcast episodes recording studio" },
 ];
 
 interface BlogResult {
