@@ -13,8 +13,10 @@ import {
 import {
   Home, BookOpen, Shield, Target, Mic, HelpCircle, ClipboardList,
   PenLine, Newspaper, GraduationCap, CreditCard, Sparkles, Search,
+  FileText, RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 /** Static pages available to search */
 const staticPages = [
@@ -46,11 +48,33 @@ interface BlogResult {
   excerpt: string | null;
 }
 
+interface DocResult {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  path: string | null;
+  bucket: string | null;
+  object_path: string | null;
+  body: string;
+}
+
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [blogResults, setBlogResults] = useState<BlogResult[]>([]);
+  const [docResults, setDocResults] = useState<DocResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [indexing, setIndexing] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return setIsAdmin(false);
+      const { data: ok } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+      setIsAdmin(ok === true);
+    });
+  }, [open]);
   const navigate = useNavigate();
 
   // Ctrl/Cmd + K to open
@@ -65,23 +89,33 @@ export function GlobalSearch() {
     return () => document.removeEventListener("keydown", down);
   }, []);
 
-  // Debounced blog search
+  // Debounced blog + document search (documents only return rows for admins)
   useEffect(() => {
     if (!open) return;
     if (query.length < 2) {
       setBlogResults([]);
+      setDocResults([]);
       return;
     }
 
     const timer = setTimeout(async () => {
       setSearching(true);
-      const { data } = await supabase
-        .from("blog_posts")
-        .select("id, title, slug, excerpt")
-        .eq("status", "published")
-        .or(`title.ilike.%${query}%,excerpt.ilike.%${query}%,content.ilike.%${query}%`)
-        .limit(8);
-      setBlogResults(data ?? []);
+      const safe = query.replace(/[%,()*]/g, " ").trim();
+      const [blog, docs] = await Promise.all([
+        supabase
+          .from("blog_posts")
+          .select("id, title, slug, excerpt")
+          .eq("status", "published")
+          .or(`title.ilike.%${safe}%,excerpt.ilike.%${safe}%,content.ilike.%${safe}%`)
+          .limit(8),
+        supabase
+          .from("search_index")
+          .select("id, title, subtitle, path, bucket, object_path, body")
+          .or(`title.ilike.%${safe}%,subtitle.ilike.%${safe}%,body.ilike.%${safe}%`)
+          .limit(15),
+      ]);
+      setBlogResults(blog.data ?? []);
+      setDocResults((docs.data as DocResult[]) ?? []);
       setSearching(false);
     }, 300);
 
@@ -96,6 +130,34 @@ export function GlobalSearch() {
     },
     [navigate]
   );
+
+  const openDoc = useCallback(
+    async (d: DocResult) => {
+      if (d.bucket && d.object_path) {
+        const { data, error } = await supabase.functions.invoke("search-index", {
+          body: { action: "sign", bucket: d.bucket, path: d.object_path },
+        });
+        if (error || !data?.url) return toast.error("Could not open file");
+        window.open(data.url, "_blank", "noopener");
+        setOpen(false);
+      } else if (d.path) goTo(d.path);
+    },
+    [goTo]
+  );
+
+  const reindex = useCallback(async () => {
+    setIndexing(true);
+    const { data, error } = await supabase.functions.invoke("search-index", { body: { action: "reindex" } });
+    setIndexing(false);
+    if (error || data?.error) return toast.error("Could not refresh the file index");
+    toast.success(data.pdfsPending ? `Search updated. ${data.pdfsPending} more PDFs left, run again to finish.` : `Search updated: ${data.indexed} items`);
+  }, []);
+
+  const snippet = (body: string) => {
+    const i = body.toLowerCase().indexOf(query.toLowerCase());
+    if (i < 0) return "";
+    return "…" + body.slice(Math.max(0, i - 40), i + 80) + "…";
+  };
 
   // Filter static pages by query
   const filteredPages = query.length > 0
@@ -167,6 +229,36 @@ export function GlobalSearch() {
                     </div>
                   </CommandItem>
                 ))}
+              </CommandGroup>
+            </>
+          )}
+          {docResults.length > 0 && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Documents & Files">
+                {docResults.map((d) => (
+                  <CommandItem key={d.id} value={`doc ${d.id} ${d.title} ${query}`} onSelect={() => openDoc(d)}>
+                    <FileText className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="flex flex-col min-w-0">
+                      <span className="truncate">{d.title}</span>
+                      <span className="text-xs text-muted-foreground line-clamp-1">
+                        {snippet(d.body) || d.subtitle}
+                      </span>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          )}
+
+          {isAdmin && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Search tools">
+                <CommandItem value={`refresh file index ${query}`} onSelect={reindex} disabled={indexing}>
+                  <RefreshCw className={`mr-2 h-4 w-4 shrink-0 text-muted-foreground ${indexing ? "animate-spin" : ""}`} />
+                  <span>{indexing ? "Updating document search…" : "Update document search (include new files)"}</span>
+                </CommandItem>
               </CommandGroup>
             </>
           )}
