@@ -232,6 +232,36 @@ export function GlobalSearch() {
               </CommandGroup>
             </>
           )}
+          {docResults.length > 0 && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Documents & Files">
+                {docResults.map((d) => (
+                  <CommandItem key={d.id} value={`doc ${d.id} ${d.title} ${query}`} onSelect={() => openDoc(d)}>
+                    <FileText className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="flex flex-col min-w-0">
+                      <span className="truncate">{d.title}</span>
+                      <span className="text-xs text-muted-foreground line-clamp-1">
+                        {snippet(d.body) || d.subtitle}
+                      </span>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          )}
+
+          {isAdmin && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Search tools">
+                <CommandItem value={`refresh file index ${query}`} onSelect={reindex} disabled={indexing}>
+                  <RefreshCw className={`mr-2 h-4 w-4 shrink-0 text-muted-foreground ${indexing ? "animate-spin" : ""}`} />
+                  <span>{indexing ? "Updating document search…" : "Update document search (include new files)"}</span>
+                </CommandItem>
+              </CommandGroup>
+            </>
+          )}
         </CommandList>
       </CommandDialog>
     </>
