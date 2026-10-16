@@ -5,3 +5,4 @@
 - Public flipbook pages use a published-slug image-only reader; storage reads stay owner/admin-bound and source PDFs are never served by the public reader.- Slide Studio decks share one slide schema (src/lib/slides/schema.ts) and one 1920x1080 renderer for editor, present, public, print and PPTX export; public decks are read only via security-definer get_public_deck with images signed server-side, so the table and image bucket stay owner-only.
 - Site search reads public.search_index (admin-only RLS), filled by the admin search-index function; it extracts PDF text one file per run to stay within function memory, so new files appear after running "Update document search".
 - Full-screen (no menus/widgets) pages are listed only in src/lib/fullscreenRoutes.ts; App.tsx and AppLayout.tsx both read it so layouts never disagree.
+- All <Navigate> redirects for old addresses live only in src/routes/redirectRoutes.tsx so they're easy to find.
