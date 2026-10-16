@@ -159,6 +159,13 @@ export default function SlideEditor() {
     setImgBusy(false);
   };
 
+  const assistPhoto = async (slideId: string, prompt: string) => {
+    const r = await generateSlideImage(id!, prompt);
+    if (r.url) setUrls((u) => ({ ...u, [r.path]: r.url! }));
+    const d = docRef.current; if (!d) return;
+    commit({ ...d, slides: d.slides.map((x) => (x.id === slideId ? ({ ...x, image: { alt: prompt.slice(0, 140), path: r.path } } as Slide) : x)) });
+  };
+
   const resolveConflict = async (keepMine: boolean) => {
     if (keepMine) {
       const { data } = await supabase.from("generated_decks").select("revision").eq("id", id).single();
