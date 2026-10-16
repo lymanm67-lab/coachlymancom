@@ -31,4 +31,5 @@ export const redirectRoutes: RouteConfig[] = [
   { path: "/admin/bopa/pipeline", element: <Navigate to="/admin/pass/pipeline" replace /> },
   { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
+  { path: "/admin", element: <Navigate to="/admin/erp" replace /> },
 ];

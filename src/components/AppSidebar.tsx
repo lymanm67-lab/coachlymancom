@@ -94,7 +94,8 @@ const appsNav = [
 
 /* ── ADMIN: Content tools ── */
 const adminContentNav = [
-  { title: "Admin Hub", url: "/admin", icon: LayoutDashboard, color: iconColors.admin },
+  { title: "Business OS", url: "/admin/erp", icon: LayoutDashboard, color: iconColors.admin },
+  { title: "Admin Dashboard", url: "/admin/dashboard", icon: LayoutDashboard, color: iconColors.admin },
   { title: "Site Directory", url: "/directory", icon: Compass, color: iconColors.admin },
   { title: "Clarity Score", url: "/clarity-score", icon: Sparkles, color: iconColors.admin },
   { title: "Offer Launchpad", url: "/admin/offer-launchpad", icon: Rocket, color: iconColors.admin },
