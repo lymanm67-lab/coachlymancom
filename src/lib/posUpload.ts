@@ -35,7 +35,8 @@ export async function uploadPodcastFile(
 
   await new Promise<void>((resolve, reject) => {
     const upload = new tus.Upload(file, {
-      endpoint: `${SUPABASE_URL}/storage/v1/upload/resumable`,
+      // Direct storage host is required for large resumable uploads.
+      endpoint: `${SUPABASE_URL.replace(".supabase.co", ".storage.supabase.co")}/storage/v1/upload/resumable`,
       retryDelays: [0, 3000, 6000, 12000, 24000],
       headers: {
         authorization: `Bearer ${token}`,
