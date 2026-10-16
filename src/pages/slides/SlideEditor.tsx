@@ -290,7 +290,7 @@ export default function SlideEditor() {
           </div>
         </main>
         {assistOpen && (
-          <DeckAssistant title={doc.title} slides={slides} selected={sel} onClose={() => setAssistOpen(false)}
+          <DeckAssistant deckId={id!} onPhoto={assistPhoto} title={doc.title} slides={slides} selected={sel} onClose={() => setAssistOpen(false)}
             onApply={(t, s) => { commit({ ...doc, title: t, slides: s }); setSel((i) => Math.min(i, s.length - 1)); }} />
         )}
       </div>
