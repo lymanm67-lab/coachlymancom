@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Presentation, Send, Square, X } from "lucide-react";
+import { Image as ImageIcon, Loader2, Presentation, Send, Square, Trash2, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { canHavePhoto } from "@/lib/slides/schema";
 import { assistDeck, type AssistMessage } from "@/lib/slides/api";
 import type { Slide } from "@/lib/slides/schema";
+
+const WELCOME: AssistMessage = { role: "assistant", content: "Hi! Tell me what to change and I'll edit the deck for you. Each message or photo uses 1 AI request, and you can undo any change. This chat is saved for this deck in this browser." };
 
 const SUGGESTIONS = [
   "Make this slide punchier",
@@ -14,6 +18,8 @@ const SUGGESTIONS = [
 ];
 
 interface Props {
+  deckId: string;
+  onPhoto: (slideId: string, prompt: string) => Promise<void>;
   title: string;
   slides: Slide[];
   selected: number;
@@ -21,10 +27,26 @@ interface Props {
   onClose: () => void;
 }
 
-export function DeckAssistant({ title, slides, selected, onApply, onClose }: Props) {
-  const [msgs, setMsgs] = useState<AssistMessage[]>([
-    { role: "assistant", content: "Hi! Tell me what to change and I'll edit the deck for you. Each message uses 1 AI request, and you can undo any change." },
-  ]);
+export function DeckAssistant({ deckId, onPhoto, title, slides, selected, onApply, onClose }: Props) {
+  const storeKey = `deck-assistant-chat:${deckId}`;
+  const [msgs, setMsgs] = useState<AssistMessage[]>(() => {
+    try { const v = JSON.parse(localStorage.getItem(storeKey) || "null"); if (Array.isArray(v) && v.length) return v; } catch { /* ignore */ }
+    return [WELCOME];
+  });
+  useEffect(() => { try { localStorage.setItem(storeKey, JSON.stringify(msgs.slice(-60))); } catch { /* full */ } }, [msgs, storeKey]);
+  const [photoPrompt, setPhotoPrompt] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const cur = slides[selected];
+  const makePhoto = async () => {
+    const p = photoPrompt.trim();
+    if (!cur || !p || photoBusy) return;
+    if (!canHavePhoto(cur)) { setMsgs((m) => [...m, { role: "assistant", content: "This slide's layout can't hold a photo. Switch it to Title, Bullets or Image and text first." }]); return; }
+    setPhotoBusy(true);
+    setMsgs((m) => [...m, { role: "user", content: `Photo for slide ${selected + 1}: ${p}` }]);
+    try { await onPhoto(cur.id, p); setPhotoPrompt(""); setMsgs((m) => [...m, { role: "assistant", content: `Added the photo to slide ${selected + 1}. _Press Undo to revert._` }]); }
+    catch (e) { setMsgs((m) => [...m, { role: "assistant", content: `**Photo failed:** ${(e as Error).message}` }]); }
+    setPhotoBusy(false);
+  };
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const abort = useRef<AbortController | null>(null);
@@ -41,7 +63,7 @@ export function DeckAssistant({ title, slides, selected, onApply, onClose }: Pro
     setMsgs(next); setInput(""); setBusy(true);
     const ctrl = new AbortController(); abort.current = ctrl;
     try {
-      const r = await assistDeck({ title, slides, selected, messages: next.slice(1) }, ctrl.signal);
+      const r = await assistDeck({ title, slides, selected, messages: next.filter((m) => m !== WELCOME && !m.content.startsWith("Photo for slide")) }, ctrl.signal);
       if (r.changed) onApply(r.title || title, r.slides);
       setMsgs((m) => [...m, { role: "assistant", content: r.reply + (r.changed ? "\n\n_Applied. Press Undo to revert._" : "") }]);
     } catch (e) {
@@ -55,6 +77,7 @@ export function DeckAssistant({ title, slides, selected, onApply, onClose }: Pro
       <div className="flex items-center gap-2 px-3 py-2 border-b">
         <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground grid place-items-center"><Presentation className="w-4 h-4" /></span>
         <div className="flex-1"><p className="text-sm font-semibold">Deck Assistant</p><p className="text-xs text-muted-foreground">Editing slide {selected + 1}</p></div>
+        <Button size="icon" variant="ghost" aria-label="Clear chat" disabled={busy} onClick={() => setMsgs([WELCOME])}><Trash2 className="w-4 h-4" /></Button>
         <Button size="icon" variant="ghost" aria-label="Close assistant" onClick={onClose}><X className="w-4 h-4" /></Button>
       </div>
       <div className="flex-1 overflow-auto p-3 space-y-3">
@@ -73,6 +96,10 @@ export function DeckAssistant({ title, slides, selected, onApply, onClose }: Pro
         )}
         <div ref={endRef} />
       </div>
+      <form className="p-2 border-t flex gap-2" onSubmit={(e) => { e.preventDefault(); makePhoto(); }}>
+        <Input value={photoPrompt} onChange={(e) => setPhotoPrompt(e.target.value)} placeholder={`Describe a photo for slide ${selected + 1}`} aria-label="Photo prompt" disabled={photoBusy} />
+        <Button type="submit" size="icon" variant="outline" aria-label="Create photo" disabled={!photoPrompt.trim() || photoBusy}>{photoBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}</Button>
+      </form>
       <form className="p-2 border-t" onSubmit={(e) => { e.preventDefault(); send(input); }}>
         <Textarea ref={taRef} value={input} onChange={(e) => setInput(e.target.value)} rows={3} placeholder="Ask for a change..." aria-label="Message the deck assistant"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }} disabled={busy} />
