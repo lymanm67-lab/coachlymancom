@@ -12,16 +12,43 @@ const RESUMABLE_THRESHOLD = 40 * 1024 * 1024;
  * Large files use resumable chunked uploads so multi-hundred-MB
  * recordings do not stall on a single HTTP request.
  */
+/** Largest single piece; storage caps one file at 5 GB. */
+export const PART_SIZE = 4.5 * 1024 * 1024 * 1024;
+
+/** Storage path for piece N (1-based). Piece 1 keeps the original path. */
+export const partPath = (path: string, n: number) => (n === 1 ? path : `${path}.part${n}`);
+
+/**
+ * Uploads a file. Files over 5 GB are cut into byte pieces under 5 GB,
+ * saved as path, path.part2, path.part3...; the export server joins them.
+ */
 export async function uploadPodcastFile(
   file: File,
   path: string,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
+  if (file.size <= PART_SIZE) return uploadOne(file, path, file.type, onProgress);
+  const count = Math.ceil(file.size / PART_SIZE);
+  for (let i = 0; i < count; i++) {
+    const start = i * PART_SIZE;
+    const blob = file.slice(start, Math.min(file.size, start + PART_SIZE));
+    await uploadOne(blob, partPath(path, i + 1), file.type, (f) =>
+      onProgress?.((start + f * blob.size) / file.size),
+    );
+  }
+}
+
+async function uploadOne(
+  file: Blob,
+  path: string,
+  type: string,
   onProgress?: (fraction: number) => void,
 ): Promise<void> {
   if (file.size < RESUMABLE_THRESHOLD) {
     const { error } = await supabase.storage
       .from(BUCKET)
       .upload(path, file, {
-        contentType: file.type || "application/octet-stream",
+        contentType: type || "application/octet-stream",
         upsert: false,
       });
     if (error) throw new Error(error.message);
@@ -48,7 +75,7 @@ export async function uploadPodcastFile(
       metadata: {
         bucketName: BUCKET,
         objectName: path,
-        contentType: file.type || "application/octet-stream",
+        contentType: type || "application/octet-stream",
         cacheControl: "3600",
       },
       onError: (err) => reject(new Error(err.message || "Upload failed")),
