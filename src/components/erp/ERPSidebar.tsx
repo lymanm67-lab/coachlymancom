@@ -5,7 +5,8 @@ import {
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
   ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
   Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
-  ListChecks,
+  ListChecks, ClipboardList, CalendarClock, Star, PenSquare, Share2,
+  MailOpen, Mail, Link2, ThumbsUp, Shuffle, Headphones, Search, Upload,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,30 @@ const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLab
   { id: "wiki", label: "Knowledge Base", icon: BookOpen, shortLabel: "Wiki" },
   { id: "settings", label: "Settings", icon: Settings, shortLabel: "Settings" },
   { id: "apps", label: "All Apps", icon: Grid3X3, shortLabel: "Apps" },
+];
+
+const linkGroups: { title: string; links: { to: string; label: string; icon: React.ElementType }[] }[] = [
+  { title: "Clients", links: [
+    { to: "/admin/eiteljorg-results", label: "Eiteljorg Results", icon: ClipboardList },
+    { to: "/admin/scheduling", label: "Scheduling", icon: CalendarClock },
+    { to: "/admin/reputation", label: "Reputation", icon: Star },
+  ]},
+  { title: "Marketing", links: [
+    { to: "/admin/content-editor", label: "Content Editor", icon: PenSquare },
+    { to: "/admin/social-composer", label: "Social Composer", icon: Share2 },
+    { to: "/admin/ebn/agenda-opens", label: "EBN Agenda Opens", icon: MailOpen },
+    { to: "/admin/email-templates", label: "Email Templates", icon: Mail },
+    { to: "/admin/utm-builder", label: "UTM Builder", icon: Link2 },
+    { to: "/admin/social-proof", label: "Social Proof", icon: ThumbsUp },
+    { to: "/admin/remix", label: "Remix", icon: Shuffle },
+    { to: "/admin/audio-library", label: "Audio Library", icon: Headphones },
+  ]},
+  { title: "SEO", links: [
+    { to: "/admin/seo-command-center", label: "SEO Command Center", icon: Search },
+  ]},
+  { title: "Tools", links: [
+    { to: "/admin/icf-importer", label: "ICF Importer", icon: Upload },
+  ]},
 ];
 
 const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
@@ -111,8 +136,24 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
         })}
       </nav>
 
-      {/* Growth tools */}
-      <div className="px-2 pb-2 border-t border-border/30 pt-2 space-y-0.5">
+      {/* Linked tools */}
+      <div className="px-2 pb-2 border-t border-border/30 pt-2 space-y-0.5 max-h-[40vh] overflow-y-auto">
+        {linkGroups.map((g) => (
+          <div key={g.title} className="mb-1">
+            {!collapsed && <p className="text-[10px] uppercase text-muted-foreground/60 px-3 mb-1 mt-1">{g.title}</p>}
+            {g.links.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
+                title={collapsed ? l.label : undefined}
+              >
+                <l.icon className="w-4.5 h-4.5 shrink-0" />
+                {!collapsed && <span className="truncate">{l.label}</span>}
+              </Link>
+            ))}
+          </div>
+        ))}
         {!collapsed && <p className="text-[10px] uppercase text-muted-foreground/60 px-3 mb-1">Growth</p>}
         <Link
           to="/admin/pass"
