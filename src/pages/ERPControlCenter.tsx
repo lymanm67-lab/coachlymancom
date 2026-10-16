@@ -15,7 +15,7 @@ import ProjectsModule from "@/components/erp/projects/ProjectsModule";
 import DocumentsModule from "@/components/erp/documents/DocumentsModule";
 import MarketingModule from "@/components/erp/marketing/MarketingModule";
 import AIModule from "@/components/erp/ai/AIModule";
-import ReportsModule from "@/components/erp/reports/ReportsModule";
+import ReportsAnalyticsHub from "@/components/erp/reports/ReportsAnalyticsHub";
 import SettingsModule from "@/components/erp/settings/SettingsModule";
 import ClientPortalModule from "@/components/erp/portal/ClientPortalModule";
 import TeamModule from "@/components/erp/team/TeamModule";
@@ -113,7 +113,7 @@ const ERPControlCenter = () => {
       case "marketing":
         return <MarketingModule />;
       case "reports":
-        return <ReportsModule />;
+        return <ReportsAnalyticsHub analytics={<AnalyticsDashboardModule />} />;
       case "settings":
         return <SettingsModule />;
       case "portal":
@@ -127,7 +127,7 @@ const ERPControlCenter = () => {
       case "inventory":
         return <InventoryModule />;
       case "analytics":
-        return <AnalyticsDashboardModule />;
+        return <Navigate to="/admin/erp/reports?tab=analytics" replace />;
       case "calendar":
         return <CalendarModule />;
       case "wiki":
