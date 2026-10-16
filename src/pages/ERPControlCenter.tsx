@@ -1,6 +1,6 @@
 import { useState, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
