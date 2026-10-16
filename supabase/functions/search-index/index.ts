@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
       const ref = `${bucket}/${path}`;
       const name = path.split("/").pop() ?? path;
       let text = known.get(ref) ?? "";
-      if (!known.has(ref) && /\.pdf$/i.test(name) && extracted < 4) {
+      if (!known.has(ref) && /\.pdf$/i.test(name) && extracted < 1) {
         text = clip(await pdfText(db, bucket, path));
         extracted++;
         await db.from("search_index").upsert({ source: "file", ref_id: ref, title: name, subtitle: `File · ${bucket}`, bucket, object_path: path, body: text }, { onConflict: "source,ref_id" });
