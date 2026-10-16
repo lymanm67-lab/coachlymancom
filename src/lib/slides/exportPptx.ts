@@ -37,13 +37,26 @@ export async function exportPptx(title: string, slides: Slide[], t: SlideTheme, 
       items.length && sl.addText(items.map((b) => ({ text: b, options: { bullet: { code: "25B8" }, paraSpaceAfter: 14 } })), { ...B, x: X(x), y: X(y), w: X(w), h: X(h), fontSize: PT(size), fit: "shrink" });
 
     switch (s.layout) {
-      case "title":
+      case "title": {
+        const imgUrl = s.image?.path ? imageUrls[s.image.path] : null;
+        const imgData = imgUrl ? await toDataUrl(imgUrl) : null;
+        const textW = imgData ? 1000 : 1600;
         sl.addShape(pptx.ShapeType.rect, { x: X(130), y: X(330), w: X(140), h: X(10), fill: { color: t.accent }, line: { color: t.accent } });
-        sl.addText(s.title, { ...H, x: X(130), y: X(380), w: X(1600), h: X(300), fontSize: PT(112), valign: "bottom" });
-        sl.addText(s.subtitle || "", { ...B, color: muted, x: X(130), y: X(710), w: X(1400), h: X(200), fontSize: PT(44) });
+        sl.addText(s.title, { ...H, x: X(130), y: X(380), w: X(textW), h: X(300), fontSize: PT(112), valign: "bottom" });
+        sl.addText(s.subtitle || "", { ...B, color: muted, x: X(130), y: X(710), w: X(Math.min(textW, 1400)), h: X(200), fontSize: PT(44) });
+        if (imgData) sl.addImage({ data: imgData, x: X(1180), y: X(130), w: X(610), h: X(820), sizing: { type: "cover", w: X(610), h: X(820) }, altText: s.image?.alt || "" });
+        else if (s.image?.path) missing.push(i + 1);
         break;
-      case "bullets":
-        title(); bullets(s.bullets, 130, 340, 1660, 640, 42); break;
+      }
+      case "bullets": {
+        const imgUrl = s.image?.path ? imageUrls[s.image.path] : null;
+        const imgData = imgUrl ? await toDataUrl(imgUrl) : null;
+        const listW = imgData ? 980 : 1660;
+        title(); bullets(s.bullets, 130, 340, listW, 640, 42);
+        if (imgData) sl.addImage({ data: imgData, x: X(1180), y: X(300), w: X(610), h: X(680), sizing: { type: "cover", w: X(610), h: X(680) }, altText: s.image?.alt || "" });
+        else if (s.image?.path) missing.push(i + 1);
+        break;
+      }
       case "stat":
         sl.addText(s.title || "", { ...H, x: X(130), y: X(150), w: X(1660), h: X(110), fontSize: PT(60) });
         sl.addText(s.stat || "", { ...H, color: t.accent, x: X(130), y: X(290), w: X(1660), h: X(300), fontSize: PT(240) });
