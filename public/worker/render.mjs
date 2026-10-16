@@ -20,6 +20,9 @@
 
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { createWriteStream } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { createReadStream } from "node:fs";
 import { tmpdir, hostname } from "node:os";
 import path from "node:path";
@@ -678,7 +681,7 @@ async function upload(uploadInfo, filePath, contentType) {
 }
 
 async function handle(claim) {
-  const { job, source_url: sourceUrl, upload: uploadInfo, asset_urls: assetUrls = {} } = claim;
+  const { job, source_url: sourceUrl, upload: uploadInfo, asset_urls: assetUrls = {}, source_part_urls: sourcePartUrls = [] } = claim;
   const options = job.options || {};
   const ranges = (job.edl || [])
     .map((r) => ({ start: Number(r.start), end: Number(r.end) }))
@@ -698,9 +701,12 @@ async function handle(claim) {
 
   try {
     console.log(`[${job.id}] downloading source`);
-    const src = await fetch(sourceUrl);
-    if (!src.ok) throw new Error(`Source download failed (${src.status})`);
-    await writeFile(input, Buffer.from(await src.arrayBuffer()));
+    // Stream to disk; recordings over 5 GB arrive as pieces joined in order.
+    for (const [i, url] of [sourceUrl, ...sourcePartUrls].entries()) {
+      const src = await fetch(url);
+      if (!src.ok || !src.body) throw new Error(`Source download failed (${src.status})`);
+      await pipeline(Readable.fromWeb(src.body), createWriteStream(input, { flags: i === 0 ? "w" : "a" }));
+    }
     await control({ action: "progress", export_id: job.id, progress: 10 });
 
     const totalSeconds = kept.reduce((sum, r) => sum + (r.end - r.start), 0);

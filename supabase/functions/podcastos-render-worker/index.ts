@@ -149,8 +149,17 @@ serve(async (req) => {
         if (signed?.signedUrl) assetUrls[p] = signed.signedUrl;
       }
 
+      // Recordings over 5 GB are stored as pieces: path, path.part2, path.part3...
+      const sourcePartUrls: string[] = [];
+      for (let n = 2; n < 50; n++) {
+        const { data: part } = await db.storage.from(BUCKET).createSignedUrl(`${mediaPath}.part${n}`, 60 * 60 * 6);
+        if (!part?.signedUrl) break;
+        sourcePartUrls.push(part.signedUrl);
+      }
+
       return posJson({
         asset_urls: assetUrls,
+        source_part_urls: sourcePartUrls,
         job: {
           id: job.id,
           project_id: job.project_id,
