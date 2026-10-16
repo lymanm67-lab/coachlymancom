@@ -121,7 +121,7 @@ const adminBizNav = [
   },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
   { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
-  { title: "Clarity Suite (Client Tools)", url: "/ai-workers", icon: Bot, color: iconColors.admin },
+  { title: "AI Workers", url: "/ai-workers", icon: Bot, color: iconColors.admin },
 ];
 
 const socialLinks = [
