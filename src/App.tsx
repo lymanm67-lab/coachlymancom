@@ -12,6 +12,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import SkipToContent from "./components/SkipToContent";
 import BackToERP from "./components/BackToERP";
 import PageSkeleton from "./components/PageSkeleton";
+import { isFullscreenPath } from "./lib/fullscreenRoutes";
 
 // Route configs
 import { publicRoutes, catchAllRoute } from "./routes/publicRoutes";
@@ -61,14 +62,9 @@ const AnimatedRoutes = () => (
 
 const queryClient = new QueryClient();
 
-const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget", "/prism-budget/dashboard", "/ebn/video"];
-const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/", "/portal", "/onboarding", "/podcastos"];
-
 const AppShell = () => {
   const location = useLocation();
-  const isFullscreenRoute =
-    FULLSCREEN_ROUTES.includes(location.pathname) ||
-    FULLSCREEN_PREFIXES.some((p) => location.pathname.startsWith(p));
+  const isFullscreenRoute = isFullscreenPath(location.pathname);
 
   const TrackingPixels = lazy(() => import("./components/TrackingPixels"));
 
