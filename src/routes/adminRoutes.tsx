@@ -189,7 +189,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/seo-growth", element: <P><SeoGrowthOps /></P> },
 
   // Legacy redirects
-  { path: "/admin/campaigns/sharonann/preview", element: <P><SharonAnnPreview /></P> },
   { path: "/admin/campaigns/jamie/preview", element: <P><JamieEnfieldPreview /></P> },
   { path: "/admin/eiteljorg-results", element: <P><EiteljorgResults /></P> },
   { path: "/admin/sigma-giveaway", element: <P><SigmaGiveawayAdmin /></P> },
