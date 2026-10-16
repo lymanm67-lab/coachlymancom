@@ -12340,6 +12340,48 @@ export type Database = {
           },
         ]
       }
+      search_index: {
+        Row: {
+          body: string
+          bucket: string | null
+          id: string
+          object_path: string | null
+          path: string | null
+          ref_id: string
+          search_tsv: unknown
+          source: string
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          bucket?: string | null
+          id?: string
+          object_path?: string | null
+          path?: string | null
+          ref_id: string
+          search_tsv?: unknown
+          source: string
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          bucket?: string | null
+          id?: string
+          object_path?: string | null
+          path?: string | null
+          ref_id?: string
+          search_tsv?: unknown
+          source?: string
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       seo_chat_messages: {
         Row: {
           content: string
