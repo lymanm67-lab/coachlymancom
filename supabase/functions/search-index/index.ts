@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
 
   // Stored files: reuse existing extracted text unless the file is new.
   const { data: existing } = await db.from("search_index").select("ref_id,body").eq("source", "file");
-  const known = new Map((existing ?? []).map((e: any) => [e.ref_id, e.body]));
+  const known = new Map((existing ?? []).filter((e: any) => e.body).map((e: any) => [e.ref_id, e.body]));
   let extracted = 0;
   for (const bucket of FILE_BUCKETS) {
     for (const path of await listAll(db, bucket)) {
