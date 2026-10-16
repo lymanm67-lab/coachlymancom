@@ -100,20 +100,15 @@ export function GlobalSearch() {
 
     const timer = setTimeout(async () => {
       setSearching(true);
-      const safe = query.replace(/[%,()*]/g, " ").trim();
-      const [blog, docs] = await Promise.all([
-        supabase
-          .from("blog_posts")
-          .select("id, title, slug, excerpt")
-          .eq("status", "published")
-          .or(`title.ilike.%${safe}%,excerpt.ilike.%${safe}%,content.ilike.%${safe}%`)
-          .limit(8),
-        supabase
-          .from("search_index")
-          .select("id, title, subtitle, path, bucket, object_path, body")
-          .or(`title.ilike.%${safe}%,subtitle.ilike.%${safe}%,body.ilike.%${safe}%`)
-          .limit(15),
-      ]);
+      // Each keyword must appear somewhere (title, subject or text), in any order; partial words and numbers match
+      const words = query.replace(/[%,()*."]/g, " ").split(/\s+/).filter(Boolean).slice(0, 6);
+      let blogQ = supabase.from("blog_posts").select("id, title, slug, excerpt").eq("status", "published");
+      let docQ = supabase.from("search_index").select("id, title, subtitle, path, bucket, object_path, body");
+      for (const w of words) {
+        blogQ = blogQ.or(`title.ilike.%${w}%,excerpt.ilike.%${w}%,content.ilike.%${w}%`);
+        docQ = docQ.or(`title.ilike.%${w}%,subtitle.ilike.%${w}%,body.ilike.%${w}%,object_path.ilike.%${w}%`);
+      }
+      const [blog, docs] = await Promise.all([blogQ.limit(8), docQ.limit(15)]);
       setBlogResults(blog.data ?? []);
       setDocResults((docs.data as DocResult[]) ?? []);
       setSearching(false);
@@ -154,18 +149,18 @@ export function GlobalSearch() {
   }, []);
 
   const snippet = (body: string) => {
-    const i = body.toLowerCase().indexOf(query.toLowerCase());
+    const b = body.toLowerCase();
+    const i = query.toLowerCase().split(/\s+/).filter(Boolean).map((w) => b.indexOf(w)).find((x) => x >= 0) ?? -1;
     if (i < 0) return "";
     return "…" + body.slice(Math.max(0, i - 40), i + 80) + "…";
   };
 
   // Filter static pages by query
   const filteredPages = query.length > 0
-    ? staticPages.filter(
-        (p) =>
-          p.title.toLowerCase().includes(query.toLowerCase()) ||
-          p.keywords.toLowerCase().includes(query.toLowerCase())
-      )
+    ? staticPages.filter((p) => {
+        const hay = `${p.title} ${p.keywords}`.toLowerCase();
+        return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+      })
     : staticPages;
 
   return (
@@ -199,7 +194,7 @@ export function GlobalSearch() {
             {filteredPages.map((page) => (
               <CommandItem
                 key={page.path}
-                value={`${page.title} ${page.keywords}`}
+                value={`${page.title} ${page.keywords} ${query}`}
                 onSelect={() => goTo(page.path)}
               >
                 <page.icon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -215,7 +210,7 @@ export function GlobalSearch() {
                 {blogResults.map((post) => (
                   <CommandItem
                     key={post.id}
-                    value={post.title}
+                    value={`${post.title} ${query}`}
                     onSelect={() => goTo(`/blog/${post.slug}`)}
                   >
                     <PenLine className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
