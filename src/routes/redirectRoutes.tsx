@@ -17,4 +17,18 @@ export const redirectRoutes: RouteConfig[] = [
   { path: "/dodd-compliance-consultant", element: <Navigate to="/l/dodd-compliance-consultant" replace /> },
   { path: "/executive-coach-for-small-business-owners", element: <Navigate to="/l/executive-coach-for-small-business-owners" replace /> },
   { path: "/leadership-coach-for-ceos", element: <Navigate to="/l/leadership-coach-for-ceos" replace /> },
+  // Moved from public/admin route files
+  { path: "/workbook", element: <Navigate to="/workbook/i-will" replace /> },
+  { path: "/preorder", element: <Navigate to="/preorder-i-will" replace /> },
+  { path: "/admin/content", element: <Navigate to="/content-admin" replace /> },
+  { path: "/clarity-suite", element: <Navigate to="/ai-workers" replace /> },
+  { path: "/clarity-suite/:slug", element: <Navigate to="/ai-workers" replace /> },
+  { path: "/loom-demo", element: <Navigate to="/pitchloop" replace /> },
+  { path: "/admin/deck-generator", element: <Navigate to="/admin/slides" replace /> },
+  { path: "/admin/podcast-studio", element: <Navigate to="/podcastos/shows" replace /> },
+  { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
+  { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
+  { path: "/admin/bopa/pipeline", element: <Navigate to="/admin/pass/pipeline" replace /> },
+  { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
+  { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
 ];

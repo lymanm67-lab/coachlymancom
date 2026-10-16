@@ -1,5 +1,4 @@
 import { lazy } from "react";
-import { Navigate } from "react-router-dom";
 import PageTransition from "@/components/PageTransition";
 import type { RouteConfig } from "./publicRoutes";
 
@@ -103,11 +102,8 @@ const P = PageTransition;
 
 export const adminRoutes: RouteConfig[] = [
   { path: "/content-admin", element: <P><ContentAdmin /></P> },
-  { path: "/admin/content", element: <Navigate to="/content-admin" replace /> },
   { path: "/ai-workers", element: <P><AIWorkers /></P> },
   { path: "/ai-workers/:slug", element: <P><WorkerPage /></P> },
-  { path: "/clarity-suite", element: <Navigate to="/ai-workers" replace /> },
-  { path: "/clarity-suite/:slug", element: <Navigate to="/ai-workers" replace /> },
   { path: "/history", element: <P><WorkerHistory /></P> },
   { path: "/admin", element: <P><AdminDashboard /></P> },
   { path: "/image-generator", element: <P><ImageGeneratorPage /></P> },
@@ -115,7 +111,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/media-gallery", element: <P><MediaGallery /></P> },
   { path: "/tts-demo", element: <P><TTSDemo /></P> },
   { path: "/pitchloop", element: <P><LoomDemo /></P> },
-  { path: "/loom-demo", element: <Navigate to="/pitchloop" replace /> },
   { path: "/invoices", element: <P><Invoices /></P> },
   { path: "/clients", element: <P><Clients /></P> },
   { path: "/seo-dashboard", element: <P><SEODashboard /></P> },
@@ -170,7 +165,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/screendrop/popout", element: <ScreenDropPopout /> },
   { path: "/admin/sales-coach", element: <P><SalesCoach /></P> },
   { path: "/admin/auction-playbook", element: <P><AuctionPlaybook /></P> },
-  { path: "/admin/deck-generator", element: <Navigate to="/admin/slides" replace /> },
   { path: "/admin/slides", element: <P><SlidesLibrary /></P> },
   { path: "/admin/slides/:id", element: <SlideEditor /> },
   { path: "/admin/slides/:id/present", element: <SlidePresent /> },
@@ -186,7 +180,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/brand-voice", element: <P><BrandVoiceAdmin /></P> },
   { path: "/admin/seo-command-center", element: <P><SEOCommandCenter /></P> },
   { path: "/admin/podcast", element: <P><IWillPodcastAdmin /></P> },
-  { path: "/admin/podcast-studio", element: <Navigate to="/podcastos/shows" replace /> },
   { path: "/admin/newsletter", element: <P><NewsletterComposer /></P> },
   { path: "/admin/newsletter/composer", element: <P><NewsletterComposer /></P> },
   { path: "/admin/newsletter/template", element: <P><IWillNewsletterTemplatePage /></P> },
@@ -198,11 +191,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/seo-growth", element: <P><SeoGrowthOps /></P> },
 
   // Legacy redirects
-  { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
-  { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
-  { path: "/admin/bopa/pipeline", element: <Navigate to="/admin/pass/pipeline" replace /> },
-  { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
-  { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
   { path: "/admin/campaigns/sharonann/preview", element: <P><SharonAnnPreview /></P> },
   { path: "/admin/campaigns/jamie/preview", element: <P><JamieEnfieldPreview /></P> },
   { path: "/admin/eiteljorg-results", element: <P><EiteljorgResults /></P> },
