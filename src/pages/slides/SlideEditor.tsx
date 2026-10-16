@@ -18,6 +18,7 @@ import { LAYOUTS, LAYOUT_LABELS, blankSlide, convertLayout, imagePaths, makeSlug
 import { THEMES, getTheme } from "@/lib/slides/themes";
 import { generateSlideImage, ownerImageUrls, rewriteSlide, saveDeck, type DeckRow } from "@/lib/slides/api";
 import { exportPptx } from "@/lib/slides/exportPptx";
+import { DeckAssistant } from "@/components/slides/DeckAssistant";
 import { useToast } from "@/hooks/use-toast";
 
 type Doc = { title: string; theme: string; slides: Slide[] };
@@ -42,6 +43,7 @@ export default function SlideEditor() {
   const [imgBusy, setImgBusy] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [assistOpen, setAssistOpen] = useState(true);
   const revRef = useRef(1);
   const seqRef = useRef(0);
   const timer = useRef<number>();
@@ -208,6 +210,7 @@ export default function SlideEditor() {
           <SelectTrigger className="w-52" aria-label="Theme"><SelectValue /></SelectTrigger>
           <SelectContent>{THEMES.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
         </Select>
+        <Button variant={assistOpen ? "secondary" : "outline"} onClick={() => setAssistOpen((o) => !o)}><WandSparkles className="w-4 h-4 mr-1" />AI Assistant</Button>
         <Button variant="outline" onClick={() => setShareOpen(true)}><Share2 className="w-4 h-4 mr-1" />Share</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="outline" disabled={!!exporting}>{exporting ? <><Loader2 className="w-4 h-4 mr-1 animate-spin" />{exporting}</> : <><Download className="w-4 h-4 mr-1" />Download</>}</Button></DropdownMenuTrigger>
@@ -279,6 +282,10 @@ export default function SlideEditor() {
             )}
           </div>
         </main>
+        {assistOpen && (
+          <DeckAssistant title={doc.title} slides={slides} selected={sel} onClose={() => setAssistOpen(false)}
+            onApply={(t, s) => { commit({ ...doc, title: t, slides: s }); setSel((i) => Math.min(i, s.length - 1)); }} />
+        )}
       </div>
 
       <Dialog open={!!pendingLayout} onOpenChange={(o) => !o && setPendingLayout(null)}>

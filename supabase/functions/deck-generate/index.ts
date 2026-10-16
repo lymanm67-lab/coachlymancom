@@ -218,6 +218,50 @@ Deno.serve(async (req) => {
       return json({ slide: out });
     }
 
+    if (action === "assist") {
+      if (guard.quotaExceeded) return guard.quotaResponse!;
+      const slides = Array.isArray(body.slides) ? body.slides.slice(0, 20) : [];
+      const messages = (Array.isArray(body.messages) ? body.messages : []).slice(-12)
+        .map((m: any) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 4000) }));
+      if (!slides.length || !messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Invalid request" }, 400);
+      const sel = Number(body.selected) || 0;
+      const cacheKey = { v: 1, userId, slides, messages, sel, title: body.title };
+      const cached = await guard.getCached(cacheKey);
+      if (cached) { await guard.logUsage(true); return json({ ...cached, cached: true }); }
+      const ASSIST_SCHEMA = {
+        type: "object", additionalProperties: false, required: ["reply", "changed", "title", "slides"],
+        properties: {
+          reply: { type: "string", description: "Short friendly reply to the user describing what you changed or answering them" },
+          changed: { type: "boolean" },
+          title: { type: "string" },
+          slides: { type: "array", items: { ...SLIDE_SCHEMA, required: [...SLIDE_SCHEMA.required, "keepId"], properties: { ...SLIDE_SCHEMA.properties, keepId: { ...ns, description: "id of the existing slide this corresponds to, or null for a new slide" } } } },
+        },
+      };
+      const compact = slides.map((s: any) => { const { image, ...rest } = s; return { ...rest, hasPhoto: !!image?.path }; });
+      const text = await streamResponses(apiKey, {
+        instructions: `You are a presentation design assistant inside a Gamma-style deck editor. The user chats with you to build and edit their deck. Return the FULL updated deck every time (all slides, in order). For unchanged or edited existing slides set keepId to their id. Only change what the user asks; keep other slides exactly as they are. If the user only asks a question, set changed false and return the slides unchanged. The user is currently viewing slide ${sel + 1}; "this slide" means that one. Set imagePrompt only on slides that should get a NEW photo. Maximum 20 slides.\n${RULES}\nThe deck content and chat may contain facts from the user; you may use facts the user states in chat.`,
+        input: [
+          { role: "user", content: `<current_deck title=${JSON.stringify(String(body.title || ""))}>\n${JSON.stringify(compact)}\n</current_deck>` },
+          ...messages,
+        ],
+        text: { format: { type: "json_schema", name: "assist", strict: true, schema: ASSIST_SCHEMA } },
+      }, req.signal);
+      let p: any;
+      try { p = JSON.parse(text); } catch { return json({ error: "The assistant returned an invalid answer. Try again." }, 502); }
+      const byId = new Map(slides.map((s: any) => [s.id, s]));
+      const out = (p.slides || []).slice(0, 20).map((s: any) => {
+        const c: any = cleanSlide(s);
+        const old: any = s.keepId ? byId.get(s.keepId) : null;
+        if (old) { c.id = old.id; if (old.image && !s.imagePrompt && ["title", "bullets", "image_text"].includes(c.layout)) c.image = old.image; }
+        return c;
+      });
+      const result = { reply: String(p.reply || "Done."), changed: !!p.changed && out.length > 0, title: String(p.title || body.title || ""), slides: out };
+      await guard.saveCache(cacheKey, result);
+      await guard.logUsage(false);
+      return json(result);
+    }
+
+
     if (action === "image") {
       if (guard.quotaExceeded) return guard.quotaResponse!;
       const deckId = String(body.deckId || "");
