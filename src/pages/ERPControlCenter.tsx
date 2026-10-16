@@ -23,6 +23,7 @@ import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 import ModuleErrorBoundary from "@/components/ModuleErrorBoundary";
 import PageSkeleton from "@/components/PageSkeleton";
 import GlobalSearch from "@/components/erp/GlobalSearch";
+import { GlobalSearch as SiteSearch } from "@/components/GlobalSearch";
 import NotificationCenter from "@/components/erp/NotificationCenter";
 import FavoritesPanel from "@/components/erp/FavoritesPanel";
 import WorkflowAutomations from "@/components/erp/WorkflowAutomations";
@@ -152,6 +153,7 @@ const ERPControlCenter = () => {
               {moduleLabels[activeModule]}
             </h1>
             <div className="flex items-center gap-2">
+              <SiteSearch />
               <GlobalSearch />
               <FavoritesPanel />
               <NotificationCenter />
