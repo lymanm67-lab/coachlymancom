@@ -1,3 +1,4 @@
+import PlayerMarkerBar from "@/components/podcastos/PlayerMarkerBar";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -331,6 +332,9 @@ export default function PodcastOSWorkspace() {
               )
             ) : (
               <p className="text-sm text-muted-foreground">Preparing playback.</p>
+            )}
+            {mediaUrl && hasTranscript && (
+              <PlayerMarkerBar segments={transcript!.segments} currentTime={currentTime} onSeek={seek} showFlow={showFlow} />
             )}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">Your cuts save on their own. Export to make a new finished file with them.</p>
