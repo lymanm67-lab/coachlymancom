@@ -769,7 +769,22 @@ async function handle(claim) {
         return normalize(raw, path.join(dir, `${label}.${ext}`), withVideo, width, height);
       };
 
-      const bodyNorm = await normalize(output, path.join(dir, `body-norm.${ext}`), withVideo, width, height);
+      let bodyNorm = await normalize(output, path.join(dir, `body-norm.${ext}`), withVideo, width, height);
+      // Drop dead air at the very start of the episode so speech follows the intro gap right away.
+      {
+        let log = "";
+        await run(["-hide_banner", "-t", "120", "-i", bodyNorm, "-af", "silencedetect=noise=-40dB:d=0.4", "-vn", "-f", "null", "-"], (l) => (log += l)).catch(() => {});
+        const first = /silence_start:\s*(-?[\d.]+)[\s\S]*?silence_end:\s*([\d.]+)/.exec(log);
+        const lead = first && Number(first[1]) <= 0.05 ? Number(first[2]) - 0.25 : 0;
+        if (lead > 0.3) {
+          const trimmedBody = path.join(dir, `body-trim.${ext}`);
+          const ok = await run(["-y", "-ss", String(lead), "-i", bodyNorm, trimmedBody]).then(() => true, () => false);
+          if (ok) {
+            bodyNorm = trimmedBody;
+            console.log(`[${job.id}] removed ${lead.toFixed(1)}s of leading silence`);
+          }
+        }
+      }
       const bodyParts = await splitBody(bodyNorm, ads.map((a) => Number(a.at) || 0), dir, ext);
 
       const fadeSeconds = Math.max(0.2, Number(flow.music_fade_seconds ?? 2));
@@ -780,7 +795,7 @@ async function handle(claim) {
       const matchLoudness = flow.normalize_loudness !== false;
       const musicTarget = Number.isFinite(Number(flow.music_target_lufs)) ? Number(flow.music_target_lufs) : -18;
 
-      const introTrim = Number(flow.intro_trim_seconds ?? 0);
+      const introTrim = Math.min(10, Number(flow.intro_trim_seconds ?? 0) > 0.2 ? Number(flow.intro_trim_seconds) : 10);
 
       const prepMusic = async (storagePath, label, trimSeconds = 0) => {
         let clip = await prep(storagePath, label);
