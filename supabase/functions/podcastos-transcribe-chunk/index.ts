@@ -45,7 +45,7 @@ serve(async (req) => {
     if (res.status === 402) {
       return posJson(
         { error: "AI credits are exhausted, so transcription cannot run. Top up AI credits in Settings, then transcribe again.", code: "no_credits" },
-        402,
+        200,
       );
     }
     if (res.status === 429) {

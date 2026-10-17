@@ -149,6 +149,8 @@ export async function transcribeInBrowserChunks(
       const { data, error } = await supabase.functions.invoke("podcastos-transcribe-chunk", {
         body: form,
       });
+      const bodyError = (data as { error?: string } | null)?.error;
+      if (!error && bodyError) throw new Error(bodyError);
       if (!error) {
         text = (data as { text?: string })?.text?.trim() ?? "";
         lastError = "";
