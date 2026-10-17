@@ -60,6 +60,7 @@ export default function PodcastOSWorkspace() {
 
   /** Show flow settings for this episode, with defaults for older projects. */
   const showFlow: PosShowFlow = {
+    title_card_path: (project as never as Record<string, string | null>)?.thumbnail_url ?? null,
     intro_asset_id: (project as never as Record<string, string | null>)?.intro_asset_id ?? null,
     outro_asset_id: (project as never as Record<string, string | null>)?.outro_asset_id ?? null,
     highlight_voiceover_asset_id:

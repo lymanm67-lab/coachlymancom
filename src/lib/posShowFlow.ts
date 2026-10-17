@@ -215,6 +215,7 @@ export function showFlowRenderOptions(
     highlight_voiceover_gap_seconds: flow.highlight_voiceover_gap_seconds ?? 2,
     intro_to_episode_gap_seconds: flow.intro_to_episode_gap_seconds ?? 2,
     intro_path: pathOf(flow.intro_asset_id),
+    title_card_path: flow.title_card_path ?? null,
     outro_path: pathOf(flow.outro_asset_id),
     transition_style: flow.transition_style,
     transition_seconds: flow.transition_seconds,
