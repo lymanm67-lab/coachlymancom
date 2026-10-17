@@ -57,9 +57,10 @@ interface Props {
   showFlow?: PosShowFlow;
   /** Changes each time the quick Export button under the player is pressed. */
   autoRun?: number;
+  onAutoRunStarted?: () => void;
 }
 
-export default function ExportPanel({ projectId, title, segments, speakers, mediaPath, showFlow, autoRun }: Props) {
+export default function ExportPanel({ projectId, title, segments, speakers, mediaPath, showFlow, autoRun, onAutoRunStarted }: Props) {
   const { data: showAssets = [], isSuccess: assetsReady } = usePosShowAssets();
   const { data: jobs } = usePosExports(projectId);
   const createExport = useCreateExport(projectId);
@@ -214,6 +215,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   useEffect(() => {
     if (!autoRun || autoRun === lastAutoRun.current || !assetsReady) return;
     lastAutoRun.current = autoRun;
+    onAutoRunStarted?.();
     void queueVideo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRun, assetsReady]);

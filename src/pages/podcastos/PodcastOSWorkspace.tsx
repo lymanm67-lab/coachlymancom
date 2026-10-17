@@ -438,6 +438,7 @@ export default function PodcastOSWorkspace() {
               mediaPath={project.audio_path ?? project.media_path}
               showFlow={showFlow}
               autoRun={exportRun}
+              onAutoRunStarted={() => setExportRun(0)}
             />
 
           </TabsContent>
