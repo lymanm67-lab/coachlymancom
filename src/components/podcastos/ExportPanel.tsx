@@ -62,7 +62,7 @@ interface Props {
 
 export default function ExportPanel({ projectId, title, segments, speakers, mediaPath, showFlow, autoRun, onAutoRunStarted }: Props) {
   const { data: showAssets = [], isSuccess: assetsReady } = usePosShowAssets();
-  const { data: jobs } = usePosExports(projectId);
+  const { data: jobs, isSuccess: jobsReady } = usePosExports(projectId);
   const createExport = useCreateExport(projectId);
   const render = useBrowserRender(projectId, mediaPath);
   const { toast } = useToast();
@@ -213,12 +213,14 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   // Quick export from under the player: run the full export once assets are loaded.
   const lastAutoRun = useRef(0);
   useEffect(() => {
-    if (!autoRun || autoRun === lastAutoRun.current || !assetsReady) return;
+    // Wait for past exports too: they tell us the export server can handle the 10s intro,
+    // otherwise the episode falls back to an in-browser render that fails on long files.
+    if (!autoRun || autoRun === lastAutoRun.current || !assetsReady || !jobsReady) return;
     lastAutoRun.current = autoRun;
     onAutoRunStarted?.();
     void queueVideo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoRun, assetsReady]);
+  }, [autoRun, assetsReady, jobsReady]);
 
   const queueVideo = async () => {
     if (!hasVideoTrack) {
