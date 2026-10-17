@@ -376,6 +376,7 @@ export default function PodcastOSWorkspace() {
                 speakers={transcript!.speakers}
                 currentTime={currentTime}
                 onSeek={seek}
+                showFlow={showFlow}
               />
             ) : (
               <Card>

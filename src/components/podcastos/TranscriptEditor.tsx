@@ -17,6 +17,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TimeCutBox from "./TimeCutBox";
 import CutTimeline from "./CutTimeline";
+import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 
 interface Props {
   projectId: string;
@@ -24,9 +25,10 @@ interface Props {
   speakers: PosSpeaker[];
   currentTime: number;
   onSeek: (seconds: number) => void;
+  showFlow?: PosShowFlow;
 }
 
-export default function TranscriptEditor({ projectId, segments, speakers, currentTime, onSeek }: Props) {
+export default function TranscriptEditor({ projectId, segments, speakers, currentTime, onSeek, showFlow }: Props) {
   const [query, setQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -88,7 +90,7 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
 
   return (
     <div className="space-y-4">
-      <CutTimeline projectId={projectId} segments={segments} currentTime={currentTime} onSeek={onSeek} />
+      <CutTimeline projectId={projectId} segments={segments} currentTime={currentTime} onSeek={onSeek} showFlow={showFlow} />
       <TimeCutBox projectId={projectId} segments={segments} />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px]">

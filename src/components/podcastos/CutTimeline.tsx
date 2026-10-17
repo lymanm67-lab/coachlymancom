@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
 import { usePosTimeCut } from "@/hooks/usePosTimeCut";
+import type { PosShowFlow } from "@/hooks/usePosShowFlow";
 import { buildEditedTimeline, toEdited, toOriginal } from "@/lib/posEditedTimeline";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   segments: PosSegment[];
   currentTime: number;
   onSeek: (seconds: number) => void;
+  showFlow?: PosShowFlow;
 }
 
 const ZOOMS = [1, 4, 12, 40];
@@ -20,7 +22,7 @@ const ZOOMS = [1, 4, 12, 40];
  * stretch, then delete it. Works for video and audio because it edits the same
  * cut list the export uses.
  */
-export default function CutTimeline({ projectId, segments, currentTime, onSeek }: Props) {
+export default function CutTimeline({ projectId, segments, currentTime, onSeek, showFlow }: Props) {
   const { apply, undo, canUndo, busy } = usePosTimeCut(projectId, segments);
   const [zoomIdx, setZoomIdx] = useState(0);
   const [sel, setSel] = useState<{ a: number; b: number } | null>(null);
@@ -76,6 +78,18 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
 
   const zoom = ZOOMS[zoomIdx];
 
+  // Show flow markers, in edited time (the same clock commercial breaks use).
+  const markers = [
+    ...(showFlow?.intro_asset_id ? [{ key: "intro", at: 0, label: "Intro music", cls: "bg-amber-500" }] : []),
+    ...(showFlow?.ad_breaks ?? []).map((a, i) => ({
+      key: a.id ?? `ad-${i}`,
+      at: Math.min(a.at_seconds, duration),
+      label: a.label || `Commercial ${i + 1}`,
+      cls: "bg-destructive",
+    })),
+    ...(showFlow?.outro_asset_id ? [{ key: "outro", at: duration, label: "Outro music", cls: "bg-amber-500" }] : []),
+  ];
+
   return (
     <div className="space-y-2 rounded-lg border bg-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,6 +142,19 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
                 />
               );
             })}
+            {markers.map((m) => (
+              <div
+                key={m.key}
+                title={`${m.label} at ${formatTime(m.at)}`}
+                className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2"
+                style={{ left: pct(m.at) }}
+              >
+                <div className={cn("h-full w-full", m.cls)} />
+                <span className={cn("absolute -top-0.5 whitespace-nowrap rounded px-1 text-[10px] font-medium text-background", m.cls, m.at >= duration ? "right-1" : "left-1")}>
+                  {m.label}
+                </span>
+              </div>
+            ))}
             {sel && (
               <div
                 className="pointer-events-none absolute inset-y-0 border-x-2 border-foreground bg-foreground/20"
@@ -153,6 +180,10 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-primary/70" /> Talking</span>
         <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-muted-foreground/40" /> No words found, often a pause</span>
+        {markers.length > 0 && (
+          <span className="flex items-center gap-1"><span className="h-3 w-1 bg-amber-500" /> Intro and outro music <span className="ml-2 h-3 w-1 bg-destructive" /> Commercial break</span>
+        )}
+        <span className="font-medium text-foreground">Episode after cuts: {formatTime(duration)}</span>
         <span>Cut parts are hidden. This strip shows the episode as it will play, without the intro.</span>
       </div>
 
