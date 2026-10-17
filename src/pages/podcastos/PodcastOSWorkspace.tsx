@@ -54,6 +54,7 @@ export default function PodcastOSWorkspace() {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [tab, setTab] = useState("transcript");
   const [exportRun, setExportRun] = useState(0);
+  const [exportClickedAt, setExportClickedAt] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(project?.title ?? "");
@@ -340,10 +341,18 @@ export default function PodcastOSWorkspace() {
               <p className="text-xs text-muted-foreground">Your cuts save on their own. Export to make a new finished file with them.</p>
               <Button
                 size="sm"
-                disabled={!hasTranscript}
-                onClick={() => { setTab("export"); setExportRun(Date.now()); }}
+                variant={exportClickedAt ? "secondary" : "default"}
+                className={exportClickedAt ? "bg-accent text-accent-foreground ring-2 ring-accent" : undefined}
+                disabled={!hasTranscript || !!exportClickedAt}
+                onClick={() => {
+                  setTab("export");
+                  setExportRun(Date.now());
+                  setExportClickedAt(Date.now());
+                  toast({ title: "Export started", description: "Your episode is being made. Watch progress in the Export tab." });
+                  setTimeout(() => setExportClickedAt(0), 8000);
+                }}
               >
-                <Download className="mr-1 h-4 w-4" /> Export episode
+                <Download className="mr-1 h-4 w-4" /> {exportClickedAt ? "Export started ✓" : "Export episode"}
               </Button>
             </div>
           </CardContent>
