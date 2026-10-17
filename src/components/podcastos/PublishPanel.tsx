@@ -341,12 +341,13 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
     if (!showId && shows?.length) setShowId(shows[0].id);
   }, [shows, showId]);
 
+  // Follow the newest finished master as new exports land, unless the user picked a file by hand.
+  const [pickedByHand, setPickedByHand] = useState(false);
   useEffect(() => {
-    if (sourcePath) return;
-    if (readyMaster) setSourcePath(readyMaster.path);
-    else if (audioOptions.length) setSourcePath(audioOptions[0].path);
-    else if (mediaPath) setSourcePath(mediaPath);
-  }, [audioOptions, readyMaster, mediaPath, sourcePath]);
+    if (pickedByHand && sourcePath) return;
+    const next = readyMaster?.path ?? audioOptions[0]?.path ?? mediaPath ?? "";
+    if (next && next !== sourcePath) setSourcePath(next);
+  }, [audioOptions, readyMaster, mediaPath, sourcePath, pickedByHand]);
 
 
   useEffect(() => {
@@ -453,7 +454,13 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
             </div>
             <div>
               <Label>Audio file</Label>
-              <Select value={sourcePath} onValueChange={setSourcePath}>
+              <Select
+                value={sourcePath}
+                onValueChange={(v) => {
+                  setPickedByHand(true);
+                  setSourcePath(v);
+                }}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Choose the ready to publish master" />
                 </SelectTrigger>
