@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatTime, type PosSegment } from "@/lib/podcastos";
 import { usePosTimeCut } from "@/hooks/usePosTimeCut";
+import { buildEditedTimeline, toEdited, toOriginal } from "@/lib/posEditedTimeline";
 
 interface Props {
   projectId: string;
@@ -27,10 +28,9 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
   const moved = useRef(false);
   const stripRef = useRef<HTMLDivElement>(null);
 
-  const duration = useMemo(
-    () => Math.max(1, ...segments.map((s) => Number(s.end_time) || 0)),
-    [segments],
-  );
+  const timeline = useMemo(() => buildEditedTimeline(segments), [segments]);
+  const pieces = timeline.pieces;
+  const duration = Math.max(1, timeline.duration);
   const pct = (t: number) => `${(Math.min(Math.max(t, 0), duration) / duration) * 100}%`;
 
   const timeAt = (clientX: number) => {
@@ -54,7 +54,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
   const onUp = (e: React.PointerEvent) => {
     if (dragStart.current !== null && !moved.current) {
       setSel(null);
-      onSeek(timeAt(e.clientX));
+      onSeek(toOriginal(pieces, timeAt(e.clientX)));
     }
     dragStart.current = null;
   };
@@ -71,7 +71,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
 
   const del = async () => {
     if (!sel) return;
-    if (await apply(from, to, `Cut ${formatTime(from)} to ${formatTime(to)}`)) setSel(null);
+    if (await apply(toOriginal(pieces, from), toOriginal(pieces, to), `Cut ${formatTime(from)} to ${formatTime(to)}`)) setSel(null);
   };
 
   const zoom = ZOOMS[zoomIdx];
@@ -111,20 +111,20 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
             aria-label="Recording timeline"
             aria-valuemin={0}
             aria-valuemax={Math.round(duration)}
-            aria-valuenow={Math.round(currentTime)}
+            aria-valuenow={Math.round(toEdited(pieces, currentTime))}
           >
-            {segments.map((s) => {
+            {pieces.map(({ seg: s, at, start, end }) => {
               const words = (s.edited_text ?? s.text ?? "").trim();
               const silentish = !words || words === "(pause)";
               return (
                 <div
                   key={s.id}
-                  title={`${formatTime(s.start_time)} to ${formatTime(s.end_time)}${s.removed ? " (cut)" : silentish ? " (no words found)" : ""}`}
+                  title={`Recording ${formatTime(start)} to ${formatTime(end)}${silentish ? " (no words found)" : ""}`}
                   className={cn(
                     "pointer-events-none absolute inset-y-2 border-r border-background/40",
-                    s.removed ? "bg-destructive/25" : silentish ? "bg-muted-foreground/40" : "bg-primary/70",
+                    silentish ? "bg-muted-foreground/40" : "bg-primary/70",
                   )}
-                  style={{ left: pct(s.start_time), width: `calc(${pct(s.end_time)} - ${pct(s.start_time)})` }}
+                  style={{ left: pct(at), width: `calc(${pct(at + end - start)} - ${pct(at)})` }}
                 />
               );
             })}
@@ -134,7 +134,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
                 style={{ left: pct(from), width: `calc(${pct(to)} - ${pct(from)})` }}
               />
             )}
-            <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground" style={{ left: pct(currentTime) }} />
+            <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground" style={{ left: pct(toEdited(pieces, currentTime)) }} />
           </div>
           <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
             {Array.from({ length: 6 * zoom + 1 }, (_, i) => (i / (6 * zoom)) * duration).map((t, i, arr) => (
@@ -153,7 +153,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-primary/70" /> Talking</span>
         <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-muted-foreground/40" /> No words found, often a pause</span>
-        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-destructive/25" /> Cut</span>
+        <span>Cut parts are hidden. This strip shows the episode as it will play, without the intro.</span>
       </div>
 
       {sel && (
@@ -170,7 +170,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
             <Button size="sm" variant="ghost" onClick={() => nudge("to", 0.5)}>+0.5s</Button>
           </div>
           <div className="ml-auto flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => onSeek(Math.max(0, from - 2))}>
+            <Button size="sm" variant="outline" onClick={() => onSeek(toOriginal(pieces, Math.max(0, from - 2)))}>
               <Play className="mr-1 h-4 w-4" /> Play around it
             </Button>
             <Button size="sm" variant="destructive" disabled={busy} onClick={del}>
