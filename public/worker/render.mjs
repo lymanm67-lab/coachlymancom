@@ -33,7 +33,7 @@ const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
 // Bumped whenever the show flow assembly changes so the app can warn about stale workers.
 const WORKER_VERSION = "2026-09-17.opening-cue";
-const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps"];
+const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
 function required(name) {
@@ -814,7 +814,28 @@ async function handle(claim) {
 
       const clips = [];
       const voiceover = flow.highlight_voiceover_path ? await prep(flow.highlight_voiceover_path, "opening-voiceover") : null;
-      const intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro", introTrim) : null;
+      let intro = flow.intro_path ? await prepMusic(flow.intro_path, "intro", introTrim) : null;
+      // Title card: show the episode thumbnail full screen for the whole intro (video only).
+      if (intro && withVideo && flow.title_card_path && assetUrls[flow.title_card_path]) {
+        const img = path.join(dir, "title-card-raw");
+        const carded = path.join(dir, `intro-card.${ext}`);
+        const ok = await download(assetUrls[flow.title_card_path], img)
+          .then(() =>
+            run([
+              "-y", "-i", intro, "-loop", "1", "-i", img,
+              "-filter_complex",
+              `[1:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:-1:-1:color=black,fps=${TARGET_FPS},setsar=1,format=yuv420p[img];[0:v][img]overlay=shortest=1[v]`,
+              "-map", "[v]", "-map", "0:a", "-shortest",
+              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "copy",
+              carded,
+            ]),
+          )
+          .then(() => true, () => false);
+        if (ok) {
+          intro = carded;
+          console.log(`[${job.id}] thumbnail title card added over the intro`);
+        }
+      }
       const outro = flow.outro_path ? await prepMusic(flow.outro_path, "outro") : null;
       // Audio masters blend the music under the first and last words; video keeps sequential clips.
       const fixedIntroGap = Math.max(0, Number(flow.intro_to_episode_gap_seconds ?? 2));

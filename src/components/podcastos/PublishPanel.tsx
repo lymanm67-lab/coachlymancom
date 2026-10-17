@@ -201,6 +201,11 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
   const [ytCategory, setYtCategory] = useState<string>("22");
   const [ytPlaylist, setYtPlaylist] = useState<string>("");
   const [ytThumbPath, setYtThumbPath] = useState<string>("");
+  // The chosen thumbnail also becomes the full screen title card during the intro of video exports.
+  const saveTitleCard = async (path: string) => {
+    await supabase.from("pos_projects").update({ thumbnail_url: path }).eq("id", projectId);
+    void queryClient.invalidateQueries();
+  };
   const [ytThumbPreview, setYtThumbPreview] = useState<string>("");
   const [thumbBusy, setThumbBusy] = useState(false);
   const [ytBusy, setYtBusy] = useState(false);
@@ -232,6 +237,7 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
       });
       if (error) throw error;
       setYtThumbPath(path);
+      void saveTitleCard(path);
       setYtThumbPreview(URL.createObjectURL(file));
       toast({ title: "Thumbnail ready", description: "It will be set on the video after upload." });
     } catch (e) {
@@ -699,6 +705,7 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
             title={epTitle}
             onUse={(path, url) => {
               setYtThumbPath(path);
+              void saveTitleCard(path);
               setYtThumbPreview(url);
             }}
           />

@@ -80,6 +80,8 @@ export interface PosShowFlow {
   host_name: string | null;
   lower_thirds: PosLowerThird[];
   ad_breaks: PosAdBreak[];
+  /** Storage path of the episode thumbnail shown full screen during the intro (video exports). */
+  title_card_path?: string | null;
 }
 
 /** Reads a media file's duration in the browser so ad timing math is exact. */

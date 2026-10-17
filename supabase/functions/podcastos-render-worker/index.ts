@@ -135,11 +135,12 @@ serve(async (req) => {
 
       // Sign every intro/outro/commercial the show flow references.
       const flow = (options.show_flow ?? null) as
-        | { highlight_voiceover_path?: string | null; intro_path?: string | null; outro_path?: string | null; ad_breaks?: { path?: string | null }[] }
+        | { highlight_voiceover_path?: string | null; intro_path?: string | null; title_card_path?: string | null; outro_path?: string | null; ad_breaks?: { path?: string | null }[] }
         | null;
       const assetPaths = new Set<string>();
       if (flow?.highlight_voiceover_path) assetPaths.add(flow.highlight_voiceover_path);
       if (flow?.intro_path) assetPaths.add(flow.intro_path);
+      if (flow?.title_card_path) assetPaths.add(flow.title_card_path);
       if (flow?.outro_path) assetPaths.add(flow.outro_path);
       for (const ad of flow?.ad_breaks ?? []) if (ad?.path) assetPaths.add(ad.path);
 
