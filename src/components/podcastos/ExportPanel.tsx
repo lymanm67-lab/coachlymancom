@@ -68,7 +68,7 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   const { toast } = useToast();
   const [opening, setOpening] = useState<string | null>(null);
   const [cutFillers, setCutFillers] = useState(true);
-  const [aggressive, setAggressive] = useState(false);
+  const [aggressive, setAggressive] = useState(true);
   const [trimPauses, setTrimPauses] = useState(true);
   const [maxPause, setMaxPause] = useState("1.5");
   const [denoise, setDenoise] = useState(true);
