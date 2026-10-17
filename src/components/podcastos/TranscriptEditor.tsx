@@ -16,6 +16,7 @@ import {
 } from "@/hooks/usePodcastOS";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TimeCutBox from "./TimeCutBox";
+import CutTimeline from "./CutTimeline";
 
 interface Props {
   projectId: string;
@@ -87,6 +88,7 @@ export default function TranscriptEditor({ projectId, segments, speakers, curren
 
   return (
     <div className="space-y-4">
+      <CutTimeline projectId={projectId} segments={segments} currentTime={currentTime} onSeek={onSeek} />
       <TimeCutBox projectId={projectId} segments={segments} />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[180px]">
