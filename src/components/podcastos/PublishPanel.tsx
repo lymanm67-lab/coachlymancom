@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, ExternalLink, Loader2, Radio, Rss, Youtube } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -201,10 +201,11 @@ export default function PublishPanel({ projectId, title, mediaPath, showFlow }: 
   const [ytCategory, setYtCategory] = useState<string>("22");
   const [ytPlaylist, setYtPlaylist] = useState<string>("");
   const [ytThumbPath, setYtThumbPath] = useState<string>("");
+  const queryClient = useQueryClient();
   // The chosen thumbnail also becomes the full screen title card during the intro of video exports.
   const saveTitleCard = async (path: string) => {
     await supabase.from("pos_projects").update({ thumbnail_url: path }).eq("id", projectId);
-    void queryClient.invalidateQueries();
+    void queryClient.invalidateQueries({ queryKey: ["pos-project", projectId] });
   };
   const [ytThumbPreview, setYtThumbPreview] = useState<string>("");
   const [thumbBusy, setThumbBusy] = useState(false);
