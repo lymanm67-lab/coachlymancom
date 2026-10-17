@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Loader2, Sparkles, AlertTriangle, Check, Pencil } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Sparkles, AlertTriangle, Check, Pencil } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import TranscriptEditor from "@/components/podcastos/TranscriptEditor";
@@ -51,6 +51,8 @@ export default function PodcastOSWorkspace() {
   );
   const { toast } = useToast();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const [tab, setTab] = useState("transcript");
+  const [exportRun, setExportRun] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(project?.title ?? "");
@@ -329,6 +331,16 @@ export default function PodcastOSWorkspace() {
             ) : (
               <p className="text-sm text-muted-foreground">Preparing playback.</p>
             )}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">Your cuts save on their own. Export to make a new finished file with them.</p>
+              <Button
+                size="sm"
+                disabled={!hasTranscript}
+                onClick={() => { setTab("export"); setExportRun(Date.now()); }}
+              >
+                <Download className="mr-1 h-4 w-4" /> Export episode
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -342,7 +354,7 @@ export default function PodcastOSWorkspace() {
         </div>
 
 
-        <Tabs defaultValue="transcript">
+        <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="transcript">1. Transcript editor</TabsTrigger>
             <TabsTrigger value="insights">2. Episode insights</TabsTrigger>
@@ -425,6 +437,7 @@ export default function PodcastOSWorkspace() {
               speakers={transcript?.speakers ?? []}
               mediaPath={project.audio_path ?? project.media_path}
               showFlow={showFlow}
+              autoRun={exportRun}
             />
 
           </TabsContent>

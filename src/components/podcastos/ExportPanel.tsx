@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, FileText, Music, Scissors, Video, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -55,10 +55,12 @@ interface Props {
   speakers: PosSpeaker[];
   mediaPath?: string | null;
   showFlow?: PosShowFlow;
+  /** Changes each time the quick Export button under the player is pressed. */
+  autoRun?: number;
 }
 
-export default function ExportPanel({ projectId, title, segments, speakers, mediaPath, showFlow }: Props) {
-  const { data: showAssets = [] } = usePosShowAssets();
+export default function ExportPanel({ projectId, title, segments, speakers, mediaPath, showFlow, autoRun }: Props) {
+  const { data: showAssets = [], isSuccess: assetsReady } = usePosShowAssets();
   const { data: jobs } = usePosExports(projectId);
   const createExport = useCreateExport(projectId);
   const render = useBrowserRender(projectId, mediaPath);
@@ -206,6 +208,15 @@ export default function ExportPanel({ projectId, title, segments, speakers, medi
   };
 
 
+
+  // Quick export from under the player: run the full export once assets are loaded.
+  const lastAutoRun = useRef(0);
+  useEffect(() => {
+    if (!autoRun || autoRun === lastAutoRun.current || !assetsReady) return;
+    lastAutoRun.current = autoRun;
+    void queueVideo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRun, assetsReady]);
 
   const queueVideo = async () => {
     if (!hasVideoTrack) {
