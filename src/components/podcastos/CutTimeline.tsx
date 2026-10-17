@@ -122,7 +122,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
                   title={`${formatTime(s.start_time)} to ${formatTime(s.end_time)}${s.removed ? " (cut)" : silentish ? " (no words found)" : ""}`}
                   className={cn(
                     "pointer-events-none absolute inset-y-2 border-r border-background/40",
-                    s.removed ? "bg-destructive/25" : silentish ? "bg-accent/60" : "bg-primary/70",
+                    s.removed ? "bg-destructive/25" : silentish ? "bg-muted-foreground/40" : "bg-primary/70",
                   )}
                   style={{ left: pct(s.start_time), width: `calc(${pct(s.end_time)} - ${pct(s.start_time)})` }}
                 />
@@ -152,7 +152,7 @@ export default function CutTimeline({ projectId, segments, currentTime, onSeek }
 
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-primary/70" /> Talking</span>
-        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-accent/60" /> No words found, often a pause</span>
+        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-muted-foreground/40" /> No words found, often a pause</span>
         <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm bg-destructive/25" /> Cut</span>
       </div>
 
