@@ -34,6 +34,7 @@ import {
   useSetProjectTitle,
 } from "@/hooks/usePodcastOS";
 import { formatTime, STATUS_COPY } from "@/lib/podcastos";
+import { buildEditedTimeline, skipCuts, type KeptPiece } from "@/lib/posEditedTimeline";
 
 export default function PodcastOSWorkspace() {
   const { id } = useParams<{ id: string }>();
@@ -91,12 +92,40 @@ export default function PodcastOSWorkspace() {
     ad_breaks: ((project as never as Record<string, unknown>)?.ad_breaks as PosShowFlow["ad_breaks"]) ?? [],
   };
 
+  // Playback follows the edit: cut parts are skipped as soon as they are saved.
+  const piecesRef = useRef<KeptPiece[]>([]);
+  piecesRef.current = transcript?.segments?.length ? buildEditedTimeline(transcript.segments).pieces : [];
+
   useEffect(() => {
     const el = mediaRef.current;
     if (!el) return;
-    const onTime = () => setCurrentTime(el.currentTime);
-    el.addEventListener("timeupdate", onTime);
-    return () => el.removeEventListener("timeupdate", onTime);
+    let raf = 0;
+    const check = () => {
+      const pieces = piecesRef.current;
+      if (pieces.length) {
+        const next = skipCuts(pieces, el.currentTime);
+        if (next === null) {
+          if (!el.paused) el.pause();
+        } else if (Math.abs(next - el.currentTime) > 0.01) {
+          el.currentTime = next;
+        }
+      }
+      setCurrentTime(el.currentTime);
+    };
+    const loop = () => {
+      check();
+      if (!el.paused) raf = requestAnimationFrame(loop);
+    };
+    const onPlay = () => { cancelAnimationFrame(raf); loop(); };
+    el.addEventListener("timeupdate", check);
+    el.addEventListener("seeked", check);
+    el.addEventListener("play", onPlay);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("timeupdate", check);
+      el.removeEventListener("seeked", check);
+      el.removeEventListener("play", onPlay);
+    };
   }, [mediaUrl]);
 
   useEffect(() => {

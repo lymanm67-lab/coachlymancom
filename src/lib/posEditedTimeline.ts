@@ -41,3 +41,15 @@ export function toEdited(pieces: KeptPiece[], t: number): number {
   const last = pieces[pieces.length - 1];
   return last ? last.at + (last.end - last.start) : 0;
 }
+
+/**
+ * Where playback should be at recording time t so cut parts are skipped.
+ * Returns t inside kept parts, the next kept start inside a cut, or null past the end.
+ */
+export function skipCuts(pieces: KeptPiece[], t: number): number | null {
+  for (const p of pieces) {
+    if (t < p.start - 0.05) return p.start;
+    if (t < p.end - 0.05) return t;
+  }
+  return null;
+}
