@@ -156,7 +156,10 @@ serve(async (req) => {
           : res.status === 403
           ? "AI access is blocked for this workspace right now."
           : "The AI request failed. Try again in a moment.";
-      return posJson({ error: friendly, status: res.status, outOfCredits: res.status === 402 }, res.status);
+      // Out of credits is an expected state, not a crash: answer 200 with the
+      // reason in the body (callers read data.error) so the page never blanks.
+      const httpStatus = res.status === 402 ? 200 : res.status;
+      return posJson({ error: friendly, status: res.status, outOfCredits: res.status === 402 }, httpStatus);
     }
 
     const raw = (await res.json())?.choices?.[0]?.message?.content ?? "{}";
