@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Sparkles, Copy, RefreshCw, Wand2, Undo2, Check } from "lucide-react";
+import { Sparkles, Copy, RefreshCw, Wand2, Undo2, Check, Pencil } from "lucide-react";
+import DraftEditor from "./DraftEditor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -437,6 +438,7 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
   const { toast } = useToast();
   const [extra, setExtra] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
 
   const run = async (kind: PosContentKind, force = false) => {
     setBusy(kind);
@@ -520,6 +522,11 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <CardTitle className="text-base">{label}</CardTitle>
                 <div className="flex gap-1">
+                  {saved && editing !== kind && (
+                    <Button size="icon" variant="ghost" title="Edit" aria-label={`Edit ${label}`} onClick={() => setEditing(kind)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
                   {saved && (
                     <Button
                       size="icon"
@@ -544,7 +551,9 @@ export default function ProducerPanel({ projectId, disabled }: { projectId: stri
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                {saved ? (
+                {saved && editing === kind ? (
+                  <DraftEditor projectId={projectId} kind={kind} content={saved.content} onDone={() => setEditing(null)} />
+                ) : saved ? (
                   <>
                     {kind === "review" && (
                       <ApplyFixesBar projectId={projectId} review={saved.content} disabled={disabled} />
