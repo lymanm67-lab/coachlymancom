@@ -134,10 +134,19 @@ serve(async (req) => {
       const filter = (campaign.segment_filter as Record<string, any>) || {};
       const fromEmail = filter.from_email || null;
       const fromName = filter.from_name || null;
-      const from = fromEmail
-        ? (fromName ? `${fromName} <${fromEmail}>` : fromEmail)
-        : DEFAULT_FROM;
-      const replyTo = filter.reply_to || undefined;
+      // EBN sends always come from the EBN sender; member replies go to the EBN inbox.
+      const EBN_TAGS = ["ebn-akron-canton", "ebn-out-of-state"];
+      const filterTags = Array.isArray(filter.tags) ? filter.tags.map(String) : [];
+      const isEbn = filterTags.some((t) => EBN_TAGS.includes(t)) ||
+        String(filter.resend_campaign_tag || "").includes("ebn");
+      const EBN_FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
+      const EBN_REPLY_TO = "ebnakroncanton@gmail.com";
+      const from = isEbn
+        ? EBN_FROM
+        : fromEmail
+          ? (fromName ? `${fromName} <${fromEmail}>` : fromEmail)
+          : DEFAULT_FROM;
+      const replyTo = isEbn ? EBN_REPLY_TO : (filter.reply_to || undefined);
       const campaignTagName = filter.resend_campaign_tag || "broadcast";
 
       const baseUrl = Deno.env.get("SUPABASE_URL") ?? "";
