@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
-import { Plus, Upload } from "lucide-react";
+import { Plus, Upload, Search } from "lucide-react";
+import { BOPAGigFinder } from "@/components/bopa/BOPAGigFinder";
 import { useBOPAData } from "@/components/bopa/useBOPA";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
 import { BOPAOpportunityTable } from "@/components/bopa/BOPAOpportunityTable";
@@ -15,6 +16,7 @@ const BOPAOpportunities = () => {
   const { opps, scores, lanes, userId, refresh } = useBOPAData();
   const [open, setOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [gigOpen, setGigOpen] = useState(false);
   const [filters, setFilters] = useState<BOPAFilterState>(defaultFilters);
 
   const filtered = useMemo(() => applyFilters(opps, scores, filters), [opps, scores, filters]);
@@ -29,6 +31,7 @@ const BOPAOpportunities = () => {
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-heading font-bold">PASS Audience Opportunities</h1>
             <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setGigOpen(true)}><Search className="w-4 h-4 mr-1.5" /> Find Speaking Gigs</Button>
               <Button variant="outline" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1.5" /> Import</Button>
               <Button onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-1.5" /> Add</Button>
             </div>
@@ -39,6 +42,7 @@ const BOPAOpportunities = () => {
       </div>
       {userId && <BOPAOpportunityForm open={open} onClose={() => setOpen(false)} onSaved={refresh} userId={userId} lanes={lanes} />}
       {userId && <BOPAImportWizard open={importOpen} onClose={() => setImportOpen(false)} userId={userId} lanes={lanes} onImported={refresh} />}
+      {userId && <BOPAGigFinder open={gigOpen} onClose={() => setGigOpen(false)} userId={userId} onAdded={refresh} />}
       <BackToERPButton />
     </>
   );
