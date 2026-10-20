@@ -16,8 +16,8 @@ const GRAPHIC_PNG = "EBN-Agenda-Graphic-Sept-9-2026.png";
 
 const TAGS = ["ebn-akron-canton", "ebn-out-of-state"];
 const HOST_EMAIL = "lymanm67@gmail.com";
-const FROM = "Dr. Lyman Montgomery <info@coachlyman.com>";
-const REPLY_TO = "lymanm67@gmail.com";
+const FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
+const REPLY_TO = "ebnakroncanton@gmail.com";
 
 const ZOOM_JOIN =
   "https://us06web.zoom.us/j/86561495800?pwd=2y1ZHq4EJnwuJe3HdCv0ug8wzCiu17.1";
