@@ -141,7 +141,13 @@ export function usePosAutopilot(projectId?: string) {
             patch(kind, "done");
           } catch (e) {
             failures += 1;
-            patch(kind, "failed", (e as Error).message);
+            const msg = (e as Error).message;
+            patch(kind, "failed", msg);
+            // Out of credits: stop instead of failing every remaining step.
+            if (/credits are used up|402/i.test(msg)) {
+              for (const k of kinds.slice(kinds.indexOf(kind) + 1)) patch(k, "skipped", "Stopped: AI credits used up");
+              break;
+            }
           }
           qc.invalidateQueries({ queryKey: ["pos-content", projectId] });
         }
