@@ -148,7 +148,15 @@ serve(async (req) => {
     if (!res.ok) {
       const details = await res.text();
       console.error(`podcastos-generate gateway [${res.status}]: ${details}`);
-      return posJson({ error: "AI request failed", status: res.status, details }, res.status);
+      const friendly =
+        res.status === 402
+          ? "AI credits are used up. Add credits in Settings, then try again."
+          : res.status === 429
+          ? "The AI is busy right now. Wait a minute and try again."
+          : res.status === 403
+          ? "AI access is blocked for this workspace right now."
+          : "The AI request failed. Try again in a moment.";
+      return posJson({ error: friendly, status: res.status, outOfCredits: res.status === 402 }, res.status);
     }
 
     const raw = (await res.json())?.choices?.[0]?.message?.content ?? "{}";
