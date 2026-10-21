@@ -62,6 +62,12 @@ export function BOPAGigFinder({ open, onClose, userId, onAdded }: Props) {
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="any">All types</SelectItem>
+              <SelectItem value="open call for proposals or call for presenters">Call for Proposals / Presenters</SelectItem>
+              <SelectItem value="keynote speaker opportunity">Keynote Speakers</SelectItem>
+              <SelectItem value="breakout or workshop session speaker">Breakout Sessions</SelectItem>
+              <SelectItem value="fraternity and sorority national association conference or convention, including NPHC and Black Greek-letter organizations">Fraternity and Sorority</SelectItem>
+              <SelectItem value="HR, SHRM and workplace culture conference">HR Conferences</SelectItem>
+              <SelectItem value="self help, personal development, life coaching and business coaching conference">Self Help and Coaching</SelectItem>
               <SelectItem value="conference call for speakers">Conferences</SelectItem>
               <SelectItem value="association meeting">Associations</SelectItem>
               <SelectItem value="podcast seeking guests">Podcasts</SelectItem>

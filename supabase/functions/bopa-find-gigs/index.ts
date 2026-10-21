@@ -31,8 +31,11 @@ Deno.serve(async (req) => {
     const today = new Date().toISOString().slice(0, 10);
     const prompt = `Today is ${today}. Find up to 12 REAL, currently open speaking opportunities for an expert speaker on: ${topic}.
 ${location ? `Location focus: ${location} (include virtual events too).` : "Any location in the United States, plus virtual events."}
-${kind !== "any" ? `Type of opportunity: ${kind}.` : "Include conferences with open calls for speakers/proposals, association annual meetings, summits, podcasts seeking guests, and church or ministry events."}
-Rules: only events with a real web page you can cite; event date or submission deadline must be after ${today}; no made-up events; leave unknown fields null.`;
+${kind !== "any" ? `Type of opportunity: ${kind}.` : "Include conferences, association annual meetings, summits, podcasts seeking guests, and church or ministry events."}
+Prioritize listings that are OPEN NOW for: "Call for Proposals", "Call for Presenters", "Call for Speakers", "Request for Proposals" for sessions, keynote speaker applications, breakout or workshop session speakers, and panelists.
+Search broadly across these sectors when relevant to the topic: National Pan-Hellenic Council and Black Greek-letter organizations, fraternity and sorority national conventions and leadership conferences (NPC, NIC, AFLV, AFA, NALFO, NAPA, Boule and regional conferences), HR and SHRM conferences, talent and workplace culture events, self help and personal development summits, life coaching and business coaching conferences (ICF chapters and similar), entrepreneurship and small business events, leadership, faith based, healthcare and disability services (DODD) conferences.
+In why_fit, say which role is open (keynote, breakout, workshop, panel, guest) and how to apply.
+Rules: only events with a real web page you can cite; event date or submission deadline must be after ${today}; prefer the direct call for proposals page as url; no made-up events; leave unknown fields null.`;
 
     const res = await fetch("https://api.perplexity.ai/chat/completions", {
       method: "POST",
