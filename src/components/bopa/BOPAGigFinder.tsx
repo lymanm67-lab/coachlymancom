@@ -67,9 +67,11 @@ export function BOPAGigFinder({ open, onClose, userId, onAdded }: Props) {
               <SelectItem value="breakout or workshop session speaker">Breakout Sessions</SelectItem>
               <SelectItem value="fraternity and sorority national association conference or convention, including NPHC and Black Greek-letter organizations">Fraternity and Sorority</SelectItem>
               <SelectItem value="HR, SHRM and workplace culture conference">HR Conferences</SelectItem>
+              <SelectItem value="quality, Six Sigma and process improvement conference">Quality and Six Sigma</SelectItem>
               <SelectItem value="self help, personal development, life coaching and business coaching conference">Self Help and Coaching</SelectItem>
               <SelectItem value="conference call for speakers">Conferences</SelectItem>
               <SelectItem value="association meeting">Associations</SelectItem>
+              <SelectItem value="church leadership, church operations or ministry conference">Church Leadership</SelectItem>
               <SelectItem value="podcast seeking guests">Podcasts</SelectItem>
               <SelectItem value="church or ministry event">Ministry</SelectItem>
             </SelectContent>
