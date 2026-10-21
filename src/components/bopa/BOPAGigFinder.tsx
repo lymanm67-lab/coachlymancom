@@ -71,6 +71,7 @@ export function BOPAGigFinder({ open, onClose, userId, onAdded }: Props) {
               <SelectItem value="self help, personal development, life coaching and business coaching conference">Self Help and Coaching</SelectItem>
               <SelectItem value="conference call for speakers">Conferences</SelectItem>
               <SelectItem value="association meeting">Associations</SelectItem>
+              <SelectItem value="church leadership, church operations or ministry conference">Church Leadership</SelectItem>
               <SelectItem value="podcast seeking guests">Podcasts</SelectItem>
               <SelectItem value="church or ministry event">Ministry</SelectItem>
             </SelectContent>
