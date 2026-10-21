@@ -79,7 +79,7 @@ Rules: only events with a real web page you can cite; event date or submission d
     let gigs: unknown[] = [];
     try { gigs = JSON.parse(data.choices?.[0]?.message?.content ?? "{}").gigs ?? []; } catch { gigs = []; }
     const out = { gigs, citations: data.citations ?? [] };
-    await guard.saveCache(payload, out);
+    if (gigs.length > 0) await guard.saveCache(payload, out);
     await guard.logUsage(false);
     return json(out);
   } catch (e) {
