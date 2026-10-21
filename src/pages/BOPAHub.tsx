@@ -38,6 +38,7 @@ const BOPAHub = () => {
               <p className="text-muted-foreground text-sm mt-1">Stop chasing visibility everywhere. Choose the rooms, hosts, and partnerships most likely to move the needle.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
+              <Button asChild><Link to="/admin/pass/opportunities?find=1"><Radar className="w-4 h-4 mr-1.5" /> Find Speaking Gigs</Link></Button>
               <Button variant="outline" asChild><Link to="/admin/pass/opportunities"><Table2 className="w-4 h-4 mr-1.5" /> Opportunities</Link></Button>
               <Button variant="outline" asChild><Link to="/admin/pass/pipeline"><KanbanSquare className="w-4 h-4 mr-1.5" /> Pipeline</Link></Button>
               <Button variant="outline" asChild><Link to="/admin/pass/reports"><BarChart3 className="w-4 h-4 mr-1.5" /> Reports</Link></Button>
