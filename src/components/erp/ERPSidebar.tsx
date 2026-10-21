@@ -6,7 +6,7 @@ import {
   ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
   Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
   ListChecks, ClipboardList, CalendarClock, Star, PenSquare, Share2,
-  MailOpen, Mail, Link2, ThumbsUp, Shuffle, Headphones, Search, Upload,
+  MailOpen, Mail, Link2, ThumbsUp, Shuffle, Headphones, Search, Upload, SearchCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -164,6 +164,16 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
         >
           <Radar className="w-4.5 h-4.5 shrink-0" />
           {!collapsed && <span className="truncate">PASS</span>}
+        </Link>
+        <Link
+          to="/admin/pass/opportunities?find=1"
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all",
+          )}
+          title={collapsed ? "Find Speaking Gigs" : undefined}
+        >
+          <SearchCheck className="w-4.5 h-4.5 shrink-0" />
+          {!collapsed && <span className="truncate">Find Speaking Gigs</span>}
         </Link>
         <Link
           to="/podcastos/guests"

@@ -12,7 +12,7 @@ import {
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, TrendingUp, UserCircle, School, Gift, AppWindow,
   Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
-  ShoppingBag, Flame, FileSignature, Rocket,
+  ShoppingBag, Flame, FileSignature, Rocket, SearchCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -104,6 +104,7 @@ const adminContentNav = [
   { title: "YouTube Outliers", url: "/admin/marketing/creation?tab=outliers", icon: TrendingUp, color: iconColors.admin },
   { title: "Slide Studio", url: "/admin/slides", icon: Presentation, color: iconColors.admin },
   { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
+  { title: "Find Speaking Gigs", url: "/admin/pass/opportunities?find=1", icon: SearchCheck, color: iconColors.admin },
 ];
 
 /* ── ADMIN: Business operations ── */

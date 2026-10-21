@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { useSearchParams } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
 import { Plus, Upload, Search } from "lucide-react";
@@ -18,6 +19,19 @@ const BOPAOpportunities = () => {
   const [importOpen, setImportOpen] = useState(false);
   const [gigOpen, setGigOpen] = useState(false);
   const [filters, setFilters] = useState<BOPAFilterState>(defaultFilters);
+  const [params, setParams] = useSearchParams();
+
+  useEffect(() => {
+    if (params.get("find") === "1") setGigOpen(true);
+  }, [params]);
+
+  const closeGig = () => {
+    setGigOpen(false);
+    if (params.get("find")) {
+      params.delete("find");
+      setParams(params, { replace: true });
+    }
+  };
 
   const filtered = useMemo(() => applyFilters(opps, scores, filters), [opps, scores, filters]);
 
@@ -42,7 +56,7 @@ const BOPAOpportunities = () => {
       </div>
       {userId && <BOPAOpportunityForm open={open} onClose={() => setOpen(false)} onSaved={refresh} userId={userId} lanes={lanes} />}
       {userId && <BOPAImportWizard open={importOpen} onClose={() => setImportOpen(false)} userId={userId} lanes={lanes} onImported={refresh} />}
-      {userId && <BOPAGigFinder open={gigOpen} onClose={() => setGigOpen(false)} userId={userId} onAdded={refresh} />}
+      {userId && <BOPAGigFinder open={gigOpen} onClose={closeGig} userId={userId} onAdded={refresh} />}
       <BackToERPButton />
     </>
   );
