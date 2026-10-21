@@ -100,8 +100,8 @@ export async function assembleShowFlow(
 
   const fade = Math.max(0.05, flow.music_fade_seconds ?? 1.5);
   const duck = dbToGain(flow.music_duck_db ?? -14);
-  const introTrim = Math.min(10, Number(flow.intro_trim_seconds ?? 0) > 0.2 ? Number(flow.intro_trim_seconds) : 10);
-  const introDuration = intro ? Math.min(introTrim, intro.duration) : 0;
+  const introTrim = Number(flow.intro_trim_seconds ?? 0) > 0.2 ? Number(flow.intro_trim_seconds) : 0;
+  const introDuration = intro ? (introTrim > 0 ? Math.min(introTrim, intro.duration) : intro.duration) : 0;
   const introGap = intro ? Math.max(0, Number(flow.intro_to_episode_gap_seconds ?? 2)) : 0;
   const outroOverlap = outro ? Math.min(flow.outro_overlap_seconds ?? 0, outro.duration - 0.05) : 0;
 

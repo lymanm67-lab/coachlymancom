@@ -795,7 +795,7 @@ async function handle(claim) {
       const matchLoudness = flow.normalize_loudness !== false;
       const musicTarget = Number.isFinite(Number(flow.music_target_lufs)) ? Number(flow.music_target_lufs) : -18;
 
-      const introTrim = Math.min(10, Number(flow.intro_trim_seconds ?? 0) > 0.2 ? Number(flow.intro_trim_seconds) : 10);
+      const introTrim = Number(flow.intro_trim_seconds ?? 0) > 0.2 ? Number(flow.intro_trim_seconds) : 0;
 
       const prepMusic = async (storagePath, label, trimSeconds = 0) => {
         let clip = await prep(storagePath, label);
