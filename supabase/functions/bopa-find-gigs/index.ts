@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const topic = String(body.topic ?? "").slice(0, 200).trim();
     const location = String(body.location ?? "").slice(0, 100).trim();
-    const kind = String(body.kind ?? "any").slice(0, 40);
+    const kind = String(body.kind ?? "any").slice(0, 200).trim();
     if (!topic) return json({ error: "Enter a topic to search." }, 400);
 
     const payload = { topic, location, kind, day: new Date().toISOString().slice(0, 10) };
