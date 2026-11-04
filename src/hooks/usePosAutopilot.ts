@@ -84,6 +84,11 @@ export function usePosAutopilot(projectId?: string) {
           .maybeSingle();
         let source = project?.audio_path || project?.media_path;
         let sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+        // An audio track pulled out of a big video has no stored size; it is
+        // always long, so treat it as large and split it.
+        if (project?.audio_path && sourceSize == null && (project?.media_size ?? 0) >= 300 * 1024 * 1024) {
+          sourceSize = 25 * 1024 * 1024;
+        }
 
         // Big videos are too heavy for the browser to decode, so the export
         // server pulls out a small audio track first and the episode keeps it.

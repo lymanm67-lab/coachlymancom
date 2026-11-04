@@ -85,14 +85,19 @@ const lovable: TranscriptionProvider = {
   async transcribe({ mediaUrl, mimeType, fileName, durationSeconds }) {
     const apiKey = Deno.env.get("LOVABLE_API_KEY")!;
 
+    const tooLarge = () =>
+      new Error(
+        "This recording is too large for a single transcription request, so it will be split automatically in the studio. Recordings up to 100 MB and beyond are supported through window by window transcription.",
+      );
+    // Check the size first so a long recording is never pulled into memory.
+    const head = await fetch(mediaUrl, { method: "HEAD" }).catch(() => null);
+    const declared = Number(head?.headers.get("content-length") ?? 0);
+    if (declared > 24 * 1024 * 1024) throw tooLarge();
+
     const media = await fetch(mediaUrl);
     if (!media.ok) throw new Error("Could not read the uploaded recording from storage.");
     const blob = await media.blob();
-    if (blob.size > 24 * 1024 * 1024) {
-      throw new Error(
-        "This recording is too large for a single transcription request, so it will be split automatically in the studio. Recordings up to 100 MB and beyond are supported through window by window transcription.",
-      );
-    }
+    if (blob.size > 24 * 1024 * 1024) throw tooLarge();
 
     const form = new FormData();
     form.append("model", "openai/gpt-4o-transcribe");
