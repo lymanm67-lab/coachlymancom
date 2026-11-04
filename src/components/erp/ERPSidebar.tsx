@@ -7,6 +7,7 @@ import {
   Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
   ListChecks, ClipboardList, CalendarClock, Star, PenSquare, Share2,
   MailOpen, Mail, Link2, ThumbsUp, Shuffle, Headphones, Search, Upload, SearchCheck,
+  Scissors,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -174,6 +175,16 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
         >
           <SearchCheck className="w-4.5 h-4.5 shrink-0" />
           {!collapsed && <span className="truncate">Find Speaking Gigs</span>}
+        </Link>
+        <Link
+          to="/clip-studio"
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all",
+          )}
+          title={collapsed ? "Clip Studio" : undefined}
+        >
+          <Scissors className="w-4.5 h-4.5 shrink-0" />
+          {!collapsed && <span className="truncate">Clip Studio</span>}
         </Link>
         <Link
           to="/podcastos/guests"

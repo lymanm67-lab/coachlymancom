@@ -52,7 +52,7 @@ export default function PodcastOSWorkspace() {
   );
   const { toast } = useToast();
   const mediaRef = useRef<HTMLMediaElement | null>(null);
-  const [tab, setTab] = useState("transcript");
+  const [tab, setTab] = useState(() => searchParams.get("tab") || "transcript");
   const [exportRun, setExportRun] = useState(0);
   const [exportClickedAt, setExportClickedAt] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
