@@ -222,6 +222,9 @@ const About = () => {
                 software platforms, published books, speaking fees and digital media assets. It is an estimate, not an audited
                 statement, and it grows as each stream grows.
               </p>
+              <Button asChild variant="outline" className="mb-8">
+                <Link to="/books/focused-driven-millionaire">Read the excerpt from Focused Driven Millionaire</Link>
+              </Button>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
                 {WEALTH_STREAMS.map((s) => (
                   <div key={s.title} className="rounded-xl border border-border bg-card p-5 hover:border-accent/40 transition-colors">
