@@ -35,6 +35,14 @@ const PLATFORMS = [
   { value: "linkedin", label: "LinkedIn", defaults: ["1:1", "16:9"] },
 ];
 
+type ClipLayout = "solo" | "stacked" | "blurred";
+
+const CLIP_LAYOUTS: { value: ClipLayout; label: string; hint: string }[] = [
+  { value: "solo", label: "Solo (center crop)", hint: "One speaker fills the whole frame." },
+  { value: "stacked", label: "Stacked (two speakers)", hint: "Host on top, guest on the bottom. Best for side-by-side interview videos." },
+  { value: "blurred", label: "Blurred fill", hint: "The full video stays visible over a blurred background. Nothing gets cropped." },
+];
+
 const SHAPE_MEMORY_KEY = "podcastos:clip-shapes-by-platform";
 
 /** Fastest turnaround: keep one batch small so the single worker clears it quickly. */
@@ -263,6 +271,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             clip_title: selected.length > 1 ? `${clip.title} (${aspect})` : clip.title,
             burn_captions: captions,
             caption_style: captionStyle,
+            clip_layout: clipLayout,
             hook_banner: showHook ? cleanHook(hookEdits[clip.id] ?? clip.hook ?? clip.title) || null : null,
             captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
             video_denoise: true,
