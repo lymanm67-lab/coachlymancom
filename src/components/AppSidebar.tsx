@@ -106,6 +106,7 @@ const adminContentNav = [
   { title: "Slide Studio", url: "/admin/slides", icon: Presentation, color: iconColors.admin },
   { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
   { title: "Find Speaking Gigs", url: "/admin/pass/opportunities?find=1", icon: SearchCheck, color: iconColors.admin },
+  { title: "Clip Studio", url: "/clip-studio", icon: Scissors, color: iconColors.admin },
 ];
 
 /* ── ADMIN: Business operations ── */
