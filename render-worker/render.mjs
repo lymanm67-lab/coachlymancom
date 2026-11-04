@@ -614,7 +614,12 @@ function buildFilters(ranges, options, withVideo, social) {
   const labels = ranges.map((_, i) => (withVideo ? `[v${i}][a${i}]` : `[a${i}]`)).join("");
   if (withVideo) {
     parts.push(`${labels}concat=n=${ranges.length}:v=1:a=1[vcat][acat]`);
-    parts.push(`[vcat]${videoChain.join(",") || "copy"}[vout]`);
+    if (layoutPrefix) {
+      parts.push(...layoutPrefix);
+      parts.push(`[vlay]${videoChain.join(",") || "copy"}[vout]`);
+    } else {
+      parts.push(`[vcat]${videoChain.join(",") || "copy"}[vout]`);
+    }
   } else {
     parts.push(`${labels}concat=n=${ranges.length}:v=0:a=1[acat]`);
   }
