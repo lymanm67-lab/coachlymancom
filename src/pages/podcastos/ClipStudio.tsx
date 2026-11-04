@@ -163,6 +163,18 @@ export default function ClipStudio() {
                 Import and find clips
               </Button>
               {importMsg && <p className="text-sm text-muted-foreground">{importMsg}</p>}
+              <div className="rounded-lg border p-3 space-y-2">
+                <p className="text-sm font-medium">Link blocked? Download the video first, then upload it above.</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" size="sm">
+                    <a href="https://en.loader.to" target="_blank" rel="noopener noreferrer">Open loader.to</a>
+                  </Button>
+                  <Button asChild variant="outline" size="sm">
+                    <a href="https://y2mate.is" target="_blank" rel="noopener noreferrer">Open y2mate</a>
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">Paste the YouTube link there, pick MP4 (720p or 1080p), download, then choose that file in the upload box.</p>
+              </div>
               <p className="text-xs text-muted-foreground">Only use videos you own or have permission to reuse.</p>
             </CardContent>
           </Card>
