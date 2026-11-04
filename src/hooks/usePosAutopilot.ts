@@ -94,16 +94,28 @@ export function usePosAutopilot(projectId?: string) {
         if (isBigVideo) {
           const duration = Number(project?.duration) || 6 * 3600;
           patch("transcribe", "running", "Large video: your export server is pulling out the audio");
-          const queued = await invoke("podcastos-export", {
-            project_id: projectId,
-            export_type: "audio",
-            format: "mp3",
-            ranges: [{ start: 0, end: duration }],
-            priority: 90,
-            options: { audio_extract: true },
-          });
-          const jobId = (queued.job as { id: string }).id;
-          let outputPath: string | null = null;
+          const { data: earlier } = await supabase
+            .from("pos_exports")
+            .select("output_url")
+            .eq("project_id", projectId)
+            .eq("status", "complete")
+            .eq("options->>audio_extract", "true")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          let outputPath: string | null = earlier?.output_url ?? null;
+          let jobId = "";
+          if (!outputPath) {
+            const queued = await invoke("podcastos-export", {
+              project_id: projectId,
+              export_type: "audio",
+              format: "mp3",
+              ranges: [{ start: 0, end: duration }],
+              priority: 90,
+              options: { audio_extract: true },
+            });
+            jobId = (queued.job as { id: string }).id;
+          }
           for (let i = 0; i < 720 && !outputPath; i++) {
             await new Promise((r) => setTimeout(r, 5000));
             const { data: job } = await supabase
