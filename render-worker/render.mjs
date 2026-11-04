@@ -559,13 +559,38 @@ function buildFilters(ranges, options, withVideo, social) {
   }
 
   const videoChain = [];
+  let layoutPrefix = null;
   if (withVideo && social) {
     const frame = ASPECTS[options.aspect] || ASPECTS["9:16"];
+    const layout = String(options.clip_layout || "solo");
+    const tallFrame = frame.h > frame.w;
+    const halfH = Math.floor(frame.h / 4) * 2;
+    if (layout === "stacked" && tallFrame) {
+      // Two-speaker interviews: top half of the source fills the upper frame, bottom half the lower.
+      layoutPrefix = [
+        `[vcat]split=2[vst][vsb]`,
+        `[vst]crop=iw:ih/2:0:0,scale=${frame.w}:${halfH}:force_original_aspect_ratio=increase,crop=${frame.w}:${halfH}[vtop]`,
+        `[vsb]crop=iw:ih/2:0:ih/2,scale=${frame.w}:${halfH}:force_original_aspect_ratio=increase,crop=${frame.w}:${halfH}[vbot]`,
+        `[vtop][vbot]vstack=inputs=2[vlay]`,
+      ];
+    } else if (layout === "blurred" && tallFrame) {
+      // Keep the whole frame visible over a blurred, enlarged copy of itself.
+      layoutPrefix = [
+        `[vcat]split=2[vbg][vfg]`,
+        `[vbg]scale=${frame.w}:${frame.h}:force_original_aspect_ratio=increase,crop=${frame.w}:${frame.h},boxblur=24:3[vbgb]`,
+        `[vfg]scale=${frame.w}:${frame.h}:force_original_aspect_ratio=decrease[vfgs]`,
+        `[vbgb][vfgs]overlay=(W-w)/2:(H-h)/2[vlay]`,
+      ];
+    }
     if (options.video_denoise !== false) videoChain.push("hqdn3d=1.5:1.5:6:6");
-    // Fill the frame from a blurred copy so no source ratio gets letterbox bars.
+    if (!layoutPrefix) {
+      // Solo: fill the frame from a center crop so no source ratio gets letterbox bars.
+      videoChain.push(
+        `scale=${frame.w}:${frame.h}:force_original_aspect_ratio=increase`,
+        `crop=${frame.w}:${frame.h}`,
+      );
+    }
     videoChain.push(
-      `scale=${frame.w}:${frame.h}:force_original_aspect_ratio=increase`,
-      `crop=${frame.w}:${frame.h}`,
       "unsharp=5:5:0.8:5:5:0.0",
       "format=yuv420p",
     );
@@ -589,7 +614,12 @@ function buildFilters(ranges, options, withVideo, social) {
   const labels = ranges.map((_, i) => (withVideo ? `[v${i}][a${i}]` : `[a${i}]`)).join("");
   if (withVideo) {
     parts.push(`${labels}concat=n=${ranges.length}:v=1:a=1[vcat][acat]`);
-    parts.push(`[vcat]${videoChain.join(",") || "copy"}[vout]`);
+    if (layoutPrefix) {
+      parts.push(...layoutPrefix);
+      parts.push(`[vlay]${videoChain.join(",") || "copy"}[vout]`);
+    } else {
+      parts.push(`[vcat]${videoChain.join(",") || "copy"}[vout]`);
+    }
   } else {
     parts.push(`${labels}concat=n=${ranges.length}:v=0:a=1[acat]`);
   }

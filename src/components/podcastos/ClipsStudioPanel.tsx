@@ -35,6 +35,14 @@ const PLATFORMS = [
   { value: "linkedin", label: "LinkedIn", defaults: ["1:1", "16:9"] },
 ];
 
+type ClipLayout = "solo" | "stacked" | "blurred";
+
+const CLIP_LAYOUTS: { value: ClipLayout; label: string; hint: string }[] = [
+  { value: "solo", label: "Solo (center crop)", hint: "One speaker fills the whole frame." },
+  { value: "stacked", label: "Stacked (two speakers)", hint: "Host on top, guest on the bottom. Best for side-by-side interview videos." },
+  { value: "blurred", label: "Blurred fill", hint: "The full video stays visible over a blurred background. Nothing gets cropped." },
+];
+
 const SHAPE_MEMORY_KEY = "podcastos:clip-shapes-by-platform";
 
 /** Fastest turnaround: keep one batch small so the single worker clears it quickly. */
@@ -150,6 +158,13 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const [captions, setCaptions] = useState(true);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>("bold_pop");
   const [showHook, setShowHook] = useState(true);
+  const [clipLayout, setClipLayout] = useState<ClipLayout>(() => {
+    try {
+      return (localStorage.getItem("podcastos:clip-layout") as ClipLayout) || "solo";
+    } catch {
+      return "solo";
+    }
+  });
   const [hookEdits, setHookEdits] = useState<Record<string, string>>({});
   const [queueing, setQueueing] = useState<string | null>(null);
   const [queueProgress, setQueueProgress] = useState<{ done: number; total: number; label: string } | null>(null);
@@ -256,6 +271,7 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             clip_title: selected.length > 1 ? `${clip.title} (${aspect})` : clip.title,
             burn_captions: captions,
             caption_style: captionStyle,
+            clip_layout: clipLayout,
             hook_banner: showHook ? cleanHook(hookEdits[clip.id] ?? clip.hook ?? clip.title) || null : null,
             captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
             video_denoise: true,
@@ -405,6 +421,28 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
                 <p className="text-xs text-muted-foreground">The clip's hook line in a bold bar across the top.</p>
               </div>
               <Switch id="clip-hook" checked={showHook} onCheckedChange={setShowHook} />
+            </div>
+            <div className="space-y-1 rounded-lg border p-3">
+              <Label htmlFor="clip-layout" className="text-sm font-medium">Video layout</Label>
+              <select
+                id="clip-layout"
+                className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                value={clipLayout}
+                onChange={(e) => {
+                  const next = e.target.value as ClipLayout;
+                  setClipLayout(next);
+                  try {
+                    localStorage.setItem("podcastos:clip-layout", next);
+                  } catch {
+                    /* storage unavailable */
+                  }
+                }}
+              >
+                {CLIP_LAYOUTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                {CLIP_LAYOUTS.find((o) => o.value === clipLayout)?.hint} Applies to vertical and square shapes.
+              </p>
             </div>
           </div>
 
