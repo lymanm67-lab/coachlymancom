@@ -9772,6 +9772,10 @@ export type Database = {
           transition_style: string
           updated_at: string
           user_id: string
+          voice_claimed_at: string | null
+          voice_error: string | null
+          voice_path: string | null
+          voice_status: string | null
         }
         Insert: {
           ad_breaks?: Json
@@ -9825,6 +9829,10 @@ export type Database = {
           transition_style?: string
           updated_at?: string
           user_id: string
+          voice_claimed_at?: string | null
+          voice_error?: string | null
+          voice_path?: string | null
+          voice_status?: string | null
         }
         Update: {
           ad_breaks?: Json
@@ -9878,6 +9886,10 @@ export type Database = {
           transition_style?: string
           updated_at?: string
           user_id?: string
+          voice_claimed_at?: string | null
+          voice_error?: string | null
+          voice_path?: string | null
+          voice_status?: string | null
         }
         Relationships: [
           {

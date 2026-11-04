@@ -1,0 +1,1 @@
+ALTER TABLE public.pos_projects ADD COLUMN IF NOT EXISTS voice_path text, ADD COLUMN IF NOT EXISTS voice_status text, ADD COLUMN IF NOT EXISTS voice_claimed_at timestamptz, ADD COLUMN IF NOT EXISTS voice_error text;
