@@ -539,10 +539,10 @@ function buildAss(captions, width, height, style = "classic", hook = null, clipS
           text = words.map((w) => `{\\k${cs}}${w}`).join(" ");
         }
       }
-      return `Dialogue: 0,${assTime(Number(c.start))},${assTime(Number(c.end))},Pos,,${text}`;
+      return `Dialogue: 0,${assTime(Number(c.start))},${assTime(Number(c.end))},Pos,${text}`;
     });
   if (hook && assText(hook) && clipSeconds > 0) {
-    lines.push(`Dialogue: 1,${assTime(0)},${assTime(clipSeconds)},Hook,,${assText(hook)}`);
+    lines.push(`Dialogue: 1,${assTime(0)},${assTime(clipSeconds)},Hook,${assText(hook).toUpperCase()}`);
   }
   return [...head, ...lines].join("\n");
 }
