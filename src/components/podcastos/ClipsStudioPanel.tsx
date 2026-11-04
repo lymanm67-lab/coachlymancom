@@ -116,21 +116,7 @@ function captionsFor(segments: PosSegment[], start: number, end: number) {
     const from = Math.max(segStart, start) - start;
     const to = Math.min(segEnd, end) - start;
     const span = Math.max(0.4, to - from);
-    // Split long lines into readable chunks spread evenly across the segment.
-    const words = text.split(/\s+/);
-    const chunks: string[] = [];
-    let buffer = "";
-    for (const word of words) {
-      if ((buffer + " " + word).trim().length > 42) {
-        chunks.push(buffer.trim());
-        buffer = word;
-      } else buffer = `${buffer} ${word}`;
-    }
-    if (buffer.trim()) chunks.push(buffer.trim());
-    const each = span / chunks.length;
-    chunks.forEach((chunk, i) => {
-      cues.push({ start: Number((from + i * each).toFixed(2)), end: Number((from + (i + 1) * each).toFixed(2)), text: chunk });
-    });
+    cues.push(...chunkLine(text, from, from + span, 4));
   }
   return cues;
 }
