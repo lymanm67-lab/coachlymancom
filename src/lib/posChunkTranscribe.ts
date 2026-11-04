@@ -26,6 +26,8 @@ async function readChunkError(error: unknown): Promise<string> {
 
 const WINDOW_SECONDS = 8 * 60;
 const TARGET_RATE = 16000;
+/** Recordings at or above this size get a server-made voice track first. */
+const VOICE_TRACK_BYTES = 120 * 1024 * 1024;
 
 function encodeWav(samples: Float32Array, rate: number): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
@@ -76,7 +78,34 @@ export async function transcribeInBrowserChunks(
   audioPathOrUrl: string,
   onProgress?: ChunkProgress,
 ) {
-  const signed = await signStorageUrl("podcastos-media", audioPathOrUrl, 60 * 60 * 3);
+  // Long recordings use a small 16 kHz mono voice track made by the export
+  // server, so the browser never has to unpack hours of full quality audio.
+  const { data: proj } = await supabase
+    .from("pos_projects")
+    .select("voice_path,voice_status,voice_error,media_size,audio_size")
+    .eq("id", projectId)
+    .maybeSingle();
+  let voicePath = proj?.voice_path ?? null;
+  const big = Math.max(proj?.media_size ?? 0, proj?.audio_size ?? 0) >= VOICE_TRACK_BYTES;
+  if (!voicePath && (big || proj?.voice_status === "queued" || proj?.voice_status === "working")) {
+    if (proj?.voice_status !== "queued" && proj?.voice_status !== "working") {
+      await supabase.from("pos_projects").update({ voice_status: "queued", voice_error: null }).eq("id", projectId);
+    }
+    const deadline = Date.now() + 40 * 60_000;
+    while (!voicePath) {
+      onProgress?.(0, 1, "Export server is making a light voice track for this long recording");
+      await sleep(10_000);
+      const { data: p } = await supabase
+        .from("pos_projects")
+        .select("voice_path,voice_status,voice_error")
+        .eq("id", projectId)
+        .maybeSingle();
+      if (p?.voice_path && p.voice_status === "done") voicePath = p.voice_path;
+      else if (p?.voice_status === "failed") throw new Error(`Could not make the voice track: ${p.voice_error ?? "unknown error"}`);
+      else if (Date.now() > deadline) throw new Error("The export server did not make the voice track in time. Check that it is running, then try again.");
+    }
+  }
+  const signed = await signStorageUrl("podcastos-media", voicePath ?? audioPathOrUrl, 60 * 60 * 3);
   if (!signed) throw new Error("Could not read the recording from storage.");
 
   onProgress?.(0, 1, "Downloading the recording");
