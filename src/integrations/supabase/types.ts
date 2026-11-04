@@ -9677,6 +9677,48 @@ export type Database = {
           },
         ]
       }
+      pos_link_imports: {
+        Row: {
+          claimed_at: string | null
+          created_at: string
+          error: string | null
+          id: string
+          project_id: string | null
+          status: string
+          title: string | null
+          updated_at: string
+          url: string
+          user_id: string
+          worker_id: string | null
+        }
+        Insert: {
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          project_id?: string | null
+          status?: string
+          title?: string | null
+          updated_at?: string
+          url: string
+          user_id: string
+          worker_id?: string | null
+        }
+        Update: {
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          project_id?: string | null
+          status?: string
+          title?: string | null
+          updated_at?: string
+          url?: string
+          user_id?: string
+          worker_id?: string | null
+        }
+        Relationships: []
+      }
       pos_projects: {
         Row: {
           ad_breaks: Json
