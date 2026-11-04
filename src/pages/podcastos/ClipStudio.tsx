@@ -36,6 +36,17 @@ export default function ClipStudio() {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const selectFile = (selected: File | null) => {
+    if (!selected || busy) return;
+    if (!selected.type.startsWith("video/") && !/\.(mp4|mov|m4v|webm|mkv|avi|mpeg|mpg)$/i.test(selected.name)) {
+      toast({ title: "Choose a video file", description: "This file is not a video. Select an MP4, MOV or another video file.", variant: "destructive" });
+      return;
+    }
+    setFile(selected);
+    if (!title) setTitle(selected.name.replace(/\.[^.]+$/, ""));
+  };
 
   const [link, setLink] = useState("");
   const [importId, setImportId] = useState<string | null>(null);
@@ -139,9 +150,12 @@ export default function ClipStudio() {
             <CardHeader><CardTitle>New video</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <input ref={inputRef} type="file" accept="video/*" className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, "")); }} />
-              <Button variant="outline" className="w-full h-24 border-dashed" onClick={() => inputRef.current?.click()} disabled={busy}>
-                <UploadCloud className="w-5 h-5 mr-2" /> {file ? file.name : "Choose a video"}
+                onChange={(e) => selectFile(e.target.files?.[0] ?? null)} />
+              <Button variant="outline" className={`w-full h-24 border-dashed ${dragging ? "border-primary bg-primary/10" : ""}`} onClick={() => inputRef.current?.click()} disabled={busy}
+                onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = busy ? "none" : "copy"; if (!busy) setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => { e.preventDefault(); setDragging(false); selectFile(e.dataTransfer.files[0] ?? null); }}>
+                <UploadCloud className="w-5 h-5 mr-2 shrink-0" /> <span className="min-w-0 truncate">{file ? file.name : "Choose or drop a video"}</span>
               </Button>
               <div className="space-y-1">
                 <Label htmlFor="clip-title">Title</Label>
