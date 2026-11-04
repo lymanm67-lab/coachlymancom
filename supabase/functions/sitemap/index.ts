@@ -33,6 +33,7 @@ const STATIC_PAGES = [
   { loc: "/podcast", priority: "0.7", changefreq: "weekly" },
   { loc: "/i-will-framework", priority: "0.9", changefreq: "monthly" },
   { loc: "/books", priority: "0.7", changefreq: "monthly" },
+  { loc: "/books/focused-driven-millionaire", priority: "0.8", changefreq: "monthly" },
   { loc: "/press", priority: "0.7", changefreq: "monthly" },
   { loc: "/roi-calculator", priority: "0.7", changefreq: "monthly" },
   { loc: "/example-articles", priority: "0.7", changefreq: "monthly" },
