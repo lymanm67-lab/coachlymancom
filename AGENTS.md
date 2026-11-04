@@ -6,3 +6,4 @@
 - Site search reads public.search_index (admin-only RLS), filled by the admin search-index function; it extracts PDF text one file per run to stay within function memory, so new files appear after running "Update document search".
 - Full-screen (no menus/widgets) pages are listed only in src/lib/fullscreenRoutes.ts; App.tsx and AppLayout.tsx both read it so layouts never disagree.
 - All <Navigate> redirects for old addresses live only in src/routes/redirectRoutes.tsx so they're easy to find.
+- Speaking gig search preferences use account-scoped browser storage so repeat searches retain inputs without adding database load.
