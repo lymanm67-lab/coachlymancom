@@ -90,7 +90,7 @@ serve(async (req) => {
       user_id: imp.user_id, title, status: "ready", transcript_status: "pending",
       duration: Number(b.duration) || null, media_path: path, media_name: `${title}.mp4`,
       media_size: Number(b.size) || null, media_type: "video/mp4",
-      notes: `Made in Clip Studio from ${imp.url}`,
+      notes: `Made in Clip Studio from ${imp.url}`, voice_status: "queued",
     }).select("id").single();
     if (error) {
       await db.from("pos_link_imports").update({ status: "failed", error: error.message }).eq("id", imp.id);
@@ -98,6 +98,38 @@ serve(async (req) => {
     }
     await db.from("pos_link_imports").update({ status: "complete", project_id: project.id, updated_at: new Date().toISOString() }).eq("id", imp.id);
     return posJson({ ok: true, project_id: project.id });
+  }
+  // ---- Lightweight voice track for long recordings (16 kHz mono MP3 for transcription) ----
+  if (body.action === "claim_voice") {
+    const stale = new Date(Date.now() - LEASE_MINUTES * 60_000).toISOString();
+    await db.from("pos_projects").update({ voice_status: "queued" }).eq("voice_status", "working").lt("voice_claimed_at", stale);
+    const { data: next } = await db.from("pos_projects").select("id,user_id,media_path,audio_path").eq("voice_status", "queued").order("updated_at").limit(1).maybeSingle();
+    if (!next) return posJson({ voice: null });
+    const { data: claimed } = await db.from("pos_projects")
+      .update({ voice_status: "working", voice_claimed_at: new Date().toISOString() })
+      .eq("id", next.id).eq("voice_status", "queued").select("id").maybeSingle();
+    if (!claimed) return posJson({ voice: null });
+    const src = next.media_path || next.audio_path;
+    const { data: read } = src ? await db.storage.from(BUCKET).createSignedUrl(src, 60 * 60 * 4) : { data: null };
+    const path = `${next.user_id}/${next.id}-voice.mp3`;
+    const { data: up } = await db.storage.from(BUCKET).createSignedUploadUrl(path, { upsert: true });
+    if (!read?.signedUrl || !up) {
+      await db.from("pos_projects").update({ voice_status: "failed", voice_error: "Could not read the recording" }).eq("id", next.id);
+      return posJson({ voice: null });
+    }
+    return posJson({ voice: { project_id: next.id, source_url: read.signedUrl }, upload: { url: up.signedUrl, token: up.token, path, bucket: BUCKET } });
+  }
+  if (body.action === "complete_voice") {
+    const { data: p } = await db.from("pos_projects").select("id,user_id").eq("id", String(b.project_id)).maybeSingle();
+    if (!p) return posJson({ error: "Project not found" }, 404);
+    const path = String(b.voice_path || "");
+    if (!path.startsWith(`${p.user_id}/`)) return posJson({ error: "Bad path" }, 400);
+    await db.from("pos_projects").update({ voice_path: path, voice_status: "done", voice_error: null }).eq("id", p.id);
+    return posJson({ ok: true });
+  }
+  if (body.action === "fail_voice") {
+    await db.from("pos_projects").update({ voice_status: "failed", voice_error: String(b.error || "Failed").slice(0, 500) }).eq("id", String(b.project_id));
+    return posJson({ ok: true });
   }
   if (body.action === "fail_import") {
     await db.from("pos_link_imports").update({ status: "failed", error: String(b.error || "Download failed").slice(0, 500), updated_at: new Date().toISOString() }).eq("id", String(b.import_id));

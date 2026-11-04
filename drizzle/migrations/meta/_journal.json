@@ -43,6 +43,13 @@
       "when": 1793765234555,
       "tag": "0005_grant_pos_link_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793815245446,
+      "tag": "0006_migration",
+      "breakpoints": true
     }
   ]
 }

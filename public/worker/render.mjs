@@ -32,8 +32,8 @@ const TOKEN = required("POS_RENDER_WORKER_TOKEN");
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
 // Bumped whenever the show flow assembly changes so the app can warn about stale workers.
-const WORKER_VERSION = "2026-11-04.youtube-import";
-const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card", "clip_captions", "youtube_import"];
+const WORKER_VERSION = "2026-11-04.voice-track";
+const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card", "clip_captions", "youtube_import", "voice_track"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
 function required(name) {
@@ -1045,6 +1045,21 @@ async function handleImport(claim) {
   }
 }
 
+async function handleVoice(claim) {
+  const { voice, upload: uploadInfo } = claim;
+  const dir = await mkdtemp(path.join(process.env.WORK_DIR || tmpdir(), "voice-"));
+  try {
+    console.log(`[voice ${voice.project_id}] making 16 kHz mono track`);
+    const out = path.join(dir, "voice.mp3");
+    await run(["-y", "-i", voice.source_url, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "32k", out]);
+    await upload(uploadInfo, out, "audio/mpeg");
+    await control({ action: "complete_voice", project_id: voice.project_id, voice_path: uploadInfo.path });
+    console.log(`[voice ${voice.project_id}] complete`);
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 let stopping = false;
 process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
@@ -1066,6 +1081,16 @@ while (!stopping) {
         } catch (err) {
           console.error(`[import ${ic.import.id}] failed:`, err.message);
           await control({ action: "fail_import", import_id: ic.import.id, error: err.message }).catch(() => {});
+        }
+        continue;
+      }
+      const vc = await control({ action: "claim_voice", worker_id: WORKER_ID }).catch(() => ({}));
+      if (vc.voice) {
+        try {
+          await handleVoice(vc);
+        } catch (err) {
+          console.error(`[voice ${vc.voice.project_id}] failed:`, err.message);
+          await control({ action: "fail_voice", project_id: vc.voice.project_id, error: err.message }).catch(() => {});
         }
         continue;
       }
