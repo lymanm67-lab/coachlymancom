@@ -79,11 +79,69 @@ export function usePosAutopilot(projectId?: string) {
       const runTranscription = async () => {
         const { data: project } = await supabase
           .from("pos_projects")
-          .select("audio_path,media_path,audio_size,media_size")
+          .select("audio_path,media_path,audio_size,media_size,media_type,duration")
           .eq("id", projectId)
           .maybeSingle();
-        const source = project?.audio_path || project?.media_path;
-        const sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+        let source = project?.audio_path || project?.media_path;
+        let sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+
+        // Big videos are too heavy for the browser to decode, so the export
+        // server pulls out a small audio track first and the episode keeps it.
+        const isBigVideo =
+          !project?.audio_path &&
+          /video/i.test(project?.media_type ?? "") &&
+          (project?.media_size ?? 0) >= 300 * 1024 * 1024;
+        if (isBigVideo) {
+          const duration = Number(project?.duration) || 6 * 3600;
+          patch("transcribe", "running", "Large video: your export server is pulling out the audio");
+          const { data: earlier } = await supabase
+            .from("pos_exports")
+            .select("output_url")
+            .eq("project_id", projectId)
+            .eq("status", "complete")
+            .eq("options->>audio_extract", "true")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          let outputPath: string | null = earlier?.output_url ?? null;
+          let jobId = "";
+          if (!outputPath) {
+            const queued = await invoke("podcastos-export", {
+              project_id: projectId,
+              export_type: "audio",
+              format: "mp3",
+              ranges: [{ start: 0, end: duration }],
+              priority: 90,
+              options: { audio_extract: true },
+            });
+            jobId = (queued.job as { id: string }).id;
+          }
+          for (let i = 0; i < 720 && !outputPath; i++) {
+            await new Promise((r) => setTimeout(r, 5000));
+            const { data: job } = await supabase
+              .from("pos_exports")
+              .select("status,progress,output_url,error_message")
+              .eq("id", jobId)
+              .maybeSingle();
+            if (job?.status === "failed") throw new Error(`Audio extraction failed: ${job.error_message ?? "unknown error"}`);
+            if (job?.status === "complete") outputPath = job.output_url;
+            else
+              patch(
+                "transcribe",
+                "running",
+                job?.status === "queued"
+                  ? "Waiting for your export server to pull out the audio"
+                  : `Pulling out the audio (${job?.progress ?? 0}%)`,
+              );
+          }
+          if (!outputPath) throw new Error("Audio extraction took too long. Try again later.");
+          await supabase
+            .from("pos_projects")
+            .update({ audio_path: outputPath, audio_type: "audio/mpeg", audio_name: "extracted-audio.mp3" })
+            .eq("id", projectId);
+          source = outputPath;
+          sourceSize = 25 * 1024 * 1024;
+        }
 
         const transcribeLargeRecording = async () => {
           if (!source) throw new Error("Could not find the episode recording.");
@@ -92,8 +150,8 @@ export function usePosAutopilot(projectId?: string) {
           return (await transcribeInBrowserChunks(projectId, source, (done, total, detail) =>
             patch("transcribe", "running", detail ?? `Transcribing window ${done} of ${total}`),
           )) as Record<string, unknown>;
-
         };
+
 
         if (sourceSize && sourceSize >= 24 * 1024 * 1024) {
           return transcribeLargeRecording();
