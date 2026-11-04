@@ -422,6 +422,28 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               </div>
               <Switch id="clip-hook" checked={showHook} onCheckedChange={setShowHook} />
             </div>
+            <div className="space-y-1 rounded-lg border p-3">
+              <Label htmlFor="clip-layout" className="text-sm font-medium">Video layout</Label>
+              <select
+                id="clip-layout"
+                className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                value={clipLayout}
+                onChange={(e) => {
+                  const next = e.target.value as ClipLayout;
+                  setClipLayout(next);
+                  try {
+                    localStorage.setItem("podcastos:clip-layout", next);
+                  } catch {
+                    /* storage unavailable */
+                  }
+                }}
+              >
+                {CLIP_LAYOUTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                {CLIP_LAYOUTS.find((o) => o.value === clipLayout)?.hint} Applies to vertical and square shapes.
+              </p>
+            </div>
           </div>
 
           <div className="space-y-2 rounded-lg border p-3">
