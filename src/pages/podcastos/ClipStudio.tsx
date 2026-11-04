@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
-import { Scissors, UploadCloud, Loader2, Film } from "lucide-react";
+import { Scissors, UploadCloud, Loader2, Film, Youtube } from "lucide-react";
 import StudioShell from "@/components/podcastos/StudioShell";
 import PodcastOSGate from "@/pages/podcastos/PodcastOSGate";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,44 @@ export default function ClipStudio() {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  const [link, setLink] = useState("");
+  const [importId, setImportId] = useState<string | null>(null);
+  const [importMsg, setImportMsg] = useState("");
+
+  useEffect(() => {
+    if (!importId) return;
+    const t = setInterval(async () => {
+      const { data } = await supabase.from("pos_link_imports").select("status,project_id,error").eq("id", importId).maybeSingle();
+      if (!data) return;
+      if (data.status === "downloading") setImportMsg("Your export server is downloading the video...");
+      if (data.status === "complete" && data.project_id) {
+        clearInterval(t);
+        toast({ title: "Video imported", description: "Finding your best clips now." });
+        navigate(`/podcastos/project/${data.project_id}?autopilot=1&tab=clips`);
+      }
+      if (data.status === "failed") {
+        clearInterval(t);
+        setImportId(null);
+        setImportMsg("");
+        toast({ title: "Import failed", description: data.error || "YouTube blocked the download.", variant: "destructive" });
+      }
+    }, 5000);
+    return () => clearInterval(t);
+  }, [importId, navigate, toast]);
+
+  const submitLink = async () => {
+    const url = link.trim();
+    if (!userId || !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(url)) {
+      toast({ title: "Paste a YouTube link", description: "It should start with https://www.youtube.com or https://youtu.be", variant: "destructive" });
+      return;
+    }
+    const { data, error } = await supabase.from("pos_link_imports")
+      .insert({ user_id: userId, url, title: title.trim() || null }).select("id").single();
+    if (error) { toast({ title: "Could not start import", description: error.message, variant: "destructive" }); return; }
+    setImportId(data.id);
+    setImportMsg("Waiting for your export server to pick it up...");
+  };
 
   const { data: recent } = useQuery({
     queryKey: ["clip-studio-recent", userId],
@@ -114,6 +152,18 @@ export default function ClipStudio() {
                 {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Scissors className="w-4 h-4 mr-2" />}
                 Upload and find clips
               </Button>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Youtube className="w-5 h-5 text-primary" /> Or paste a YouTube link</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <Input placeholder="https://www.youtube.com/watch?v=..." value={link} onChange={(e) => setLink(e.target.value)} disabled={Boolean(importId)} />
+              <Button className="w-full" onClick={submitLink} disabled={!link.trim() || Boolean(importId)}>
+                {importId ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Youtube className="w-4 h-4 mr-2" />}
+                Import and find clips
+              </Button>
+              {importMsg && <p className="text-sm text-muted-foreground">{importMsg}</p>}
+              <p className="text-xs text-muted-foreground">Only use videos you own or have permission to reuse.</p>
             </CardContent>
           </Card>
           {recent && recent.length > 0 && (
