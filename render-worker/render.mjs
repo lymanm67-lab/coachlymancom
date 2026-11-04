@@ -32,8 +32,8 @@ const TOKEN = required("POS_RENDER_WORKER_TOKEN");
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
 // Bumped whenever the show flow assembly changes so the app can warn about stale workers.
-const WORKER_VERSION = "2026-09-17.opening-cue";
-const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card"];
+const WORKER_VERSION = "2026-11-04.clip-captions";
+const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card", "clip_captions"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
 function required(name) {
@@ -501,26 +501,49 @@ function assTime(seconds) {
   return `${h}:${String(m).padStart(2, "0")}:${sec}`;
 }
 
-/** Builds a big, centered caption track sized for the output frame. */
-function buildAss(captions, width, height) {
-  const fontSize = Math.round(height * 0.055);
-  const margin = Math.round(height * 0.12);
+/** Builds the caption track (styled presets with word highlight) plus an optional top hook banner. */
+function buildAss(captions, width, height, style = "classic", hook = null, clipSeconds = 0) {
+  const pop = style === "bold_pop";
+  const dynamic = pop || style === "clean_white";
+  const fontSize = Math.round(height * (dynamic ? 0.075 : 0.055));
+  const margin = Math.round(height * (dynamic ? 0.22 : 0.12));
+  // ASS colours are &HAABBGGRR. Gold = #F5B700, white secondary for karaoke fill.
+  const primary = pop ? "&H0000B7F5" : "&H00FFFFFF";
+  const secondary = "&H00FFFFFF";
+  const hookSize = Math.round(height * 0.045);
   const head = [
     "[Script Info]",
     "ScriptType: v4.00+",
     `PlayResX: ${width}`,
     `PlayResY: ${height}`,
+    "WrapStyle: 0",
     "",
     "[V4+ Styles]",
-    "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
-    `Style: Pos,DejaVu Sans,${fontSize},&H00FFFFFF,&H00000000,&H80000000,-1,1,4,1,2,60,60,${margin}`,
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
+    `Style: Pos,DejaVu Sans,${fontSize},${primary},${secondary},&H00000000,&H80000000,-1,1,${dynamic ? 6 : 4},${dynamic ? 2 : 1},2,60,60,${margin}`,
+    `Style: Hook,DejaVu Sans,${hookSize},&H00FFFFFF,&H00FFFFFF,&H00261A0F,&H00261A0F,-1,3,18,0,8,70,70,${Math.round(height * 0.07)}`,
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Text",
   ];
   const lines = captions
     .filter((c) => Number.isFinite(Number(c.start)) && Number(c.end) > Number(c.start) && assText(c.text))
-    .map((c) => `Dialogue: 0,${assTime(Number(c.start))},${assTime(Number(c.end))},Pos,,${assText(c.text)}`);
+    .map((c) => {
+      let text = assText(c.text);
+      if (dynamic) {
+        text = text.toUpperCase();
+        if (pop) {
+          // Karaoke: each word turns gold as it is spoken.
+          const words = text.split(/\s+/);
+          const cs = Math.max(1, Math.round(((Number(c.end) - Number(c.start)) * 100) / words.length));
+          text = words.map((w) => `{\\k${cs}}${w}`).join(" ");
+        }
+      }
+      return `Dialogue: 0,${assTime(Number(c.start))},${assTime(Number(c.end))},Pos,${text}`;
+    });
+  if (hook && assText(hook) && clipSeconds > 0) {
+    lines.push(`Dialogue: 1,${assTime(0)},${assTime(clipSeconds)},Hook,${assText(hook).toUpperCase()}`);
+  }
   return [...head, ...lines].join("\n");
 }
 
@@ -713,11 +736,11 @@ async function handle(claim) {
     let social = null;
     if (isSocial) {
       social = { subtitlePath: null };
-      const captions = options.captions || [];
-      if (captions.length) {
+      const captions = options.burn_captions === false ? [] : options.captions || [];
+      if (captions.length || options.hook_banner) {
         const frame = ASPECTS[options.aspect] || ASPECTS["9:16"];
         const assPath = path.join(dir, "captions.ass");
-        await writeFile(assPath, buildAss(captions, frame.w, frame.h));
+        await writeFile(assPath, buildAss(captions, frame.w, frame.h, options.caption_style, options.hook_banner, totalSeconds));
         social.subtitlePath = assPath;
       }
     }
