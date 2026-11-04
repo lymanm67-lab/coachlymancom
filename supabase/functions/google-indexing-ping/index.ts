@@ -178,6 +178,7 @@ serve(async (req) => {
       "https://www.coachlyman.com/start",
       "https://www.coachlyman.com/sacred-greeks",
       "https://www.coachlyman.com/books",
+      "https://www.coachlyman.com/books/focused-driven-millionaire",
       "https://www.coachlyman.com/training",
       "https://www.coachlyman.com/press",
       "https://www.coachlyman.com/blog",
