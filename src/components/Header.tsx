@@ -25,6 +25,7 @@ const CALENDLY_URL = "https://calendly.com/coachlyman";
 const defaultNavigateLinks = [
   { to: "/", label: "Home" },
   { to: "/start-here", label: "Start Here" },
+  { to: "/about", label: "About" },
   { to: "/products", label: "Products & Services" },
 ];
 const defaultServicesLinks = [
