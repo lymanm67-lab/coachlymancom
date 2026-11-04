@@ -30,7 +30,7 @@ const INSTRUCTIONS: Record<Kind, string> = {
   keywords: 'Return {"keywords":["..."],"hashtags":["#..."]} with 15 keywords and 10 hashtags.',
   quotes: 'Return {"quotes":[{"text":"...","speaker":"...","time":"MM:SS"}]} with 6 verbatim pull quotes.',
   clips:
-    'Return {"clips":[{"title":"...","start":"MM:SS","end":"MM:SS","hook":"...","why":"...","score":1-100}]} with 6 self-contained clips of 20 to 90 seconds, using only the timestamps given.',
+    'Return {"clips":[{"title":"...","start":"MM:SS","end":"MM:SS","hook":"...","why":"...","hook_score":1-100,"depth_score":1-100,"share_score":1-100,"score":1-100}]} with 6 self-contained clips of 20 to 90 seconds, using only the timestamps given. Start each clip on the exact punchy first sentence, never on filler like "so yeah" or "like I was saying". End on a crisp closing line that would loop cleanly. hook_score rates how hard the first 3 seconds stop a scroller, depth_score rates emotional or insight value, share_score rates how likely people are to share or save it, and score is the overall viral potential. Sort clips from highest score to lowest.',
   social:
     'Return {"posts":[{"platform":"linkedin|x|instagram","text":"..."}]} with 6 posts written in the brand voice.',
   review:

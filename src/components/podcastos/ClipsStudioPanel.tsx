@@ -74,6 +74,9 @@ interface ClipPick {
   hook?: string;
   why?: string;
   score?: number;
+  hookScore?: number;
+  depthScore?: number;
+  shareScore?: number;
   source: "ai" | "highlight";
 }
 
@@ -209,6 +212,9 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
           hook: c.hook ? String(c.hook) : undefined,
           why: c.why ? String(c.why) : undefined,
           score: Number(c.score) || undefined,
+          hookScore: Number(c.hook_score) || undefined,
+          depthScore: Number(c.depth_score) || undefined,
+          shareScore: Number(c.share_score) || undefined,
           source: "ai" as const,
         };
       })
@@ -582,6 +588,13 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              {(clip.hookScore || clip.depthScore || clip.shareScore) ? (
+                <div className="flex flex-wrap gap-1">
+                  {clip.hookScore ? <Badge variant="outline">Hook {clip.hookScore}</Badge> : null}
+                  {clip.depthScore ? <Badge variant="outline">Depth {clip.depthScore}</Badge> : null}
+                  {clip.shareScore ? <Badge variant="outline">Shareable {clip.shareScore}</Badge> : null}
+                </div>
+              ) : null}
               <p className="text-xs text-muted-foreground">
                 {formatTime(clip.start)} to {formatTime(clip.end)} · {Math.round(clip.end - clip.start)} seconds
               </p>
