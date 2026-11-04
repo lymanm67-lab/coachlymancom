@@ -8,7 +8,9 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { chunkLine, cleanHook, CAPTION_STYLES, type CaptionStyle } from "@/lib/clipCaptions";
 import { formatTime, type PosSegment, type PosSpeaker } from "@/lib/podcastos";
 import {
   useCancelQueuedExports,
@@ -146,6 +148,9 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   });
   const [aspects, setAspects] = useState<string[]>(() => shapesForPlatform(platform));
   const [captions, setCaptions] = useState(true);
+  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>("bold_pop");
+  const [showHook, setShowHook] = useState(true);
+  const [hookEdits, setHookEdits] = useState<Record<string, string>>({});
   const [queueing, setQueueing] = useState<string | null>(null);
   const [queueProgress, setQueueProgress] = useState<{ done: number; total: number; label: string } | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -250,6 +255,8 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
             aspect,
             clip_title: selected.length > 1 ? `${clip.title} (${aspect})` : clip.title,
             burn_captions: captions,
+            caption_style: captionStyle,
+            hook_banner: showHook ? cleanHook(hookEdits[clip.id] ?? clip.hook ?? clip.title) || null : null,
             captions: captions ? captionsFor(segments, clip.start, clip.end) : [],
             video_denoise: true,
           },
@@ -378,6 +385,27 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               </div>
               <Switch id="clip-captions" checked={captions} onCheckedChange={setCaptions} />
             </div>
+            {captions && (
+              <div className="space-y-1 rounded-lg border p-3">
+                <Label htmlFor="clip-style" className="text-sm font-medium">Caption style</Label>
+                <select
+                  id="clip-style"
+                  className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                  value={captionStyle}
+                  onChange={(e) => setCaptionStyle(e.target.value as CaptionStyle)}
+                >
+                  {CAPTION_STYLES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                <p className="text-xs text-muted-foreground">Bold Pop and Clean White show 2 to 4 words at a time.</p>
+              </div>
+            )}
+            <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="clip-hook" className="text-sm font-medium">Show hook banner</Label>
+                <p className="text-xs text-muted-foreground">The clip's hook line in a bold bar across the top.</p>
+              </div>
+              <Switch id="clip-hook" checked={showHook} onCheckedChange={setShowHook} />
+            </div>
           </div>
 
           <div className="space-y-2 rounded-lg border p-3">
@@ -392,6 +420,11 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
                     <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground">
                       {hasVideo ? "Video frame" : "Audio only"}
                     </div>
+                    {showHook && (
+                      <div className="absolute left-1/2 top-2 z-10 w-[85%] -translate-x-1/2 rounded bg-primary px-1 py-0.5 text-center text-[9px] font-bold leading-tight text-primary-foreground">
+                        Your hook line
+                      </div>
+                    )}
                     {captions && (
                       <div className="relative z-10 mb-3 w-[85%] rounded bg-foreground/85 px-1 py-0.5 text-center text-[9px] font-semibold leading-tight text-background">
                         Your caption line
@@ -514,7 +547,14 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
               <p className="text-xs text-muted-foreground">
                 {formatTime(clip.start)} to {formatTime(clip.end)} · {Math.round(clip.end - clip.start)} seconds
               </p>
-              {clip.hook && <p className="text-sm">{clip.hook}</p>}
+              {showHook ? (
+                <Input
+                  aria-label="Hook banner text"
+                  value={hookEdits[clip.id] ?? clip.hook ?? clip.title}
+                  maxLength={90}
+                  onChange={(e) => setHookEdits((h) => ({ ...h, [clip.id]: e.target.value }))}
+                />
+              ) : clip.hook && <p className="text-sm">{clip.hook}</p>}
               {clip.why && <p className="text-xs text-muted-foreground">{clip.why}</p>}
               <div className="flex gap-2">
                 <Button size="sm" variant="ghost" onClick={() => onSeek(clip.start)}>
