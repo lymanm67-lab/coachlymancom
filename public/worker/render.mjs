@@ -32,8 +32,8 @@ const TOKEN = required("POS_RENDER_WORKER_TOKEN");
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
 // Bumped whenever the show flow assembly changes so the app can warn about stale workers.
-const WORKER_VERSION = "2026-11-04.clip-captions";
-const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card", "clip_captions"];
+const WORKER_VERSION = "2026-11-04.youtube-import";
+const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card", "clip_captions", "youtube_import"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
 function required(name) {
@@ -1017,6 +1017,34 @@ async function handle(claim) {
   }
 }
 
+async function handleImport(claim) {
+  const { import: imp, upload: uploadInfo } = claim;
+  const dir = await mkdtemp(path.join(process.env.WORK_DIR || tmpdir(), "yt-"));
+  try {
+    console.log(`[import ${imp.id}] downloading ${imp.url}`);
+    const out = path.join(dir, "video.mp4");
+    const meta = await new Promise((resolve, reject) => {
+      const p = spawn("yt-dlp", ["--no-playlist", "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
+        "--merge-output-format", "mp4", "--print-json", "--no-simulate", "-o", out, imp.url]);
+      let stdout = "", stderr = "";
+      p.stdout.on("data", (d) => (stdout += d));
+      p.stderr.on("data", (d) => (stderr += d));
+      p.on("close", (code) => {
+        if (code !== 0) return reject(new Error(`YouTube download failed: ${stderr.trim().split("\n").pop() || code}`));
+        try { resolve(JSON.parse(stdout.trim().split("\n").pop())); } catch { resolve({}); }
+      });
+    });
+    const size = (await stat(out)).size;
+    if (size > 5 * 1024 ** 3) throw new Error("Video is over 5 GB, too large to import");
+    await upload(uploadInfo, out, "video/mp4");
+    await control({ action: "complete_import", import_id: imp.id, media_path: uploadInfo.path,
+      duration: meta.duration, size, video_title: meta.title });
+    console.log(`[import ${imp.id}] complete`);
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 let stopping = false;
 process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
@@ -1031,6 +1059,16 @@ while (!stopping) {
       worker_features: WORKER_FEATURES,
     });
     if (!claim.job) {
+      const ic = await control({ action: "claim_import", worker_id: WORKER_ID }).catch(() => ({}));
+      if (ic.import) {
+        try {
+          await handleImport(ic);
+        } catch (err) {
+          console.error(`[import ${ic.import.id}] failed:`, err.message);
+          await control({ action: "fail_import", import_id: ic.import.id, error: err.message }).catch(() => {});
+        }
+        continue;
+      }
       await new Promise((r) => setTimeout(r, POLL_MS));
       continue;
     }

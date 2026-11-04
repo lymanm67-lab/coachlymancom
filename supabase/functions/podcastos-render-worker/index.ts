@@ -60,6 +60,49 @@ serve(async (req) => {
   }
 
   const db = adminClient();
+  const b = body as Record<string, unknown>;
+
+  // ---- YouTube link imports (worker downloads with yt-dlp) ----
+  if (body.action === "claim_import") {
+    const stale = new Date(Date.now() - LEASE_MINUTES * 60_000).toISOString();
+    await db.from("pos_link_imports").update({ status: "queued" }).eq("status", "downloading").lt("claimed_at", stale);
+    const { data: next } = await db.from("pos_link_imports").select("*").eq("status", "queued").order("created_at").limit(1).maybeSingle();
+    if (!next) return posJson({ import: null });
+    const { data: claimed } = await db.from("pos_link_imports")
+      .update({ status: "downloading", worker_id: body.worker_id || "worker", claimed_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq("id", next.id).eq("status", "queued").select("*").maybeSingle();
+    if (!claimed) return posJson({ import: null });
+    const path = `${claimed.user_id}/${crypto.randomUUID()}-youtube.mp4`;
+    const { data: up, error: upErr } = await db.storage.from(BUCKET).createSignedUploadUrl(path);
+    if (upErr || !up) {
+      await db.from("pos_link_imports").update({ status: "failed", error: "Could not prepare storage" }).eq("id", claimed.id);
+      return posJson({ import: null });
+    }
+    return posJson({ import: claimed, upload: { url: up.signedUrl, token: up.token, path, bucket: BUCKET } });
+  }
+  if (body.action === "complete_import") {
+    const { data: imp } = await db.from("pos_link_imports").select("*").eq("id", String(b.import_id)).maybeSingle();
+    if (!imp) return posJson({ error: "Import not found" }, 404);
+    const path = String(b.media_path || "");
+    if (!path.startsWith(`${imp.user_id}/`)) return posJson({ error: "Bad path" }, 400);
+    const title = (imp.title || String(b.video_title || "") || "YouTube video").slice(0, 200);
+    const { data: project, error } = await db.from("pos_projects").insert({
+      user_id: imp.user_id, title, status: "ready", transcript_status: "pending",
+      duration: Number(b.duration) || null, media_path: path, media_name: `${title}.mp4`,
+      media_size: Number(b.size) || null, media_type: "video/mp4",
+      notes: `Made in Clip Studio from ${imp.url}`,
+    }).select("id").single();
+    if (error) {
+      await db.from("pos_link_imports").update({ status: "failed", error: error.message }).eq("id", imp.id);
+      return posJson({ error: error.message }, 500);
+    }
+    await db.from("pos_link_imports").update({ status: "complete", project_id: project.id, updated_at: new Date().toISOString() }).eq("id", imp.id);
+    return posJson({ ok: true, project_id: project.id });
+  }
+  if (body.action === "fail_import") {
+    await db.from("pos_link_imports").update({ status: "failed", error: String(b.error || "Download failed").slice(0, 500), updated_at: new Date().toISOString() }).eq("id", String(b.import_id));
+    return posJson({ ok: true });
+  }
 
   if (body.action === "claim") {
     const workerId = body.worker_id || "worker";
