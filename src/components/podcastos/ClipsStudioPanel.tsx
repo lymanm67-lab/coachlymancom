@@ -150,6 +150,13 @@ export default function ClipsStudioPanel({ projectId, title, segments, hasVideo,
   const [captions, setCaptions] = useState(true);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>("bold_pop");
   const [showHook, setShowHook] = useState(true);
+  const [clipLayout, setClipLayout] = useState<ClipLayout>(() => {
+    try {
+      return (localStorage.getItem("podcastos:clip-layout") as ClipLayout) || "solo";
+    } catch {
+      return "solo";
+    }
+  });
   const [hookEdits, setHookEdits] = useState<Record<string, string>>({});
   const [queueing, setQueueing] = useState<string | null>(null);
   const [queueProgress, setQueueProgress] = useState<{ done: number; total: number; label: string } | null>(null);
