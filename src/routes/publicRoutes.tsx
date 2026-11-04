@@ -22,6 +22,7 @@ const FreeGuide = lazy(() => import("@/pages/FreeGuide"));
 const Login = lazy(() => import("@/pages/Login"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const Press = lazy(() => import("@/pages/Press"));
+const About = lazy(() => import("@/pages/About"));
 const Books = lazy(() => import("@/pages/Books"));
 const IWillPreorder = lazy(() => import("@/pages/IWillPreorder"));
 const IWillWorkbook = lazy(() => import("@/pages/IWillWorkbook"));
@@ -157,6 +158,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/free-guide", element: <P><FreeGuide /></P> },
   { path: "/login", element: <P><Login /></P> },
   { path: "/reset-password", element: <P><ResetPassword /></P> },
+  { path: "/about", element: <P><About /></P> },
   { path: "/press", element: <P><Press /></P> },
   { path: "/books", element: <P><Books /></P> },
   { path: "/preorder-i-will", element: <P><IWillPreorder /></P> },
