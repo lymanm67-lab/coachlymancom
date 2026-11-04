@@ -117,6 +117,11 @@ serve(async (req) => {
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Transcription failed";
+    // Too-large is expected: the studio splits the recording and retries with
+    // chunks, so reply normally instead of flagging a crash or failing the episode.
+    if (/too large/i.test(message)) {
+      return posJson({ error: message, too_large: true }, 200);
+    }
     console.error("podcastos-transcribe:", message);
     await db.from("pos_projects").update({
       transcript_status: "failed",

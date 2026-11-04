@@ -537,7 +537,11 @@ export function useTranscribe(projectId?: string) {
         .eq("id", projectId)
         .maybeSingle();
       const source = project?.audio_path || project?.media_path;
-      const sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+      let sourceSize = project?.audio_path ? project.audio_size : project?.media_size;
+      // An audio track pulled out of a big video has no stored size; treat it as large.
+      if (project?.audio_path && sourceSize == null && (project?.media_size ?? 0) >= 300 * 1024 * 1024) {
+        sourceSize = 25 * 1024 * 1024;
+      }
 
       const report = (done: number, total: number, detail?: string) =>
         setProgress(detail ? `${detail}` : `${done} of ${total} windows done`);
