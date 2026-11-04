@@ -7,6 +7,7 @@ import {
   Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
   ListChecks, ClipboardList, CalendarClock, Star, PenSquare, Share2,
   MailOpen, Mail, Link2, ThumbsUp, Shuffle, Headphones, Search, Upload, SearchCheck,
+  Scissors,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
