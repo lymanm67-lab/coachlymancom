@@ -36,6 +36,7 @@ const NAV = [
   { to: "/ebn/agendas", label: "Agendas" },
   { to: "/ebn/events", label: "Events" },
   { to: "/ebn/photos", label: "Photos" },
+  { to: "/ebn/history", label: "Our Story" },
   { to: "/ebn/tbar", label: "T-BAR" },
   { to: "/ebn/scholarship", label: "Scholarship" },
   { to: "/ebn/documents", label: "Bylaws & Notes" },

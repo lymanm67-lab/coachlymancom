@@ -1,0 +1,104 @@
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { BookOpen, Users } from "lucide-react";
+import EBNShell from "@/components/ebn/EBNShell";
+import { EBN_THEME } from "@/lib/ebnLinks";
+
+const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
+
+const fade = {
+  initial: { opacity: 0, y: 32 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.7, ease: "easeOut" as const },
+};
+
+const CHAPTERS = [
+  {
+    year: "2010",
+    title: "The McDavis challenge",
+    body: "A group of Black alumni from the 1960s attended the Black Alumni Reunion (BAR) in Athens, Ohio. They were inspired and challenged by Dr. Roderick J. McDavis '70, the first African American president of Ohio University, to organize themselves and establish an endowment to support the Urban Scholars Program. Initiated shortly after President McDavis assumed leadership of his undergraduate alma mater, the program provides scholarships and support to high achieving students from urban school districts with demonstrated financial need.",
+  },
+  {
+    year: "Days later",
+    title: "The first meeting",
+    body: "A few days after the 2010 BAR, a small group of attendees met to act upon the McDavis challenge. They convened at the home of Dr. Patricia A. Ackerman '66, the first African American woman appointed to serve on and ultimately chair the Ohio University Board of Trustees. The organizers at that first meeting were Huey Ball '67, LaWanna McKinley White '65, and Dr. Everett Louis Overstreet '67. A series of meetings followed, and other OU Black alumni in the greater Cleveland area were welcomed.",
+  },
+  {
+    year: "The vision",
+    title: "A name and a network",
+    body: "The founding members imagined an organization that would encourage Black alumni to become active participants in the activities, leadership and awards events of the Ohio University Alumni Association, and that would recognize the achievements and contributions of Black alumni from all decades. Seeing the potential of organizing OU Black alumni across the country and the world, they envisioned a national and international network of affiliate groups in various cities. Dr. Ackerman proposed the name: the Ebony Bobcat Network (EBN).",
+  },
+  {
+    year: "2011",
+    title: "Official alumni group",
+    body: "The Ebony Bobcat Network became an official alumni group of Ohio University. Today EBN celebrates alumni achievement, student engagement and its commitment to Ohio University through events sponsored by affiliates like Akron-Canton, and affiliates have earned recognition from the Ohio University Alumni Association.",
+  },
+];
+
+const FOUNDERS = [
+  "Dr. Patricia A. Ackerman '66",
+  "Huey Ball '67",
+  "LaWanna McKinley White '65",
+  "Dr. Everett Louis Overstreet '67",
+];
+
+export default function EBNHistory() {
+  return (
+    <EBNShell title="Our Story">
+      <motion.section {...fade} className="overflow-hidden rounded-3xl p-8 md:p-14" style={{ backgroundColor: GREEN }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <BookOpen className="h-5 w-5" /> Our story
+        </div>
+        <h1 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
+          The history of the Ebony Bobcat Network
+        </h1>
+        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-emerald-50">
+          It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
+          It grew into a network of Black Bobcats around the world.
+        </p>
+      </motion.section>
+
+      <section className="mt-14">
+        <h2 className="text-2xl font-extrabold md:text-3xl">How EBN began</h2>
+        <ol className="relative mt-8 space-y-8 border-l-2 pl-8 md:pl-12" style={{ borderColor: `${GOLD}44` }}>
+          {CHAPTERS.map((m, i) => (
+            <motion.li key={m.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }} className="relative">
+              <motion.span
+                className="absolute -left-[41px] top-5 h-4 w-4 rounded-full md:-left-[57px]"
+                style={{ backgroundColor: GOLD, boxShadow: `0 0 0 4px ${DARK}` }}
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ type: "spring", delay: 0.2 }}
+              />
+              <div className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.year}</p>
+                <h3 className="mt-2 text-xl font-bold">{m.title}</h3>
+                <p className="mt-2 leading-relaxed text-emerald-100">{m.body}</p>
+              </div>
+            </motion.li>
+          ))}
+        </ol>
+      </section>
+
+      <motion.section {...fade} className="mt-14 rounded-3xl border border-emerald-800 p-8 md:p-12" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <Users className="h-5 w-5" /> Founding organizers
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {FOUNDERS.map((f, i) => (
+            <motion.div key={f} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }}
+              className="rounded-2xl p-5 text-lg font-bold" style={{ backgroundColor: `${DARK}cc` }}>
+              {f}
+            </motion.div>
+          ))}
+        </div>
+        <Link to="/ebn/scholarship" className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+          style={{ backgroundColor: GOLD, color: DARK }}>
+          See the Urban Scholarship Endowment <span aria-hidden>→</span>
+        </Link>
+      </motion.section>
+    </EBNShell>
+  );
+}
