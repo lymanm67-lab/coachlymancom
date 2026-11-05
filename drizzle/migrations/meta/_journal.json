@@ -64,6 +64,13 @@
       "when": 1793897255778,
       "tag": "0008_ebn_hub_content",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793897568490,
+      "tag": "0009_ebn_media_published_only",
+      "breakpoints": true
     }
   ]
 }
