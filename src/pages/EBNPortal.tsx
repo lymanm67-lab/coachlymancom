@@ -13,6 +13,7 @@ import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import dadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
+import { EBNNav, EBNFooter } from "@/components/ebn/EBNShell";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 
 const GREEN = "#00694e";
@@ -107,13 +108,14 @@ export default function EBNPortal() {
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
+      <EBNNav />
       {/* Header */}
       <header className="relative overflow-hidden">
         <img src={mixer.url} alt="Akron/Canton Bobcats together at the Summer Mixer" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${GREEN}cc, ${DARK})` }} />
         <div className="relative mx-auto max-w-4xl px-4 py-12 text-center">
           <img src={ebnLogo.url} alt="Ebony Bobcat Network" className="mx-auto h-20 w-auto object-contain" />
-          <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: GOLD }}>Ebony Bobcat Network · Akron / Canton</p>
+          <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: GOLD }}>Akron Canton EBN Affiliate</p>
           <h1 className="mt-3 text-3xl font-extrabold md:text-5xl" style={{ textShadow: "0 2px 12px rgba(0,0,0,.5)" }}>
             Akron-Canton Bobcat Hub
           </h1>
@@ -229,9 +231,7 @@ export default function EBNPortal() {
         </section>
       </main>
 
-      <footer className="border-t border-emerald-900 py-6 text-center text-xs text-emerald-300">
-        Akron/Canton Ebony Bobcat Network, an affiliate of the Ohio University Alumni Association. Questions? ebnakroncanton@gmail.com
-      </footer>
+      <EBNFooter />
     </div>
   );
 }

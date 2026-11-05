@@ -23,6 +23,7 @@ const AdminWebinarRegistrations = lazy(() => import("@/pages/AdminWebinarRegistr
 const BroadcastAdmin = lazy(() => import("@/pages/BroadcastAdmin"));
 const EBNAgendaOpens = lazy(() => import("@/pages/admin/EBNAgendaOpens"));
 const EBNMembers = lazy(() => import("@/pages/admin/EBNMembers"));
+const EBNContent = lazy(() => import("@/pages/admin/EBNContent"));
 const FinancialCommandCenter = lazy(() => import("@/pages/FinancialCommandCenter"));
 const AdminAffiliatesPage = lazy(() => import("@/components/admin/AdminAffiliates"));
 const AdminProposals = lazy(() => import("@/pages/AdminProposals"));
@@ -185,6 +186,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/newsletter/ebn-preview", element: <P><EBNNewsletterPreview /></P> },
   { path: "/admin/ebn/agenda-opens", element: <P><EBNAgendaOpens /></P> },
   { path: "/admin/ebn/members", element: <P><EBNMembers /></P> },
+  { path: "/admin/ebn/content", element: <P><EBNContent /></P> },
   { path: "/admin/content-editor", element: <P><ContentEditor /></P> },
 
   { path: "/admin/seo-growth", element: <P><SeoGrowthOps /></P> },
