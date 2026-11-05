@@ -46,7 +46,7 @@ export function EBNNav() {
         <Link to={ebnHome()} className="text-sm font-extrabold uppercase tracking-wider" style={{ color: GOLD }}>
           Akron Canton EBN Affiliate
         </Link>
-        <div className="flex flex-wrap gap-1 text-sm">
+        <div className="flex flex-wrap gap-1 text-sm text-emerald-50">
           <NavLink to={ebnHome()} end
             className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
             Home
