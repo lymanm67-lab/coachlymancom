@@ -300,16 +300,22 @@ export default function EBNPortal() {
             <h2 className="mt-3 text-4xl font-extrabold md:text-6xl tracking-tight">
               <span style={{ color: GREEN }}>ACT</span> <span style={{ color: GOLD }}>NOW</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg opacity-80">Honoring OUr Legacy, Fighting for OUr Future. Every letter is an objective we work toward together.</p>
+            <p className="mx-auto mt-4 max-w-3xl text-2xl font-extrabold italic md:text-3xl" style={{ color: GREEN }}>Honoring OUr Legacy, Fighting for OUr Future</p>
+            <blockquote className="mx-auto mt-8 max-w-3xl rounded-3xl bg-white p-8 text-left shadow-lg ring-1 ring-black/5" style={{ borderLeft: `6px solid ${GOLD}` }}>
+              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>My promise to all Bobcat members</p>
+              <p className="mt-3 text-lg leading-relaxed">I promise to lead the Akron-Canton Ebony Bobcat Affiliate into a new season of courageous alum engagement by rebuilding trust, reconnecting our members, expanding our outreach, and advocating for the legacy of Black students and alums at Ohio University. Through alignment, activism, agitation, and achievement, we will honor OUr legacy, fight for OUr future, and build an affiliate where every Ebony Bobcat knows their voice matters.</p>
+              <p className="mt-4 font-bold">Dr. Lyman Montgomery</p>
+            </blockquote>
+            <p className="mx-auto mt-8 max-w-2xl opacity-80">Every letter is an objective we work toward together.</p>
           </motion.div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[
-              { l: "A", w: "Akron", goal: "Center the Akron alum base", how: ["Monthly meetings every 2nd Wednesday", "A regional leadership presence"] },
-              { l: "C", w: "Canton", goal: "Build one strong two-city family", how: ["Canton alums at the center", "Shared events across both cities"] },
-              { l: "T", w: "Transformation", goal: "Rebuild trust and restore confidence", how: ["Listening sessions", "Clear, regular communication", "From reaction to strategy"] },
-              { l: "N", w: "Networking", goal: "Reconnect alums across generations", how: ["Alumni Mixer, December 2026", "Winter Membership Drive, 2027", "Stronger member pathways"] },
-              { l: "O", w: "Outreach", goal: "Expand service and community impact", how: ["Food insecurity campaign, fall 2026", "Student support and Urban Scholars", "Community Cleanup, spring 2027"] },
-              { l: "W", w: "Winning Together", goal: "Build shared results no one can create alone", how: ["Dads of Distinction", "Committees with clear roles", "Report progress, celebrate wins"] },
+              { l: "A", w: "Akron", goal: "Center the Akron alum base and regional leadership presence", how: ["Monthly meetings every 2nd Wednesday", "A regional leadership presence"] },
+              { l: "C", w: "Canton", goal: "Center the Canton alum base and build a stronger two-city affiliate identity", how: ["Host at least one event in Canton, Ohio", "Shared events across both cities"] },
+              { l: "T", w: "Transformation", goal: "Rebuild trust, restore confidence, and move from maintenance to movement", how: ["Listening sessions", "Clear, regular communication", "From reaction to strategy"] },
+              { l: "N", w: "Networking", goal: "Reconnect alums across generations, careers, and communities", how: ["Alumni Mixer, December 2026", "Winter Membership Drive, 2027", "Stronger member pathways"] },
+              { l: "O", w: "Outreach", goal: "Expand visibility, community service, student support, and member engagement", how: ["Food insecurity campaign, fall 2026", "Student support and Urban Scholars", "Community Cleanup, spring 2027"] },
+              { l: "W", w: "Winning Together", goal: "Produce measurable results that no one person could create alone", how: ["Dads of Distinction", "Committees with clear roles", "Report progress, celebrate wins"] },
             ].map((p, i) => (
               <motion.div key={p.l} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                 transition={{ delay: i * 0.08, duration: 0.5 }} whileHover={{ y: -6 }}
