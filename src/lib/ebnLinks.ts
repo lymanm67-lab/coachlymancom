@@ -7,7 +7,7 @@ export const EBN_LINKS = {
 };
 
 export const EBN_SOCIALS: { label: string; url: string }[] = [
-  // { label: "Facebook", url: "https://facebook.com/..." },
+  { label: "Follow us on Facebook", url: "https://www.facebook.com/EBN330" },
 ];
 
 export const EBN_THEME = { GREEN: "#00694e", DARK: "#04231b", GOLD: "#f0c14b", CARD: "#062e23" };
