@@ -8,3 +8,4 @@
 - Full-screen (no menus/widgets) pages are listed only in src/lib/fullscreenRoutes.ts; App.tsx and AppLayout.tsx both read it so layouts never disagree.
 - All <Navigate> redirects for old addresses live only in src/routes/redirectRoutes.tsx so they're easy to find.
 - Speaking gig search preferences use account-scoped browser storage so repeat searches retain inputs without adding database load.
+- Brand-specific addresses serve their own home page: src/lib/ebnHost.ts lists hub hosts, publicRoutes.tsx renders the hub or the marketing home by host, and fullscreenRoutes.ts keeps that home chrome-free; the marketing domain must stay the primary domain so a hub address never redirects it.
