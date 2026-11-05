@@ -79,6 +79,12 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
     title: "Thanksgiving: People Feeding People",
     body: "A Thanksgiving service event supporting neighbors facing food insecurity in our community.",
   },
+  {
+    tag: "Committee leadership, 2026",
+    title: "Chair of the T-BAR Committee",
+    body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery serves as Chair of the T-BAR Committee, convening the planning committee, naming its chairs and guiding the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
+    wide: true,
+  },
 ];
 
 const SIGNATURE = {
