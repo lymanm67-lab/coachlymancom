@@ -97,10 +97,10 @@ export default function EBNPortal() {
   return (
     <div className="min-h-screen w-full text-emerald-50" style={{ backgroundColor: DARK }}>
       <Helmet>
-        <title>Akron/Canton EBN Member Portal | Ebony Bobcat Network</title>
+        <title>Akron-Canton Bobcat Hub | Ebony Bobcat Network</title>
         <meta name="description" content="Akron/Canton Ebony Bobcat Network member portal: monthly meeting agenda, Zoom link, dues, Bobcat Network group, and text reminders." />
         <meta name="robots" content="noindex" />
-        <meta property="og:title" content="Akron/Canton EBN Member Portal" />
+        <meta property="og:title" content="Akron-Canton Bobcat Hub" />
         <meta property="og:description" content="Join us every 2nd Wednesday at 7 PM Eastern. Agenda, Zoom link, dues and text reminders." />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -112,12 +112,12 @@ export default function EBNPortal() {
         <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${GREEN}cc, ${DARK})` }} />
         <div className="relative mx-auto max-w-4xl px-4 py-12 text-center">
           <img src={ebnLogo.url} alt="Ebony Bobcat Network" className="mx-auto h-20 w-auto object-contain" />
-          <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: GOLD }}>Akron / Canton Affiliate</p>
+          <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: GOLD }}>Ebony Bobcat Network · Akron / Canton</p>
           <h1 className="mt-3 text-3xl font-extrabold md:text-5xl" style={{ textShadow: "0 2px 12px rgba(0,0,0,.5)" }}>
-            See you every 2nd Wednesday
+            Akron-Canton Bobcat Hub
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-emerald-100">
-            Next meeting: <b>{MEETING.label}</b>, 7:00 to 8:00 PM Eastern on Zoom.
+            We meet every 2nd Wednesday. Next meeting: <b>{MEETING.label}</b>, 7:00 to 8:00 PM Eastern on Zoom.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" style={{ backgroundColor: GOLD, color: DARK }}>
