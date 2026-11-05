@@ -3,8 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { useEbnMedia } from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History } from "lucide-react";
+import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History, HeartHandshake, FileDown, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
+import kabLogo from "@/assets/keep-akron-beautiful-logo.png.asset.json";
+import kabWaiver from "@/assets/keep-akron-beautiful-adult-waiver-2026.docx.asset.json";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 const when = (s: string) => new Date(s).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
