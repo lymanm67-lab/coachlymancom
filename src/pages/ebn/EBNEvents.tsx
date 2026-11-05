@@ -30,12 +30,13 @@ export default function EBNEvents() {
       <EBNShell title={e.title}>
         <Link to="/ebn/events" className="text-sm underline text-emerald-300">All events</Link>
         {e.cover_path && media[e.cover_path] && <img src={media[e.cover_path]} alt={e.title} className="mt-4 max-h-96 w-full rounded-2xl object-cover" />}
+        {e.online_url?.endsWith(".mp4") && <video src={e.online_url} controls playsInline preload="metadata" className="mx-auto mt-4 max-h-[70vh] rounded-2xl" />}
         <h1 className="mt-4 text-3xl font-extrabold">{e.title}</h1>
         <p className="mt-1 text-emerald-200">{when(e.starts_at)}</p>
         {e.location && <p className="mt-2 flex items-center gap-2 text-sm"><MapPin className="h-4 w-4" />{e.location}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
           {end > new Date() && <a href={cal} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}><CalendarPlus className="mr-2 h-4 w-4" />Add to calendar</a>}
-          {e.online_url && <a href={e.online_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md border border-emerald-500 px-4 py-2 font-bold"><Video className="mr-2 h-4 w-4" />{end > new Date() ? "Join online" : "Watch the video"}</a>}
+          {e.online_url && !e.online_url.endsWith(".mp4") && <a href={e.online_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md border border-emerald-500 px-4 py-2 font-bold"><Video className="mr-2 h-4 w-4" />{end > new Date() ? "Join online" : "Watch the video"}</a>}
           {e.album_id && <Link to={`/ebn/photos/${e.album_id}`} className="inline-flex items-center rounded-md border border-emerald-500 px-4 py-2 font-bold"><Images className="mr-2 h-4 w-4" />See photos</Link>}
         </div>
         {e.description && <p className="mt-6 whitespace-pre-line text-emerald-100">{e.description}</p>}

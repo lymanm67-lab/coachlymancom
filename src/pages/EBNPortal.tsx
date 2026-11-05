@@ -26,11 +26,71 @@ import hubA from "@/assets/ebn-docs/hub_photo_a.jpg.asset.json";
 import hubB from "@/assets/ebn-docs/hub_photo_b.jpg.asset.json";
 import hubC from "@/assets/ebn-docs/hub_photo_c.jpg.asset.json";
 import ouVideo from "@/assets/ebn-docs/ou_black_alumni_montage_narrated_v2.mp4.asset.json";
+import spSeries from "@/assets/ebn-spot/ebn_spotlight_series.jpg.asset.json";
+import spEbony from "@/assets/ebn-spot/ebn_spotlight_ebony_pringle.jpg.asset.json";
+import spKateri from "@/assets/ebn-spot/ebn_spotlight_kateri_hargrove_montgomery.jpg.asset.json";
+import spMyra from "@/assets/ebn-spot/ebn_spotlight_myra_snipes.jpg.asset.json";
+import spTracy from "@/assets/ebn-spot/ebn_spotlight_tracy_carter.jpg.asset.json";
+import spLyman from "@/assets/ebn-spot/eboby_bobcat_spotlight_lyman.jpg.asset.json";
+import spJosh from "@/assets/ebn-spot/ebony_bobcat_spotlight_josh_cosper.jpg.asset.json";
+import members1 from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
+import members2 from "@/assets/ebn-spot/ebn_website_members.jpg.asset.json";
+import ouBobcat from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
+import ouAkron from "@/assets/ebn-spot/ou_vs._akron.jpg.asset.json";
+import tracyAward from "@/assets/ebn-spot/tracy_carter_distinguised_service_award._2.jpg.asset.json";
+import childsAward from "@/assets/ebn-spot/winning_dr._francine_childs_legacy_award_at_natinal_ebn_conference._2.jpg.asset.json";
+import block5 from "@/assets/ebn-spot/welcome_week_5_bobcat_block_party_2025.jpg.asset.json";
+import block6 from "@/assets/ebn-spot/welcome_week_6_bobcat_block_party_2025.jpg.asset.json";
+import greekLife from "@/assets/ebn-spot/ohio_black_alumni_weekend_class_photo_greek_life.webp.asset.json";
 
 const CREAM = "#faf6ec";
 const INK = "#0f2a22";
 // Background slideshow: only photos at least ~1400px wide so they stay sharp full-screen.
-const SLIDES = [hubB, mixer, cleanup, dadsAward, mixer2, cleanup2];
+const SLIDES = [hubB, members1, mixer, childsAward, cleanup, greekLife, dadsAward, block5, mixer2, cleanup2];
+
+const SPOTLIGHTS = [
+  { img: spLyman, name: "Dr. Lyman Montgomery" },
+  { img: spKateri, name: "Kateri Hargrove-Montgomery" },
+  { img: spMyra, name: "Myra Snipes" },
+  { img: spTracy, name: "Tracy Carter" },
+  { img: spEbony, name: "Ebony Pringle" },
+  { img: spJosh, name: "Josh Cosper" },
+];
+
+function Spotlight() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="mx-auto max-w-6xl px-6 pt-28">
+      <motion.div {...fade} className="grid items-center gap-10 md:grid-cols-2">
+        <img src={spSeries.url} alt="Bobcat Spotlight series: Ebony Bobcats, Linked by Legacy, Driven by Purpose" className="w-full rounded-3xl shadow-2xl" />
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Bobcat Spotlight</p>
+          <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Linked by Legacy, Driven by Purpose</h2>
+          <p className="mt-4 text-lg text-stone-600">The Bobcat Spotlight series celebrates the journeys of our Akron/Canton members and the impact Ohio University has had on their lives. Tap a member to read their story.</p>
+        </div>
+      </motion.div>
+      <div className="mt-12 grid grid-cols-2 gap-5 md:grid-cols-3">
+        {SPOTLIGHTS.map((s, i) => (
+          <motion.button key={s.name} type="button" onClick={() => setOpen(i)}
+            initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.5 }}
+            whileHover={{ y: -6 }}
+            className="group overflow-hidden rounded-3xl bg-white text-left shadow-md ring-1 ring-black/5 transition-shadow hover:shadow-2xl">
+            <div className="aspect-square overflow-hidden"><img src={s.img.url} alt={`Bobcat Spotlight: ${s.name}`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+            <p className="p-4 font-bold">{s.name}</p>
+          </motion.button>
+        ))}
+      </div>
+      {open !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setOpen(null)}>
+          <motion.figure initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-4xl text-center">
+            <img src={SPOTLIGHTS[open].img.url} alt={SPOTLIGHTS[open].name} className="max-h-[80vh] w-auto rounded-2xl" />
+            <figcaption className="mt-4 text-lg font-bold text-white">{SPOTLIGHTS[open].name}</figcaption>
+          </motion.figure>
+        </div>
+      )}
+    </section>
+  );
+}
 const STRIP = [hubA, hubC, mixer, october, dc1, cleanup, mixer2, mixer3, oct2, cleanup2, dads3, dadsAward];
 const MEETING_AT = new Date("2026-11-11T19:00:00-05:00").getTime();
 
@@ -46,6 +106,15 @@ const MOSAIC = [
   { img: hubC, cap: "Reunited and smiling", span: "" },
   { img: oct2, cap: "Green and white pride", span: "" },
   { img: cleanup2, cap: "Hands on for Akron", span: "" },
+  { img: members1, cap: "Akron-Canton Bobcats", span: "md:col-span-2 md:row-span-2" },
+  { img: childsAward, cap: "Dr. Francine Childs Legacy Award, National EBN Conference", span: "md:col-span-2" },
+  { img: ouAkron, cap: "OU vs. Akron", span: "md:row-span-2" },
+  { img: tracyAward, cap: "Tracy Carter, Distinguished Service Award", span: "" },
+  { img: block5, cap: "Welcome Week Bobcat Block Party", span: "md:col-span-2" },
+  { img: ouBobcat, cap: "Go Bobcats!", span: "md:row-span-2" },
+  { img: greekLife, cap: "Black Alumni Weekend, Greek Life", span: "md:col-span-2" },
+  { img: members2, cap: "Members with Rufus", span: "" },
+  { img: block6, cap: "Block Party fun", span: "" },
 ];
 const TBAR_AT = new Date("2028-08-01T00:00:00-04:00").getTime();
 
@@ -407,6 +476,7 @@ export default function EBNPortal() {
       </main>
 
       <StatsBand />
+      <Spotlight />
       <PhotoMosaic />
 
       <main className="mx-auto max-w-5xl space-y-32 px-6 py-28">
