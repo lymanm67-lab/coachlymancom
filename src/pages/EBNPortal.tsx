@@ -1,6 +1,7 @@
 import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
 import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -17,6 +18,33 @@ import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import dadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
 import { EBNNav, EBNFooter } from "@/components/ebn/EBNShell";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
+import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
+import mixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
+import dc1 from "@/assets/ebn-dc-1.jpg.asset.json";
+import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
+import cleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
+import dads3 from "@/assets/ebn-dads-3.jpg.asset.json";
+
+const CREAM = "#faf6ec";
+const INK = "#0f2a22";
+const SLIDES = [mixer, october, dc1, cleanup, mixer2];
+const STRIP = [mixer, october, dc1, cleanup, mixer2, mixer3, oct2, cleanup2, dads3, dadsAward];
+const MEETING_AT = new Date("2026-11-11T19:00:00-05:00").getTime();
+
+const fade = {
+  initial: { opacity: 0, y: 32 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.7, ease: "easeOut" as const },
+};
+
+function useCountdown(target: number) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const d = Math.max(0, target - now);
+  return { days: Math.floor(d / 864e5), hours: Math.floor(d / 36e5) % 24, mins: Math.floor(d / 6e4) % 60, secs: Math.floor(d / 1e3) % 60, live: d === 0 };
+}
+
 
 const GREEN = "#00694e";
 const DARK = "#04231b";
@@ -98,8 +126,14 @@ export default function EBNPortal() {
     toast.success("You're on the list. Go Bobcats!");
   };
 
+  const [slide, setSlide] = useState(0);
+  useEffect(() => { const t = setInterval(() => setSlide((i) => (i + 1) % SLIDES.length), 5000); return () => clearInterval(t); }, []);
+  const cd = useCountdown(MEETING_AT);
+  const inputCls = "mt-1 h-12 rounded-xl border-stone-300 bg-white text-stone-900";
+
   return (
-    <div className="min-h-screen w-full text-emerald-50" style={{ backgroundColor: DARK }}>
+    <div className="min-h-screen w-full overflow-x-hidden" style={{ backgroundColor: CREAM, color: INK }}>
+      <style>{`@keyframes ebnMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}`}</style>
       <Helmet>
         <title>Akron-Canton Bobcat Hub | Ebony Bobcat Network</title>
         <meta name="description" content="Akron/Canton Ebony Bobcat Network member portal: monthly meeting agenda, Zoom link, dues, Bobcat Network group, and text reminders." />
@@ -111,133 +145,190 @@ export default function EBNPortal() {
       </Helmet>
 
       <EBNNav />
-      {/* Header */}
-      <header className="relative overflow-hidden">
-        <img src={mixer.url} alt="Akron/Canton Bobcats together at the Summer Mixer" className="absolute inset-0 h-full w-full object-cover opacity-30" />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${GREEN}cc, ${DARK})` }} />
-        <div className="relative mx-auto max-w-4xl px-4 py-12 text-center">
-          <img src={ebnLogo.url} alt="Ebony Bobcat Network" className="mx-auto h-20 w-auto object-contain" />
-          <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: GOLD }}>Akron Canton EBN Affiliate</p>
-          <h1 className="mt-3 text-3xl font-extrabold md:text-5xl" style={{ textShadow: "0 2px 12px rgba(0,0,0,.5)" }}>
-            Akron-Canton Bobcat Hub
+
+      {/* Hero slideshow */}
+      <header className="relative flex min-h-[88vh] items-center justify-center overflow-hidden text-center text-white">
+        {SLIDES.map((img, i) => (
+          <motion.img key={img.url} src={img.url} alt="" aria-hidden
+            className="absolute inset-0 h-full w-full object-cover"
+            animate={{ opacity: i === slide ? 1 : 0, scale: i === slide ? 1.08 : 1 }}
+            transition={{ opacity: { duration: 1.2 }, scale: { duration: 6, ease: "linear" } }} />
+        ))}
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${DARK}99 0%, ${DARK}cc 60%, ${DARK} 100%)` }} />
+        <div className="relative mx-auto max-w-4xl px-6 py-24">
+          <motion.img src={ebnLogo.url} alt="Ebony Bobcat Network" className="mx-auto h-24 w-auto object-contain"
+            initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} />
+          <motion.p className="mt-6 text-xs font-bold uppercase tracking-[0.35em]" style={{ color: GOLD }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Akron Canton EBN Affiliate</motion.p>
+          <h1 className="mt-4 text-5xl font-extrabold leading-tight md:text-7xl" style={{ textShadow: "0 4px 24px rgba(0,0,0,.5)" }}>
+            {"Akron-Canton Bobcat Hub".split(" ").map((w, i) => (
+              <motion.span key={w} className="mr-3 inline-block" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 + i * 0.15, duration: 0.6 }}>{w}</motion.span>
+            ))}
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-emerald-100">
-            We meet every 2nd Wednesday. Next meeting: <b>{MEETING.label}</b>, 7:00 to 8:00 PM Eastern on Zoom.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" style={{ backgroundColor: GOLD, color: DARK }}>
-              <a href={ZOOM} target="_blank" rel="noopener noreferrer"><Video className="mr-2 h-5 w-5" />Join on Zoom</a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="border-emerald-200 bg-transparent text-emerald-50 hover:bg-emerald-900">
-              <a href={CAL_URL} target="_blank" rel="noopener noreferrer"><CalendarPlus className="mr-2 h-5 w-5" />Add every meeting to my calendar</a>
-            </Button>
-          </div>
-          <p className="mt-3 text-xs text-emerald-200">Meeting ID 850 2205 2165</p>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
+            <div className="mx-auto mt-10 grid max-w-md grid-cols-4 gap-3">
+              {(cd.live ? [] : [["Days", cd.days], ["Hours", cd.hours], ["Min", cd.mins], ["Sec", cd.secs]] as const).map(([l, v]) => (
+                <div key={l} className="rounded-2xl border border-white/20 bg-white/10 py-3 backdrop-blur">
+                  <div className="text-3xl font-extrabold tabular-nums" style={{ color: GOLD }}>{String(v).padStart(2, "0")}</div>
+                  <div className="text-[10px] uppercase tracking-widest text-white/80">{l}</div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-white/90">Next meeting: <b>{MEETING.label}</b>, 7 to 8 PM Eastern</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Button asChild size="lg" className="h-14 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
+                <a href={ZOOM} target="_blank" rel="noopener noreferrer"><Video className="mr-2 h-5 w-5" />Join on Zoom</a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-14 rounded-full border-white/60 bg-white/10 px-8 text-base text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white/20 hover:text-white">
+                <a href={CAL_URL} target="_blank" rel="noopener noreferrer"><CalendarPlus className="mr-2 h-5 w-5" />Add to my calendar</a>
+              </Button>
+            </div>
+            <p className="mt-4 text-xs text-white/70">Meeting ID 850 2205 2165</p>
+          </motion.div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-12 px-4 py-10">
-        <section>
-          <video src={ebnVideo.url} poster={ebnVideoPoster.url} controls playsInline preload="metadata"
-            className="w-full rounded-2xl shadow-2xl" />
-        </section>
-        {/* Action cards */}
-        <section className="grid gap-4 md:grid-cols-3">
-          {[
-            { icon: CreditCard, title: "Pay or renew dues", body: "Keep your standing active and fund scholarships.", href: DUES, cta: "Pay dues on Joinit" },
-            { icon: Users, title: "Join our Bobcat Network group", body: "Our own Akron-Canton page on Ohio University's network.", href: BOBCAT_NETWORK, cta: "Join the group" },
-            { icon: MessageSquare, title: "Get text reminders", body: "Never miss a meeting or event again.", href: "#stay-connected", cta: "Sign me up" },
-          ].map((c) => (
-            <a key={c.title} href={c.href} target={c.href.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer"
-              className="group rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1 hover:border-emerald-500" style={{ backgroundColor: "#073528" }}>
-              <c.icon className="h-7 w-7" style={{ color: GOLD }} />
-              <h2 className="mt-3 text-lg font-bold">{c.title}</h2>
-              <p className="mt-1 text-sm text-emerald-200">{c.body}</p>
-              <span className="mt-3 inline-block text-sm font-bold underline" style={{ color: GOLD }}>{c.cta} →</span>
-            </a>
-          ))}
-        </section>
+      {/* Quick facts bar */}
+      <div className="py-5 text-center text-sm font-bold uppercase tracking-[0.25em]" style={{ backgroundColor: GOLD, color: DARK }}>
+        Every 2nd Wednesday · 7 PM Eastern · On Zoom · All Bobcats Welcome
+      </div>
 
-        {/* Agenda */}
+      <main className="mx-auto max-w-5xl space-y-32 px-6 py-28">
+        {/* Video */}
+        <motion.section {...fade} className="text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>See what we're about</p>
+          <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">One minute with the Bobcats</h2>
+          <video src={ebnVideo.url} poster={ebnVideoPoster.url} controls playsInline preload="metadata"
+            className="mx-auto mt-10 w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
+        </motion.section>
+
+        {/* Action cards */}
         <section>
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" style={{ color: GOLD }} />
-            <h2 className="text-2xl font-extrabold">Tonight's agenda: 60 minutes of momentum</h2>
-          </div>
-          <p className="mt-1 text-sm text-emerald-200">ACT NOW: Transformation, Networking, Outreach, and Winning Together</p>
-          <ol className="mt-6 space-y-4">
-            {AGENDA.map((a) => (
-              <li key={a.time} className="overflow-hidden rounded-2xl border border-emerald-800 md:flex" style={{ backgroundColor: "#062e23" }}>
-                {a.photo && <img src={a.photo.url} alt={a.title} loading="lazy" className="h-44 w-full object-cover md:h-auto md:w-56" />}
-                <div className="flex-1 p-5">
-                  <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: GOLD, color: DARK }}>{a.time} PM</span>
-                  <h3 className="mt-2 text-lg font-bold">{a.title}</h3>
-                  <p className="mt-1 text-sm text-emerald-100">{a.body}</p>
-                  {a.links && (
-                    <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                      <a className="font-bold underline" style={{ color: GOLD }} href={DUES} target="_blank" rel="noopener noreferrer">Pay dues</a>
-                      <a className="font-bold underline" style={{ color: GOLD }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">Join Bobcat Network group</a>
-                    </div>
-                  )}
+          <motion.div {...fade} className="text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Get involved</p>
+            <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Three ways to show up</h2>
+          </motion.div>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {[
+              { icon: CreditCard, title: "Pay or renew dues", body: "Keep your standing active and fund scholarships.", href: DUES, cta: "Pay dues on Joinit" },
+              { icon: Users, title: "Join our Bobcat Network group", body: "Our own Akron-Canton page on Ohio University's network.", href: BOBCAT_NETWORK, cta: "Join the group" },
+              { icon: MessageSquare, title: "Get text reminders", body: "Never miss a meeting or event again.", href: "#stay-connected", cta: "Sign me up" },
+            ].map((c, i) => (
+              <motion.a key={c.title} href={c.href} target={c.href.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer"
+                {...fade} transition={{ ...fade.transition, delay: i * 0.12 }} whileHover={{ y: -8 }}
+                className="group rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-2xl">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl transition group-hover:rotate-6" style={{ backgroundColor: GREEN }}>
+                  <c.icon className="h-7 w-7" style={{ color: GOLD }} />
                 </div>
-              </li>
+                <h3 className="mt-6 text-xl font-bold">{c.title}</h3>
+                <p className="mt-2 text-stone-600">{c.body}</p>
+                <span className="mt-6 inline-block font-bold" style={{ color: GREEN }}>{c.cta} <span className="inline-block transition group-hover:translate-x-1">→</span></span>
+              </motion.a>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {/* Photo strip */}
+      <div className="overflow-hidden py-4">
+        <div className="flex w-max gap-4" style={{ animation: "ebnMarquee 45s linear infinite" }}>
+          {[...STRIP, ...STRIP].map((img, i) => (
+            <img key={i} src={img.url} alt="" aria-hidden loading="lazy" className="h-56 w-80 rounded-2xl object-cover shadow-md" />
+          ))}
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-5xl space-y-32 px-6 py-28">
+        {/* Agenda timeline */}
+        <section>
+          <motion.div {...fade} className="text-center">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>
+              <Sparkles className="h-4 w-4" /> ACT NOW
+            </div>
+            <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">60 minutes of momentum</h2>
+            <p className="mt-3 text-stone-600">Transformation, Networking, Outreach, and Winning Together</p>
+          </motion.div>
+          <ol className="relative mt-16 space-y-10 border-l-2 pl-8 md:pl-12" style={{ borderColor: `${GREEN}33` }}>
+            {AGENDA.map((a) => (
+              <motion.li key={a.time} {...fade} className="relative">
+                <motion.span className="absolute -left-[41px] top-6 h-4 w-4 rounded-full ring-4 md:-left-[57px]"
+                  style={{ backgroundColor: GOLD, boxShadow: `0 0 0 4px ${CREAM}` }}
+                  initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ type: "spring", delay: 0.2 }} />
+                <div className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-xl md:flex">
+                  {a.photo && <img src={a.photo.url} alt={a.title} loading="lazy" className="h-52 w-full object-cover md:h-auto md:w-64" />}
+                  <div className="flex-1 p-7">
+                    <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: GREEN, color: GOLD }}>{a.time} PM</span>
+                    <h3 className="mt-3 text-xl font-bold">{a.title}</h3>
+                    <p className="mt-2 leading-relaxed text-stone-600">{a.body}</p>
+                    {a.links && (
+                      <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                        <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">Pay dues</a>
+                        <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">Join Bobcat Network group</a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.li>
             ))}
           </ol>
         </section>
 
         {/* Contact capture */}
-        <section id="stay-connected" className="scroll-mt-6 rounded-2xl p-6 md:p-8" style={{ backgroundColor: GREEN }}>
-          <h2 className="text-2xl font-extrabold">Stay connected</h2>
-          <p className="mt-1 text-emerald-100">Update your contact info so you get every invitation, and choose text reminders for meetings and events.</p>
+        <motion.section {...fade} id="stay-connected" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Stay connected</p>
+          <h2 className="mt-3 text-4xl font-extrabold">Never miss a Bobcat moment</h2>
+          <p className="mt-3 text-stone-600">Update your contact info so you get every invitation, and choose text reminders for meetings and events.</p>
           {done ? (
-            <div className="mt-6 flex items-start gap-3 rounded-xl p-5" style={{ backgroundColor: DARK }}>
-              <CheckCircle2 className="h-6 w-6 shrink-0" style={{ color: GOLD }} />
-              <div>
-                <p className="font-bold">Thank you, you're all set.</p>
-                <p className="text-sm text-emerald-200">While you're here, <a className="underline" href={DUES} target="_blank" rel="noopener noreferrer">renew your dues</a> and <a className="underline" href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">join our Bobcat Network group</a>.</p>
-              </div>
-            </div>
+            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }}
+              className="mt-10 flex flex-col items-center gap-4 rounded-3xl p-10 text-center" style={{ backgroundColor: CREAM }}>
+              <motion.div initial={{ rotate: -90, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", delay: 0.15 }}>
+                <CheckCircle2 className="h-20 w-20" style={{ color: GREEN }} />
+              </motion.div>
+              <p className="text-2xl font-extrabold">You're all set. Go Bobcats!</p>
+              <p className="text-stone-600">While you're here, <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">renew your dues</a> and <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">join our Bobcat Network group</a>.</p>
+            </motion.div>
           ) : (
-            <form onSubmit={submit} className="mt-6 grid gap-4 md:grid-cols-2">
+            <form onSubmit={submit} className="mt-10 grid gap-5 md:grid-cols-2">
               {([
                 ["first_name", "First name *", "text"], ["last_name", "Last name *", "text"],
                 ["email", "Email *", "email"], ["cell_phone", "Cell phone", "tel"],
                 ["city", "City", "text"], ["grad_year", "OHIO grad year", "text"],
               ] as const).map(([k, label, type]) => (
                 <div key={k}>
-                  <Label htmlFor={k} className="text-emerald-50">{label}</Label>
-                  <Input id={k} type={type} value={form[k]} onChange={set(k)} maxLength={k === "email" ? 255 : 100}
-                    className="mt-1 border-emerald-700 bg-emerald-950/60 text-emerald-50 placeholder:text-emerald-400" />
+                  <Label htmlFor={k}>{label}</Label>
+                  <Input id={k} type={type} value={form[k]} onChange={set(k)} maxLength={k === "email" ? 255 : 100} className={inputCls} />
                 </div>
               ))}
               <div className="space-y-3 md:col-span-2">
-                <label className="flex items-start gap-3 rounded-lg p-3" style={{ backgroundColor: DARK }}>
-                  <Checkbox checked={sms} onCheckedChange={(v) => setSms(v === true)} className="mt-0.5 border-emerald-300" />
+                <label className="flex items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: CREAM }}>
+                  <Checkbox checked={sms} onCheckedChange={(v) => setSms(v === true)} className="mt-0.5" />
                   <span className="text-sm"><b>Yes, text me reminders</b> about upcoming EBN meetings and events. Message and data rates may apply. Reply STOP anytime.</span>
                 </label>
                 <label className="flex items-center gap-3 text-sm">
-                  <Checkbox checked={outOfState} onCheckedChange={(v) => setOutOfState(v === true)} className="border-emerald-300" />
+                  <Checkbox checked={outOfState} onCheckedChange={(v) => setOutOfState(v === true)} />
                   I live outside the Akron/Canton area
                 </label>
                 <label className="flex items-center gap-3 text-sm">
-                  <Checkbox checked={tbar} onCheckedChange={(v) => setTbar(v === true)} className="border-emerald-300" />
+                  <Checkbox checked={tbar} onCheckedChange={(v) => setTbar(v === true)} />
                   I want to serve on the T-BAR 2028 committee (next meeting December 1 at 7 PM)
                 </label>
               </div>
               <div className="md:col-span-2">
-                <Label htmlFor="notes" className="text-emerald-50">Anything you want us to know or add to the agenda?</Label>
-                <Textarea id="notes" value={form.notes} onChange={set("notes")} maxLength={1000}
-                  className="mt-1 border-emerald-700 bg-emerald-950/60 text-emerald-50" />
+                <Label htmlFor="notes">Anything you want us to know or add to the agenda?</Label>
+                <Textarea id="notes" value={form.notes} onChange={set("notes")} maxLength={1000} className="mt-1 rounded-xl border-stone-300 bg-white text-stone-900" />
               </div>
-              <Button type="submit" disabled={saving} size="lg" className="md:col-span-2" style={{ backgroundColor: GOLD, color: DARK }}>
+              <Button type="submit" disabled={saving} size="lg" className="h-14 rounded-full text-base transition hover:-translate-y-1 md:col-span-2" style={{ backgroundColor: GREEN, color: GOLD }}>
                 {saving ? "Saving..." : "Keep me connected"}
               </Button>
             </form>
           )}
-        </section>
+        </motion.section>
       </main>
 
-      <EBNFooter />
+      <div style={{ backgroundColor: DARK }} className="text-emerald-50">
+        <EBNFooter />
+      </div>
     </div>
   );
 }
