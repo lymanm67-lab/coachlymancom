@@ -84,9 +84,21 @@ export default function EBNScholarship() {
                 transition={{ type: "spring", delay: 0.2 }}
               />
               <div className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.year}</p>
-                <h3 className="mt-2 text-xl font-bold">{m.title}</h3>
-                <p className="mt-2 leading-relaxed text-emerald-100">{m.body}</p>
+                <div className={m.image ? "md:flex md:items-center md:gap-6" : ""}>
+                  <div className="md:flex-1">
+                    <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.year}</p>
+                    <h3 className="mt-2 text-xl font-bold">{m.title}</h3>
+                    <p className="mt-2 leading-relaxed text-emerald-100">{m.body}</p>
+                  </div>
+                  {m.image && (
+                    <img
+                      src={m.image}
+                      alt="Te'aylis Jackson, inaugural Ebony Bobcat Network Urban Scholar"
+                      className="mt-4 h-56 w-full rounded-xl object-cover object-top ring-2 md:mt-0 md:h-44 md:w-44 md:shrink-0"
+                      style={{ boxShadow: `0 0 0 2px ${GOLD}66` }}
+                    />
+                  )}
+                </div>
               </div>
             </motion.li>
           ))}
