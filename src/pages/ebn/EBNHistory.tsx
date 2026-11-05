@@ -4,6 +4,8 @@ import { BookOpen, CalendarDays, Mail, MapPin, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 
+import akronSkyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
+
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
 const fade = {
@@ -122,6 +124,7 @@ export default function EBNHistory() {
       </motion.section>
 
       <motion.section {...fade} className="mt-14 overflow-hidden rounded-3xl p-8 md:p-14" style={{ backgroundColor: GREEN }}>
+        <img src={akronSkyline.url} alt="Akron, Ohio skyline" loading="lazy" className="-mx-8 -mt-8 mb-8 h-56 w-[calc(100%+4rem)] max-w-none object-cover md:-mx-14 md:-mt-14 md:h-72 md:w-[calc(100%+7rem)]" />
         <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
           <MapPin className="h-5 w-5" /> Our affiliate
         </div>

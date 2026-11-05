@@ -8,8 +8,19 @@ import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
 import revisedProposal from "@/assets/ebn-docs/tbar_revised_proposal.docx.asset.json";
 
+import b1 from "@/assets/ebn-tbar/ohio_black_alumni_weekend_class_photo_2025_community_meeting_copy.webp.asset.json";
+import b2 from "@/assets/ebn-tbar/20220916_bar_gala_rjf_045_1.jpeg.asset.json";
+import b3 from "@/assets/ebn-tbar/20220917_bar_5k_drb_011_1.jpg.asset.json";
+import b4 from "@/assets/ebn-tbar/bar_10.jpg.asset.json";
+import b5 from "@/assets/ebn-tbar/bar_2.jpg.asset.json";
+import b6 from "@/assets/ebn-tbar/bar_3.jpg.asset.json";
+import b7 from "@/assets/ebn-tbar/bar_9.jpg.asset.json";
+import b8 from "@/assets/ebn-tbar/bar_header.jpg.asset.json";
+import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
+const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9];
+
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
-const REUNION = new Date("2028-08-01T12:00:00-04:00");
+const REUNION = new Date("2028-08-25T12:00:00-04:00");
 
 export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
@@ -23,7 +34,7 @@ export default function EBNTbar() {
   return (
     <EBNShell title="T-BAR 2028">
       <section className="rounded-2xl p-8 text-center" style={{ backgroundColor: GREEN }}>
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>August 2028</p>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Proposed August 25 to 27, 2028</p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Templeton-Blackburn Alumni Reunion</h1>
         <p className="mt-4 text-5xl font-extrabold" style={{ color: GOLD }}>{days}</p>
         <p className="text-sm text-emerald-100">days to go</p>
@@ -38,6 +49,18 @@ export default function EBNTbar() {
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
+        <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
+        <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+          {BAR_PHOTOS.map((p, i) => (
+            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
+              <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            </a>
+          ))}
         </div>
       </section>
 
