@@ -293,6 +293,41 @@ export default function EBNPortal() {
             className="mx-auto mt-10 w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
         </motion.section>
 
+        {/* ACT NOW promise */}
+        <section>
+          <motion.div {...fade} className="text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Our promise</p>
+            <h2 className="mt-3 text-4xl font-extrabold md:text-6xl tracking-tight">
+              <span style={{ color: GREEN }}>ACT</span> <span style={{ color: GOLD }}>NOW</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-lg opacity-80">Honoring OUr Legacy, Fighting for OUr Future. Every letter is an objective we work toward together.</p>
+          </motion.div>
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              { l: "A", w: "Akron", goal: "Center the Akron alum base", how: ["Monthly meetings every 2nd Wednesday", "A regional leadership presence"] },
+              { l: "C", w: "Canton", goal: "Build one strong two-city family", how: ["Canton alums at the center", "Shared events across both cities"] },
+              { l: "T", w: "Transformation", goal: "Rebuild trust and restore confidence", how: ["Listening sessions", "Clear, regular communication", "From reaction to strategy"] },
+              { l: "N", w: "Networking", goal: "Reconnect alums across generations", how: ["Alumni Mixer, December 2026", "Winter Membership Drive, 2027", "Stronger member pathways"] },
+              { l: "O", w: "Outreach", goal: "Expand service and community impact", how: ["Food insecurity campaign, fall 2026", "Student support and Urban Scholars", "Community Cleanup, spring 2027"] },
+              { l: "W", w: "Winning Together", goal: "Build shared results no one can create alone", how: ["Dads of Distinction", "Committees with clear roles", "Report progress, celebrate wins"] },
+            ].map((p, i) => (
+              <motion.div key={p.l} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: i * 0.08, duration: 0.5 }} whileHover={{ y: -6 }}
+                className="group relative overflow-hidden rounded-3xl bg-white p-7 shadow-lg ring-1 ring-black/5">
+                <span className="pointer-events-none absolute -right-3 -top-6 text-[8rem] font-black leading-none opacity-10 transition-opacity group-hover:opacity-25" style={{ color: i % 2 ? GOLD : GREEN }}>{p.l}</span>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-2xl font-black" style={{ background: i % 2 ? GOLD : GREEN, color: i % 2 ? INK : CREAM }}>{p.l}</div>
+                <h3 className="mt-4 text-2xl font-extrabold">{p.w}</h3>
+                <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GREEN }}>Objective</p>
+                <p className="mt-1 font-semibold">{p.goal}</p>
+                <p className="mt-4 text-xs font-bold uppercase tracking-widest opacity-60">How we're doing it</p>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {p.how.map((h) => (<li key={h} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GREEN }} />{h}</li>))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
         {/* Action cards */}
         <section>
           <motion.div {...fade} className="text-center">
