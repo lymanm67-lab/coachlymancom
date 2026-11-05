@@ -88,7 +88,7 @@ function WelcomeVideo() {
   const id = "6w32U2nSgv4";
   return (
     <div className="relative mx-auto mt-12 w-full max-w-4xl">
-      <motion.div aria-hidden className="absolute -inset-6 rounded-[2.5rem] blur-3xl opacity-60"
+      <motion.div aria-hidden className="absolute -inset-3 rounded-[2.5rem] blur-2xl opacity-40"
         style={{ background: `conic-gradient(from 0deg, ${GREEN}, ${GOLD}, ${GREEN}, ${GOLD}, ${GREEN})` }}
         animate={{ rotate: 360 }} transition={{ duration: 18, repeat: Infinity, ease: "linear" }} />
       <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }}
