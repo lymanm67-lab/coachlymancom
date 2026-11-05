@@ -1,5 +1,3 @@
-import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
-import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";

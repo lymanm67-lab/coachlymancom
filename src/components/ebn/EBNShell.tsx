@@ -37,6 +37,7 @@ const NAV = [
   { to: "/ebn/events", label: "Events" },
   { to: "/ebn/photos", label: "Photos" },
   { to: "/ebn/tbar", label: "T-BAR" },
+  { to: "/ebn/documents", label: "Bylaws & Notes" },
 ];
 
 export function EBNNav() {

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { ebnHome } from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
+import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
+import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
 const REUNION = new Date("2028-08-01T12:00:00-04:00");
@@ -31,6 +33,10 @@ export default function EBNTbar() {
         <Link to={`${ebnHome()}#stay-connected`} className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           I want to volunteer
         </Link>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
+          <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
+        </div>
       </section>
 
       <section className="mt-8">
