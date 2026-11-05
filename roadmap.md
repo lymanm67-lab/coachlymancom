@@ -17,4 +17,7 @@
 - [x] Refresh all four October EBN drafts to match the first newsletter, disperse captioned photos, and verify unsent previews
 - [x] EBN member page /ebn: interactive Nov 11 agenda, photos, calendar button, dues + Bobcat Network links
 - [x] Member contact capture with text reminder opt-in (stored, admin can view)
+- [x] Buy akroncantonbobcats.com and serve the Bobcat Hub at its root (no Coach Lyman chrome)
+- [ ] Unset akroncantonbobcats.com as primary domain (needs user click in Project Settings → Domains)
+- [ ] Publish so the hub serves at akroncantonbobcats.com live
 - [ ] November meeting email broadcast drafts (A/B, local + out of state)
