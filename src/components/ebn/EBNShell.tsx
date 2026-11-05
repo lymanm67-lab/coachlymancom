@@ -39,7 +39,7 @@ type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }] },
-  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }] },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
@@ -55,12 +55,18 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
       {open && (
         <div className="absolute left-0 top-full z-40 min-w-[11rem] pt-1">
           <div className="rounded-xl border border-emerald-800 p-1 shadow-xl" style={{ backgroundColor: DARK }}>
-            {items.map((i) => (
-              <NavLink key={i.to} to={i.to} onClick={() => setOpen(false)}
-                className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
-                {i.label}
-              </NavLink>
-            ))}
+            {items.map((i) =>
+              i.to.includes("#") ? (
+                <Link key={i.to} to={i.to} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 hover:bg-emerald-900">
+                  {i.label}
+                </Link>
+              ) : (
+                <NavLink key={i.to} to={i.to} onClick={() => setOpen(false)}
+                  className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+                  {i.label}
+                </NavLink>
+              ),
+            )}
           </div>
         </div>
       )}
@@ -68,7 +74,20 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   );
 }
 
+/** Jump links: scroll to the section named in the address, retrying while the page finishes loading. */
+function useHashScroll() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const timers = [80, 500, 1100].map((ms) => setTimeout(go, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [pathname, hash]);
+}
+
 export function EBNNav() {
+  useHashScroll();
   return (
     <nav className="sticky top-0 z-30 border-b border-emerald-900 backdrop-blur" style={{ backgroundColor: `${DARK}ee` }}>
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">

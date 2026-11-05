@@ -60,7 +60,7 @@ const SPOTLIGHTS = [
 function Spotlight() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-28">
+    <section id="member-spotlight" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-28">
       <motion.div {...fade} className="grid items-center gap-10 md:grid-cols-2">
         <img src={spSeries.url} alt="Bobcat Spotlight series: Ebony Bobcats, Linked by Legacy, Driven by Purpose" className="w-full rounded-3xl shadow-2xl" />
         <div>
