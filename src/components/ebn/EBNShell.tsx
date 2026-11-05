@@ -9,18 +9,24 @@ const { DARK, GOLD } = EBN_THEME;
 
 export const ebnHome = () => (isEBNHubHost() ? "/" : "/ebn");
 
-/** Signed URLs for private ebn-media files (bucket reads are open to the site). */
+/** Signed URLs for private ebn-media files; visitors only get files on published items. */
 export function useEbnMedia(paths: (string | null | undefined)[]) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const key = paths.filter(Boolean).join("|");
   useEffect(() => {
     const list = paths.filter((p): p is string => !!p);
     if (!list.length) return;
-    supabase.storage.from("ebn-media").createSignedUrls(list, 60 * 60 * 6).then(({ data }) => {
+    (async () => {
+      // Admins (editing) sign directly; visitors go through the published-only signer.
+      const direct = await supabase.storage.from("ebn-media").createSignedUrls(list, 60 * 60 * 6);
       const m: Record<string, string> = {};
-      data?.forEach((d) => { if (d.path && d.signedUrl) m[d.path] = d.signedUrl; });
+      direct.data?.forEach((d) => { if (d.path && d.signedUrl) m[d.path] = d.signedUrl; });
+      if (Object.keys(m).length < list.length) {
+        const { data } = await supabase.functions.invoke("ebn-media-urls", { body: { paths: list.filter((p) => !m[p]) } });
+        Object.assign(m, data?.urls ?? {});
+      }
       setUrls(m);
-    });
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return urls;
