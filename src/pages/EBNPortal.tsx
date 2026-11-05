@@ -253,6 +253,7 @@ const GOLD = "#f0c14b";
 const ZOOM = "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviUPLk2mR.1";
 const BOBCAT_NETWORK = "https://bobcatnetwork.ohio.edu/groups/189/feed";
 const DUES = "https://app.joinit.com/o/ebony-bobcat-network-1/";
+const HUB = "https://akroncantonbobcats.com";
 
 const MEETING = {
   label: "Wednesday, November 11, 2026",
@@ -268,16 +269,34 @@ const CAL_URL =
   `&location=${encodeURIComponent(ZOOM)}` +
   `&recur=${encodeURIComponent("RRULE:FREQ=MONTHLY;BYDAY=2WE")}`;
 
-const AGENDA = [
+type AgendaItem = {
+  time: string;
+  title: string;
+  body: string;
+  photo: { url: string } | null;
+  links?: boolean;
+  url?: string;
+  urlLabel?: string;
+};
+
+const AGENDA: AgendaItem[] = [
   { time: "7:00", title: "Call to Order and Welcome", body: "A warm welcome to local Akron/Canton members and out of state Bobcats.", photo: null },
   { time: "7:05", title: "President's Report", body: "Updates from the Ohio University Alumni Association and the Presidents Circle.", photo: october },
-  { time: "7:13", title: "Membership Standing and Dues", body: "Renew your dues on Joinit and join our official Bobcat Network group live on the call.", photo: null, links: true },
-  { time: "7:22", title: "Holiday Food Insecurity Drive", body: "Goals for food collected, meals funded, and families served in Akron and Canton.", photo: cleanup },
+  { time: "7:11", title: "Membership Standing and Dues", body: "Renew your dues on Joinit and join our official Bobcat Network group live on the call.", photo: null, links: true },
+  {
+    time: "7:18",
+    title: "Our New Website: The Bobcat Hub",
+    body: "akroncantonbobcats.com is live. Agendas, events, photo galleries, T-BAR updates, bylaws and meeting notes all live in one place. Bookmark it, sign up for text reminders, and tell another Bobcat.",
+    photo: members2,
+    url: HUB,
+    urlLabel: "Visit akroncantonbobcats.com",
+  },
+  { time: "7:23", title: "Holiday Food Insecurity Drive", body: "Goals for food collected, meals funded, and families served in Akron and Canton.", photo: cleanup },
   { time: "7:34", title: "T-BAR August 2028 Progress", body: "Where we stand on T-BAR, plus the next committee meeting on December 1 at 7 PM. Want to serve? Check the box below.", photo: mixer },
-  { time: "7:46", title: "Text Reminder Roll Call", body: "Share your cell number below so you never miss a meeting or event.", photo: null },
-  { time: "7:50", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our affiliate. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },
-  { time: "7:54", title: "Urban Scholars and Student Support", body: "Year end scholarship goals and mentoring spots for current students.", photo: dadsAward },
-  { time: "7:57", title: "Open Floor and Adjournment", body: "Member shout outs, celebrations, and we close at 8:00 PM sharp.", photo: null },
+  { time: "7:45", title: "Text Reminder Roll Call", body: "Share your cell number below so you never miss a meeting or event.", photo: null },
+  { time: "7:49", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our affiliate. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },
+  { time: "7:53", title: "Urban Scholars and Student Support", body: "Year end scholarship goals and mentoring spots for current students.", photo: dadsAward },
+  { time: "7:56", title: "Open Floor and Adjournment", body: "Member shout outs, celebrations, and we close at 8:00 PM sharp.", photo: null },
 ];
 
 const schema = z.object({
@@ -505,6 +524,13 @@ export default function EBNPortal() {
                       <div className="mt-4 flex flex-wrap gap-4 text-sm">
                         <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">Pay dues</a>
                         <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">Join Bobcat Network group</a>
+                      </div>
+                    )}
+                    {a.url && (
+                      <div className="mt-4 text-sm">
+                        <a className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-bold" style={{ backgroundColor: GREEN, color: GOLD }} href={a.url} target="_blank" rel="noopener noreferrer">
+                          {a.urlLabel || a.url} <span aria-hidden>→</span>
+                        </a>
                       </div>
                     )}
                   </div>

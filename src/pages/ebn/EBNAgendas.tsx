@@ -6,7 +6,7 @@ import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Video } from "lucide-react";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
-type Item = { time?: string; title?: string; body?: string };
+type Item = { time?: string; title?: string; body?: string; url?: string; urlLabel?: string };
 
 const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
@@ -41,6 +41,12 @@ export default function EBNAgendas() {
               {it.time && <span className="rounded-full px-3 py-0.5 text-xs font-bold" style={{ backgroundColor: GOLD, color: DARK }}>{it.time}</span>}
               <h3 className="mt-2 font-bold">{it.title}</h3>
               {it.body && <p className="mt-1 text-sm text-emerald-100 whitespace-pre-line">{it.body}</p>}
+              {it.url && (
+                <a className="mt-2 inline-block text-sm font-bold underline" style={{ color: GOLD }}
+                  href={it.url} target="_blank" rel="noopener noreferrer">
+                  {it.urlLabel || it.url}
+                </a>
+              )}
             </li>
           ))}
         </ol>
