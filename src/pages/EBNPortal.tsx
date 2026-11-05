@@ -501,8 +501,7 @@ export default function EBNPortal() {
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
                 <GraduationCap className="h-4 w-4" /> Legacy in action
               </div>
-              <h2 className="mt-3 text-3xl font-extrabold leading-tight md:text-4xl">
-                The Ebony Bobcat Network Urban Scholarship Endowment
+              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white md:text-4xl">
               </h2>
               <p className="mt-4 leading-relaxed text-emerald-50">
                 Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
