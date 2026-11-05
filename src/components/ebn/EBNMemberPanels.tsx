@@ -112,7 +112,7 @@ export function SubmitForms({ rank, onDone }: { rank: number; onDone: () => void
     <div className={card}>
       <h2 className="text-xl font-bold">Send something in</h2>
       <div className="mt-3 flex flex-wrap gap-2">
-        {tabs.map(([k, l]) => <Button key={k} size="sm" variant={tab === k ? "default" : "outline"} className={tab === k ? "" : "text-stone-900"} onClick={() => { setTab(k as any); setF({}); setFiles(null); }}>{l}</Button>)}
+        {tabs.map(([k, l]) => <Button key={k} size="sm" variant={tab === k ? "default" : "outline"} className={tab === k ? "" : "bg-white text-stone-900"} onClick={() => { setTab(k as any); setF({}); setFiles(null); }}>{l}</Button>)}
       </div>
       <form onSubmit={go} className="mt-4 space-y-3">
         {tab === "photo" && <>
@@ -206,7 +206,7 @@ export function SharedReports() {
         {rows.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-black/20 px-3 py-2 text-sm">
             <span>{r.title}{r.payload?.description && <span className="block text-xs opacity-80">{r.payload.description}</span>}</span>
-            <Button size="sm" variant="outline" className="text-stone-900" onClick={() => openFiles(r.id)}>Open</Button>
+            <Button size="sm" variant="outline" className="bg-white text-stone-900" onClick={() => openFiles(r.id)}>Open</Button>
           </li>
         ))}
       </ul>
@@ -274,7 +274,7 @@ export function ApprovalQueue({ light = false }: { light?: boolean }) {
                 {r.kind === "edit" && <p className="whitespace-pre-wrap">New wording: {Object.values(p.changes ?? {}).join(" ")}</p>}
               </div>
               {thumbs[r.id]?.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{thumbs[r.id].map((u) => <img key={u} src={u} alt="" className="h-24 w-24 rounded-md object-cover" />)}</div>}
-              {r.kind === "report" && <Button size="sm" variant="outline" className="mt-2 text-stone-900" onClick={() => openFiles(r.id)}>Open report{p.file_name ? `: ${p.file_name}` : ""}</Button>}
+              {r.kind === "report" && <Button size="sm" variant="outline" className="mt-2 bg-white text-stone-900" onClick={() => openFiles(r.id)}>Open report{p.file_name ? `: ${p.file_name}` : ""}</Button>}
               {r.status === "pending" && <>
                 {r.kind === "report" && <label className="mt-3 flex items-center gap-2 text-sm"><Switch checked={!!e.share} onCheckedChange={(v) => setE("share", v)} /> Share with signed-in members</label>}
                 <Textarea className={`${inputCls} mt-3`} placeholder="Note to the member (optional)" value={e.note ?? ""} onChange={(ev) => setE("note", ev.target.value)} />

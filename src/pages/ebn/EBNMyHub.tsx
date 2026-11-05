@@ -30,7 +30,7 @@ export default function EBNMyHub() {
           <h1 className="text-3xl font-extrabold">My Hub</h1>
           <p className="text-sm text-emerald-300">{user.email} · <span className="capitalize">{level}</span></p>
         </div>
-        <Button variant="outline" className="text-stone-900" onClick={async () => { await supabase.auth.signOut(); nav("/ebn/login"); }}>Sign out</Button>
+        <Button variant="outline" className="bg-white text-stone-900" onClick={async () => { await supabase.auth.signOut(); nav("/ebn/login"); }}>Sign out</Button>
       </div>
       <div className="mt-8 space-y-6">
         {rank >= 4 && <ApprovalQueue />}
