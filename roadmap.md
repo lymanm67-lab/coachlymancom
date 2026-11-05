@@ -36,3 +36,4 @@
 - [x] T-BAR reunion photos
 - [x] Akron skyline image
 - [x] T-BAR countdown to Aug 25 2028
+- [x] EBN Akron/Canton official affiliate copy on Our Story (launch, mission, 3 hosted items, meeting rules)
