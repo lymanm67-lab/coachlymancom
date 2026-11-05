@@ -5,6 +5,7 @@ export const EBN_LINKS = {
   dues: "https://app.joinit.com/o/ebony-bobcat-network-1/",
   hub: "https://akroncantonbobcats.com",
   nationalEbn: "https://www.ebonybobcatnetwork.org/",
+  scholarship: "https://www.ebonybobcatnetwork.org/scholarship",
 };
 
 export const EBN_SOCIALS: { label: string; url: string }[] = [
