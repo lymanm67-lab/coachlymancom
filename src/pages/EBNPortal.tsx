@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles } from "lucide-react";
+import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap } from "lucide-react";
 import ebnLogoHd from "@/assets/ebn-logo-hd.png";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
@@ -254,6 +254,7 @@ const ZOOM = "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviU
 const BOBCAT_NETWORK = "https://bobcatnetwork.ohio.edu/groups/189/feed";
 const DUES = "https://app.joinit.com/o/ebony-bobcat-network-1/";
 const HUB = "https://akroncantonbobcats.com";
+const SCHOLARSHIP = "https://www.ebonybobcatnetwork.org/scholarship";
 
 const MEETING = {
   label: "Wednesday, November 11, 2026",
@@ -492,6 +493,56 @@ export default function EBNPortal() {
             ))}
           </div>
         </section>
+        {/* Urban Scholarship Endowment */}
+        <motion.section {...fade} className="overflow-hidden rounded-[2rem] p-8 shadow-xl md:p-14" style={{ backgroundColor: GREEN }}>
+          <div className="grid items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+                <GraduationCap className="h-4 w-4" /> Legacy in action
+              </div>
+              <h2 className="mt-3 text-3xl font-extrabold leading-tight md:text-4xl">
+                The Ebony Bobcat Network Urban Scholarship Endowment
+              </h2>
+              <p className="mt-4 leading-relaxed text-emerald-50">
+                Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
+                Formed in 2010 and endowed in perpetuity on April 18, 2019, during OHIO's first Giving Day, when EBN
+                passed its $300,000 goal.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
+                {["2010 Fund formed", "2019 Endowed at $300,000", "2020 First Urban Scholar"].map((t) => (
+                  <span key={t} className="rounded-full px-4 py-2" style={{ backgroundColor: `${DARK}cc`, color: GOLD }}>{t}</span>
+                ))}
+              </div>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <a href={SCHOLARSHIP} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+                  style={{ backgroundColor: GOLD, color: DARK }}>
+                  Give to the endowment <span aria-hidden>→</span>
+                </a>
+                <a href="/ebn/scholarship"
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-300 px-6 py-3 font-semibold text-emerald-50 transition hover:bg-emerald-900">
+                  Read the full story
+                </a>
+              </div>
+            </div>
+            <div className="rounded-3xl p-7 text-center" style={{ backgroundColor: `${DARK}dd` }}>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>The OHIO Match</p>
+              <p className="mt-3 text-5xl font-extrabold" style={{ color: GOLD }}>50¢</p>
+              <p className="mt-2 text-sm text-emerald-100">added by OHIO for every dollar you give, through June 30, 2026</p>
+              <div className="mt-5 space-y-2 text-sm text-emerald-100">
+                <div className="flex justify-between rounded-xl px-4 py-2" style={{ backgroundColor: `${CARD}` }}>
+                  <span>You pledge</span><b className="text-white">$5,000</b>
+                </div>
+                <div className="flex justify-between rounded-xl px-4 py-2" style={{ backgroundColor: `${CARD}` }}>
+                  <span>OHIO Match</span><b className="text-white">$2,500</b>
+                </div>
+                <div className="flex justify-between rounded-xl px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
+                  <span>Total to OHIO</span><span>$7,500</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.section>
       </main>
 
       <StatsBand />
