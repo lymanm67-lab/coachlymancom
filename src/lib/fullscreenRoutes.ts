@@ -5,6 +5,7 @@ export const FULLSCREEN_ROUTES = [
   "/prism-budget",
   "/prism-budget/dashboard",
   "/ebn/video",
+  "/ebn",
   "/admin/screendrop/popout",
 ];
 
