@@ -39,7 +39,7 @@ type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }] },
-  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/faq", label: "FAQ" }] },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
@@ -163,6 +163,7 @@ const NEXT: Record<string, { lead: string; steps: Step[] }> = {
   "/ebn/events": { lead: "Relive the moments, then join us next time.", steps: [{ label: "See the photos", to: "/ebn/photos" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/photos": { lead: "Want to be in the next album?", steps: [{ label: "Come to the next meeting", to: "/ebn/agendas" }, { label: "Upcoming events", to: "/ebn/events" }] },
   "/ebn/agendas": { lead: "Never miss a meeting.", steps: [{ label: "Email us for the Zoom link", href: "mailto:ebnakroncanton@gmail.com?subject=Zoom%20link%20please" }, { label: "Get text reminders", to: "#signup" }] },
+  "/ebn/faq": { lead: "Ready to get involved?", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/documents": { lead: "See what we're working on next.", steps: [{ label: "Read the latest agenda", to: "/ebn/agendas" }, { label: "Our story", to: "/ebn/history" }] },
 };
 

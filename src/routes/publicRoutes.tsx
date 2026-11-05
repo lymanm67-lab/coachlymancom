@@ -12,6 +12,7 @@ const EBNAgendas = lazy(() => import("@/pages/ebn/EBNAgendas"));
 const EBNEvents = lazy(() => import("@/pages/ebn/EBNEvents"));
 const EBNPhotos = lazy(() => import("@/pages/ebn/EBNPhotos"));
 const EBNTbar = lazy(() => import("@/pages/ebn/EBNTbar"));
+const EBNFaq = lazy(() => import("@/pages/ebn/EBNFaq"));
 const EBNScholarship = lazy(() => import("@/pages/ebn/EBNScholarship"));
 const EBNHistory = lazy(() => import("@/pages/ebn/EBNHistory"));
 const EBNDocuments = lazy(() => import("@/pages/ebn/EBNDocuments"));
@@ -188,6 +189,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/ebn/photos", element: <P><EBNPhotos /></P> },
   { path: "/ebn/photos/:id", element: <P><EBNPhotos /></P> },
   { path: "/ebn/tbar", element: <P><EBNTbar /></P> },
+  { path: "/ebn/faq", element: <P><EBNFaq /></P> },
   { path: "/ebn/scholarship", element: <P><EBNScholarship /></P> },
   { path: "/ebn/history", element: <P><EBNHistory /></P> },
   { path: "/ebn/documents", element: <P><EBNDocuments /></P> },
