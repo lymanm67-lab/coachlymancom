@@ -37,3 +37,6 @@
 - [x] Akron skyline image
 - [x] T-BAR countdown to Aug 25 2028
 - [x] EBN Akron/Canton official affiliate copy on Our Story (launch, mission, 3 hosted items, meeting rules)
+- [x] Keep Akron Beautiful partner card on the Events page (logo, waiver download, signup link)
+- [x] Pull previous agendas into Meetings: Aug 12 exec committee, Sept 9 general meeting, Dec 1 T-BAR
+- [ ] Confirm Nov 11 agenda email send and Thanksgiving event time

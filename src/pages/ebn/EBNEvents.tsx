@@ -137,7 +137,8 @@ function KeepAkronBeautiful() {
           <p className="mt-3 max-w-2xl text-emerald-100">
             Our city litter cleanup partner. Every April, Keep Akron Beautiful runs Clean Up Akron Month as part of
             Keep America Beautiful's Great American Cleanup, handing out bags, gloves and trash pickup to neighbors,
-            groups and schools who want a cleaner street, park or schoolyard.
+            groups and schools who want a cleaner street, park or schoolyard. Our own Bobcats joined the Ward 9
+            cleanup in April 2026, the affiliate's first hands-on service project of the year.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
