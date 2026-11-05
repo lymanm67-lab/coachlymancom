@@ -249,6 +249,7 @@ function useCountdown(target: number) {
 const GREEN = "#00694e";
 const DARK = "#04231b";
 const GOLD = "#f0c14b";
+const CARD = "#062e23";
 
 const ZOOM = "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviUPLk2mR.1";
 const BOBCAT_NETWORK = "https://bobcatnetwork.ohio.edu/groups/189/feed";
