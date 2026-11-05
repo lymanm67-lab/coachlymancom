@@ -34,6 +34,88 @@ const SLIDES = [hubB, mixer, cleanup, dadsAward, mixer2, cleanup2];
 const STRIP = [hubA, hubC, mixer, october, dc1, cleanup, mixer2, mixer3, oct2, cleanup2, dads3, dadsAward];
 const MEETING_AT = new Date("2026-11-11T19:00:00-05:00").getTime();
 
+const MOSAIC = [
+  { img: hubB, cap: "The Bobcat family, together", span: "md:col-span-2 md:row-span-2" },
+  { img: mixer, cap: "Mixers and networking", span: "" },
+  { img: dadsAward, cap: "Dads of Distinction", span: "" },
+  { img: cleanup, cap: "Serving our community", span: "md:row-span-2" },
+  { img: october, cap: "Homecoming energy", span: "" },
+  { img: hubA, cap: "Old friends, new memories", span: "" },
+  { img: mixer2, cap: "Every generation welcome", span: "md:col-span-2" },
+  { img: dc1, cap: "Bobcats on the road", span: "md:col-span-2" },
+  { img: hubC, cap: "Reunited and smiling", span: "" },
+  { img: oct2, cap: "Green and white pride", span: "" },
+  { img: cleanup2, cap: "Hands on for Akron", span: "" },
+];
+const TBAR_AT = new Date("2028-08-01T00:00:00-04:00").getTime();
+
+function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
+  const [v, setV] = useState(0);
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    if (!go) return;
+    let raf = 0; const t0 = performance.now();
+    const tick = (t: number) => { const p = Math.min(1, (t - t0) / 1600); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, [go, to]);
+  return <motion.span onViewportEnter={() => setGo(true)} viewport={{ once: true }}>{v.toLocaleString()}{suffix}</motion.span>;
+}
+
+function StatsBand() {
+  const days = Math.max(0, Math.ceil((TBAR_AT - Date.now()) / 864e5));
+  const stats = [
+    { n: 12, s: "", l: "Meetings a year" },
+    { n: days, s: "", l: "Days until T-BAR 2028" },
+    { n: 10, s: "%", l: "Sweet Pea give back" },
+    { n: 1, s: "", l: "Bobcat family" },
+  ];
+  return (
+    <section className="py-20" style={{ backgroundColor: DARK }}>
+      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-10 px-6 text-center md:grid-cols-4">
+        {stats.map((x, i) => (
+          <motion.div key={x.l} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.12 }}>
+            <div className="text-5xl font-extrabold tabular-nums md:text-6xl" style={{ color: GOLD }}><CountUp to={x.n} suffix={x.s} /></div>
+            <div className="mt-2 text-xs font-bold uppercase tracking-[0.25em] text-white/80">{x.l}</div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PhotoMosaic() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="mx-auto max-w-6xl px-6 pt-28">
+      <motion.div {...fade} className="text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Our people</p>
+        <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Once a Bobcat, always family</h2>
+        <p className="mt-3 text-stone-600">From the class of '75 to the class of '25. Tap any photo.</p>
+      </motion.div>
+      <div className="mt-12 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
+        {MOSAIC.map((m, i) => (
+          <motion.button key={m.img.url} type="button" onClick={() => setOpen(i)}
+            initial={{ opacity: 0, scale: 0.92 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5 }}
+            className={`group relative overflow-hidden rounded-3xl shadow-md ${m.span}`}>
+            <img src={m.img.url} alt={m.cap} loading="lazy" className="h-full w-full object-cover object-[center_25%] transition duration-700 group-hover:scale-110" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-transparent opacity-80 transition group-hover:opacity-100" />
+            <span className="absolute bottom-3 left-4 right-4 translate-y-2 text-left text-sm font-bold text-white opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 md:text-base">{m.cap}</span>
+            <span className="absolute inset-0 rounded-3xl ring-0 ring-inset transition group-hover:ring-4" style={{ ["--tw-ring-color" as string]: GOLD }} />
+          </motion.button>
+        ))}
+      </div>
+      {open !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setOpen(null)}>
+          <motion.figure initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-5xl text-center">
+            <img src={MOSAIC[open].img.url} alt={MOSAIC[open].cap} className="max-h-[80vh] w-auto rounded-2xl" />
+            <figcaption className="mt-4 text-lg font-bold text-white">{MOSAIC[open].cap}</figcaption>
+          </motion.figure>
+        </div>
+      )}
+    </section>
+  );
+}
+
 const fade = {
   initial: { opacity: 0, y: 32 },
   whileInView: { opacity: 1, y: 0 },
@@ -233,14 +315,8 @@ export default function EBNPortal() {
         </section>
       </main>
 
-      {/* Photo strip */}
-      <div className="overflow-hidden py-4">
-        <div className="flex w-max gap-4" style={{ animation: "ebnMarquee 45s linear infinite" }}>
-          {[...STRIP, ...STRIP].map((img, i) => (
-            <img key={i} src={img.url} alt="" aria-hidden loading="lazy" className="h-56 w-80 rounded-2xl object-cover shadow-md" />
-          ))}
-        </div>
-      </div>
+      <StatsBand />
+      <PhotoMosaic />
 
       <main className="mx-auto max-w-5xl space-y-32 px-6 py-28">
         {/* Agenda timeline */}
