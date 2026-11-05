@@ -44,8 +44,9 @@ const AGENDA = [
   { time: "7:22", title: "Holiday Food Insecurity Drive", body: "Goals for food collected, meals funded, and families served in Akron and Canton.", photo: cleanup },
   { time: "7:34", title: "T-BAR August 2028 Progress", body: "Where we stand on T-BAR, plus the next committee meeting on December 1 at 7 PM. Want to serve? Check the box below.", photo: mixer },
   { time: "7:46", title: "Text Reminder Roll Call", body: "Share your cell number below so you never miss a meeting or event.", photo: null },
-  { time: "7:52", title: "Urban Scholars and Student Support", body: "Year end scholarship goals and mentoring spots for current students.", photo: dadsAward },
-  { time: "7:56", title: "Open Floor and Adjournment", body: "Member shout outs, celebrations, and we close at 8:00 PM sharp.", photo: null },
+  { time: "7:50", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our affiliate. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },
+  { time: "7:54", title: "Urban Scholars and Student Support", body: "Year end scholarship goals and mentoring spots for current students.", photo: dadsAward },
+  { time: "7:57", title: "Open Floor and Adjournment", body: "Member shout outs, celebrations, and we close at 8:00 PM sharp.", photo: null },
 ];
 
 const schema = z.object({
