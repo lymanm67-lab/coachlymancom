@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap } from "lucide-react";
+import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
 import ebnLogoHd from "@/assets/ebn-logo-hd.png";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
@@ -61,6 +61,14 @@ const SPOTLIGHTS = [
 
 function Spotlight() {
   const [open, setOpen] = useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const go = (d: number) => setActive((a) => (a + d + SPOTLIGHTS.length) % SPOTLIGHTS.length);
+  useEffect(() => {
+    if (paused || open !== null) return;
+    const t = setInterval(() => setActive((a) => (a + 1) % SPOTLIGHTS.length), 5000);
+    return () => clearInterval(t);
+  }, [paused, open]);
   return (
     <section id="member-spotlight" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-28">
       <motion.div {...fade} className="grid items-center gap-10 md:grid-cols-2">
@@ -71,17 +79,45 @@ function Spotlight() {
           <p className="mt-4 text-lg text-stone-600">The Bobcat Spotlight series celebrates the journeys of our Akron/Canton members and the impact Ohio University has had on their lives. Tap a member to read their story.</p>
         </div>
       </motion.div>
-      <div className="mt-12 grid grid-cols-2 gap-5 md:grid-cols-3">
-        {SPOTLIGHTS.map((s, i) => (
-          <motion.button key={s.name} type="button" onClick={() => setOpen(i)}
-            initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.5 }}
-            whileHover={{ y: -6 }}
-            className="group overflow-hidden rounded-3xl bg-white text-left shadow-md ring-1 ring-black/5 transition-shadow hover:shadow-2xl">
-            <div className="aspect-square overflow-hidden"><img src={s.img.url} alt={`Bobcat Spotlight: ${s.name}`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
-            <p className="p-4 font-bold">{s.name}</p>
-          </motion.button>
-        ))}
-      </div>
+      <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}
+        className="relative mt-12 overflow-hidden rounded-[2rem] p-6 shadow-2xl md:p-10" style={{ background: `linear-gradient(135deg, ${GREEN}, #0b2a1f)` }}
+        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ backgroundColor: GOLD }} />
+        <div className="relative grid items-center gap-8 md:grid-cols-[1.1fr_1fr]">
+          <div className="relative aspect-square overflow-hidden rounded-3xl ring-4" style={{ ["--tw-ring-color" as string]: GOLD }}>
+            <AnimatePresence mode="wait">
+              <motion.img key={active} src={SPOTLIGHTS[active].img.url} alt={`Bobcat Spotlight: ${SPOTLIGHTS[active].name}`}
+                initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5 }}
+                className="absolute inset-0 h-full w-full cursor-zoom-in object-cover" onClick={() => setOpen(active)} />
+            </AnimatePresence>
+            <button type="button" aria-label="Previous member" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"><ChevronLeft className="h-6 w-6" /></button>
+            <button type="button" aria-label="Next member" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"><ChevronRight className="h-6 w-6" /></button>
+          </div>
+          <div className="text-white">
+            <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Featured Bobcat · {active + 1} of {SPOTLIGHTS.length}</p>
+            <AnimatePresence mode="wait">
+              <motion.h3 key={active} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.4 }}
+                className="mt-3 text-4xl font-extrabold md:text-5xl">{SPOTLIGHTS[active].name}</motion.h3>
+            </AnimatePresence>
+            <p className="mt-4 text-lg text-white/80">Linked by legacy, driven by purpose. See how Ohio University shaped this Bobcat's journey.</p>
+            <Button size="lg" onClick={() => setOpen(active)} className="mt-6 h-12 rounded-full px-7 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Read their story</Button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {SPOTLIGHTS.map((s, i) => (
+                <motion.button key={s.name} type="button" aria-label={`Show ${s.name}`} onClick={() => setActive(i)} whileHover={{ scale: 1.12, rotate: -3 }} whileTap={{ scale: 0.95 }}
+                  className="h-14 w-14 overflow-hidden rounded-full ring-2 transition md:h-16 md:w-16"
+                  style={{ ["--tw-ring-color" as string]: i === active ? GOLD : "rgba(255,255,255,0.3)", opacity: i === active ? 1 : 0.65 }}>
+                  <img src={s.img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </motion.button>
+              ))}
+            </div>
+            <div className="mt-5 flex gap-2">
+              {SPOTLIGHTS.map((s, i) => (
+                <button key={s.name} type="button" aria-label={`Go to ${s.name}`} onClick={() => setActive(i)} className="h-2 rounded-full transition-all" style={{ width: i === active ? 28 : 8, backgroundColor: i === active ? GOLD : "rgba(255,255,255,0.35)" }} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </motion.div>
       {open !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setOpen(null)}>
           <motion.figure initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-4xl text-center">
