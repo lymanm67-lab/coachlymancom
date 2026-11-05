@@ -137,7 +137,7 @@ export default function EBNHistory() {
 
       <section className="mt-12">
         <h3 className="text-2xl font-extrabold md:text-3xl">Since our launch, we have hosted and initiated</h3>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
             <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
               className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
@@ -166,7 +166,7 @@ export default function EBNHistory() {
           </a>
           <a href={EBN_LINKS.zoom} target="_blank" rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-bold transition hover:-translate-y-0.5"
-            style={{ borderColor: GOLD, color: DARK }}>
+            style={{ borderColor: GOLD, color: GOLD }}>
             Join on Zoom <span aria-hidden>→</span>
           </a>
         </div>
