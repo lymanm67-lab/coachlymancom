@@ -10,6 +10,8 @@ Turn akroncantonbobcats.com into the EBN home base, where members find meeting a
 - **Photos**: albums shown as cover tiles. Opening one shows a photo grid with a full-screen viewer and captions.
 - **T-BAR**: a dedicated page for August 2028 with a countdown, progress updates, committee info (Dec 1 meeting), a committee volunteer form, and related photo albums.
 - No Coach Lyman menus, logo or chat bubble anywhere.
+- **Affiliate identity on every page**: the header reads "Akron Canton EBN Affiliate". A footer on every page links to Joinit dues, the national EBN website, the OU Bobcat Network group, and the chapter's social media pages (Facebook, Instagram, LinkedIn and others as provided).
+- **Needed from you**: the national EBN website address and your social media page links. Any link you don't send is left off until you provide it.
 
 ## What you will manage (admin, signed in)
 A single "Bobcat Hub Content" admin page with tabs:
