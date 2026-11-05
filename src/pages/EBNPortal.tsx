@@ -25,7 +25,7 @@ import dads3 from "@/assets/ebn-dads-3.jpg.asset.json";
 import hubA from "@/assets/ebn-docs/hub_photo_a.jpg.asset.json";
 import hubB from "@/assets/ebn-docs/hub_photo_b.jpg.asset.json";
 import hubC from "@/assets/ebn-docs/hub_photo_c.jpg.asset.json";
-import ouVideo from "@/assets/ebn-docs/ou_campus_events.mp4.asset.json";
+import ouVideo from "@/assets/ebn-docs/ou_black_alumni_montage.mp4.asset.json";
 
 const CREAM = "#faf6ec";
 const INK = "#0f2a22";
