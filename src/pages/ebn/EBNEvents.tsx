@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { useEbnMedia } from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { CalendarPlus, MapPin, Video, Images } from "lucide-react";
+import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History } from "lucide-react";
+import { motion } from "framer-motion";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 const when = (s: string) => new Date(s).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -47,19 +48,97 @@ export default function EBNEvents() {
   const now = Date.now();
   const upcoming = rows.filter((r) => new Date(r.ends_at || r.starts_at).getTime() >= now);
   const past = rows.filter((r) => new Date(r.ends_at || r.starts_at).getTime() < now).reverse();
-  const Card = ({ e }: { e: any }) => (
-    <Link to={`/ebn/events/${e.id}`} className="overflow-hidden rounded-xl border border-emerald-800 hover:border-emerald-500" style={{ backgroundColor: CARD }}>
-      {e.cover_path && media[e.cover_path] && <img src={media[e.cover_path]} alt={e.title} loading="lazy" className="h-40 w-full object-cover" />}
-      <div className="p-4"><p className="text-xs font-bold" style={{ color: GOLD }}>{when(e.starts_at)}</p><h3 className="font-bold">{e.title}</h3></div>
-    </Link>
+  const next = upcoming[0];
+  const rest = upcoming.slice(1);
+  const dateBadge = (s: string) => {
+    const d = new Date(s);
+    return (
+      <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl font-extrabold shadow-lg" style={{ backgroundColor: GOLD, color: DARK }}>
+        <span className="text-xs uppercase tracking-widest">{d.toLocaleString("en-US", { month: "short" })}</span>
+        <span className="text-2xl leading-none">{d.getDate()}</span>
+      </div>
+    );
+  };
+  const Divider = ({ icon: Icon, label, count }: { icon: any; label: string; count: number }) => (
+    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-6 mt-14 flex items-center gap-4">
+      <span className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${GOLD})` }} />
+      <span className="flex items-center gap-2 rounded-full border-2 px-5 py-2 text-sm font-extrabold uppercase tracking-[0.2em]" style={{ borderColor: GOLD, color: GOLD }}>
+        <Icon className="h-4 w-4" />{label}<span className="ml-1 rounded-full px-2 text-xs" style={{ backgroundColor: GOLD, color: DARK }}>{count}</span>
+      </span>
+      <span className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${GOLD})` }} />
+    </motion.div>
+  );
+  const Card = ({ e, i, faded }: { e: any; i: number; faded?: boolean }) => (
+    <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.08 }} whileHover={{ y: -6 }}>
+      <Link to={`/ebn/events/${e.id}`} className="group block h-full overflow-hidden rounded-2xl border border-emerald-800 shadow-lg transition-colors hover:border-emerald-400" style={{ backgroundColor: CARD }}>
+        <div className="relative h-44 overflow-hidden">
+          {e.cover_path && media[e.cover_path]
+            ? <img src={media[e.cover_path]} alt={e.title} loading="lazy" className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 ${faded ? "opacity-80 group-hover:opacity-100" : ""}`} />
+            : <div className="flex h-full items-center justify-center" style={{ background: `linear-gradient(135deg, ${DARK}, ${CARD})` }}><Sparkles className="h-10 w-10" style={{ color: GOLD }} /></div>}
+          <div className="absolute left-3 top-3">{dateBadge(e.starts_at)}</div>
+          {faded && e.album_id && <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: GOLD, color: DARK }}><Images className="h-3 w-3" />Photos</span>}
+        </div>
+        <div className="p-5">
+          <h3 className="text-lg font-bold leading-snug">{e.title}</h3>
+          {e.location && <p className="mt-1 flex items-center gap-1 text-xs text-emerald-300"><MapPin className="h-3 w-3" />{e.location}</p>}
+          <p className="mt-3 flex items-center gap-1 text-sm font-bold" style={{ color: GOLD }}>{faded ? "Relive it" : "Details"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></p>
+        </div>
+      </Link>
+    </motion.div>
   );
   return (
     <EBNShell title="Events">
-      <h1 className="text-3xl font-extrabold">Events</h1>
-      <h2 className="mt-6 text-xl font-bold">Upcoming</h2>
-      {upcoming.length === 0 && <p className="mt-2 text-emerald-300">No upcoming events posted yet.</p>}
-      <div className="mt-3 grid gap-4 md:grid-cols-3">{upcoming.map((e) => <Card key={e.id} e={e} />)}</div>
-      {past.length > 0 && <><h2 className="mt-10 text-xl font-bold">Past events</h2><div className="mt-3 grid gap-4 md:grid-cols-3">{past.map((e) => <Card key={e.id} e={e} />)}</div></>}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
+        <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Where Bobcats Gather</h1>
+        <p className="mx-auto mt-3 max-w-xl text-emerald-200">Meetings, service, celebrations and reunions. Show up, give back, and reconnect.</p>
+      </motion.div>
+
+      {next && <NextHero e={next} img={next.cover_path ? media[next.cover_path] : undefined} />}
+
+      <Divider icon={CalendarDays} label="Coming up" count={upcoming.length} />
+      {upcoming.length === 0 && <p className="text-center text-emerald-300">No upcoming events posted yet. Check back soon.</p>}
+      {rest.length > 0 && <div className="grid gap-6 md:grid-cols-3">{rest.map((e, i) => <Card key={e.id} e={e} i={i} />)}</div>}
+      {next && rest.length === 0 && <p className="text-center text-emerald-300">That's the next one. More coming soon.</p>}
+
+      {past.length > 0 && <>
+        <Divider icon={History} label="Memories" count={past.length} />
+        <div className="grid gap-6 md:grid-cols-3">{past.map((e, i) => <Card key={e.id} e={e} i={i} faded />)}</div>
+      </>}
     </EBNShell>
+  );
+}
+
+function NextHero({ e, img }: { e: any; img?: string }) {
+  const [t, setT] = useState(Date.now());
+  useEffect(() => { const h = setInterval(() => setT(Date.now()), 1000); return () => clearInterval(h); }, []);
+  const ms = Math.max(0, new Date(e.starts_at).getTime() - t);
+  const parts = [["Days", Math.floor(ms / 86400000)], ["Hrs", Math.floor(ms / 3600000) % 24], ["Min", Math.floor(ms / 60000) % 60], ["Sec", Math.floor(ms / 1000) % 60]] as const;
+  return (
+    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}>
+      <Link to={`/ebn/events/${e.id}`} className="group relative mt-10 block overflow-hidden rounded-3xl border-2 shadow-2xl" style={{ borderColor: GOLD, backgroundColor: CARD }}>
+        {img && <img src={img} alt={e.title} className="absolute inset-0 h-full w-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-105" />}
+        <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${DARK} 20%, transparent)` }} />
+        <div className="relative grid gap-6 p-8 md:grid-cols-[1.4fr_1fr] md:p-10">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-widest" style={{ backgroundColor: GOLD, color: DARK }}>
+              <span className="h-2 w-2 animate-pulse rounded-full" style={{ backgroundColor: DARK }} />Next up
+            </span>
+            <h2 className="mt-4 text-3xl font-extrabold md:text-4xl">{e.title}</h2>
+            <p className="mt-2 text-emerald-200">{when(e.starts_at)}</p>
+            {e.location && <p className="mt-1 flex items-center gap-2 text-sm"><MapPin className="h-4 w-4" />{e.location}</p>}
+            <p className="mt-5 inline-flex items-center gap-2 font-bold" style={{ color: GOLD }}>See details and RSVP<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></p>
+          </div>
+          <div className="grid grid-cols-4 gap-2 self-center">
+            {parts.map(([l, v]) => (
+              <div key={l} className="rounded-xl border border-emerald-700 py-3 text-center backdrop-blur" style={{ backgroundColor: `${DARK}cc` }}>
+                <div className="text-3xl font-extrabold tabular-nums" style={{ color: GOLD }}>{String(v).padStart(2, "0")}</div>
+                <div className="text-[10px] uppercase tracking-widest text-emerald-300">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Link>
+    </motion.div>
   );
 }
