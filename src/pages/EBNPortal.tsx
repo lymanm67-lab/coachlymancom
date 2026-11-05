@@ -92,6 +92,10 @@ function PhotoMosaic() {
         <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Once a Bobcat, always family</h2>
         <p className="mt-3 text-stone-600">From the class of '75 to the class of '25. Tap any photo.</p>
       </motion.div>
+      <motion.div {...fade} className="mx-auto mt-12 max-w-4xl">
+        <video src={ouVideo.url} controls playsInline preload="metadata"
+          className="w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
+      </motion.div>
       <div className="mt-12 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
         {MOSAIC.map((m, i) => (
           <motion.button key={m.img.url} type="button" onClick={() => setOpen(i)}
@@ -287,10 +291,14 @@ export default function EBNPortal() {
       <main className="mx-auto max-w-5xl space-y-32 px-6 py-28">
         {/* Video */}
         <motion.section {...fade} className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>See what we're about</p>
-          <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">One minute with the Bobcats</h2>
-          <video src={ouVideo.url} controls playsInline preload="metadata"
-            className="mx-auto mt-10 w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>A welcome from Dr. Lyman Montgomery</p>
+          <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Welcome to the Bobcat Hub</h2>
+          <div className="mx-auto mt-10 aspect-video w-full overflow-hidden rounded-3xl shadow-2xl ring-1 ring-black/5">
+            <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/6w32U2nSgv4?rel=0"
+              title="Welcome to the Akron-Canton Bobcat Hub" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen />
+          </div>
         </motion.section>
 
         {/* ACT NOW promise */}
