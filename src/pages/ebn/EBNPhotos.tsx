@@ -4,6 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { useEbnMedia } from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import tailgateAlumni from "@/assets/ebn-tailgate/ou_akron_tailgate_alumni.jpg.asset.json";
+
+const TAILGATE_ALBUM_ID = "db0c2802-aa0b-4ec4-a36a-ef273171043a";
+const TAILGATE_PHOTO = { id: "ou-akron-tailgate-alumni", path: tailgateAlumni.url, caption: "Bobcat alumni at the OU vs. Akron tailgate" };
 
 const { GOLD, CARD } = EBN_THEME;
 
@@ -16,14 +20,15 @@ export default function EBNPhotos() {
   useEffect(() => {
     if (id) {
       supabase.from("ebn_albums").select("*").eq("id", id).eq("published", true).then(({ data }) => setAlbums(data ?? []));
-      supabase.from("ebn_photos").select("*").eq("album_id", id).order("sort").order("created_at").then(({ data }) => setPhotos(data ?? []));
+      supabase.from("ebn_photos").select("*").eq("album_id", id).order("sort").order("created_at").then(({ data }) => setPhotos(id === TAILGATE_ALBUM_ID ? [...(data ?? []), TAILGATE_PHOTO] : data ?? []));
     } else {
       supabase.from("ebn_albums").select("*, ebn_photos(path)").eq("published", true).order("event_date", { ascending: false, nullsFirst: false }).then(({ data }) => setAlbums(data ?? []));
     }
   }, [id]);
 
   const coverOf = (a: any) => a.cover_path || a.ebn_photos?.[0]?.path;
-  const media = useEbnMedia(id ? photos.map((p) => p.path) : (albums ?? []).map(coverOf));
+  const signedMedia = useEbnMedia(id ? photos.filter((p) => p.id !== TAILGATE_PHOTO.id).map((p) => p.path) : (albums ?? []).map(coverOf));
+  const media = { ...signedMedia, [tailgateAlumni.url]: tailgateAlumni.url };
 
   if (albums === null) return <EBNShell title="Photos"><p>Loading...</p></EBNShell>;
 
@@ -69,7 +74,7 @@ export default function EBNPhotos() {
             <div className="h-44 bg-emerald-950">{media[coverOf(a)] && <img src={media[coverOf(a)]} alt={a.title} loading="lazy" className="h-full w-full object-cover" />}</div>
             <div className="p-4">
               <h2 className="font-bold">{a.title}</h2>
-              <p className="text-xs" style={{ color: GOLD }}>{a.ebn_photos?.length ?? 0} photos</p>
+              <p className="text-xs" style={{ color: GOLD }}>{(a.ebn_photos?.length ?? 0) + (a.id === TAILGATE_ALBUM_ID ? 1 : 0)} photos</p>
             </div>
           </Link>
         ))}

@@ -26,6 +26,7 @@
 - [ ] Add national EBN website and social media links (waiting on addresses from user)
 
 ## Bobcat Hub (Nov 5)
+- [x] Add uploaded reunion photos to T-BAR and alumni photo to the matching tailgate gallery
 - [x] OU campus video on home
 - [ ] Welcome presenter video (blocked: AI credits)
 - [x] 3 photos in slideshow
