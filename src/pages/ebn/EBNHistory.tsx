@@ -139,12 +139,13 @@ export default function EBNHistory() {
       </motion.section>
 
       <section className="mt-12">
-        <h3 className="text-2xl font-extrabold md:text-3xl">Since our launch, we have hosted and initiated</h3>
+        <h3 className="text-2xl font-extrabold md:text-3xl">Since our launch, we have hosted and initiated the following:</h3>
         <div className="mt-8 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
             <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
               className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+              <p className="mt-4 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
               <h4 className="mt-2 text-xl font-bold leading-snug">{w.title}</h4>
               <p className="mt-3 leading-relaxed text-emerald-100">{w.body}</p>
             </motion.article>
@@ -159,7 +160,8 @@ export default function EBNHistory() {
         </div>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed">
           The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
-          Meetings are held virtually. Please note: there will be no meetings in July or December.
+          Meetings are held virtually. We welcome individuals to email us at ebnakroncanton@gmail.com
+          to receive a Zoom link to the meeting. Please note: there will be no meetings in July or December.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <a href="mailto:ebnakroncanton@gmail.com?subject=Please%20send%20me%20the%20Zoom%20link"
