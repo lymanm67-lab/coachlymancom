@@ -18,6 +18,7 @@ export const FULLSCREEN_PREFIXES = [
   "/portal",
   "/onboarding",
   "/podcastos",
+  "/ebn/",
   "/rejection-advantage",
 ];
 

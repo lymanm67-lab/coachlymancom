@@ -8,6 +8,10 @@ import Index from "@/pages/Index";
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
 const EBNVideo = lazy(() => import("@/pages/EBNVideo"));
 const EBNPortal = lazy(() => import("@/pages/EBNPortal"));
+const EBNAgendas = lazy(() => import("@/pages/ebn/EBNAgendas"));
+const EBNEvents = lazy(() => import("@/pages/ebn/EBNEvents"));
+const EBNPhotos = lazy(() => import("@/pages/ebn/EBNPhotos"));
+const EBNTbar = lazy(() => import("@/pages/ebn/EBNTbar"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
@@ -171,6 +175,13 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/preorder-i-will", element: <P><IWillPreorder /></P> },
   { path: "/ebn/video", element: <P><EBNVideo /></P> },
   { path: "/ebn", element: <P><EBNPortal /></P> },
+  { path: "/ebn/agendas", element: <P><EBNAgendas /></P> },
+  { path: "/ebn/agendas/:id", element: <P><EBNAgendas /></P> },
+  { path: "/ebn/events", element: <P><EBNEvents /></P> },
+  { path: "/ebn/events/:id", element: <P><EBNEvents /></P> },
+  { path: "/ebn/photos", element: <P><EBNPhotos /></P> },
+  { path: "/ebn/photos/:id", element: <P><EBNPhotos /></P> },
+  { path: "/ebn/tbar", element: <P><EBNTbar /></P> },
   { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
   { path: "/training", element: <P><Training /></P> },
   { path: "/price-sheet", element: <P><PriceSheet /></P> },
