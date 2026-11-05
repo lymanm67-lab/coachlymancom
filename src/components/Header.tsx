@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, CreditCard, User, Users, RotateCcw } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, CreditCard, User, Users, RotateCcw, GraduationCap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -204,6 +204,12 @@ const Header = () => {
                   <Link to={isLoggedIn ? "/network" : "/join"} className="gap-2">
                     <Users className="w-4 h-4" />
                     {isLoggedIn ? "Community Hub" : "Join Community"}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/ebn" className="gap-2">
+                    <GraduationCap className="w-4 h-4" />
+                    EBN
                   </Link>
                 </DropdownMenuItem>
 

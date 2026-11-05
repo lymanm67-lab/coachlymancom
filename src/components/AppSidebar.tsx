@@ -306,6 +306,14 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive("/ebn")} tooltip="EBN">
+                  <Link to="/ebn">
+                    <School className={`shrink-0 ${iconColors.community}`} />
+                    <span>EBN</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
