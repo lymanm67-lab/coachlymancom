@@ -1,0 +1,88 @@
+import { ReactNode, useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
+import { isEBNHubHost } from "@/lib/ebnHost";
+
+const { DARK, GOLD } = EBN_THEME;
+
+export const ebnHome = () => (isEBNHubHost() ? "/" : "/ebn");
+
+/** Signed URLs for private ebn-media files (bucket reads are open to the site). */
+export function useEbnMedia(paths: (string | null | undefined)[]) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const key = paths.filter(Boolean).join("|");
+  useEffect(() => {
+    const list = paths.filter((p): p is string => !!p);
+    if (!list.length) return;
+    supabase.storage.from("ebn-media").createSignedUrls(list, 60 * 60 * 6).then(({ data }) => {
+      const m: Record<string, string> = {};
+      data?.forEach((d) => { if (d.path && d.signedUrl) m[d.path] = d.signedUrl; });
+      setUrls(m);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return urls;
+}
+
+const NAV = [
+  { to: "/ebn/agendas", label: "Agendas" },
+  { to: "/ebn/events", label: "Events" },
+  { to: "/ebn/photos", label: "Photos" },
+  { to: "/ebn/tbar", label: "T-BAR" },
+];
+
+export function EBNNav() {
+  return (
+    <nav className="sticky top-0 z-30 border-b border-emerald-900 backdrop-blur" style={{ backgroundColor: `${DARK}ee` }}>
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <Link to={ebnHome()} className="text-sm font-extrabold uppercase tracking-wider" style={{ color: GOLD }}>
+          Akron Canton EBN Affiliate
+        </Link>
+        <div className="flex flex-wrap gap-1 text-sm">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to}
+              className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+              {n.label}
+            </NavLink>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+export function EBNFooter() {
+  const links = [
+    { label: "Pay dues on Joinit", url: EBN_LINKS.dues },
+    { label: "National EBN", url: EBN_LINKS.nationalEbn },
+    { label: "OU Bobcat Network group", url: EBN_LINKS.bobcatNetwork },
+    ...EBN_SOCIALS,
+  ].filter((l) => l.url);
+  return (
+    <footer className="border-t border-emerald-900 py-8 text-center text-sm text-emerald-300">
+      <p className="font-bold" style={{ color: GOLD }}>Akron Canton EBN Affiliate</p>
+      <div className="mt-3 flex flex-wrap justify-center gap-4">
+        {links.map((l) => (
+          <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-emerald-100">{l.label}</a>
+        ))}
+      </div>
+      <p className="mt-4 text-xs">Ebony Bobcat Network, Ohio University Alumni Association. Questions? ebnakroncanton@gmail.com</p>
+    </footer>
+  );
+}
+
+export default function EBNShell({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="min-h-screen text-emerald-50" style={{ backgroundColor: DARK }}>
+      <Helmet>
+        <title>{`${title} | Akron Canton EBN Affiliate`}</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <EBNNav />
+      <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
+      <EBNFooter />
+    </div>
+  );
+}
