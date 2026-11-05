@@ -27,7 +27,8 @@ import dads3 from "@/assets/ebn-dads-3.jpg.asset.json";
 
 const CREAM = "#faf6ec";
 const INK = "#0f2a22";
-const SLIDES = [mixer, october, dc1, cleanup, mixer2];
+// Background slideshow: only photos at least ~1400px wide so they stay sharp full-screen.
+const SLIDES = [mixer, cleanup, dadsAward, mixer2, cleanup2];
 const STRIP = [mixer, october, dc1, cleanup, mixer2, mixer3, oct2, cleanup2, dads3, dadsAward];
 const MEETING_AT = new Date("2026-11-11T19:00:00-05:00").getTime();
 
