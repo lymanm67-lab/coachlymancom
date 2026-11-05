@@ -48,7 +48,7 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
-const ACR_WORK = [
+const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
   {
     tag: "Film screening",
     title: "Toxic: A Black Woman's Story",
@@ -78,6 +78,12 @@ const ACR_WORK = [
     tag: "Holiday service, November 2026",
     title: "Thanksgiving: People Feeding People",
     body: "A Thanksgiving service event supporting neighbors facing food insecurity in our community.",
+  },
+  {
+    tag: "Committee leadership, 2026",
+    title: "Chair of the T-BAR Committee",
+    body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery serves as Chair of the T-BAR Committee, convening the planning committee, naming its chairs and guiding the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
+    wide: true,
   },
 ];
 
@@ -169,11 +175,18 @@ export default function EBNHistory() {
         <div className="mt-8 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
             <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
-              className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+              className={`rounded-2xl border p-6 ${w.wide ? "md:col-span-3 border-2" : "border-emerald-800"}`}
+              style={{ backgroundColor: CARD, ...(w.wide ? { borderColor: GOLD } : {}) }}>
               <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
               <p className="mt-4 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
-              <h4 className="mt-2 text-xl font-bold leading-snug">{w.title}</h4>
-              <p className="mt-3 leading-relaxed text-emerald-100">{w.body}</p>
+              <h4 className={`mt-2 font-bold leading-snug ${w.wide ? "text-2xl md:text-3xl" : "text-xl"}`}>{w.title}</h4>
+              <p className="mt-3 max-w-3xl leading-relaxed text-emerald-100">{w.body}</p>
+              {w.wide && (
+                <Link to="/ebn/tbar" className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+                  style={{ backgroundColor: GOLD, color: DARK }}>
+                  See the T-BAR 2028 plan <span aria-hidden>→</span>
+                </Link>
+              )}
             </motion.article>
           ))}
         </div>
