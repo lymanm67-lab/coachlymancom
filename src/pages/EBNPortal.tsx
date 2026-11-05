@@ -42,7 +42,10 @@ const MOSAIC = [
   { img: october, cap: "Homecoming energy", span: "" },
   { img: hubA, cap: "Old friends, new memories", span: "" },
   { img: mixer2, cap: "Every generation welcome", span: "md:col-span-2" },
-  { img: dc1, cap: "Bobcats on the road", span: "" },
+  { img: dc1, cap: "Bobcats on the road", span: "md:col-span-2" },
+  { img: hubC, cap: "Reunited and smiling", span: "" },
+  { img: oct2, cap: "Green and white pride", span: "" },
+  { img: cleanup2, cap: "Hands on for Akron", span: "" },
 ];
 const TBAR_AT = new Date("2028-08-01T00:00:00-04:00").getTime();
 
