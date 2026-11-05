@@ -3,6 +3,7 @@ export const EBN_LINKS = {
   zoom: "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviUPLk2mR.1",
   bobcatNetwork: "https://bobcatnetwork.ohio.edu/groups/189/feed",
   dues: "https://app.joinit.com/o/ebony-bobcat-network-1/",
+  hub: "https://akroncantonbobcats.com",
   nationalEbn: "", // national EBN website: waiting on the address
 };
 
