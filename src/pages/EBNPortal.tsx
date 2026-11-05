@@ -88,6 +88,19 @@ function Spotlight() {
           </motion.figure>
         </div>
       )}
+      <div className="mt-14 rounded-3xl border-2 p-8 text-center md:p-12" style={{ borderColor: GOLD, backgroundColor: "#FBF7EE" }}>
+        <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Share your story</p>
+        <h3 className="mt-3 text-3xl font-extrabold">Want to be in the Spotlight?</h3>
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">A new job, a promotion, an award, a graduation or a milestone in your community. Send us your photos and news, or nominate a fellow Bobcat. Our approvers review every request before it is shared.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <Button asChild size="lg" className="h-14 rounded-full px-8 text-base" style={{ backgroundColor: GREEN, color: "#fff" }}>
+            <a href="/ebn/my-hub"><Sparkles className="mr-2 h-5 w-5" />Members: send photos and news</a>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-14 rounded-full px-8 text-base">
+            <a href="mailto:ebnakroncanton@gmail.com?subject=Bobcat%20Spotlight%20request&body=Name%3A%0AOU%20class%20year%3A%0AAchievement%20to%20highlight%3A%0A(Attach%20your%20photos)"><MessageSquare className="mr-2 h-5 w-5" />Email your request</a>
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }
