@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles } from "lucide-react";
-import ebnLogo from "@/assets/ebn-logo.png.asset.json";
+import ebnLogoHd from "@/assets/ebn-logo-hd.png";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import dadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
@@ -241,8 +241,13 @@ export default function EBNPortal() {
         ))}
         <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${DARK}99 0%, ${DARK}cc 60%, ${DARK} 100%)` }} />
         <div className="relative mx-auto max-w-4xl px-6 py-24">
-          <motion.img src={ebnLogo.url} alt="Ebony Bobcat Network" className="mx-auto h-24 w-auto object-contain"
-            initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} />
+          <motion.div className="relative mx-auto w-fit" initial={{ opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", duration: 1.2 }}>
+            <div className="absolute inset-0 -z-0 scale-150 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${GOLD}66 0%, transparent 65%)` }} />
+            <motion.img src={ebnLogoHd} alt="Ebony Bobcat Network" className="relative h-32 w-auto object-contain md:h-40"
+              style={{ filter: "drop-shadow(0 12px 28px rgba(0,0,0,.55))" }}
+              animate={{ y: [0, -8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ scale: 1.06, rotate: -2 }} />
+          </motion.div>
           <motion.p className="mt-6 text-xs font-bold uppercase tracking-[0.35em]" style={{ color: GOLD }}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Akron Canton EBN Affiliate</motion.p>
           <h1 className="mt-4 text-5xl font-extrabold leading-tight md:text-7xl" style={{ textShadow: "0 4px 24px rgba(0,0,0,.5)" }}>
