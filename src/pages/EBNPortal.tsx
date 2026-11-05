@@ -502,6 +502,7 @@ export default function EBNPortal() {
                 <GraduationCap className="h-4 w-4" /> Legacy in action
               </div>
               <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white md:text-4xl">
+                The Ebony Bobcat Network Urban Scholarship Endowment
               </h2>
               <p className="mt-4 leading-relaxed text-emerald-50">
                 Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
