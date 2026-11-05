@@ -57,6 +57,11 @@ export function EBNNav() {
               {n.label}
             </NavLink>
           ))}
+          <NavLink to="/ebn/my-hub"
+            className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
+            style={{ borderColor: GOLD, color: GOLD }}>
+            Member login
+          </NavLink>
         </div>
       </div>
     </nav>
