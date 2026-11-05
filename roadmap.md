@@ -26,10 +26,10 @@
 - [ ] Add national EBN website and social media links (waiting on addresses from user)
 
 ## Bobcat Hub (Nov 5)
-- [ ] OU campus video on home
-- [ ] Welcome presenter video
-- [ ] 3 photos in slideshow
-- [ ] T-BAR Dec 1 agenda + 2028 slides
-- [ ] Bylaws & Meeting Notes section
+- [x] OU campus video on home
+- [ ] Welcome presenter video (blocked: AI credits)
+- [x] 3 photos in slideshow
+- [x] T-BAR Dec 1 agenda + 2028 slides
+- [x] Bylaws & Meeting Notes section
 - [ ] AI recap videos (1-2 min) for notes: needs user OK on credits
-- [ ] Slideshow framing shows faces
+- [x] Slideshow framing shows faces
