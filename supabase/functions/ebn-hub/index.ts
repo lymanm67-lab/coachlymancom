@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       const { data: approvers } = await db.from("ebn_member_roles").select("email").in("level", ["approver", "webmaster"]);
       const to = [...new Set([OWNER_EMAIL, ...(approvers ?? []).map((a: any) => a.email)])];
       await sendEmail(to, `New Bobcat Hub ${s.kind} to review: ${s.title}`,
-        wrap(`<p><b>${esc(me.email)}</b> sent in a ${esc(s.kind)}: <b>${esc(s.title)}</b>.</p><p><a href="https://www.coachlyman.com/admin/ebn/content?tab=approvals">Review it in the approval queue</a></p>`));
+        wrap(`<p><b>${esc(me.email)}</b> sent in a ${esc(s.kind)}: <b>${esc(s.title)}</b>.</p><p><a href="${HUB}/ebn/my-hub">Review it in the approval queue</a></p>`));
       return json({ ok: true });
     }
 
