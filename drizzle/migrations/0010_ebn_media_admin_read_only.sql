@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Public reads published ebn media" ON storage.objects;
+CREATE POLICY "Admins read ebn media" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'ebn-media' AND public.has_role(auth.uid(),'admin'));

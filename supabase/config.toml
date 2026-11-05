@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.flipbook-public-reader]
 verify_jwt = false
+
+[functions.ebn-media-urls]
+verify_jwt = false
