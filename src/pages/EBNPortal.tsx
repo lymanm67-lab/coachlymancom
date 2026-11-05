@@ -89,7 +89,7 @@ function PhotoMosaic() {
         <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Once a Bobcat, always family</h2>
         <p className="mt-3 text-stone-600">From the class of '75 to the class of '25. Tap any photo.</p>
       </motion.div>
-      <div className="mt-12 grid auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
+      <div className="mt-12 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
         {MOSAIC.map((m, i) => (
           <motion.button key={m.img.url} type="button" onClick={() => setOpen(i)}
             initial={{ opacity: 0, scale: 0.92 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5 }}
