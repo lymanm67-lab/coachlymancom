@@ -253,6 +253,7 @@ const GOLD = "#f0c14b";
 const ZOOM = "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviUPLk2mR.1";
 const BOBCAT_NETWORK = "https://bobcatnetwork.ohio.edu/groups/189/feed";
 const DUES = "https://app.joinit.com/o/ebony-bobcat-network-1/";
+const HUB = "https://akroncantonbobcats.com";
 
 const MEETING = {
   label: "Wednesday, November 11, 2026",
