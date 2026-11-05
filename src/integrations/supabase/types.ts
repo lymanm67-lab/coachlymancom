@@ -5422,6 +5422,33 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_member_roles: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          invited_by: string | null
+          level: Database["public"]["Enums"]["ebn_level"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name?: string | null
+          invited_by?: string | null
+          level?: Database["public"]["Enums"]["ebn_level"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          invited_by?: string | null
+          level?: Database["public"]["Enums"]["ebn_level"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       ebn_photos: {
         Row: {
           album_id: string
@@ -5456,6 +5483,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ebn_submissions: {
+        Row: {
+          created_at: string
+          file_paths: string[]
+          id: string
+          kind: string
+          payload: Json
+          review_note: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          share_with_members: boolean
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_paths?: string[]
+          id?: string
+          kind: string
+          payload?: Json
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          share_with_members?: boolean
+          status?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          file_paths?: string[]
+          id?: string
+          kind?: string
+          payload?: Json
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          share_with_members?: boolean
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       ebn_tbar_updates: {
         Row: {
@@ -15128,6 +15200,8 @@ export type Database = {
         Args: { _fingerprint: string; _kind: string; _slug: string }
         Returns: undefined
       }
+      ebn_level_rank: { Args: { _uid: string }; Returns: number }
+      ebn_my_level: { Args: never; Returns: string }
       get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
         Args: { _token: string }
@@ -15331,6 +15405,7 @@ export type Database = {
         | "revenue_share"
         | "custom_rev_share"
         | "tiered"
+      ebn_level: "viewer" | "contributor" | "editor" | "approver" | "webmaster"
       event_brand: "coaching" | "consulting" | "faith"
       live_poll_type:
         | "mc"
@@ -15515,6 +15590,7 @@ export const Constants = {
         "custom_rev_share",
         "tiered",
       ],
+      ebn_level: ["viewer", "contributor", "editor", "approver", "webmaster"],
       event_brand: ["coaching", "consulting", "faith"],
       live_poll_type: ["mc", "wordcloud", "rating", "text", "quiz", "ranking"],
       live_session_status: ["draft", "live", "closed"],
