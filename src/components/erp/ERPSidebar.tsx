@@ -7,7 +7,7 @@ import {
   Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
   ListChecks, ClipboardList, CalendarClock, Star, PenSquare, Share2,
   MailOpen, Mail, Link2, ThumbsUp, Shuffle, Headphones, Search, Upload, SearchCheck,
-  Scissors,
+  Scissors, ExternalLink,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,7 @@ const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLab
   { id: "apps", label: "All Apps", icon: Grid3X3, shortLabel: "Apps" },
 ];
 
-const linkGroups: { title: string; links: { to: string; label: string; icon: React.ElementType }[] }[] = [
+const linkGroups: { title: string; links: { to: string; label: string; icon: React.ElementType; external?: boolean }[] }[] = [
   { title: "Clients", links: [
     { to: "/admin/eiteljorg-results", label: "Eiteljorg Results", icon: ClipboardList },
     { to: "/admin/scheduling", label: "Scheduling", icon: CalendarClock },
@@ -68,6 +68,7 @@ const linkGroups: { title: string; links: { to: string; label: string; icon: Rea
   { title: "Marketing", links: [
     { to: "/admin/content-editor", label: "Content Editor", icon: PenSquare },
     { to: "/admin/social-composer", label: "Social Composer", icon: Share2 },
+    { to: "/ebn", label: "Bobcat Hub", icon: ExternalLink, external: true },
     { to: "/admin/ebn/agenda-opens", label: "EBN Agenda Opens", icon: MailOpen },
     { to: "/admin/ebn/members", label: "EBN Member Contacts", icon: MailOpen },
     { to: "/admin/ebn/content", label: "Bobcat Hub Content", icon: MailOpen },
@@ -148,6 +149,7 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
               <Link
                 key={l.to}
                 to={l.to}
+                {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
                 title={collapsed ? l.label : undefined}
               >
