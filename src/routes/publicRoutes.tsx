@@ -6,6 +6,7 @@ import Index from "@/pages/Index";
 
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
 const EBNVideo = lazy(() => import("@/pages/EBNVideo"));
+const EBNPortal = lazy(() => import("@/pages/EBNPortal"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
@@ -165,6 +166,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/books", element: <P><Books /></P> },
   { path: "/preorder-i-will", element: <P><IWillPreorder /></P> },
   { path: "/ebn/video", element: <P><EBNVideo /></P> },
+  { path: "/ebn", element: <P><EBNPortal /></P> },
   { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
   { path: "/training", element: <P><Training /></P> },
   { path: "/price-sheet", element: <P><PriceSheet /></P> },

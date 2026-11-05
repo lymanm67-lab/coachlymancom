@@ -20,6 +20,7 @@ Disallow: /financial-command-center
 Disallow: /workflow-office-system
 Disallow: /onboarding
 Disallow: /gateway
+Disallow: /ebn$
 Disallow: /affiliate/dashboard
 Disallow: /seo-dashboard
 Disallow: /email/preferences

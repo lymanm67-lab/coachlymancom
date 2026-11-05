@@ -5252,6 +5252,51 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_member_contacts: {
+        Row: {
+          cell_phone: string | null
+          city: string | null
+          created_at: string
+          email: string
+          first_name: string
+          grad_year: string | null
+          id: string
+          last_name: string
+          location_segment: string
+          notes: string | null
+          sms_opt_in: boolean
+          t_bar_committee: boolean
+        }
+        Insert: {
+          cell_phone?: string | null
+          city?: string | null
+          created_at?: string
+          email: string
+          first_name: string
+          grad_year?: string | null
+          id?: string
+          last_name: string
+          location_segment?: string
+          notes?: string | null
+          sms_opt_in?: boolean
+          t_bar_committee?: boolean
+        }
+        Update: {
+          cell_phone?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          grad_year?: string | null
+          id?: string
+          last_name?: string
+          location_segment?: string
+          notes?: string | null
+          sms_opt_in?: boolean
+          t_bar_committee?: boolean
+        }
+        Relationships: []
+      }
       email_ab_tests: {
         Row: {
           campaign_id: string | null
