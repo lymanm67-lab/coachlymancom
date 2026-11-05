@@ -17,7 +17,9 @@ import b6 from "@/assets/ebn-tbar/bar_3.jpg.asset.json";
 import b7 from "@/assets/ebn-tbar/bar_9.jpg.asset.json";
 import b8 from "@/assets/ebn-tbar/bar_header.jpg.asset.json";
 import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
-const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9];
+import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json";
+import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
+const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
 const REUNION = new Date("2028-08-25T12:00:00-04:00");
