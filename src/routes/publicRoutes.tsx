@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import PageTransition from "@/components/PageTransition";
+import { isEBNHubHost } from "@/lib/ebnHost";
 
 // Eager-load critical route
 import Index from "@/pages/Index";
@@ -127,13 +128,16 @@ const SocialGroupApproval = lazy(() => import("@/pages/SocialGroupApproval"));
 
 const P = PageTransition;
 
+// On the Bobcat Hub's own web address, the home page IS the hub.
+const HomeRoute = () => (isEBNHubHost() ? <EBNPortal /> : <Index />);
+
 export interface RouteConfig {
   path: string;
   element: React.ReactNode;
 }
 
 export const publicRoutes: RouteConfig[] = [
-  { path: "/", element: <P><Index /></P> },
+  { path: "/", element: <P><HomeRoute /></P> },
   { path: "/credentials", element: <P><Credentials /></P> },
   { path: "/clarity-score", element: <P><ClarityScore /></P> },
   { path: "/clarity-score/result/:token", element: <P><ClarityScoreResult /></P> },
