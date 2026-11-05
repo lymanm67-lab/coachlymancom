@@ -526,6 +526,13 @@ export default function EBNPortal() {
                         <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">Join Bobcat Network group</a>
                       </div>
                     )}
+                    {a.url && (
+                      <div className="mt-4 text-sm">
+                        <a className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-bold" style={{ backgroundColor: GREEN, color: GOLD }} href={a.url} target="_blank" rel="noopener noreferrer">
+                          {a.urlLabel || a.url} <span aria-hidden>→</span>
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
               </motion.li>
