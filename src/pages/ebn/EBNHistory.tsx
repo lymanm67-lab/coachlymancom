@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, Users } from "lucide-react";
+import { BookOpen, CalendarDays, Mail, MapPin, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
-import { EBN_THEME } from "@/lib/ebnLinks";
+import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -41,6 +41,27 @@ const FOUNDERS = [
   "Huey Ball '67",
   "LaWanna McKinley White '65",
   "Dr. Everett Louis Overstreet '67",
+];
+
+const ACR_MISSION =
+  "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
+
+const ACR_WORK = [
+  {
+    tag: "Film screening",
+    title: "Toxic: A Black Woman's Story",
+    body: "A film screening of Toxic: A Black Woman's Story, presented as part of National Prematurity Awareness Month. The film was directed by alumnus Devon Collins, BS '97.",
+  },
+  {
+    tag: "Statewide celebration",
+    title: "Sojourner Truth, 170 years on",
+    body: "In partnership with the University, a virtual statewide celebration to commemorate the 170th Anniversary of Sojourner Truth's historic \"Ain't I a Woman\" speech, which she presented in Akron. Several alumni served as keynote speakers for the celebration, including Ohio State Senator Dr. Vernon Sykes, BBA '74; Imani Edwards, BA '18, Executive Assistant to U.S. HUD Secretary Marcia Fudge; and ODOT Director Jack Marchbanks, PhD '18. This celebration resulted in over $19,000 in private donations to support the Urban Scholarship Endowment.",
+  },
+  {
+    tag: "Student pathways",
+    title: "Cuyahoga CC and Ohio University",
+    body: "Conversations between Cuyahoga Community College and Ohio University to explore how to better transition community college students to the university.",
+  },
 ];
 
 export default function EBNHistory() {
