@@ -48,7 +48,7 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
-const ACR_WORK = [
+const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
   {
     tag: "Film screening",
     title: "Toxic: A Black Woman's Story",
