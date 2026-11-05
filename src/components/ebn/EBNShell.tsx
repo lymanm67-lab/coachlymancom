@@ -1,5 +1,8 @@
 import { ReactNode, useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
+import mixer from "@/assets/ebn-mixer-2.jpg.asset.json";
+import skyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
@@ -32,15 +35,38 @@ export function useEbnMedia(paths: (string | null | undefined)[]) {
   return urls;
 }
 
-const NAV = [
-  { to: "/ebn/agendas", label: "Agendas" },
-  { to: "/ebn/events", label: "Events" },
-  { to: "/ebn/photos", label: "Photos" },
-  { to: "/ebn/history", label: "Our Story" },
-  { to: "/ebn/tbar", label: "T-BAR" },
-  { to: "/ebn/scholarship", label: "Scholarship" },
-  { to: "/ebn/documents", label: "Bylaws & Notes" },
+type NavItem = { to: string; label: string };
+const GROUPS: { label: string; items: NavItem[] }[] = [
+  { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }] },
+  { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }] },
 ];
+
+function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const active = items.some((i) => pathname.startsWith(i.to));
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        className={`flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${active ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+        {label} <ChevronDown className="h-3 w-3" />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full z-40 min-w-[11rem] pt-1">
+          <div className="rounded-xl border border-emerald-800 p-1 shadow-xl" style={{ backgroundColor: DARK }}>
+            {items.map((i) => (
+              <NavLink key={i.to} to={i.to} onClick={() => setOpen(false)}
+                className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+                {i.label}
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function EBNNav() {
   return (
@@ -49,17 +75,12 @@ export function EBNNav() {
         <Link to={ebnHome()} className="text-sm font-extrabold uppercase tracking-wider" style={{ color: GOLD }}>
           Akron Canton EBN Affiliate
         </Link>
-        <div className="flex flex-wrap gap-1 text-sm text-emerald-50">
+        <div className="flex flex-wrap items-center gap-1 text-sm text-emerald-50">
           <NavLink to={ebnHome()} end
             className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
             Home
           </NavLink>
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to}
-              className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
-              {n.label}
-            </NavLink>
-          ))}
+          {GROUPS.map((g) => <NavGroup key={g.label} {...g} />)}
           <NavLink to="/ebn/my-hub"
             className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
             style={{ borderColor: GOLD, color: GOLD }}>
@@ -68,6 +89,99 @@ export function EBNNav() {
         </div>
       </div>
     </nav>
+  );
+}
+
+/** Next 2nd-Wednesday 7 PM Eastern meeting, skipping July and December. */
+export function nextMeetingDate(now = new Date()): Date {
+  for (let k = 0; k < 14; k++) {
+    const y = now.getFullYear(), m = now.getMonth() + k;
+    const first = new Date(y, m, 1);
+    if (first.getMonth() === 6 || first.getMonth() === 11) continue;
+    const day = 1 + ((3 - first.getDay() + 7) % 7) + 7;
+    const d = new Date(first.getFullYear(), first.getMonth(), day, 19, 0, 0);
+    if (d.getTime() > now.getTime()) return d;
+  }
+  return now;
+}
+
+export function EBNCountdown() {
+  const target = nextMeetingDate();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const diff = Math.max(0, target.getTime() - now);
+  const parts = [
+    ["Days", Math.floor(diff / 864e5)], ["Hours", Math.floor(diff / 36e5) % 24],
+    ["Min", Math.floor(diff / 6e4) % 60], ["Sec", Math.floor(diff / 1e3) % 60],
+  ] as const;
+  return (
+    <div className="mt-4">
+      <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+        Next meeting: {target.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} at 7 PM Eastern
+      </p>
+      <div className="mt-2 flex gap-2">
+        {parts.map(([l, v]) => (
+          <div key={l} className="w-16 rounded-xl bg-black/40 py-2 text-center">
+            <div className="text-2xl font-extrabold">{v}</div>
+            <div className="text-[10px] uppercase tracking-wider text-emerald-200">{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const BANNERS: Record<string, { img: string; title: string; text: string; countdown?: boolean }> = {
+  "/ebn/agendas": { img: mixer.url, title: "Meet with us", text: "Second Wednesday of every month, 7 PM on Zoom.", countdown: true },
+  "/ebn/documents": { img: skyline.url, title: "Our records", text: "Bylaws and the story of every meeting, in one place." },
+};
+
+type Step = { label: string; to?: string; href?: string };
+const NEXT: Record<string, { lead: string; steps: Step[] }> = {
+  "/ebn/history": { lead: "Our story continues with the students we support.", steps: [{ label: "See the Scholarship", to: "/ebn/scholarship" }, { label: "Explore T-BAR 2028", to: "/ebn/tbar" }] },
+  "/ebn/scholarship": { lead: "Now see the reunion that brings us all home.", steps: [{ label: "Explore T-BAR 2028", to: "/ebn/tbar" }, { label: "Pay dues", href: EBN_LINKS.dues }] },
+  "/ebn/tbar": { lead: "Be part of the story. Join the affiliate today.", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Pay dues", href: EBN_LINKS.dues }] },
+  "/ebn/events": { lead: "Relive the moments, then join us next time.", steps: [{ label: "See the photos", to: "/ebn/photos" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
+  "/ebn/photos": { lead: "Want to be in the next album?", steps: [{ label: "Come to the next meeting", to: "/ebn/agendas" }, { label: "Upcoming events", to: "/ebn/events" }] },
+  "/ebn/agendas": { lead: "Never miss a meeting.", steps: [{ label: "Email us for the Zoom link", href: "mailto:ebnakroncanton@gmail.com?subject=Zoom%20link%20please" }, { label: "Get text reminders", to: "#signup" }] },
+  "/ebn/documents": { lead: "See what we're working on next.", steps: [{ label: "Read the latest agenda", to: "/ebn/agendas" }, { label: "Our story", to: "/ebn/history" }] },
+};
+
+const signupPath = () => `${ebnHome() === "/" ? "/" : "/ebn"}#stay-connected`;
+
+function StepLink({ s, primary }: { s: Step; primary?: boolean }) {
+  const cls = "rounded-full px-5 py-2 text-sm font-bold";
+  const style = primary ? { backgroundColor: GOLD, color: DARK } : { border: `1px solid ${GOLD}`, color: GOLD };
+  if (s.href) return <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={cls} style={style}>{s.label} →</a>;
+  return <Link to={s.to === "#signup" ? signupPath() : s.to!} className={cls} style={style}>{s.label} →</Link>;
+}
+
+function NextSteps({ path }: { path: string }) {
+  const n = NEXT[path];
+  if (!n) return null;
+  return (
+    <section className="mx-auto mt-4 max-w-5xl px-4">
+      <div className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: EBN_THEME.CARD }}>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>What's next</p>
+        <p className="mt-1 text-lg font-bold">{n.lead}</p>
+        <div className="mt-4 flex flex-wrap gap-3">{n.steps.map((s, i) => <StepLink key={s.label} s={s} primary={i === 0} />)}</div>
+      </div>
+    </section>
+  );
+}
+
+function JoinStrip() {
+  return (
+    <section className="mt-10 border-t border-emerald-900 py-6">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4">
+        <p className="font-bold">Join the Akron Canton Bobcats</p>
+        <div className="flex flex-wrap gap-2">
+          <StepLink s={{ label: "Join", href: EBN_LINKS.bobcatNetwork }} primary />
+          <StepLink s={{ label: "Pay dues", href: EBN_LINKS.dues }} />
+          <StepLink s={{ label: "Text reminders", to: "#signup" }} />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -93,6 +207,9 @@ export function EBNFooter() {
 }
 
 export default function EBNShell({ title, children }: { title: string; children: ReactNode }) {
+  const path = useLocation().pathname.replace(/\/$/, "");
+  const banner = BANNERS[path];
+  const guided = !!NEXT[path];
   return (
     <div className="min-h-screen text-emerald-50" style={{ backgroundColor: DARK }}>
       <Helmet>
@@ -100,7 +217,20 @@ export default function EBNShell({ title, children }: { title: string; children:
         <meta name="robots" content="noindex" />
       </Helmet>
       <EBNNav />
+      {banner && (
+        <header className="relative overflow-hidden">
+          <img src={banner.img} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 to-black/40" />
+          <div className="relative mx-auto max-w-5xl px-4 py-12">
+            <h2 className="text-3xl font-extrabold" style={{ textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>{banner.title}</h2>
+            <p className="mt-1 text-emerald-100">{banner.text}</p>
+            {banner.countdown && <EBNCountdown />}
+          </div>
+        </header>
+      )}
       <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
+      {guided && <NextSteps path={path} />}
+      {guided && <JoinStrip />}
       <EBNFooter />
     </div>
   );
