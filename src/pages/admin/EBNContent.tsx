@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEbnMedia } from "@/components/ebn/EBNShell";
 import { ExternalLink, Trash2 } from "lucide-react";
+import { ApprovalQueue, MembersAdmin } from "@/components/ebn/EBNMemberPanels";
 
 type Table = "ebn_agendas" | "ebn_events" | "ebn_albums" | "ebn_tbar_updates";
 
@@ -147,8 +148,11 @@ export default function EBNContent() {
         <h1 className="text-2xl font-bold">Bobcat Hub Content</h1>
         <a className="text-sm underline" href="/ebn" target="_blank" rel="noreferrer">Open the hub</a>
       </div>
-      <Tabs defaultValue="agendas" className="mt-4">
-        <TabsList><TabsTrigger value="agendas">Agendas</TabsTrigger><TabsTrigger value="events">Events</TabsTrigger><TabsTrigger value="photos">Photos</TabsTrigger><TabsTrigger value="tbar">T-BAR updates</TabsTrigger></TabsList>
+      <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") || "agendas"} className="mt-4">
+        <TabsList className="flex-wrap h-auto"><TabsTrigger value="approvals">Approvals</TabsTrigger><TabsTrigger value="members">Members & Invites</TabsTrigger><TabsTrigger value="agendas">Agendas</TabsTrigger><TabsTrigger value="events">Events</TabsTrigger><TabsTrigger value="photos">Photos</TabsTrigger><TabsTrigger value="tbar">T-BAR updates</TabsTrigger></TabsList>
+
+        <TabsContent value="approvals"><ApprovalQueue light /></TabsContent>
+        <TabsContent value="members"><MembersAdmin light /></TabsContent>
 
         <TabsContent value="agendas">
           <Editor table="ebn_agendas" {...agendas} label={(r) => `${r.meeting_date} · ${r.title}`} view={(r) => `/ebn/agendas/${r.id}`}

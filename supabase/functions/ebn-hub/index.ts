@@ -1,0 +1,181 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
+
+// Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
+const FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
+const REPLY_TO = "ebnakroncanton@gmail.com";
+const OWNER_EMAIL = "lymanm67@gmail.com";
+const HUB = "https://www.akroncantonbobcats.com";
+const ORIGIN_OK = /^https:\/\/([a-z0-9-]+\.)*(akroncantonbobcats\.com|coachlyman\.com|lovable\.app|lovableproject\.com)$|^http:\/\/localhost(:\d+)?$/;
+const LEVELS = ["viewer", "contributor", "editor", "approver", "webmaster"] as const;
+const EDITABLE: Record<string, string[]> = {
+  ebn_events: ["title", "starts_at", "ends_at", "location", "online_url", "description"],
+  ebn_agendas: ["title", "theme", "notes"],
+  ebn_tbar_updates: ["title", "body"],
+};
+
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+async function sendEmail(to: string[], subject: string, html: string) {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key || !to.length) return;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: FROM, to, reply_to: REPLY_TO, subject, html }),
+  }).catch(() => {});
+}
+const wrap = (body: string) =>
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667">Akron-Canton Bobcat Hub &middot; ${HUB}</p></div>`;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const auth = req.headers.get("Authorization") ?? "";
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: u } = await db.auth.getUser(auth.replace("Bearer ", ""));
+    const me = u?.user;
+    if (!me) return json({ error: "Please sign in." }, 401);
+    const { data: rankData } = await db.rpc("ebn_level_rank", { _uid: me.id });
+    const rank = Number(rankData ?? 0);
+
+    const body = await req.json().catch(() => ({}));
+    const action = String(body?.action ?? "");
+
+    if (action === "invite") {
+      if (rank < 5) return json({ error: "Only the webmaster can invite." }, 403);
+      const p = z.object({ email: z.string().trim().email().max(255), name: z.string().trim().max(120).optional(), level: z.enum(LEVELS), origin: z.string().optional() }).safeParse(body);
+      if (!p.success) return json({ error: "Enter a valid email and level." }, 400);
+      const email = p.data.email.toLowerCase();
+      const origin = p.data.origin && ORIGIN_OK.test(p.data.origin) ? p.data.origin : HUB;
+      let userId: string | null = null;
+      let existing = false;
+      const inv = await db.auth.admin.inviteUserByEmail(email, { redirectTo: `${origin}/ebn/set-password`, data: { full_name: p.data.name ?? "" } });
+      if (inv.data?.user) userId = inv.data.user.id;
+      else {
+        // Already has an account: find it and just grant the level.
+        for (let page = 1; page <= 10 && !userId; page++) {
+          const { data } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+          const hit = data?.users.find((x) => x.email?.toLowerCase() === email);
+          if (hit) userId = hit.id;
+          if (!data || data.users.length < 1000) break;
+        }
+        existing = true;
+        if (!userId) return json({ error: inv.error?.message ?? "Could not send invite." }, 400);
+        await sendEmail([email], "You now have access to the Akron-Canton Bobcat Hub",
+          wrap(`<p>You've been given <b>${esc(p.data.level)}</b> access to the Bobcat Hub.</p><p><a href="${origin}/ebn/login">Sign in here</a> with your existing account. Use "Forgot password" if you need a new one.</p>`));
+      }
+      const { error } = await db.from("ebn_member_roles").upsert({ user_id: userId, email, full_name: p.data.name ?? null, level: p.data.level, invited_by: me.id });
+      if (error) return json({ error: error.message }, 400);
+      return json({ ok: true, existing });
+    }
+
+    if (action === "set_level" || action === "remove") {
+      if (rank < 5) return json({ error: "Only the webmaster can change access." }, 403);
+      const p = z.object({ user_id: z.string().uuid(), level: z.enum(LEVELS).optional() }).safeParse(body);
+      if (!p.success) return json({ error: "bad request" }, 400);
+      const q = action === "remove"
+        ? db.from("ebn_member_roles").delete().eq("user_id", p.data.user_id)
+        : db.from("ebn_member_roles").update({ level: p.data.level }).eq("user_id", p.data.user_id);
+      const { error } = await q;
+      return error ? json({ error: error.message }, 400) : json({ ok: true });
+    }
+
+    if (action === "notify") {
+      const p = z.object({ id: z.string().uuid() }).safeParse(body);
+      if (!p.success) return json({ error: "bad request" }, 400);
+      const { data: s } = await db.from("ebn_submissions").select("*").eq("id", p.data.id).eq("user_id", me.id).maybeSingle();
+      if (!s) return json({ error: "not found" }, 404);
+      const { data: approvers } = await db.from("ebn_member_roles").select("email").in("level", ["approver", "webmaster"]);
+      const to = [...new Set([OWNER_EMAIL, ...(approvers ?? []).map((a: any) => a.email)])];
+      await sendEmail(to, `New Bobcat Hub ${s.kind} to review: ${s.title}`,
+        wrap(`<p><b>${esc(me.email)}</b> sent in a ${esc(s.kind)}: <b>${esc(s.title)}</b>.</p><p><a href="${HUB}/ebn/my-hub">Review it in the approval queue</a></p>`));
+      return json({ ok: true });
+    }
+
+    if (action === "file_urls") {
+      const p = z.object({ id: z.string().uuid() }).safeParse(body);
+      if (!p.success) return json({ error: "bad request" }, 400);
+      const { data: s } = await db.from("ebn_submissions").select("*").eq("id", p.data.id).maybeSingle();
+      if (!s) return json({ error: "not found" }, 404);
+      const allowed = rank >= 4 || s.user_id === me.id || (s.kind === "report" && s.status === "approved" && s.share_with_members && rank >= 1);
+      if (!allowed) return json({ error: "Not allowed." }, 403);
+      const bucket = s.kind === "report" ? "ebn-reports" : "ebn-media";
+      const { data } = await db.storage.from(bucket).createSignedUrls(s.file_paths ?? [], 60 * 60);
+      return json({ urls: (data ?? []).map((d) => d.signedUrl).filter(Boolean) });
+    }
+
+    if (action === "review") {
+      if (rank < 4) return json({ error: "Only approvers can review." }, 403);
+      const p = z.object({
+        id: z.string().uuid(), decision: z.enum(["approve", "reject"]), note: z.string().max(1000).optional(),
+        share: z.boolean().optional(), title: z.string().trim().min(1).max(200).optional(), payload: z.record(z.any()).optional(),
+      }).safeParse(body);
+      if (!p.success) return json({ error: "bad request" }, 400);
+      const { data: s } = await db.from("ebn_submissions").select("*").eq("id", p.data.id).maybeSingle();
+      if (!s) return json({ error: "not found" }, 404);
+      if (s.status !== "pending") return json({ error: "Already reviewed." }, 409);
+      const title = p.data.title ?? s.title;
+      const pl = { ...(s.payload ?? {}), ...(p.data.payload ?? {}) } as Record<string, any>;
+
+      if (p.data.decision === "approve") {
+        if (s.kind === "photo") {
+          let albumId = pl.album_id || null;
+          if (!albumId) {
+            const { data: a, error } = await db.from("ebn_albums").insert({ title, description: pl.description ?? null, event_date: pl.event_date || null, cover_path: s.file_paths[0] ?? null, published: true }).select("id").single();
+            if (error) return json({ error: error.message }, 400);
+            albumId = a.id;
+          }
+          const rows = (s.file_paths as string[]).map((path, i) => ({ album_id: albumId, path, caption: pl.caption ?? null, sort: 1000 + i }));
+          if (rows.length) { const { error } = await db.from("ebn_photos").insert(rows); if (error) return json({ error: error.message }, 400); }
+        } else if (s.kind === "event") {
+          if (pl.type === "update") {
+            const { error } = await db.from("ebn_tbar_updates").insert({ title, body: pl.description ?? "", published: true });
+            if (error) return json({ error: error.message }, 400);
+          } else {
+            if (!pl.starts_at) return json({ error: "The event needs a start date and time." }, 400);
+            const { error } = await db.from("ebn_events").insert({
+              title, starts_at: pl.starts_at, ends_at: pl.ends_at || null, location: pl.location || null,
+              online_url: pl.online_url || null, description: pl.description || null, cover_path: s.file_paths[0] ?? null, published: true,
+            });
+            if (error) return json({ error: error.message }, 400);
+          }
+        } else if (s.kind === "edit") {
+          const cols = EDITABLE[pl.target];
+          if (!cols || !pl.target_id) return json({ error: "Unknown item to edit." }, 400);
+          const changes = Object.fromEntries(Object.entries(pl.changes ?? {}).filter(([k, v]) => cols.includes(k) && v !== "" && v != null));
+          if (Object.keys(changes).length) {
+            const { error } = await db.from(pl.target).update(changes).eq("id", pl.target_id);
+            if (error) return json({ error: error.message }, 400);
+          }
+        }
+      }
+
+      const { error } = await db.from("ebn_submissions").update({
+        status: p.data.decision === "approve" ? "approved" : "rejected", title, payload: pl,
+        share_with_members: s.kind === "report" ? !!p.data.share : false,
+        reviewer_id: me.id, review_note: p.data.note ?? null, reviewed_at: new Date().toISOString(),
+      }).eq("id", s.id);
+      if (error) return json({ error: error.message }, 400);
+
+      const { data: owner } = await db.auth.admin.getUserById(s.user_id);
+      if (owner?.user?.email) {
+        const ok = p.data.decision === "approve";
+        await sendEmail([owner.user.email], ok ? `Approved: ${title}` : `Not approved: ${title}`,
+          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "report" ? "" : " and is now on the Bobcat Hub"}.</p>`
+                  : `<p>Your ${esc(s.kind)} <b>${esc(title)}</b> was not approved.</p>${p.data.note ? `<p>Note: ${esc(p.data.note)}</p>` : ""}`)
+          + "");
+      }
+      return json({ ok: true });
+    }
+
+    return json({ error: "unknown action" }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "Something went wrong. Please try again." }, 500);
+  }
+});
