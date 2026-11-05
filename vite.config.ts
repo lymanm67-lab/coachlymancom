@@ -9,6 +9,12 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    allowedHosts: [
+      "akroncantonbobcats.com",
+      "www.akroncantonbobcats.com",
+      "coachlyman.com",
+      "www.coachlyman.com",
+    ],
   },
   plugins: [
     react(),
