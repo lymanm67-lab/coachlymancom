@@ -1,5 +1,3 @@
-import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
-import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
@@ -24,12 +22,16 @@ import dc1 from "@/assets/ebn-dc-1.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import cleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
 import dads3 from "@/assets/ebn-dads-3.jpg.asset.json";
+import hubA from "@/assets/ebn-docs/hub_photo_a.jpg.asset.json";
+import hubB from "@/assets/ebn-docs/hub_photo_b.jpg.asset.json";
+import hubC from "@/assets/ebn-docs/hub_photo_c.jpg.asset.json";
+import ouVideo from "@/assets/ebn-docs/ou_campus_events.mp4.asset.json";
 
 const CREAM = "#faf6ec";
 const INK = "#0f2a22";
 // Background slideshow: only photos at least ~1400px wide so they stay sharp full-screen.
-const SLIDES = [mixer, cleanup, dadsAward, mixer2, cleanup2];
-const STRIP = [mixer, october, dc1, cleanup, mixer2, mixer3, oct2, cleanup2, dads3, dadsAward];
+const SLIDES = [hubB, mixer, cleanup, dadsAward, mixer2, cleanup2];
+const STRIP = [hubA, hubC, mixer, october, dc1, cleanup, mixer2, mixer3, oct2, cleanup2, dads3, dadsAward];
 const MEETING_AT = new Date("2026-11-11T19:00:00-05:00").getTime();
 
 const fade = {
@@ -151,7 +153,7 @@ export default function EBNPortal() {
       <header className="relative flex min-h-[88vh] items-center justify-center overflow-hidden text-center text-white">
         {SLIDES.map((img, i) => (
           <motion.img key={img.url} src={img.url} alt="" aria-hidden
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
             animate={{ opacity: i === slide ? 1 : 0, scale: i === slide ? 1.08 : 1 }}
             transition={{ opacity: { duration: 1.2 }, scale: { duration: 6, ease: "linear" } }} />
         ))}
@@ -200,7 +202,7 @@ export default function EBNPortal() {
         <motion.section {...fade} className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>See what we're about</p>
           <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">One minute with the Bobcats</h2>
-          <video src={ebnVideo.url} poster={ebnVideoPoster.url} controls playsInline preload="metadata"
+          <video src={ouVideo.url} controls playsInline preload="metadata"
             className="mx-auto mt-10 w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
         </motion.section>
 
