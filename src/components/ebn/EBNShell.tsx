@@ -37,6 +37,7 @@ const NAV = [
   { to: "/ebn/events", label: "Events" },
   { to: "/ebn/photos", label: "Photos" },
   { to: "/ebn/tbar", label: "T-BAR" },
+  { to: "/ebn/scholarship", label: "Scholarship" },
   { to: "/ebn/documents", label: "Bylaws & Notes" },
 ];
 
@@ -73,6 +74,7 @@ export function EBNFooter() {
   const links = [
     { label: "Pay dues on Joinit", url: EBN_LINKS.dues },
     { label: "National EBN", url: EBN_LINKS.nationalEbn },
+    { label: "Urban Scholarship Endowment", url: EBN_LINKS.scholarship },
     { label: "OU Bobcat Network group", url: EBN_LINKS.bobcatNetwork },
     ...EBN_SOCIALS,
   ].filter((l) => l.url);
