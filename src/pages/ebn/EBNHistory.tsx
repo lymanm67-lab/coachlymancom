@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, Users } from "lucide-react";
+import { BookOpen, CalendarDays, Mail, MapPin, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
-import { EBN_THEME } from "@/lib/ebnLinks";
+import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -41,6 +41,27 @@ const FOUNDERS = [
   "Huey Ball '67",
   "LaWanna McKinley White '65",
   "Dr. Everett Louis Overstreet '67",
+];
+
+const ACR_MISSION =
+  "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
+
+const ACR_WORK = [
+  {
+    tag: "Film screening",
+    title: "Toxic: A Black Woman's Story",
+    body: "A film screening of Toxic: A Black Woman's Story, presented as part of National Prematurity Awareness Month. The film was directed by alumnus Devon Collins, BS '97.",
+  },
+  {
+    tag: "Statewide celebration",
+    title: "Sojourner Truth, 170 years on",
+    body: "In partnership with the University, a virtual statewide celebration to commemorate the 170th Anniversary of Sojourner Truth's historic \"Ain't I a Woman\" speech, which she presented in Akron. Several alumni served as keynote speakers for the celebration, including Ohio State Senator Dr. Vernon Sykes, BBA '74; Imani Edwards, BA '18, Executive Assistant to U.S. HUD Secretary Marcia Fudge; and ODOT Director Jack Marchbanks, PhD '18. This celebration resulted in over $19,000 in private donations to support the Urban Scholarship Endowment.",
+  },
+  {
+    tag: "Student pathways",
+    title: "Cuyahoga CC and Ohio University",
+    body: "Conversations between Cuyahoga Community College and Ohio University to explore how to better transition community college students to the university.",
+  },
 ];
 
 export default function EBNHistory() {
@@ -98,6 +119,57 @@ export default function EBNHistory() {
           style={{ backgroundColor: GOLD, color: DARK }}>
           See the Urban Scholarship Endowment <span aria-hidden>→</span>
         </Link>
+      </motion.section>
+
+      <motion.section {...fade} className="mt-14 overflow-hidden rounded-3xl p-8 md:p-14" style={{ backgroundColor: GREEN }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <MapPin className="h-5 w-5" /> Our affiliate
+        </div>
+        <h2 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
+          The history of EBN Akron/Canton
+        </h2>
+        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-emerald-50">
+          In February 2020, the president of Ohio University and founding members of EBN launched the
+          Akron/Canton affiliate.
+        </p>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-emerald-50">{ACR_MISSION}</p>
+      </motion.section>
+
+      <section className="mt-12">
+        <h3 className="text-2xl font-extrabold md:text-3xl">Since our launch, we have hosted and initiated</h3>
+        <div className="mt-8 grid gap-5 md:grid-cols-3 md:items-start">
+          {ACR_WORK.map((w, i) => (
+            <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
+              className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
+              <h4 className="mt-2 text-xl font-bold leading-snug">{w.title}</h4>
+              <p className="mt-3 leading-relaxed text-emerald-100">{w.body}</p>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      <motion.section {...fade} className="mt-12 rounded-3xl border p-8 md:p-12"
+        style={{ borderColor: `${GOLD}55`, backgroundColor: `${GOLD}14` }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <CalendarDays className="h-5 w-5" /> When we meet
+        </div>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed">
+          The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
+          Meetings are held virtually. Please note: there will be no meetings in July or December.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="mailto:ebnakroncanton@gmail.com?subject=Please%20send%20me%20the%20Zoom%20link"
+            className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+            style={{ backgroundColor: GOLD, color: DARK }}>
+            <Mail className="h-4 w-4" /> Email us for the Zoom link
+          </a>
+          <a href={EBN_LINKS.zoom} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-bold transition hover:-translate-y-0.5"
+            style={{ borderColor: GOLD, color: GOLD }}>
+            Join on Zoom <span aria-hidden>→</span>
+          </a>
+        </div>
       </motion.section>
     </EBNShell>
   );
