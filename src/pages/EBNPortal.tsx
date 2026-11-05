@@ -42,6 +42,7 @@ import childsAward from "@/assets/ebn-spot/winning_dr._francine_childs_legacy_aw
 import block5 from "@/assets/ebn-spot/welcome_week_5_bobcat_block_party_2025.jpg.asset.json";
 import block6 from "@/assets/ebn-spot/welcome_week_6_bobcat_block_party_2025.jpg.asset.json";
 import greekLife from "@/assets/ebn-spot/ohio_black_alumni_weekend_class_photo_greek_life.webp.asset.json";
+import urbanScholar from "@/assets/ebn-urban-scholar-teaylis-jackson.jpg.asset.json";
 
 const CREAM = "#faf6ec";
 const INK = "#0f2a22";
@@ -299,6 +300,7 @@ type AgendaItem = {
   links?: boolean;
   url?: string;
   urlLabel?: string;
+  quote?: { text: string; who: string };
 };
 
 const AGENDA: AgendaItem[] = [
@@ -317,7 +319,18 @@ const AGENDA: AgendaItem[] = [
   { time: "7:34", title: "T-BAR August 2028 Progress", body: "Where we stand on T-BAR, plus the next committee meeting on December 1 at 7 PM. Want to serve? Check the box below.", photo: mixer },
   { time: "7:45", title: "Text Reminder Roll Call", body: "Share your cell number below so you never miss a meeting or event.", photo: null },
   { time: "7:49", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our affiliate. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },
-  { time: "7:53", title: "Urban Scholars and Student Support", body: "Year end scholarship goals and mentoring spots for current students.", photo: dadsAward },
+  {
+    time: "7:53",
+    title: "Urban Scholars and Student Support",
+    body: "Te'aylis Jackson of Englewood, Ohio, is the inaugural Ebony Bobcat Network Urban Scholar, the first student supported by the endowment our members built with the Office for Multicultural Student Access and Retention (OMSAR). Year end scholarship goals and mentoring spots for current students.",
+    photo: urbanScholar,
+    quote: {
+      text: "[Winning this scholarship] means everything to me. I was so worried about going to college and not being able to afford it. Then this scholarship came, and I get to do what I want. I get to make a difference by being the first person awarded the scholarship.",
+      who: "Te'aylis Jackson, inaugural EBN Urban Scholar",
+    },
+    url: SCHOLARSHIP,
+    urlLabel: "See the Urban Scholarship Endowment",
+  },
   { time: "7:56", title: "Open Floor and Adjournment", body: "Member shout outs, celebrations, and we close at 8:00 PM sharp.", photo: null },
 ];
 
@@ -593,6 +606,12 @@ export default function EBNPortal() {
                     <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: GREEN, color: GOLD }}>{a.time} PM</span>
                     <h3 className="mt-3 text-xl font-bold">{a.title}</h3>
                     <p className="mt-2 leading-relaxed text-stone-600">{a.body}</p>
+                    {a.quote && (
+                      <blockquote className="mt-4 rounded-2xl border-l-4 bg-stone-50 p-5" style={{ borderColor: GOLD }}>
+                        <p className="text-lg italic leading-relaxed" style={{ color: GREEN }}>&ldquo;{a.quote.text}&rdquo;</p>
+                        <footer className="mt-2 text-sm font-bold" style={{ color: INK }}>{a.quote.who}</footer>
+                      </blockquote>
+                    )}
                     {a.links && (
                       <div className="mt-4 flex flex-wrap gap-4 text-sm">
                         <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">Pay dues</a>
