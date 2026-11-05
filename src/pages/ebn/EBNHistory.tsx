@@ -120,6 +120,57 @@ export default function EBNHistory() {
           See the Urban Scholarship Endowment <span aria-hidden>→</span>
         </Link>
       </motion.section>
+
+      <motion.section {...fade} className="mt-14 overflow-hidden rounded-3xl p-8 md:p-14" style={{ backgroundColor: GREEN }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <MapPin className="h-5 w-5" /> Our affiliate
+        </div>
+        <h2 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
+          The history of EBN Akron/Canton
+        </h2>
+        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-emerald-50">
+          In February 2020, the president of Ohio University and founding members of EBN launched the
+          Akron/Canton affiliate.
+        </p>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-emerald-50">{ACR_MISSION}</p>
+      </motion.section>
+
+      <section className="mt-12">
+        <h3 className="text-2xl font-extrabold md:text-3xl">Since our launch, we have hosted and initiated</h3>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {ACR_WORK.map((w, i) => (
+            <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
+              className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
+              <h4 className="mt-2 text-xl font-bold leading-snug">{w.title}</h4>
+              <p className="mt-3 leading-relaxed text-emerald-100">{w.body}</p>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      <motion.section {...fade} className="mt-12 rounded-3xl border p-8 md:p-12"
+        style={{ borderColor: `${GOLD}55`, backgroundColor: `${GOLD}14` }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <CalendarDays className="h-5 w-5" /> When we meet
+        </div>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed">
+          The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
+          Meetings are held virtually. Please note: there will be no meetings in July or December.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="mailto:ebnakroncanton@gmail.com?subject=Please%20send%20me%20the%20Zoom%20link"
+            className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+            style={{ backgroundColor: GOLD, color: DARK }}>
+            <Mail className="h-4 w-4" /> Email us for the Zoom link
+          </a>
+          <a href={EBN_LINKS.zoom} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-bold transition hover:-translate-y-0.5"
+            style={{ borderColor: GOLD, color: DARK }}>
+            Join on Zoom <span aria-hidden>→</span>
+          </a>
+        </div>
+      </motion.section>
     </EBNShell>
   );
 }
