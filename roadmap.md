@@ -32,3 +32,4 @@
 - [ ] T-BAR Dec 1 agenda + 2028 slides
 - [ ] Bylaws & Meeting Notes section
 - [ ] AI recap videos (1-2 min) for notes: needs user OK on credits
+- [ ] Slideshow framing shows faces
