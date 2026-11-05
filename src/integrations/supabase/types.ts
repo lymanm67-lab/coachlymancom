@@ -5252,6 +5252,131 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_agendas: {
+        Row: {
+          created_at: string
+          end_time: string
+          id: string
+          items: Json
+          meeting_date: string
+          notes: string | null
+          published: boolean
+          start_time: string
+          theme: string | null
+          title: string
+          updated_at: string
+          zoom_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          end_time?: string
+          id?: string
+          items?: Json
+          meeting_date: string
+          notes?: string | null
+          published?: boolean
+          start_time?: string
+          theme?: string | null
+          title: string
+          updated_at?: string
+          zoom_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          end_time?: string
+          id?: string
+          items?: Json
+          meeting_date?: string
+          notes?: string | null
+          published?: boolean
+          start_time?: string
+          theme?: string | null
+          title?: string
+          updated_at?: string
+          zoom_url?: string | null
+        }
+        Relationships: []
+      }
+      ebn_albums: {
+        Row: {
+          cover_path: string | null
+          created_at: string
+          description: string | null
+          event_date: string | null
+          id: string
+          published: boolean
+          title: string
+        }
+        Insert: {
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          event_date?: string | null
+          id?: string
+          published?: boolean
+          title: string
+        }
+        Update: {
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          event_date?: string | null
+          id?: string
+          published?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
+      ebn_events: {
+        Row: {
+          album_id: string | null
+          cover_path: string | null
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          location: string | null
+          online_url: string | null
+          published: boolean
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          album_id?: string | null
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          online_url?: string | null
+          published?: boolean
+          starts_at: string
+          title: string
+        }
+        Update: {
+          album_id?: string | null
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          online_url?: string | null
+          published?: boolean
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ebn_events_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "ebn_albums"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ebn_member_contacts: {
         Row: {
           cell_phone: string | null
@@ -5294,6 +5419,65 @@ export type Database = {
           notes?: string | null
           sms_opt_in?: boolean
           t_bar_committee?: boolean
+        }
+        Relationships: []
+      }
+      ebn_photos: {
+        Row: {
+          album_id: string
+          caption: string | null
+          created_at: string
+          id: string
+          path: string
+          sort: number
+        }
+        Insert: {
+          album_id: string
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path: string
+          sort?: number
+        }
+        Update: {
+          album_id?: string
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ebn_photos_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "ebn_albums"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ebn_tbar_updates: {
+        Row: {
+          body: string | null
+          id: string
+          posted_at: string
+          published: boolean
+          title: string
+        }
+        Insert: {
+          body?: string | null
+          id?: string
+          posted_at?: string
+          published?: boolean
+          title: string
+        }
+        Update: {
+          body?: string | null
+          id?: string
+          posted_at?: string
+          published?: boolean
+          title?: string
         }
         Relationships: []
       }
