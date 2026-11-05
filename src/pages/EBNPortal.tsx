@@ -83,6 +83,48 @@ function StatsBand() {
   );
 }
 
+function WelcomeVideo() {
+  const [playing, setPlaying] = useState(false);
+  const id = "6w32U2nSgv4";
+  return (
+    <div className="relative mx-auto mt-12 w-full max-w-4xl">
+      <motion.div aria-hidden className="absolute -inset-3 rounded-[2.5rem] blur-2xl opacity-40"
+        style={{ background: `conic-gradient(from 0deg, ${GREEN}, ${GOLD}, ${GREEN}, ${GOLD}, ${GREEN})` }}
+        animate={{ rotate: 360 }} transition={{ duration: 18, repeat: Infinity, ease: "linear" }} />
+      <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }}
+        className="relative rounded-[2rem] p-[3px]"
+        style={{ background: `linear-gradient(135deg, ${GOLD}, ${GREEN} 50%, ${GOLD})` }}>
+        <div className="relative aspect-video w-full overflow-hidden rounded-[calc(2rem-3px)] bg-black">
+          {playing ? (
+            <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+              title="Welcome to the Akron-Canton Bobcat Hub"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen />
+          ) : (
+            <button onClick={() => setPlaying(true)} aria-label="Play welcome video" className="group absolute inset-0 h-full w-full">
+              <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt="" loading="lazy"
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; }}
+                className="h-full w-full object-cover transition-transform duration-[1500ms] group-hover:scale-105" />
+              <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}e6, transparent 60%)` }} />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
+                <span className="relative flex h-24 w-24 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110" style={{ backgroundColor: GOLD }}>
+                  <svg viewBox="0 0 24 24" className="ml-1 h-10 w-10" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
+                </span>
+              </span>
+              <span className="absolute bottom-6 left-6 text-left text-white">
+                <span className="block text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Watch the welcome</span>
+                <span className="mt-1 block text-2xl font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
+              </span>
+            </button>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 function PhotoMosaic() {
   const [open, setOpen] = useState<number | null>(null);
   return (
@@ -293,12 +335,7 @@ export default function EBNPortal() {
         <motion.section {...fade} className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>A welcome from Dr. Lyman Montgomery</p>
           <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Welcome to the Bobcat Hub</h2>
-          <div className="mx-auto mt-10 aspect-video w-full overflow-hidden rounded-3xl shadow-2xl ring-1 ring-black/5">
-            <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/6w32U2nSgv4?rel=0"
-              title="Welcome to the Akron-Canton Bobcat Hub" loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen />
-          </div>
+          <WelcomeVideo />
         </motion.section>
 
         {/* ACT NOW promise */}
