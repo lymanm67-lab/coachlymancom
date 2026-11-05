@@ -1,3 +1,5 @@
+import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
+import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { z } from "zod";
@@ -135,6 +137,10 @@ export default function EBNPortal() {
       </header>
 
       <main className="mx-auto max-w-4xl space-y-12 px-4 py-10">
+        <section>
+          <video src={ebnVideo.url} poster={ebnVideoPoster.url} controls playsInline preload="metadata"
+            className="w-full rounded-2xl shadow-2xl" />
+        </section>
         {/* Action cards */}
         <section className="grid gap-4 md:grid-cols-3">
           {[

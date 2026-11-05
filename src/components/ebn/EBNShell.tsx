@@ -47,6 +47,10 @@ export function EBNNav() {
           Akron Canton EBN Affiliate
         </Link>
         <div className="flex flex-wrap gap-1 text-sm">
+          <NavLink to={ebnHome()} end
+            className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+            Home
+          </NavLink>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to}
               className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
