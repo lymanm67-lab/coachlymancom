@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { GraduationCap, HeartHandshake, Trophy } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
+import urbanScholar from "@/assets/ebn-urban-scholar-teaylis-jackson.jpg.asset.json";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -18,16 +19,19 @@ const MILESTONES = [
     year: "2010",
     title: "The fund is formed",
     body: "EBN creates the Urban Scholarship Fund to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.",
+    image: null,
   },
   {
     year: "April 18, 2019",
     title: "Endowed in perpetuity",
     body: "On OHIO's first Giving Day, EBN surpassed its $300,000 fundraising goal and endowed the Urban Scholarship Fund in perpetuity, a major milestone for an alumni group.",
+    image: null,
   },
   {
     year: "August 2020",
     title: "First Urban Scholar named",
     body: "EBN and the Office for Multicultural Student Access and Retention (OMSAR), in the Division of Diversity and Inclusion, announced the inaugural Ebony Bobcat Network Urban Scholar: Te'aylis Jackson of Englewood, Ohio.",
+    image: urbanScholar.url,
   },
 ];
 
@@ -80,9 +84,21 @@ export default function EBNScholarship() {
                 transition={{ type: "spring", delay: 0.2 }}
               />
               <div className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.year}</p>
-                <h3 className="mt-2 text-xl font-bold">{m.title}</h3>
-                <p className="mt-2 leading-relaxed text-emerald-100">{m.body}</p>
+                <div className={m.image ? "md:flex md:items-center md:gap-6" : ""}>
+                  <div className="md:flex-1">
+                    <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.year}</p>
+                    <h3 className="mt-2 text-xl font-bold">{m.title}</h3>
+                    <p className="mt-2 leading-relaxed text-emerald-100">{m.body}</p>
+                  </div>
+                  {m.image && (
+                    <img
+                      src={m.image}
+                      alt="Te'aylis Jackson, inaugural Ebony Bobcat Network Urban Scholar"
+                      className="mt-4 h-56 w-full rounded-xl object-cover object-top ring-2 md:mt-0 md:h-44 md:w-44 md:shrink-0"
+                      style={{ boxShadow: `0 0 0 2px ${GOLD}66` }}
+                    />
+                  )}
+                </div>
               </div>
             </motion.li>
           ))}
