@@ -4,7 +4,7 @@ export const EBN_LINKS = {
   bobcatNetwork: "https://bobcatnetwork.ohio.edu/groups/189/feed",
   dues: "https://app.joinit.com/o/ebony-bobcat-network-1/",
   hub: "https://akroncantonbobcats.com",
-  nationalEbn: "", // national EBN website: waiting on the address
+  nationalEbn: "https://www.ebonybobcatnetwork.org/",
 };
 
 export const EBN_SOCIALS: { label: string; url: string }[] = [
