@@ -175,11 +175,18 @@ export default function EBNHistory() {
         <div className="mt-8 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
             <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
-              className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+              className={`rounded-2xl border p-6 ${w.wide ? "md:col-span-3 border-2" : "border-emerald-800"}`}
+              style={{ backgroundColor: CARD, ...(w.wide ? { borderColor: GOLD } : {}) }}>
               <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
               <p className="mt-4 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
-              <h4 className="mt-2 text-xl font-bold leading-snug">{w.title}</h4>
-              <p className="mt-3 leading-relaxed text-emerald-100">{w.body}</p>
+              <h4 className={`mt-2 font-bold leading-snug ${w.wide ? "text-2xl md:text-3xl" : "text-xl"}`}>{w.title}</h4>
+              <p className="mt-3 max-w-3xl leading-relaxed text-emerald-100">{w.body}</p>
+              {w.wide && (
+                <Link to="/ebn/tbar" className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+                  style={{ backgroundColor: GOLD, color: DARK }}>
+                  See the T-BAR 2028 plan <span aria-hidden>→</span>
+                </Link>
+              )}
             </motion.article>
           ))}
         </div>
