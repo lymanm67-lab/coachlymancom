@@ -64,7 +64,28 @@ const ACR_WORK = [
     title: "Cuyahoga CC and Ohio University",
     body: "Conversations between Cuyahoga Community College and Ohio University to explore how to better transition community college students to the university.",
   },
+  {
+    tag: "Community service, April 2026",
+    title: "Akron Neighborhood Cleanup",
+    body: "Members joined Keep Akron Beautiful and the Ward 9 clean-up project alongside affiliate volunteers, including Tracy Carter, Josh Casper and Kateri Hargrove-Montgomery. It was our first hands-on service project of the year and set a repeatable spring service model.",
+  },
+  {
+    tag: "Game day, November 2026",
+    title: "OU vs. Akron Zips Tailgate",
+    body: "Bobcats gathered in Akron to cheer on Ohio University against the Akron Zips, reconnecting alumni, families and friends.",
+  },
+  {
+    tag: "Holiday service, November 2026",
+    title: "Thanksgiving: People Feeding People",
+    body: "A Thanksgiving service event supporting neighbors facing food insecurity in our community.",
+  },
 ];
+
+const SIGNATURE = {
+  title: "Dads of Distinction",
+  when: "Our signature event of the year · June 2026",
+  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
+};
 
 export default function EBNHistory() {
   return (
@@ -140,6 +161,11 @@ export default function EBNHistory() {
 
       <section className="mt-12">
         <h3 className="text-2xl font-extrabold md:text-3xl">Since our launch, we have hosted and initiated the following:</h3>
+        <motion.article {...fade} className="mt-8 rounded-3xl border-2 p-8 md:p-10" style={{ borderColor: GOLD, backgroundColor: CARD }}>
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ {SIGNATURE.when}</p>
+          <h4 className="mt-3 text-3xl font-extrabold md:text-4xl">{SIGNATURE.title}</h4>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-emerald-100">{SIGNATURE.body}</p>
+        </motion.article>
         <div className="mt-8 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
             <motion.article key={w.title} {...fade} transition={{ ...fade.transition, delay: i * 0.12 }}
