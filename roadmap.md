@@ -33,6 +33,6 @@
 - [x] Bylaws & Meeting Notes section
 - [ ] AI recap videos (1-2 min) for notes: needs user OK on credits
 - [x] Slideshow framing shows faces
-- [ ] T-BAR reunion photos
-- [ ] Akron skyline image
-- [ ] T-BAR countdown to Aug 25 2028
+- [x] T-BAR reunion photos
+- [x] Akron skyline image
+- [x] T-BAR countdown to Aug 25 2028
