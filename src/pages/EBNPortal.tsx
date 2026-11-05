@@ -185,19 +185,26 @@ function WelcomeVideo() {
               allowFullScreen />
           ) : (
             <button onClick={() => setPlaying(true)} aria-label="Play welcome video" className="group absolute inset-0 h-full w-full">
-              <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt="" loading="lazy"
-                onError={(e) => { (e.currentTarget as HTMLImageElement).src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; }}
-                className="h-full w-full object-cover transition-transform duration-[1500ms] group-hover:scale-105" />
-              <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}e6, transparent 60%)` }} />
+              <img src={greekLife.url} alt="" loading="lazy"
+                className="h-full w-full object-cover object-[center_35%] transition-transform duration-[1500ms] group-hover:scale-105" />
+              <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}f2 0%, ${DARK}99 45%, ${DARK}26 100%)` }} />
+              <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 py-2 backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: GOLD }} />
+                <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-white md:text-xs">Akron-Canton Bobcat Hub</span>
+              </span>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                 <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
                 <span className="relative flex h-24 w-24 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110" style={{ backgroundColor: GOLD }}>
                   <svg viewBox="0 0 24 24" className="ml-1 h-10 w-10" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
                 </span>
               </span>
-              <span className="absolute bottom-6 left-6 text-left text-white">
-                <span className="block text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Watch the welcome</span>
-                <span className="mt-1 block text-2xl font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
+              <span className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-left text-white">
+                <span>
+                  <span className="block text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Watch the welcome</span>
+                  <span className="mt-1 block text-2xl font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
+                  <span className="mt-1 block text-sm text-white/75">A quick tour of the Bobcat Hub</span>
+                </span>
+                <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
               </span>
             </button>
           )}
@@ -217,7 +224,7 @@ function PhotoMosaic() {
         <p className="mt-3 text-stone-600">From the class of '75 to the class of '25. Tap any photo.</p>
       </motion.div>
       <motion.div {...fade} className="mx-auto mt-12 max-w-4xl">
-        <video src={ouVideo.url} controls playsInline preload="metadata"
+        <video src={ouVideo.url} controls playsInline preload="metadata" poster={members1.url}
           className="w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
       </motion.div>
       <div className="mt-12 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
