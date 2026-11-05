@@ -107,7 +107,71 @@ export default function EBNEvents() {
         <Divider icon={History} label="Memories" count={past.length} />
         <div className="grid gap-6 md:grid-cols-3">{past.map((e, i) => <Card key={e.id} e={e} i={i} faded />)}</div>
       </>}
+
+      <KeepAkronBeautiful />
     </EBNShell>
+  );
+}
+
+const KAB_SIGNUP = "https://www.keepakronbeautiful.org/clean-up-akron-month-signup/";
+const KAB_SITE = "https://www.keepakronbeautiful.org/";
+
+function KeepAkronBeautiful() {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="mt-16 overflow-hidden rounded-3xl border-2 p-8 shadow-2xl md:p-10"
+      style={{ borderColor: GOLD, backgroundColor: CARD }}
+    >
+      <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
+        <div className="mx-auto flex h-40 w-44 items-center justify-center rounded-2xl p-4" style={{ backgroundColor: "#f7f3e8" }}>
+          <img src={kabLogo.url} alt="Keep Akron Beautiful" className="max-h-full max-w-full object-contain" />
+        </div>
+        <div>
+          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+            <HeartHandshake className="h-4 w-4" />Community partner
+          </p>
+          <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">Keep Akron Beautiful</h2>
+          <p className="mt-3 max-w-2xl text-emerald-100">
+            Our city litter cleanup partner. Every April, Keep Akron Beautiful runs Clean Up Akron Month as part of
+            Keep America Beautiful's Great American Cleanup, handing out bags, gloves and trash pickup to neighbors,
+            groups and schools who want a cleaner street, park or schoolyard.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={KAB_SIGNUP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-md px-4 py-2 font-bold"
+              style={{ backgroundColor: GOLD, color: DARK }}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />Sign up to volunteer
+            </a>
+            <a
+              href={kabWaiver.url}
+              download="Keep-Akron-Beautiful-Adult-Waiver-2026.docx"
+              className="inline-flex items-center rounded-md border-2 px-4 py-2 font-bold"
+              style={{ borderColor: GOLD, color: GOLD }}
+            >
+              <FileDown className="mr-2 h-4 w-4" />Adult waiver form
+            </a>
+            <a
+              href={KAB_SITE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-md border border-emerald-500 px-4 py-2 font-bold text-emerald-100"
+            >
+              Keep Akron Beautiful website
+            </a>
+          </div>
+          <p className="mt-4 text-xs text-emerald-300">
+            Every adult volunteer signs the waiver before picking up litter. Minors need the minor waiver from Keep Akron Beautiful.
+          </p>
+        </div>
+      </div>
+    </motion.section>
   );
 }
 
