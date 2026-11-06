@@ -5,7 +5,7 @@ import { BadgeCheck, CalendarDays, ChevronDown, Landmark, Mail, PartyPopper, Sea
 import EBNShell from "@/components/ebn/EBNShell";
 import EBNVideoCard from "@/components/ebn/EBNVideoCard";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import faqClip from "@/assets/ebn-faq-answers-v4.mp4.asset.json";
+import faqClip from "@/assets/ebn-faq-answers-v5.mp4.asset.json";
 import faqClipCover from "@/assets/ou-faq-presenter-cover.png.asset.json";
 import strip1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import strip2 from "@/assets/ebn-dads-3.jpg.asset.json";
