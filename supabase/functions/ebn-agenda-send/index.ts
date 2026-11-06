@@ -87,6 +87,7 @@ function buildHtml(stage: Stage, firstName: string, graphicUrl: string, email: s
           <a href="${ZOOM_CHAT}" style="color:#0b3d24;">Meeting chat</a> &middot;
           <a href="${ZOOM_AGENDA_DOC}" style="color:#0b3d24;">Zoom agenda doc</a>
         </div>
+        <p style="margin:12px 0 0;font-size:14px;">Want a text before each meeting? <a href="https://www.akroncantonbobcats.com/ebn/text-reminders" style="color:#0b3d24;font-weight:700;">Get meeting reminders by text</a></p>
       </div>
 
       <p style="margin:20px 0 10px;font-size:15px;font-weight:700;">Agenda preview</p>
