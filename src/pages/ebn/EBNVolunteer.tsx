@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
@@ -44,7 +44,7 @@ const EVENTS: {
     where: "Akron, Ohio",
     img: cleanupImg.url,
     blurb: "Our city litter cleanup with Keep Akron Beautiful during Clean Up Akron Month. Bags, gloves and a cleaner street or park.",
-    help: ["Pick up litter in a assigned block", "Hand out bags and gloves to neighbors", "Bring a team from work or your chapter"],
+    help: ["Pick up litter in an assigned block", "Hand out bags and gloves to neighbors", "Bring a team from work or your chapter"],
   },
 ];
 
@@ -57,13 +57,12 @@ export default function EBNVolunteer() {
   const [level, setLevel] = useState<string | null>(null);
 
   // Signed-in hub members get tagged as members on their sign-up.
-  useState(() => {
+  useEffect(() => {
     (async () => {
       const { data } = await supabase.rpc("ebn_my_level");
       if (data) setLevel(String(data));
     })();
-    return undefined;
-  });
+  }, []);
 
   const ev = EVENTS.find((e) => e.key === picked);
 
