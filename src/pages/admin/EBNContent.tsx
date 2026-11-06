@@ -213,7 +213,7 @@ export default function EBNContent() {
 
         <TabsContent value="agendas">
           <Editor table="ebn_agendas" {...agendas} label={(r) => `${r.meeting_date} · ${r.title}`} view={(r) => `/ebn/agendas/${r.id}`}
-            blank={{ title: "Akron/Canton EBN Monthly Meeting", meeting_date: "", start_time: "7:00 PM", end_time: "8:00 PM", theme: "", zoom_url: "", itemsText: "", notes: "", published: false }}
+            blank={{ title: "Akron/Canton EBN Monthly Meeting", meeting_date: "", start_time: "7:00 PM", end_time: "8:00 PM", theme: "", zoom_url: "", itemsText: "", notes: "", recording_url: "", recording_title: "", published: false }}
             fromRow={(r) => ({ ...r, itemsText: itemsToText(r.items) })}
             toRow={({ itemsText, created_at, updated_at, ...r }) => ({ ...r, items: textToItems(itemsText || ""), updated_at: new Date().toISOString() })}
             fields={(f, set) => <>
