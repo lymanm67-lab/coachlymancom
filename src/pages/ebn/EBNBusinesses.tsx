@@ -148,11 +148,11 @@ export default function EBNBusinesses() {
               <p className="mt-3 flex-1 text-emerald-50/90">{b.description}</p>
               {b.fullBio && (
                 <>
+                  {openBio[b.name] && <p className="mt-2 whitespace-pre-line text-emerald-100/90">{b.fullBio}</p>}
                   <button type="button" onClick={() => setOpenBio((s) => ({ ...s, [b.name]: !s[b.name] }))}
                     className="mt-2 self-start text-sm font-bold underline underline-offset-4" style={{ color: GOLD }}>
                     {openBio[b.name] ? "Show less" : "Read full bio"}
                   </button>
-                  {openBio[b.name] && <p className="mt-2 whitespace-pre-line text-emerald-100/90">{b.fullBio}</p>}
                 </>
               )}
               {(b.website || b.phone) && (
