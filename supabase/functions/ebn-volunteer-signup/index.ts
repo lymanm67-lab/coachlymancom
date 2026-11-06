@@ -24,12 +24,13 @@ const schema = z.object({
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const key = Deno.env.get("RESEND_API_KEY");
-  if (!key || !to.length) return;
-  await fetch("https://api.resend.com/emails", {
+  if (!key || !to.length) return false;
+  const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to, reply_to: REPLY_TO, subject, html }),
-  }).catch(() => {});
+  }).catch(() => null);
+  return !!res && res.ok;
 }
 
 const wrap = (body: string) =>
@@ -99,9 +100,9 @@ Deno.serve(async (req) => {
       `</ul>`,
       `<p><a href="${HUB}/admin/ebn/content">See all volunteer sign-ups</a></p>`,
     ].join("");
-    await sendEmail(to, `Volunteer for ${row.event_title}: ${row.name}`, wrap(lines));
+    const notified = await sendEmail(to, `Volunteer for ${row.event_title}: ${row.name}`, wrap(lines));
 
-    return json({ ok: true });
+    return json({ ok: true, notified });
   } catch (e) {
     console.error(e);
     return json({ error: "Something went wrong. Please try again." }, 500);
