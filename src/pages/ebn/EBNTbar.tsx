@@ -2,6 +2,7 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { ChevronDown } from "lucide-react";
 import EBNShell, { ebnHome } from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
@@ -53,6 +54,8 @@ const REUNION = new Date("2028-08-25T12:00:00-04:00");
 export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
   const [albums, setAlbums] = useState<any[]>([]);
+  const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
+  const toggleStep = (title: string) => setOpenSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
     supabase.from("ebn_albums").select("id,title").eq("published", true).ilike("title", "%T-BAR%").then(({ data }) => setAlbums(data ?? []));
@@ -71,16 +74,29 @@ export default function EBNTbar() {
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">How we got to T-BAR</h2>
-        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration.</p>
-        <ol className="mt-4 space-y-4 border-l-2 pl-6" style={{ borderColor: GOLD }}>
-          {TIMELINE.map(([date, title, body]) => (
-            <li key={title} className="relative">
-              <span className="absolute -left-[33px] top-1 h-4 w-4 rounded-full border-2" style={{ backgroundColor: DARK, borderColor: GOLD }} />
-              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{date}</p>
-              <h3 className="font-bold">{title}</h3>
-              <p className="mt-1 text-sm text-emerald-100">{body}</p>
-            </li>
-          ))}
+        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to see the details.</p>
+        <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
+          {TIMELINE.map(([date, title, body]) => {
+            const isOpen = Boolean(openSteps[title]);
+            return (
+              <li key={title} className="relative">
+                <span className="absolute -left-[33px] top-3 h-4 w-4 rounded-full border-2" style={{ backgroundColor: DARK, borderColor: GOLD }} />
+                <button
+                  type="button"
+                  onClick={() => toggleStep(title)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-emerald-900/40"
+                >
+                  <span>
+                    <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{date}</span>
+                    <span className="mt-0.5 block font-bold">{title}</span>
+                  </span>
+                  <ChevronDown className={`mt-1 h-5 w-5 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+                </button>
+                {isOpen && <p className="px-3 pb-3 text-sm text-emerald-100">{body}</p>}
+              </li>
+            );
+          })}
         </ol>
       </section>
 
