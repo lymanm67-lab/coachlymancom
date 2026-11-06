@@ -1,0 +1,2 @@
+ALTER TABLE public.ebn_submissions DROP CONSTRAINT ebn_submissions_kind_check;
+ALTER TABLE public.ebn_submissions ADD CONSTRAINT ebn_submissions_kind_check CHECK (kind = ANY (ARRAY['photo','report','event','edit','news','spotlight']));

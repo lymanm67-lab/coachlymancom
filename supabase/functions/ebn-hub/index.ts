@@ -162,11 +162,15 @@ Deno.serve(async (req) => {
       }).eq("id", s.id);
       if (error) return json({ error: error.message }, 400);
 
-      const { data: owner } = await db.auth.admin.getUserById(s.user_id);
-      if (owner?.user?.email) {
+      let ownerEmail: string | null = s.submitter_email ?? null;
+      if (!ownerEmail && s.user_id) {
+        const { data: owner } = await db.auth.admin.getUserById(s.user_id);
+        ownerEmail = owner?.user?.email ?? null;
+      }
+      if (ownerEmail) {
         const ok = p.data.decision === "approve";
-        await sendEmail([owner.user.email], ok ? `Approved: ${title}` : `Not approved: ${title}`,
-          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "report" ? "" : " and is now on the Bobcat Hub"}.</p>`
+        await sendEmail([ownerEmail], ok ? `Approved: ${title}` : `Not approved: ${title}`,
+          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "photo" || s.kind === "event" ? " and is now on the Bobcat Hub" : ""}.</p>`
                   : `<p>Your ${esc(s.kind)} <b>${esc(title)}</b> was not approved.</p>${p.data.note ? `<p>Note: ${esc(p.data.note)}</p>` : ""}`)
           + "");
       }

@@ -238,7 +238,9 @@ export function ApprovalQueue({ light = false }: { light?: boolean }) {
     if (decision === "reject" && !e.note && !confirm("Reject without a note to the member?")) return;
     try {
       await call({ action: "review", id: r.id, decision, note: e.note || undefined, share: !!e.share, title: e.title || undefined });
-      toast.success(decision === "approve" ? "Approved and published." : "Rejected. The member was told.");
+      toast.success(decision === "approve"
+        ? (r.kind === "news" || r.kind === "spotlight" ? "Approved. Add it to the page where you want it shown." : "Approved and published.")
+        : "Rejected. The sender was told.");
       load();
     } catch (err: any) { toast.error(err.message); }
   };
@@ -259,7 +261,7 @@ export function ApprovalQueue({ light = false }: { light?: boolean }) {
           return (
             <div key={r.id} className={box}>
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span><b className="capitalize">{r.kind === "event" && p.type === "update" ? "update" : r.kind}</b> from {members[r.user_id] ?? "a member"} · {new Date(r.created_at).toLocaleString()}</span>
+                <span><b className="capitalize">{r.kind === "event" && p.type === "update" ? "update" : r.kind}</b> from {r.user_id ? (members[r.user_id] ?? "a member") : `${r.submitter_name ?? "Visitor"} (${r.submitter_email ?? "public"}, not a member)`} · {new Date(r.created_at).toLocaleString()}</span>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize text-white ${badge(r.status)}`}>{r.status}</span>
               </div>
               {r.status === "pending"
