@@ -83,9 +83,9 @@ function RecordingPlayer({ a }: { a: any }) {
       <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
         {!playing ? (
           <div className="relative flex h-full flex-col items-center justify-end gap-3 p-5 pb-8 text-center md:p-8">
-            <img src={meetingCover} alt="AI-generated Ohio University-inspired campus meeting scene" width={1536} height={864} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
+            <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus" width={1920} height={1080} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; e.currentTarget.className = "absolute inset-0 h-full w-full object-contain p-10"; }} />
-            <div className="absolute inset-0 bg-background/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/15" />
             <p className="relative text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
             <p className="relative text-sm text-foreground">{fmt(a.meeting_date)}</p>
             <Button onClick={() => setPlaying(true)} className="relative gap-2" aria-label={`Play ${title}`}>
