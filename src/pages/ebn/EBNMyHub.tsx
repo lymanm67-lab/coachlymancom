@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import EBNShell from "@/components/ebn/EBNShell";
+import { AlumniDirectory, MyDirectoryProfile } from "@/components/ebn/EBNDirectoryPanels";
 import { useEbnMember } from "@/hooks/useEbnMember";
 import { ApprovalQueue, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
@@ -40,6 +41,8 @@ export default function EBNMyHub() {
         {rank >= 4 && <ApprovalQueue />}
         {rank >= 2 && <SubmitForms rank={rank} onDone={() => setRefresh((n) => n + 1)} />}
         {rank >= 2 && <MySubmissions refresh={refresh} />}
+        <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
+        <AlumniDirectory />
         <SharedReports />
         {rank >= 5 && <MembersAdmin />}
       </div>
