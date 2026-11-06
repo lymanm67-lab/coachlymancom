@@ -6,6 +6,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import lymanPhoto from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
 import primesPhoto from "@/assets/ebn-spot/marlon_primes.jpg.asset.json";
+import kathiPhoto from "@/assets/ebn-biz/kathi_primes.jpg.asset.json";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -54,6 +55,18 @@ const BUSINESSES: Biz[] = [
     description: "Complex civil litigation. Marlon leads the firm's Business and Tort Litigation Group after more than 30 years as an Assistant U.S. Attorney.",
     website: "https://www.bmdllc.com/",
     photo: primesPhoto.url,
+  },
+  {
+    name: "Momentuum Tutoring",
+    owner: "Kathi Howard-Primes, Founder & CEO",
+    category: "Tutoring & Education",
+    city: "Cleveland Heights, OH",
+    local: false,
+    description:
+      "K-12 tutoring, academic coaching, ACT and SAT prep, college planning and mentoring. Founded in 2006, Momentuum has served students in school districts across Ohio, including Akron Public Schools. Kathi is also the author of Walking in Ava's Shoes.",
+    website: "https://momentuumcle.com/",
+    phone: "(216) 403-0120",
+    photo: kathiPhoto.url,
   },
 ];
 
