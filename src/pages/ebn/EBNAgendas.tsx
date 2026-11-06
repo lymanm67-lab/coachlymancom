@@ -5,7 +5,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Video, CalendarPlus, ArrowRight, Search, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Clock, ExternalLink } from "lucide-react";
+import { Clock, ExternalLink, Printer } from "lucide-react";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
@@ -205,6 +205,23 @@ function AgendaDetail({ a }: { a: any }) {
   const up = new Date(a.meeting_date + "T23:59:00") >= new Date();
   return (
     <EBNShell title={a.title}>
+      <style>{`@media print{@page{margin:0.6in}body *{visibility:hidden!important}#ebn-print,#ebn-print *{visibility:visible!important}#ebn-print{display:block!important;position:absolute;left:0;top:0;width:100%}}`}</style>
+      <div id="ebn-print" style={{ display: "none", color: "#000", background: "#fff", fontFamily: "Georgia, serif", fontSize: "12pt" }}>
+        <p style={{ fontSize: "10pt", letterSpacing: 2, textTransform: "uppercase", margin: 0 }}>Akron Canton EBN Affiliate &bull; Ebony Bobcat Network</p>
+        <h1 style={{ fontSize: "20pt", margin: "6px 0" }}>{a.title}</h1>
+        <p style={{ margin: 0 }}>{fmt(a.meeting_date)} &bull; {a.start_time} to {a.end_time} Eastern</p>
+        <p style={{ margin: "4px 0 12px" }}>Zoom: {a.zoom_url || EBN_LINKS.zoom}</p>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
+          {timed.map((it, i) => (
+            <tr key={i} style={{ borderTop: "1px solid #999", verticalAlign: "top", breakInside: "avoid" }}>
+              <td style={{ width: "1in", padding: "8px 0", fontWeight: 700 }}>{it.time}</td>
+              <td style={{ padding: "8px 0" }}><strong>{it.title}</strong>{it.body && <div style={{ whiteSpace: "pre-line", fontSize: "11pt", marginTop: 2 }}>{it.body}</div>}{it.url && <div style={{ fontSize: "9pt" }}>{it.url}</div>}</td>
+            </tr>
+          ))}
+        </tbody></table>
+        {a.notes && <p style={{ whiteSpace: "pre-line", marginTop: 12 }}>{a.notes}</p>}
+        <p style={{ marginTop: 16, fontSize: "10pt", borderTop: "1px solid #999", paddingTop: 8 }}>Pay dues: {EBN_LINKS.dues}<br />Join our OU Bobcat Network group: {EBN_LINKS.bobcatNetwork}<br />akroncantonbobcats.com &bull; Questions: ebnakroncanton@gmail.com</p>
+      </div>
       <Link to="/ebn/agendas" className="text-sm font-bold underline-offset-4 hover:underline" style={{ color: GOLD }}>&larr; All agendas</Link>
       <section className="relative mt-4 overflow-hidden rounded-3xl">
         <motion.img src={hero} alt={`${a.title} photo`} style={{ y }} className="absolute inset-0 h-[130%] w-full object-cover" />
@@ -221,6 +238,9 @@ function AgendaDetail({ a }: { a: any }) {
             <a href={calLink(a)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-white/30 bg-black/20 px-5 py-2.5 font-bold backdrop-blur transition hover:bg-white/10">
               <CalendarPlus className="mr-2 h-5 w-5" />Add to calendar
             </a>
+            <button type="button" onClick={() => window.print()} className="inline-flex items-center rounded-full border border-white/30 bg-black/20 px-5 py-2.5 font-bold backdrop-blur transition hover:bg-white/10">
+              <Printer className="mr-2 h-5 w-5" />Print agenda
+            </button>
           </div>
           {timed.length > 0 && (
             <div className="mt-8 flex gap-1 overflow-hidden rounded-full">
