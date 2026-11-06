@@ -368,6 +368,25 @@ function useCountdown(target: number) {
   return { days: Math.floor(d / 864e5), hours: Math.floor(d / 36e5) % 24, mins: Math.floor(d / 6e4) % 60, secs: Math.floor(d / 1e3) % 60, live: d === 0 };
 }
 
+const JOINED_KEY = "ebn-joined";
+
+/**
+ * True once this visitor has signed up on the hub or signed in, so the front
+ * page call to action can switch from "Join" to "Member login".
+ */
+function useJoined() {
+  const read = () => { try { return localStorage.getItem(JOINED_KEY) === "1"; } catch { return false; } };
+  const [joined, setJoined] = useState(read);
+  const [signedIn, setSignedIn] = useState(false);
+  const mark = () => { try { localStorage.setItem(JOINED_KEY, "1"); } catch { /* private mode */ } setJoined(true); };
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => { if (data.user) { mark(); setSignedIn(true); } });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { if (s?.user) { mark(); setSignedIn(true); } });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  return { joined, signedIn, markJoined: mark };
+}
+
 
 const GREEN = "#00694e";
 const DARK = "#04231b";
@@ -453,6 +472,7 @@ export default function EBNPortal() {
   const [tbar, setTbar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const { joined, signedIn, markJoined } = useJoined();
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -479,6 +499,7 @@ export default function EBNPortal() {
     setSaving(false);
     if (error) return toast.error("Could not save. Please try again.");
     setDone(true);
+    markJoined();
     toast.success("You're on the list. Go Bobcats!");
   };
 
@@ -538,13 +559,21 @@ export default function EBNPortal() {
             <p className="mt-4 text-white/90">Next meeting: <b>{MEETING.label}</b>, 7 to 8 PM Eastern</p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" className="h-14 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
+                {joined
+                  ? <a href={signedIn ? "/ebn/my-hub" : "/ebn/login"}><Users className="mr-2 h-5 w-5" />Member login</a>
+                  : <a href="#stay-connected"><Users className="mr-2 h-5 w-5" />Join</a>}
+              </Button>
+              <Button asChild size="lg" className="h-14 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
                 <a href={ZOOM} target="_blank" rel="noopener noreferrer"><Video className="mr-2 h-5 w-5" />Join on Zoom</a>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-14 rounded-full border-white/60 bg-white/10 px-8 text-base text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white/20 hover:text-white">
                 <a href={CAL_URL} target="_blank" rel="noopener noreferrer"><CalendarPlus className="mr-2 h-5 w-5" />Add to my calendar</a>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-white/70">Meeting ID 559 0911 918</p>
+            <p className="mt-4 text-xs text-white/70">
+              Meeting ID 559 0911 918
+              {!joined && (<> · Already a member? <a href="/ebn/login" className="font-bold underline">Sign in</a></>)}
+            </p>
           </motion.div>
         </div>
       </header>
