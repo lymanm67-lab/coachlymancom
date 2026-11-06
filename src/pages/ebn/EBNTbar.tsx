@@ -101,7 +101,7 @@ export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
   const [albums, setAlbums] = useState<any[]>([]);
   const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
-  const [timelineOpen, setTimelineOpen] = useState(true);
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const toggleStep = (title: string) => setOpenSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
