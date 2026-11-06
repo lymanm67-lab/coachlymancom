@@ -187,6 +187,7 @@ function Recordings({ rows }: { rows: any[] }) {
               );
             })}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">Campus photo: Cutler Hall, Ohio University, Athens. Photo by Gkuriger via Wikimedia Commons, CC BY 4.0.</p>
         </>
       )}
     </motion.section>
