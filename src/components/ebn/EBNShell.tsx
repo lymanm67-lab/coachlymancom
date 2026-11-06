@@ -42,7 +42,7 @@ type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/share", label: "Share a post" }] },
-  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/faq", label: "FAQ" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: "/ebn/faq", label: "FAQ" }] },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
