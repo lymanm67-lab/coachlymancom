@@ -136,24 +136,35 @@ export default function EBNTbar() {
         <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to see the details.</p>
         {timelineOpen && (
         <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
-          {TIMELINE.map(([date, title, body]) => {
-            const isOpen = Boolean(openSteps[title]);
+          {TIMELINE.map((step) => {
+            const isOpen = Boolean(openSteps[step.title]);
+            const hasDetail = step.body.trim() !== step.summary.trim();
             return (
-              <li key={title} className="relative">
+              <li key={step.title} className="relative">
                 <span className="absolute -left-[33px] top-3 h-4 w-4 rounded-full border-2" style={{ backgroundColor: DARK, borderColor: GOLD }} />
-                <button
-                  type="button"
-                  onClick={() => toggleStep(title)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-emerald-900/40"
-                >
-                  <span>
-                    <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{date}</span>
-                    <span className="mt-0.5 block font-bold">{title}</span>
-                  </span>
-                  <ChevronDown className={`mt-1 h-5 w-5 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
-                </button>
-                {isOpen && <p className="px-3 pb-3 text-sm text-emerald-100">{body}</p>}
+                {hasDetail ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleStep(step.title)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-emerald-900/40"
+                  >
+                    <span>
+                      <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{step.date}</span>
+                      <span className="mt-0.5 block font-bold">{step.title}</span>
+                    </span>
+                    <ChevronDown className={`mt-1 h-5 w-5 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+                  </button>
+                ) : (
+                  <div className="px-3 py-2">
+                    <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{step.date}</span>
+                    <span className="mt-0.5 block font-bold">{step.title}</span>
+                  </div>
+                )}
+                <p className="px-3 pb-2 text-sm text-emerald-100">{step.summary}</p>
+                {hasDetail && isOpen && (
+                  <p className="mx-3 mb-3 rounded-lg border-l-2 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-200" style={{ borderColor: GOLD }}>{step.body}</p>
+                )}
               </li>
             );
           })}
