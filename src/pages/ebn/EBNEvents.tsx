@@ -109,7 +109,7 @@ export default function EBNEvents() {
         <div className="grid gap-6 md:grid-cols-3">{past.map((e, i) => <Card key={e.id} e={e} i={i} faded />)}</div>
       </>}
 
-      <motion.div {...fadeUp} className="mx-auto mt-14 max-w-3xl text-center">
+      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto mt-14 max-w-3xl text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Homecoming spirit</p>
         <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">The Marching 110, #1 in the nation</h2>
         <p className="mx-auto mt-3 max-w-xl text-emerald-200">USA TODAY Sports voted Ohio University's band the best college marching band in the country.</p>
