@@ -294,7 +294,7 @@ export default function EBNTbar() {
         <h2 className="text-xl font-bold">Serve on the committee</h2>
         <p className="mt-1 text-emerald-100">Next committee meeting: <b>Tuesday, December 1 at 7 PM</b>. Want to help plan T-BAR? Let us know.</p>
         <Link to="/ebn/tbar-committee" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
-          I want to volunteer
+          Join the T-BAR Committee
         </Link>
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>

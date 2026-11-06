@@ -124,7 +124,7 @@ export function EBNNav() {
   useHashScroll();
   const { pathname } = useLocation();
   const { joined, signedIn } = useEbnJoined();
-  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : signupPath();
+  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : null;
   const joinLabel = joined ? "Alumni Portal" : "Join the Chapter";
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [pathname]);
@@ -145,11 +145,19 @@ export function EBNNav() {
             Home
           </NavLink>
           {GROUPS.map((g) => <NavGroup key={g.label} {...g} />)}
-          <NavLink to={joinTo}
-            className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
-            style={{ borderColor: GOLD, color: GOLD }}>
-            {joinLabel}
-          </NavLink>
+          {joinTo ? (
+            <NavLink to={joinTo}
+              className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
+              style={{ borderColor: GOLD, color: GOLD }}>
+              {joinLabel}
+            </NavLink>
+          ) : (
+            <a href={EBN_LINKS.dues} target="_blank" rel="noopener noreferrer"
+              className="rounded-full border px-3 py-1 font-semibold hover:bg-emerald-900"
+              style={{ borderColor: GOLD, color: GOLD }}>
+              {joinLabel}
+            </a>
+          )}
         </div>
       </div>
       {menu && (
@@ -174,11 +182,19 @@ export function EBNNav() {
                 )}
               </div>
             ))}
-            <NavLink to={joinTo}
-              className="mt-3 rounded-full border px-3 py-2 text-center font-semibold"
-              style={{ borderColor: GOLD, color: GOLD }}>
-              {joinLabel}
-            </NavLink>
+            {joinTo ? (
+              <NavLink to={joinTo}
+                className="mt-3 rounded-full border px-3 py-2 text-center font-semibold"
+                style={{ borderColor: GOLD, color: GOLD }}>
+                {joinLabel}
+              </NavLink>
+            ) : (
+              <a href={EBN_LINKS.dues} target="_blank" rel="noopener noreferrer"
+                className="mt-3 rounded-full border px-3 py-2 text-center font-semibold"
+                style={{ borderColor: GOLD, color: GOLD }}>
+                {joinLabel}
+              </a>
+            )}
           </div>
         </div>
       )}
