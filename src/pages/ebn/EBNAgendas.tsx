@@ -9,6 +9,7 @@ import { Clock, ExternalLink, Printer } from "lucide-react";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
 import ebnLogo from "@/assets/ebn-logo-hd.png";
+import meetingCover from "@/assets/ebn-meeting-cover.jpg";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
@@ -82,7 +83,7 @@ function RecordingPlayer({ a }: { a: any }) {
       <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
         {!playing ? (
           <div className="relative flex h-full flex-col items-center justify-end gap-3 p-5 pb-8 text-center md:p-8">
-            <img src={heroFor(a)} alt="Akron-Canton Bobcat alumni" className="absolute inset-0 h-full w-full object-cover"
+            <img src={meetingCover} alt="AI-generated Ohio University-inspired campus meeting scene" width={1536} height={864} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; e.currentTarget.className = "absolute inset-0 h-full w-full object-contain p-10"; }} />
             <div className="absolute inset-0 bg-background/70" />
             <p className="relative text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
@@ -165,7 +166,7 @@ function Recordings({ rows }: { rows: any[] }) {
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
               const y = ytIdOf(r.recording_url);
-              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : heroFor(r);
+              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCover;
               const on = i === 0;
               return (
                 <Link key={r.id} to={`/ebn/agendas/${r.id}`}
