@@ -15,7 +15,7 @@ import ebnLogoHd from "@/assets/ebn-logo-hd.png";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import dadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
-import { EBNNav, EBNFooter } from "@/components/ebn/EBNShell";
+import { EBNNav, EBNFooter, useEbnJoined } from "@/components/ebn/EBNShell";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
 import mixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
@@ -370,23 +370,6 @@ function useCountdown(target: number) {
 
 const JOINED_KEY = "ebn-joined";
 
-/**
- * True once this visitor has signed up on the hub or signed in, so the front
- * page call to action can switch from "Join" to "Member login".
- */
-function useJoined() {
-  const read = () => { try { return localStorage.getItem(JOINED_KEY) === "1"; } catch { return false; } };
-  const [joined, setJoined] = useState(read);
-  const [signedIn, setSignedIn] = useState(false);
-  const mark = () => { try { localStorage.setItem(JOINED_KEY, "1"); } catch { /* private mode */ } setJoined(true); };
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => { if (data.user) { mark(); setSignedIn(true); } });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { if (s?.user) { mark(); setSignedIn(true); } });
-    return () => sub.subscription.unsubscribe();
-  }, []);
-  return { joined, signedIn, markJoined: mark };
-}
-
 
 const GREEN = "#00694e";
 const DARK = "#04231b";
@@ -472,7 +455,7 @@ export default function EBNPortal() {
   const [tbar, setTbar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const { joined, signedIn, markJoined } = useJoined();
+  const { joined, signedIn, markJoined } = useEbnJoined();
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
