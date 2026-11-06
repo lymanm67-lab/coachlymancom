@@ -277,6 +277,8 @@ function AgendaList({ rows }: { rows: any[] }) {
           );
         })}
       </ol>
+
+      <Recordings rows={rows} />
     </EBNShell>
   );
 }
