@@ -100,9 +100,9 @@ const REUNION = new Date("2028-08-25T12:00:00-04:00");
 export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
   const [albums, setAlbums] = useState<any[]>([]);
-  const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
+  const [closedSteps, setClosedSteps] = useState<Record<string, boolean>>({});
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const toggleStep = (title: string) => setOpenSteps((prev) => ({ ...prev, [title]: !prev[title] }));
+  const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
     supabase.from("ebn_albums").select("id,title").eq("published", true).ilike("title", "%T-BAR%").then(({ data }) => setAlbums(data ?? []));
@@ -144,11 +144,11 @@ export default function EBNTbar() {
             <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${timelineOpen ? "rotate-180" : ""}`} />
           </button>
         </div>
-        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to see the details.</p>
+        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to fold its details away.</p>
         {timelineOpen && (
         <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map((step) => {
-            const isOpen = Boolean(openSteps[step.title]);
+            const isOpen = !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
             return (
               <li key={step.title} className="relative">
