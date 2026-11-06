@@ -100,9 +100,9 @@ const REUNION = new Date("2028-08-25T12:00:00-04:00");
 export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
   const [albums, setAlbums] = useState<any[]>([]);
-  const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
+  const [closedSteps, setClosedSteps] = useState<Record<string, boolean>>({});
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const toggleStep = (title: string) => setOpenSteps((prev) => ({ ...prev, [title]: !prev[title] }));
+  const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
     supabase.from("ebn_albums").select("id,title").eq("published", true).ilike("title", "%T-BAR%").then(({ data }) => setAlbums(data ?? []));
@@ -112,11 +112,22 @@ export default function EBNTbar() {
   return (
     <EBNShell title="T-BAR 2028">
       <EBNSeo page="tbar" />
-      <section className="rounded-2xl p-8 text-center" style={{ backgroundColor: GREEN }}>
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Proposed August 25 to 27, 2028</p>
-        <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Templeton-Blackburn Alumni Reunion</h1>
-        <p className="mt-4 text-5xl font-extrabold" style={{ color: GOLD }}>{days}</p>
-        <p className="text-sm text-emerald-100">days to go</p>
+      <section className="relative overflow-hidden rounded-2xl text-center" style={{ backgroundColor: GREEN }}>
+        <img
+          src={reunion1970s.url}
+          alt="Alumni from the Classes of the 1970s cheering together at the Black Alumni Reunion"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg, rgba(4,26,21,0.78) 0%, rgba(4,26,21,0.88) 100%), linear-gradient(90deg, rgba(3,20,16,0.55) 0%, rgba(3,20,16,0.15) 50%, rgba(3,20,16,0.55) 100%)" }}
+        />
+        <div className="relative z-10 px-6 py-14 md:py-20">
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD, textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Proposed August 25 to 27, 2028</p>
+          <h1 className="mt-2 text-3xl font-extrabold md:text-4xl" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.85)" }}>Templeton-Blackburn Alumni Reunion</h1>
+          <p className="mt-4 text-5xl font-extrabold md:text-6xl" style={{ color: GOLD, textShadow: "0 2px 16px rgba(0,0,0,0.9)" }}>{days}</p>
+          <p className="text-sm text-emerald-100" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>days to go</p>
+        </div>
       </section>
 
       <section className="mt-8">
@@ -133,11 +144,11 @@ export default function EBNTbar() {
             <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${timelineOpen ? "rotate-180" : ""}`} />
           </button>
         </div>
-        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to see the details.</p>
+        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to fold its details away.</p>
         {timelineOpen && (
         <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map((step) => {
-            const isOpen = Boolean(openSteps[step.title]);
+            const isOpen = !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
             return (
               <li key={step.title} className="relative">
