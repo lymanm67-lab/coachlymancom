@@ -28,13 +28,13 @@ import hubB from "@/assets/ebn-docs/hub_photo_b.jpg.asset.json";
 import hubC from "@/assets/ebn-docs/hub_photo_c.jpg.asset.json";
 import ouVideo from "@/assets/ebn-docs/ou_black_alumni_montage_narrated_v2.mp4.asset.json";
 import spSeries from "@/assets/ebn-spot/ebn_spotlight_series.jpg.asset.json";
-import spEbony from "@/assets/ebn-spot/sp2_pringle.jpg.asset.json";
-import spKateri from "@/assets/ebn-spot/sp2_kateri.jpg.asset.json";
+import spEbony from "@/assets/ebn-spot/ebn_spotlight_ebony_pringle.jpg.asset.json";
+import spKateri from "@/assets/ebn-spot/ebn_spotlight_kateri_hargrove_montgomery.jpg.asset.json";
 import spMyra from "@/assets/ebn-spot/sp2_myra.jpg.asset.json";
-import spTracy from "@/assets/ebn-spot/sp2_tracy.jpg.asset.json";
+import spTracy from "@/assets/ebn-spot/ebn_spotlight_tracy_carter.jpg.asset.json";
 import spLyman from "@/assets/ebn-spot/sp2_lyman.jpg.asset.json";
 import spLori from "@/assets/ebn-spot/sp2_lori.jpg.asset.json";
-import spJosh from "@/assets/ebn-spot/sp2_josh.jpg.asset.json";
+import spJosh from "@/assets/ebn-spot/ebony_bobcat_spotlight_josh_cosper.jpg.asset.json";
 import members1 from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
 import members2 from "@/assets/ebn-spot/ebn_website_members.jpg.asset.json";
 import ouBobcat from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
@@ -133,7 +133,7 @@ function Spotlight() {
             <AnimatePresence mode="wait">
               <motion.img key={active} src={SPOTLIGHTS[active].img.url} alt={`Bobcat Spotlight: ${SPOTLIGHTS[active].name}`}
                 initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5 }}
-                className="absolute inset-0 h-full w-full cursor-zoom-in object-cover" onClick={() => setOpen(active)} />
+                className="absolute inset-0 h-full w-full cursor-zoom-in bg-black object-contain" onClick={() => setOpen(active)} />
             </AnimatePresence>
             <button type="button" aria-label="Previous member" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"><ChevronLeft className="h-6 w-6" /></button>
             <button type="button" aria-label="Next member" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"><ChevronRight className="h-6 w-6" /></button>
