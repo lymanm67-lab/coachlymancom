@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronDown } from "lucide-react";
-import EBNShell, { ebnHome } from "@/components/ebn/EBNShell";
+import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
@@ -289,7 +289,7 @@ export default function EBNTbar() {
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <h2 className="text-xl font-bold">Serve on the committee</h2>
         <p className="mt-1 text-emerald-100">Next committee meeting: <b>Tuesday, December 1 at 7 PM</b>. Want to help plan T-BAR? Let us know.</p>
-        <Link to={`${ebnHome()}#stay-connected`} className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
+        <Link to="/ebn/tbar-committee" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           I want to volunteer
         </Link>
         <div className="mt-4 flex flex-wrap gap-3">
