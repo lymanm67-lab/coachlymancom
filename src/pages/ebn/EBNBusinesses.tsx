@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Globe, MapPin, Phone, PlusCircle, Search, Store } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import lymanPhoto from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
+import lymanPhoto from "@/assets/ebn-biz/lyman_coach.jpg.asset.json";
 import primesPhoto from "@/assets/ebn-spot/marlon_primes.jpg.asset.json";
 import kathiPhoto from "@/assets/ebn-biz/kathi_primes.jpg.asset.json";
 import russNealPhoto from "@/assets/ebn-biz/russ_neal.webp.asset.json";
