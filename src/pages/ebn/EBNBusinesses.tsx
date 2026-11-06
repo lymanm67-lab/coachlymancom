@@ -5,7 +5,7 @@ import { Globe, MapPin, Phone, PlusCircle, Search, Store } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import lymanPhoto from "@/assets/ebn-biz/lyman_coach.jpg.asset.json";
-import primesPhoto from "@/assets/ebn-spot/marlon_primes.jpg.asset.json";
+import primesPhoto from "@/assets/ebn-biz/marlon_primes_2026.jpg.asset.json";
 import kathiPhoto from "@/assets/ebn-biz/kathi_primes_2026.jpg.asset.json";
 import russNealPhoto from "@/assets/ebn-biz/russ_neal.webp.asset.json";
 
