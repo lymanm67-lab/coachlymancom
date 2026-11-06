@@ -31,7 +31,7 @@ const TIMELINE: TimelineStep[] = [
     body: "Chaired by Ashley Ferguson and Del Robinson, the triennial reunion was second only to Homecoming among OHIO alumni gatherings, with a gala, a 5K and classes from every decade." },
   { date: "March 4, 2025", title: "The 2025 reunion is placed on hold",
     summary: "Ohio University paused the April 2025 reunion and canceled its signature events, and the co chairs pledged to keep honoring the legacy of Black alumni.",
-    body: "Ohio University paused the April 10 to 13 reunion and canceled its signature events, citing federal Title VI guidance and proposed Ohio legislation. Co chairs Terry Frazier and Jillian Causey pledged to keep honoring the legacy of Black alumni." },
+    body: "Ohio University paused the April 10 to 13 reunion and canceled its signature events, citing federal Title VI guidance and proposed Ohio legislation, chiefly Senate Bill 1. Senate Bill 1, the Advance Ohio Higher Education Act, proposed banning diversity, equity and inclusion programs, offices and training at Ohio's public colleges and universities. It was signed into law on March 28, 2025 and took effect on June 27, 2025, and the Ohio University Board of Trustees voted to comply with it. Co chairs Terry Frazier and Jillian Causey pledged to keep honoring the legacy of Black alumni." },
   { date: "March 13, 2025", title: "Nearly 300 alumni write to the president",
     summary: "Alumni from 27 states, Washington, D.C. and several countries, spanning seven decades, asked the university for an explanation.",
     body: "Alumni from 27 states, Washington, D.C. and several countries, spanning seven decades, signed a letter to President Lori Stewart Gonzalez asking the university to explain the cancellation." },
