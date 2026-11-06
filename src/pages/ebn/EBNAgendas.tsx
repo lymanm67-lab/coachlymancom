@@ -137,6 +137,11 @@ function Recordings({ rows }: { rows: any[] }) {
       ) : (
         <>
           <RecordingPlayer a={a} />
+          {a.notes && (
+            <Link to={`/ebn/agendas/${a.id}`} className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
+              Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
               const y = ytIdOf(r.recording_url);
