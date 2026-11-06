@@ -1,7 +1,7 @@
 # In-flight task roadmap
 
 ## October recording playback (Nov 6)
-- [ ] Enable reliable on-page playback without a passcode (blocked: owner must disable Zoom recording passcode or provide a public YouTube link / video upload; protected iframe unlock failed testing).
+- [x] Enable reliable on-page playback without a passcode after owner disabled Zoom passcode; embedded playback verified.
 
 - [x] Add national conference link to EBN 9/9 agenda (GiveCampus)
 - [x] Add OU Bobcat Network link to EBN 9/9 agenda
