@@ -198,6 +198,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/ebn/set-password", element: <P><EBNSetPassword /></P> },
   { path: "/ebn/my-hub", element: <P><EBNMyHub /></P> },
   { path: "/ebn/volunteer", element: <P><EBNVolunteer /></P> },
+  { path: "/ebn/tbar-committee", element: <P><EBNTbarCommittee /></P> },
   { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
   { path: "/training", element: <P><Training /></P> },
   { path: "/price-sheet", element: <P><PriceSheet /></P> },
