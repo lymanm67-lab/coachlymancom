@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -125,6 +126,7 @@ export default function EBNBusinesses() {
 
   return (
     <EBNShell title="Bobcat Businesses">
+      <EBNSeo page="businesses" />
       <div className="mx-auto max-w-5xl">
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Buy Black. Buy Bobcat.</p>
         <h1 className="mt-2 text-center text-4xl font-extrabold">Ebony Bobcat Businesses</h1>

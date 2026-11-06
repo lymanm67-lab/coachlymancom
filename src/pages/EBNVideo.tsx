@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet-async";
+import EBNSeo from "@/components/ebn/EBNSeo";
 import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
 import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
 import ebnLogo from "@/assets/ebn-logo.png.asset.json";
@@ -8,20 +8,7 @@ const EBN_GREEN = "#00694e";
 export default function EBNVideo() {
   return (
     <div className="min-h-screen w-full" style={{ backgroundColor: "#04231b" }}>
-      <Helmet>
-        <title>EBN Akron Canton Chapter Update | Ebony Bobcat Network</title>
-        <meta
-          name="description"
-          content="Watch the 60 second Ebony Bobcat Network Akron Canton chapter update covering our momentum, goals, and what is ahead."
-        />
-        <meta property="og:title" content="EBN Akron Canton Chapter Update" />
-        <meta
-          property="og:description"
-          content="A 60 second look at where the Akron Canton Ebony Bobcat Network affiliate is and where we are going."
-        />
-        <meta property="og:type" content="video.other" />
-        <meta name="twitter:card" content="summary_large_image" />
-      </Helmet>
+      <EBNSeo page="video" />
 
       <header className="w-full py-6 text-center" style={{ backgroundColor: EBN_GREEN }}>
         <img

@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ export default function EBNSetPassword() {
 
   return (
     <EBNShell title="Set your password">
+      <EBNSeo page="setPassword" />
       <div className="mx-auto max-w-md rounded-2xl border border-emerald-800 bg-emerald-950/60 p-8">
         <h1 className="text-2xl font-extrabold">Set your password</h1>
         {!ready ? (

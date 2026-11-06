@@ -1,7 +1,7 @@
 import { EBN_LINKS } from "@/lib/ebnLinks";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Helmet } from "react-helmet-async";
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -490,15 +490,7 @@ export default function EBNPortal() {
   return (
     <div className="min-h-screen w-full overflow-x-hidden" style={{ backgroundColor: CREAM, color: INK }}>
       <style>{`@keyframes ebnMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}`}</style>
-      <Helmet>
-        <title>Akron-Canton Bobcat Hub | Ebony Bobcat Network</title>
-        <meta name="description" content="Akron/Canton Ebony Bobcat Network member portal: monthly meeting agenda, Zoom link, dues, Bobcat Network group, and text reminders." />
-        <meta name="robots" content="noindex" />
-        <meta property="og:title" content="Akron-Canton Bobcat Hub" />
-        <meta property="og:description" content="Join us every 2nd Wednesday at 7 PM Eastern. Agenda, Zoom link, dues and text reminders." />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-      </Helmet>
+      <EBNSeo page="home" />
 
       <EBNNav />
 

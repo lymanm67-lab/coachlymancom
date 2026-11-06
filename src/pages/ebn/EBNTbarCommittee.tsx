@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +41,7 @@ export default function EBNTbarCommittee() {
 
   return (
     <EBNShell title="T-BAR Committee">
+      <EBNSeo page="tbarCommittee" />
       <div className="mx-auto max-w-lg">
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>T-BAR 2028</p>
         <h1 className="mt-2 text-center text-4xl font-extrabold">Join the T-BAR Committee</h1>
