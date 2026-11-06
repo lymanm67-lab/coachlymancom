@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const to: string[] = Array.isArray(body.to) ? body.to.map(String).slice(0, 20) : [];
+    const cc: string[] = Array.isArray(body.cc) ? body.cc.map(String).slice(0, 20) : [];
     const subject = String(body.subject || "").trim();
     const html = String(body.html || "").trim();
     const from = String(body.from || "Dr. Lyman Montgomery <hello@coachlyman.com>");
@@ -65,7 +66,7 @@ Deno.serve(async (req) => {
 
     if (!to.length || !subject || !html) return json({ error: "to, subject and html required" }, 400);
 
-    const bad = to.find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    const bad = [...to, ...cc].find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
     if (bad) return json({ error: `Invalid email: ${bad}` }, 400);
 
     const apiKey = Deno.env.get("RESEND_API_KEY");
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
       const resp = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [recipient], subject, html, reply_to: replyTo, ...(attachments.length ? { attachments } : {}) }),
+        body: JSON.stringify({ from, to: [recipient], ...(cc.length ? { cc } : {}), subject, html, reply_to: replyTo, ...(attachments.length ? { attachments } : {}) }),
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {

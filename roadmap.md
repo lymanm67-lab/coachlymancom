@@ -1,10 +1,10 @@
 # Roadmap
 
 ## In progress
-- T-BAR committee invitation email to Dana Roberts, Kylie Bridgeman, Sedric Granger: draft revised (chair title, agenda link, PowerPoint summary and deck link); awaiting "send it"
-- Publish the site so the agenda and deck download links work, then send
+- None
 
 ## Done this pass
+- Sent individual T-BAR committee invitations to Dana Roberts, Kylie Bridgeman and Sedric Granger, with CC to Lymanm67@gmail.com and info@focuseddriven.com; agenda and PowerPoint attached. All three accepted by the email provider; all document links verified live without republishing.
 - T-BAR page: header photo that pops (Classes of the 1970s cheering photo, dark overlay, gold countdown)
 - T-BAR page: fuller details visible under every timeline date; steps fold individually, whole timeline loads closed
 - T-BAR 2028 proposal deck published as a downloadable file for the email
