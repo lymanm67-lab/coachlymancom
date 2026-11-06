@@ -559,13 +559,21 @@ export default function EBNPortal() {
             <p className="mt-4 text-white/90">Next meeting: <b>{MEETING.label}</b>, 7 to 8 PM Eastern</p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" className="h-14 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
+                {joined
+                  ? <a href={signedIn ? "/ebn/my-hub" : "/ebn/login"}><Users className="mr-2 h-5 w-5" />Member login</a>
+                  : <a href="#stay-connected"><Users className="mr-2 h-5 w-5" />Join</a>}
+              </Button>
+              <Button asChild size="lg" className="h-14 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
                 <a href={ZOOM} target="_blank" rel="noopener noreferrer"><Video className="mr-2 h-5 w-5" />Join on Zoom</a>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-14 rounded-full border-white/60 bg-white/10 px-8 text-base text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white/20 hover:text-white">
                 <a href={CAL_URL} target="_blank" rel="noopener noreferrer"><CalendarPlus className="mr-2 h-5 w-5" />Add to my calendar</a>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-white/70">Meeting ID 559 0911 918</p>
+            <p className="mt-4 text-xs text-white/70">
+              Meeting ID 559 0911 918
+              {!joined && (<> · Already a member? <a href="/ebn/login" className="font-bold underline">Sign in</a></>)}
+            </p>
           </motion.div>
         </div>
       </header>
