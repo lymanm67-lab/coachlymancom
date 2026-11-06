@@ -1,9 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Mail, Search } from "lucide-react";
+import { BadgeCheck, CalendarDays, ChevronDown, Landmark, Mail, PartyPopper, Search, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
+import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
+import videoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
+import strip1 from "@/assets/ebn-mixer-1.jpg.asset.json";
+import strip2 from "@/assets/ebn-dads-3.jpg.asset.json";
+import strip3 from "@/assets/ebn-cleanup-1.jpg.asset.json";
+import strip4 from "@/assets/ebn-october-2026-IMG_6419.jpg.asset.json";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 const LINK = "#7ee0b8";
@@ -20,11 +26,11 @@ const FAQS: Faq[] = [
   { topic: "Meetings", q: "When does EBN Akron/Canton meet?", text: "second wednesday 7 pm zoom virtual", a: <>We meet the second Wednesday of each month at 7:00 PM Eastern. Meetings are held virtually on Zoom.</> },
   { topic: "Meetings", q: "How do I get the Zoom link?", text: "zoom link email ebnakroncanton", a: <>Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Zoom%20link%20please">ebnakroncanton@gmail.com</a> and we will send you the link. Upcoming agendas also show a Join on Zoom button.</> },
   { topic: "Meetings", q: "Are there meetings every month?", text: "july december no meetings", a: <>Almost. There are no meetings in July or December.</> },
-  { topic: "Meetings", q: "Where can I read past agendas and notes?", text: "agendas bylaws notes records", a: <>See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> and <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/documents">Bylaws & Notes</Link> under the Meetings menu.</> },
+  { topic: "Meetings", q: "Where can I read past agendas and notes?", text: "agendas bylaws notes records", a: <>See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> and <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/documents">Bylaws &amp; Notes</Link> under the Meetings menu.</> },
   { topic: "Membership & Dues", q: "How do I join?", text: "join sign up ou bobcat network group", a: <>Sign up for our Akron-Canton group on the {ext(EBN_LINKS.bobcatNetwork, "OU Bobcat Network")}, then come to a meeting.</> },
   { topic: "Membership & Dues", q: "How do I pay dues?", text: "dues pay joinit", a: <>Pay securely through our {ext(EBN_LINKS.dues, "Joinit dues portal")}.</> },
   { topic: "Membership & Dues", q: "Can I get text reminders?", text: "text sms reminders mobile phone", a: <>Yes. Share your mobile number in the sign-up form on the home page and choose text reminders.</> },
-  { topic: "Events", q: "What events does the affiliate host?", text: "events dads of distinction tailgate cleanup thanksgiving", a: <>Our signature event is Dads of Distinction. We also host tailgates, community cleanups with Keep Akron Beautiful, and People Feeding People at Thanksgiving. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/events">Events & Photos</Link>.</> },
+  { topic: "Events", q: "What events does the affiliate host?", text: "events dads of distinction tailgate cleanup thanksgiving", a: <>Our signature event is Dads of Distinction. We also host tailgates, community cleanups with Keep Akron Beautiful, and People Feeding People at Thanksgiving. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/events">Events &amp; Photos</Link>.</> },
   { topic: "Events", q: "Where are the photos?", text: "photos albums gallery", a: <>Each event has its own album. Browse them all on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/photos">Photos</Link> page.</> },
   { topic: "T-BAR", q: "What is T-BAR and when is it?", text: "tbar templeton blackburn alumni reunion august 2028", a: <>T-BAR is the Templeton-Blackburn Alumni Reunion. It is proposed for August 25 to 27, 2028. Details on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar">T-BAR page</Link>.</> },
   { topic: "T-BAR", q: "How can I serve on the T-BAR committee?", text: "committee volunteer serve", a: <>Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=T-BAR%20committee">ebnakroncanton@gmail.com</a> to let us know you are interested.</> },
@@ -34,6 +40,22 @@ const FAQS: Faq[] = [
 ];
 
 const TOPICS = ["All", "Meetings", "Membership & Dues", "Events", "T-BAR", "Member Hub"];
+
+const TOPIC_ICON: Record<string, typeof Search> = {
+  All: Search,
+  Meetings: CalendarDays,
+  "Membership & Dues": BadgeCheck,
+  Events: PartyPopper,
+  "T-BAR": Landmark,
+  "Member Hub": Users,
+};
+
+const STRIP = [
+  { img: strip1.url, label: "Members at the fall mixer" },
+  { img: strip2.url, label: "Dads of Distinction" },
+  { img: strip3.url, label: "Clean Up Akron Month" },
+  { img: strip4.url, label: "October gathering" },
+];
 
 export default function EBNFaq() {
   const [query, setQuery] = useState("");
@@ -47,41 +69,71 @@ export default function EBNFaq() {
 
   return (
     <EBNShell title="FAQ">
-      <section className="mx-auto max-w-3xl px-4 py-12">
-        <p className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Questions, answered</p>
-        <h2 className="mt-2 text-3xl font-extrabold md:text-4xl" style={{ color: HEAD }}>Frequently asked questions</h2>
-
-        <div className="relative mt-6">
-          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: LINK }} />
+      <section className="mx-auto max-w-3xl px-1">
+        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: LINK }} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: dues, Zoom, T-BAR..." aria-label="Search questions"
-            className="w-full rounded-full border-2 py-3 pl-12 pr-4 text-base outline-none placeholder:text-emerald-300/70" style={{ borderColor: GREEN, background: CARD, color: HEAD }} />
-        </div>
+            className="w-full rounded-full border-2 py-3 pl-12 pr-4 text-base outline-none placeholder:text-emerald-300/70"
+            style={{ borderColor: GREEN, background: CARD, color: HEAD }} />
+        </motion.div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {TOPICS.map((t) => (
-            <button key={t} onClick={() => setTopic(t)} className="rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition"
-              style={topic === t ? { background: GREEN, borderColor: GREEN, color: "#fff" } : { borderColor: "rgba(126,224,184,.45)", color: LINK, background: "transparent" }}>
-              {t}
-            </button>
-          ))}
+          {TOPICS.map((t) => {
+            const Icon = TOPIC_ICON[t];
+            const on = topic === t;
+            return (
+              <motion.button key={t} type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }} onClick={() => setTopic(t)}
+                className="inline-flex items-center gap-2 rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition"
+                style={on ? { background: GOLD, borderColor: GOLD, color: DARK } : { borderColor: "rgba(126,224,184,.45)", color: LINK, background: "transparent" }}>
+                <Icon className="h-4 w-4" />{t}
+              </motion.button>
+            );
+          })}
         </div>
 
+        <p className="mt-4 text-sm" style={{ color: BODY }}>
+          {list.length} {list.length === 1 ? "question" : "questions"}
+          {topic !== "All" ? ` in ${topic}` : ""}{query.trim() ? ` matching "${query.trim()}"` : ""}
+        </p>
+
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-8">
+          <YouTubeCard id="6w32U2nSgv4"
+            poster={videoPoster.url}
+            tag="Quick tour"
+            title="New here? Watch the welcome"
+            sub="Dr. Lyman Montgomery walks you through the hub" />
+        </motion.div>
+
         <div className="mt-8 space-y-3">
-          {list.map((f) => {
+          {list.map((f, i) => {
             const isOpen = open === f.q;
+            const Icon = TOPIC_ICON[f.topic] ?? Search;
             return (
-              <motion.div layout key={f.q} className="overflow-hidden rounded-2xl border" style={{ background: CARD, borderColor: isOpen ? GOLD : "rgba(255,255,255,0.10)" }}>
+              <motion.div layout key={f.q}
+                initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: Math.min(i * 0.04, 0.3) }} whileHover={{ y: -2 }}
+                className="overflow-hidden rounded-2xl border"
+                style={{
+                  background: CARD,
+                  borderColor: isOpen ? GOLD : "rgba(255,255,255,0.10)",
+                  boxShadow: isOpen ? `0 0 0 1px ${GOLD}, 0 18px 40px -20px ${GOLD}66` : "none",
+                }}>
                 <button onClick={() => setOpen(isOpen ? null : f.q)} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
-                  <span>
-                    <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: GOLD }}>{f.topic}</span>
-                    <span className="text-lg font-bold" style={{ color: HEAD }}>{f.q}</span>
+                  <span className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={{ background: isOpen ? GOLD : "rgba(126,224,184,.14)", color: isOpen ? DARK : LINK }}>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span>
+                      <span className="block text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{f.topic}</span>
+                      <span className="text-lg font-bold" style={{ color: HEAD }}>{f.q}</span>
+                    </span>
                   </span>
-                  <ChevronDown className="h-5 w-5 shrink-0 transition-transform" style={{ color: GREEN, transform: isOpen ? "rotate(180deg)" : undefined }} />
+                  <ChevronDown className="h-5 w-5 shrink-0 transition-transform" style={{ color: GOLD, transform: isOpen ? "rotate(180deg)" : undefined }} />
                 </button>
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                      <p className="px-5 pb-5 leading-relaxed" style={{ color: BODY }}>{f.a}</p>
+                      <p className="px-5 pb-5 pl-16 leading-relaxed" style={{ color: BODY }}>{f.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -91,12 +143,27 @@ export default function EBNFaq() {
           {list.length === 0 && <p className="py-8 text-center" style={{ color: BODY }}>No matches. Try another word or topic.</p>}
         </div>
 
-        <div className="mt-10 rounded-2xl p-6 text-center" style={{ background: GREEN }}>
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-12">
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Bobcats in action</p>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {STRIP.map((s) => (
+              <div key={s.label} className="group relative aspect-square overflow-hidden rounded-2xl border" style={{ borderColor: "rgba(240,193,75,.35)" }}>
+                <img src={s.img} alt={s.label} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}e6 0%, ${DARK}33 55%, transparent 100%)` }} />
+                <span className="absolute bottom-2 left-3 right-3 text-xs font-bold text-white">{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          className="mt-10 rounded-2xl p-6 text-center" style={{ background: GREEN }}>
           <p className="text-lg font-bold" style={{ color: "#fff" }}>Still have a question?</p>
+          <p className="mt-1 text-sm text-emerald-100">We answer every message.</p>
           <a href="mailto:ebnakroncanton@gmail.com?subject=Question%20for%20EBN%20Akron%2FCanton" className="mt-3 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold" style={{ background: GOLD, color: DARK }}>
             <Mail className="h-4 w-4" /> Email us
           </a>
-        </div>
+        </motion.div>
       </section>
     </EBNShell>
   );
