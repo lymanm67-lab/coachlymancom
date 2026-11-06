@@ -35,7 +35,12 @@ export default function EBNSeo({ page }: { page: EBNPageKey }) {
 
   // The site-wide Coach Lyman canonical in index.html would otherwise ship alongside ours.
   useEffect(() => {
-    document.querySelectorAll('link[rel="canonical"]:not([data-rh])').forEach((el) => el.remove());
+    // Same for the Coach Lyman share tags, so link previews show the hub, not CoachLyman.com.
+    document
+      .querySelectorAll(
+        'link[rel="canonical"]:not([data-rh]), meta[property^="og:"]:not([data-rh]), meta[name^="twitter:"]:not([data-rh]), meta[name="description"]:not([data-rh]), meta[name="robots"]:not([data-rh])',
+      )
+      .forEach((el) => el.remove());
   }, []);
 
   return (
