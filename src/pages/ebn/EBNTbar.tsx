@@ -55,6 +55,7 @@ export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
   const [albums, setAlbums] = useState<any[]>([]);
   const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
+  const [timelineOpen, setTimelineOpen] = useState(true);
   const toggleStep = (title: string) => setOpenSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
@@ -73,8 +74,21 @@ export default function EBNTbar() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-bold">How we got to T-BAR</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">How we got to T-BAR</h2>
+          <button
+            type="button"
+            onClick={() => setTimelineOpen((v) => !v)}
+            aria-expanded={timelineOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {timelineOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${timelineOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
         <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to see the details.</p>
+        {timelineOpen && (
         <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map(([date, title, body]) => {
             const isOpen = Boolean(openSteps[title]);
@@ -98,6 +112,7 @@ export default function EBNTbar() {
             );
           })}
         </ol>
+        )}
       </section>
 
 
