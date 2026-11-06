@@ -22,6 +22,19 @@ import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json
 import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
+const TIMELINE: [string, string, string][] = [
+  ["September 2022", "The last Black Alumni Reunion in Athens", "Chaired by Ashley Ferguson and Del Robinson, the triennial reunion was second only to Homecoming among OHIO alumni gatherings, with a gala, a 5K and classes from every decade."],
+  ["March 4, 2025", "The 2025 reunion is placed on hold", "Ohio University paused the April 10 to 13 reunion and canceled its signature events, citing federal Title VI guidance and proposed Ohio legislation. Co chairs Terry Frazier and Jillian Causey pledged to keep honoring the legacy of Black alumni."],
+  ["March 13, 2025", "Nearly 300 alumni write to the president", "Alumni from 27 states, Washington, D.C. and several countries, spanning seven decades, signed a letter to President Lori Stewart Gonzalez asking the university to explain the cancellation."],
+  ["April 10 to 13, 2025", "\u201cYou can\u2019t cancel what you didn\u2019t create\u201d", "Alumni, students, the City of Athens and local businesses hosted Black Alumni Weekend themselves on the original dates: student networking at Baker Center, Mt. Zion Heritage Square tours, Black Wall Street Athens, Bobcats Helping Bobcats and the Variety Show. The merch said it all: \u201cWe got it from here.\u201d"],
+  ["2025", "Alumni Attitude Study", "Of 2,354 alumni who responded, only 4% were Black, and just 58% of all alumni said they feel connected to OHIO. Alumni asked for engagement beyond donation requests."],
+  ["2025 to 2026", "OHIO All Ways roundtables", "Alumni Association roundtables in Columbus, Cleveland and Cincinnati named the Ebony Bobcat Network and the Black Alumni Reunion as key ways alumni feel connected, and called for personal invitations and alumni led planning."],
+  ["September 5, 2026", "A new name is proposed", "Alum Vincent Briley proposed the Templeton Blackburn Alumni Reunion (T-BAR), honoring John Newton Templeton and Martha Jane Hunley Blackburn."],
+  ["October 28, 2026", "Revised proposal", "T-BAR moves to August 25 to 27, 2028, with an All Decades Tailgate, Gala, step show, sponsor levels and support for Urban Scholars."],
+  ["November 2026", "The Alumni Association commits support", "After meeting in Akron, the Alumni Association confirmed an event page, registration and payment, event space and staff support like the EBN National Conference in Washington, D.C. Installments, sponsor registration and campus partner coordination are still being confirmed, and a leadership invitation to T-BAR is being advocated."],
+  ["December 1, 2026", "Committee meeting", "The T-BAR planning committee meets at 7 PM, inviting past chairs and new alumni volunteers to help lead the way."],
+];
+
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
 const REUNION = new Date("2028-08-25T12:00:00-04:00");
 
@@ -42,6 +55,21 @@ export default function EBNTbar() {
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Templeton-Blackburn Alumni Reunion</h1>
         <p className="mt-4 text-5xl font-extrabold" style={{ color: GOLD }}>{days}</p>
         <p className="text-sm text-emerald-100">days to go</p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">How we got to T-BAR</h2>
+        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration.</p>
+        <ol className="mt-4 space-y-4 border-l-2 pl-6" style={{ borderColor: GOLD }}>
+          {TIMELINE.map(([date, title, body]) => (
+            <li key={title} className="relative">
+              <span className="absolute -left-[33px] top-1 h-4 w-4 rounded-full border-2" style={{ backgroundColor: DARK, borderColor: GOLD }} />
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{date}</p>
+              <h3 className="font-bold">{title}</h3>
+              <p className="mt-1 text-sm text-emerald-100">{body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
