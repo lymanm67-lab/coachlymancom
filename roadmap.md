@@ -46,3 +46,8 @@
 - [x] Review the whole site on mobile and tablet widths
 - [x] Make the FAQ page pop: photos, a video, livelier interactions
 - [x] Keep Akron Beautiful: drop the volunteer sign-up button, show affiliate signed up for April (TBD)
+
+## Volunteer sign-up + FAQ video (Nov 6)
+- [ ] Volunteer sign-up page for People Feeding People, Dads of Distinction, Keep Akron Beautiful (store + admin tab + email notice)
+- [ ] FAQ page video: AI-generated presenter answering common FAQs
+- [ ] FAQ/welcome video cover re-themed to Ohio University campus (currently reads like a church)
