@@ -9,7 +9,7 @@ import { Clock, ExternalLink, Printer } from "lucide-react";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
 import ebnLogo from "@/assets/ebn-logo-hd.png";
-import meetingCoverAsset from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
+import meetingCoverAsset from "@/assets/ebn-meeting-cover-cutler-hall-table.jpg.asset.json";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
@@ -83,7 +83,7 @@ function RecordingPlayer({ a }: { a: any }) {
       <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
         {!playing ? (
           <div className="relative flex h-full flex-col items-center justify-end gap-3 p-5 pb-8 text-center md:p-8">
-            <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus" width={1920} height={1080} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
+            <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus with a meeting table set in front" width={1920} height={1088} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; e.currentTarget.className = "absolute inset-0 h-full w-full object-contain p-10"; }} />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/15" />
             <p className="relative text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
@@ -187,7 +187,7 @@ function Recordings({ rows }: { rows: any[] }) {
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Campus photo: Cutler Hall, Ohio University, Athens. Photo by Gkuriger via Wikimedia Commons, CC BY 4.0.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Campus photo: Cutler Hall, Ohio University, Athens, by Gkuriger via Wikimedia Commons (CC BY 4.0). The meeting table and laptop in front were added digitally.</p>
         </>
       )}
     </motion.section>
