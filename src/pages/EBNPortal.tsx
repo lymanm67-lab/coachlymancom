@@ -750,8 +750,9 @@ export default function EBNPortal() {
 
         {/* Contact capture */}
         <motion.section {...fade} id="stay-connected" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
-          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Join the Chapter · Free</p>
-          <h2 className="mt-3 text-4xl font-extrabold">What you get when you join</h2>
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Free Meeting & SMS Updates</p>
+          <h2 className="mt-3 text-4xl font-extrabold">Get meeting reminders, free</h2>
+          <p className="mt-3 max-w-2xl text-stone-600">Want full chapter membership with the directory, member benefits and voting rights? <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">Join the chapter and pay dues on Joinit</a>.</p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {PERKS.map((p) => (
               <div key={p.title} className="rounded-2xl p-5" style={{ backgroundColor: CREAM }}>
@@ -813,7 +814,7 @@ export default function EBNPortal() {
                 <Textarea id="notes" value={form.notes} onChange={set("notes")} maxLength={1000} className="mt-1 rounded-xl border-stone-300 bg-white text-stone-900" />
               </div>
               <Button type="submit" disabled={saving} size="lg" className="h-14 rounded-full text-base transition hover:-translate-y-1 md:col-span-2" style={{ backgroundColor: GREEN, color: GOLD }}>
-                {saving ? "Saving..." : "Join the Chapter"}
+                {saving ? "Saving..." : "Sign me up for reminders"}
               </Button>
             </form>
           )}
