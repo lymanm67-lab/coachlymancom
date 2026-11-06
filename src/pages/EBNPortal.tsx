@@ -232,14 +232,14 @@ function WelcomeVideo() {
               </span>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                 <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
-                <span className="relative flex h-24 w-24 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110" style={{ backgroundColor: GOLD }}>
-                  <svg viewBox="0 0 24 24" className="ml-1 h-10 w-10" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110 md:h-24 md:w-24" style={{ backgroundColor: GOLD }}>
+                    <svg viewBox="0 0 24 24" className="ml-1 h-5 w-5 md:h-10 md:w-10" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
                 </span>
               </span>
-              <span className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-left text-white">
+              <span className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 text-left text-white md:bottom-6 md:left-6 md:right-6 md:gap-4">
                 <span>
-                  <span className="block text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Watch the welcome</span>
-                  <span className="mt-1 block text-2xl font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
+                  <span className="hidden text-xs font-bold uppercase tracking-[0.3em] md:block" style={{ color: GOLD }}>Watch the welcome</span>
+                  <span className="mt-1 block text-lg font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
                   <span className="mt-1 block text-sm text-white/75">A quick tour of the Bobcat Hub</span>
                 </span>
                 <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
@@ -248,58 +248,6 @@ function WelcomeVideo() {
           )}
         </div>
       </motion.div>
-    </div>
-  );
-}
-
-function YouTubeCard({
-  id,
-  poster,
-  tag,
-  title,
-  sub,
-}: {
-  id: string;
-  poster: string;
-  tag: string;
-  title: string;
-  sub: string;
-}) {
-  const [playing, setPlaying] = useState(false);
-  return (
-    <div className="relative rounded-3xl p-[3px]"
-      style={{ background: `linear-gradient(135deg, ${GOLD}, ${GREEN} 50%, ${GOLD})` }}>
-      <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
-        {playing ? (
-          <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-            title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen />
-        ) : (
-          <button onClick={() => setPlaying(true)} aria-label={`Play ${title}`} className="group absolute inset-0 h-full w-full">
-            <img src={poster} alt="" loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-[1500ms] group-hover:scale-105" />
-            <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}f2 0%, ${DARK}99 45%, ${DARK}26 100%)` }} />
-            <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-3 py-1.5 backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: GOLD }} />
-              <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-white md:text-xs">{tag}</span>
-            </span>
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110 md:h-20 md:w-20" style={{ backgroundColor: GOLD }}>
-                <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 md:h-8 md:w-8" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
-              </span>
-            </span>
-            <span className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-4 text-left text-white">
-              <span>
-                <span className="block text-2xl font-extrabold md:text-3xl">{title}</span>
-                <span className="mt-1 block text-sm text-white/75">{sub}</span>
-              </span>
-              <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
-            </span>
-          </button>
-        )}
-      </div>
     </div>
   );
 }
@@ -316,13 +264,6 @@ function PhotoMosaic() {
       <motion.div {...fade} className="mx-auto mt-12 max-w-4xl">
         <video src={ouVideo.url} controls playsInline preload="metadata" poster={members1.url}
           className="w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
-      </motion.div>
-      <motion.div {...fade} className="mx-auto mt-8 max-w-4xl">
-        <YouTubeCard id="6uOJCMDemQ8"
-          poster="https://i.ytimg.com/vi/6uOJCMDemQ8/maxresdefault.jpg"
-          tag="Homecoming 2026"
-          title="Marching 110: #1 in the nation"
-          sub="USA TODAY Sports voted Ohio University's band the best college marching band in the country." />
       </motion.div>
       <div className="mt-12 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
         {MOSAIC.map((m, i) => (

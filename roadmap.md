@@ -41,3 +41,8 @@
 - [x] Keep Akron Beautiful partner card on the Events page (logo, waiver download, signup link)
 - [x] Pull previous agendas into Meetings: Aug 12 exec committee, Sept 9 general meeting, Dec 1 T-BAR
 - [ ] Confirm Nov 11 agenda email send and Thanksgiving event time
+- [x] Marching 110 homecoming video moved to the Events page
+- [x] Add Homecoming weekend to the Events page with the seven uploaded photos
+- [x] Review the whole site on mobile and tablet widths
+- [x] Make the FAQ page pop: photos, a video, livelier interactions
+- [x] Keep Akron Beautiful: drop the volunteer sign-up button, show affiliate signed up for April (TBD)
