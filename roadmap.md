@@ -45,3 +45,4 @@
 - [x] Add Homecoming weekend to the Events page with the seven uploaded photos
 - [x] Review the whole site on mobile and tablet widths
 - [ ] Make the FAQ page pop: photos, a video, livelier interactions
+- [ ] Keep Akron Beautiful: drop the volunteer sign-up button, show affiliate signed up for April (TBD)
