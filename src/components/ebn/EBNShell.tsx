@@ -15,6 +15,37 @@ const { DARK, GOLD } = EBN_THEME;
 
 export const ebnHome = () => (isEBNHubHost() ? "/" : "/ebn");
 
+const JOINED_KEY = "ebn-joined";
+
+/**
+ * True once this visitor has signed up on the hub or signed in. The front page
+ * and the menu use it to switch the call to action from "Join" to "Member login".
+ */
+export function useEbnJoined() {
+  const read = () => { try { return localStorage.getItem(JOINED_KEY) === "1"; } catch { return false; } };
+  const [joined, setJoined] = useState(read);
+  const [signedIn, setSignedIn] = useState(false);
+  const mark = () => {
+    try { localStorage.setItem(JOINED_KEY, "1"); } catch { /* private mode */ }
+    setJoined(true);
+    window.dispatchEvent(new Event("ebn-joined"));
+  };
+  useEffect(() => {
+    const sync = () => setJoined(read());
+    supabase.auth.getUser().then(({ data }) => { if (data.user) { mark(); setSignedIn(true); } });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { if (s?.user) { mark(); setSignedIn(true); } });
+    window.addEventListener("ebn-joined", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("ebn-joined", sync);
+      window.removeEventListener("storage", sync);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return { joined, signedIn, markJoined: mark };
+}
+
 /** Signed URLs for private ebn-media files; visitors only get files on published items. */
 export function useEbnMedia(paths: (string | null | undefined)[]) {
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -92,6 +123,9 @@ function useHashScroll() {
 export function EBNNav() {
   useHashScroll();
   const { pathname } = useLocation();
+  const { joined, signedIn } = useEbnJoined();
+  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : signupPath();
+  const joinLabel = joined ? "Member login" : "Join";
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [pathname]);
   return (
@@ -111,10 +145,10 @@ export function EBNNav() {
             Home
           </NavLink>
           {GROUPS.map((g) => <NavGroup key={g.label} {...g} />)}
-          <NavLink to="/ebn/my-hub"
+          <NavLink to={joinTo}
             className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
             style={{ borderColor: GOLD, color: GOLD }}>
-            Member login
+            {joinLabel}
           </NavLink>
         </div>
       </div>
@@ -140,10 +174,10 @@ export function EBNNav() {
                 )}
               </div>
             ))}
-            <NavLink to="/ebn/my-hub"
+            <NavLink to={joinTo}
               className="mt-3 rounded-full border px-3 py-2 text-center font-semibold"
               style={{ borderColor: GOLD, color: GOLD }}>
-              Member login
+              {joinLabel}
             </NavLink>
           </div>
         </div>
