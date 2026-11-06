@@ -317,6 +317,13 @@ function PhotoMosaic() {
         <video src={ouVideo.url} controls playsInline preload="metadata" poster={members1.url}
           className="w-full rounded-3xl shadow-2xl ring-1 ring-black/5" />
       </motion.div>
+      <motion.div {...fade} className="mx-auto mt-8 max-w-4xl">
+        <YouTubeCard id="6uOJCMDemQ8"
+          poster="https://i.ytimg.com/vi/6uOJCMDemQ8/maxresdefault.jpg"
+          tag="Homecoming 2026"
+          title="Marching 110: #1 in the nation"
+          sub="USA TODAY Sports voted Ohio University's band the best college marching band in the country." />
+      </motion.div>
       <div className="mt-12 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4">
         {MOSAIC.map((m, i) => (
           <motion.button key={m.img.url} type="button" onClick={() => setOpen(i)}
