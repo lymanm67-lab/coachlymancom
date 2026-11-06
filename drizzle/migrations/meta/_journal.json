@@ -120,6 +120,13 @@
       "when": 1793941900715,
       "tag": "0016_ebn_submissions_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793942060394,
+      "tag": "0017_ebn_agenda_recordings",
+      "breakpoints": true
     }
   ]
 }

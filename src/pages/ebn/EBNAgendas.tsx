@@ -3,9 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import { Video, CalendarPlus, ArrowRight, Search, ChevronDown } from "lucide-react";
+import { Video, CalendarPlus, ArrowRight, Search, ChevronDown, Clapperboard, Play } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Clock, ExternalLink, Printer } from "lucide-react";
+import YouTubeCard from "@/components/ebn/YouTubeCard";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
@@ -57,6 +58,114 @@ function calLink(a: any) {
     `&text=${encodeURIComponent(a.title)}&dates=${d}T190000/${d}T200000&ctz=America/New_York` +
     `&details=${encodeURIComponent(`Join Zoom: ${a.zoom_url || EBN_LINKS.zoom}`)}&location=${encodeURIComponent(a.zoom_url || EBN_LINKS.zoom)}`;
 }
+
+const ytIdOf = (u: string) => {
+  const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : null;
+};
+const isClip = (u: string) => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(u || ""));
+const heroFor = (a: any) =>
+  /t-?bar/i.test(a.title) ? greekLife.url : /executive/i.test(a.title) ? hubA.url : october.url;
+
+/** Player for a meeting recording: YouTube embed, hosted video file, or a plain link. */
+function RecordingPlayer({ a }: { a: any }) {
+  const u = String(a.recording_url || "");
+  const y = ytIdOf(u);
+  const title = a.recording_title || a.title;
+  return (
+    <div className="relative rounded-3xl p-[3px]" style={{ background: `linear-gradient(135deg, ${GOLD}, ${EBN_THEME.GREEN} 50%, ${GOLD})` }}>
+      <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
+        {y ? (
+          <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1&playsinline=1`}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen />
+        ) : isClip(u) ? (
+          <video className="h-full w-full" src={u} controls playsInline poster={heroFor(a)} />
+        ) : (
+          <div className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
+            <img src={heroFor(a)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+            <p className="relative text-lg font-extrabold md:text-2xl">{title}</p>
+            <a href={u} target="_blank" rel="noopener noreferrer"
+              className="relative inline-flex items-center rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>
+              <Play className="mr-2 h-4 w-4" />Watch recording
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** "Watch previous meetings" library shown on the Agendas page. */
+function Recordings({ rows }: { rows: any[] }) {
+  const recs = rows.filter((a) => a.recording_url).sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+  const [cur, setCur] = useState(0);
+  const a = recs[Math.min(cur, recs.length - 1)];
+
+  return (
+    <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.6 }} className="mt-12">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Missed one? Catch up</p>
+          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Watch previous meetings</h2>
+        </div>
+        {recs.length > 0 && <span className="rounded-full border border-emerald-800 px-3 py-1 text-xs font-bold text-emerald-200">{recs.length} recorded</span>}
+      </div>
+
+      {recs.length === 0 ? (
+        <div className="mt-6 rounded-3xl border border-dashed border-emerald-700 p-8 text-center md:p-12" style={{ backgroundColor: CARD }}>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full" style={{ backgroundColor: `${GOLD}26` }}>
+            <Clapperboard className="h-7 w-7" style={{ color: GOLD }} />
+          </span>
+          <h3 className="mt-4 text-xl font-extrabold">Recordings land here the day after each meeting</h3>
+          <p className="mx-auto mt-2 max-w-xl text-emerald-200">
+            Every Akron-Canton meeting is recorded and posted here so members who missed it, or want to watch it again,
+            can catch up in a few minutes.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href={EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer"
+              className="rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>Join the next meeting</a>
+            <Link to="/ebn/agendas" className="rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">See upcoming agendas</Link>
+          </div>
+          <div className="mx-auto mt-8 max-w-3xl">
+            <YouTubeCard id="6w32U2nSgv4" poster={members2.url} tag="New here?"
+              title="Welcome and hub tour" sub="See how the Akron-Canton Bobcat Hub works in two minutes" />
+          </div>
+        </div>
+      ) : (
+        <>
+          <RecordingPlayer a={a} />
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {recs.map((r, i) => {
+              const y = ytIdOf(r.recording_url);
+              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : heroFor(r);
+              const on = i === Math.min(cur, recs.length - 1);
+              return (
+                <button key={r.id} onClick={() => setCur(i)}
+                  className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
+                  style={{ borderColor: on ? GOLD : "rgba(6,110,82,.65)", backgroundColor: CARD }}>
+                  <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
+                    <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                      <Play className="h-5 w-5 text-white transition group-hover:scale-125" />
+                    </span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
+                    <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </motion.section>
+  );
+}
+
 
 function AgendaList({ rows }: { rows: any[] }) {
   const [filter, setFilter] = useState<"upcoming" | "past" | "all">("all");
@@ -172,6 +281,8 @@ function AgendaList({ rows }: { rows: any[] }) {
           );
         })}
       </ol>
+
+      <Recordings rows={rows} />
     </EBNShell>
   );
 }
@@ -285,6 +396,16 @@ function AgendaDetail({ a }: { a: any }) {
         </div>
       )}
       {a.notes && <p className="mt-8 whitespace-pre-line text-emerald-100">{a.notes}</p>}
+
+      {a.recording_url && (
+        <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }} className="mt-12">
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Missed it? Watch it back</p>
+          <h2 className="mt-2 text-2xl font-extrabold md:text-3xl">Meeting recording</h2>
+          <p className="mt-1 text-emerald-200">{fmt(a.meeting_date)} &bull; {a.recording_title || a.title}</p>
+          <div className="mt-5"><RecordingPlayer a={a} /></div>
+        </motion.section>
+      )}
 
       <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
         className="mt-12 rounded-3xl p-8 text-center" style={{ background: `linear-gradient(135deg, ${EBN_THEME.GREEN}, ${DARK})` }}>
