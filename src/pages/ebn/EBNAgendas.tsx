@@ -9,7 +9,7 @@ import { Clock, ExternalLink, Printer } from "lucide-react";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
 import ebnLogo from "@/assets/ebn-logo-hd.png";
-import meetingCover from "@/assets/ebn-meeting-cover.jpg";
+import meetingCoverAsset from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
@@ -83,9 +83,9 @@ function RecordingPlayer({ a }: { a: any }) {
       <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
         {!playing ? (
           <div className="relative flex h-full flex-col items-center justify-end gap-3 p-5 pb-8 text-center md:p-8">
-            <img src={meetingCover} alt="AI-generated Ohio University-inspired campus meeting scene" width={1536} height={864} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
+            <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus" width={1920} height={1080} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; e.currentTarget.className = "absolute inset-0 h-full w-full object-contain p-10"; }} />
-            <div className="absolute inset-0 bg-background/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/15" />
             <p className="relative text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
             <p className="relative text-sm text-foreground">{fmt(a.meeting_date)}</p>
             <Button onClick={() => setPlaying(true)} className="relative gap-2" aria-label={`Play ${title}`}>
@@ -166,7 +166,7 @@ function Recordings({ rows }: { rows: any[] }) {
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
               const y = ytIdOf(r.recording_url);
-              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCover;
+              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCoverAsset.url;
               const on = i === 0;
               return (
                 <Link key={r.id} to={`/ebn/agendas/${r.id}`}
@@ -187,6 +187,7 @@ function Recordings({ rows }: { rows: any[] }) {
               );
             })}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">Campus photo: Cutler Hall, Ohio University, Athens. Photo by Gkuriger via Wikimedia Commons, CC BY 4.0.</p>
         </>
       )}
     </motion.section>
