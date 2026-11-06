@@ -8,6 +8,7 @@ import lymanPhoto from "@/assets/ebn-biz/lyman_coach.jpg.asset.json";
 import primesPhoto from "@/assets/ebn-biz/marlon_primes_2026.jpg.asset.json";
 import kathiPhoto from "@/assets/ebn-biz/kathi_primes_2026.jpg.asset.json";
 import russNealPhoto from "@/assets/ebn-biz/russ_neal.webp.asset.json";
+import devonCollinsPhoto from "@/assets/ebn-biz/devon_collins.jpg.asset.json";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -71,6 +72,17 @@ const BUSINESSES: Biz[] = [
     website: "https://momentuumcle.com/",
     phone: "(216) 403-0120",
     photo: kathiPhoto.url,
+  },
+  {
+    name: "STIMULI Film",
+    owner: "Devon Collins",
+    category: "Film & Video Production",
+    city: "Cleveland, OH",
+    local: false,
+    description:
+      "Producer, director and editor delivering top-tier media services to clients nationwide. Devon began his career in Cleveland at Cinecraft Productions, producing, directing and editing national and regional commercial spots and promotional content for Fortune 500 clients including Progressive Insurance, Sherwin Williams, Ernst & Young and BP America. He directed Quincy Jones' on-camera segment for the Anisfield-Wolf Book Awards in 2001 and produced the Gerald Levert Memorial Concert for the Levert family in 2006. His original work includes the documentary \"110 Feet,\" narrated by football Hall of Fame inductee Jim Brown, following Canton McKinley High School football stars pursuing the Pro Football Hall of Fame, and the award-winning film \"TOXIC,\" a critical look at the microaggressions behind infant mortality in the African American community that is used as a teaching tool in one of every seven hospitals in the United States. Devon serves on the board of the Greater Cleveland Urban Film Festival and was an adjunct professor at Cuyahoga Community College. Instagram: @the_dev3.",
+    website: "https://stimulifilm.co",
+    photo: devonCollinsPhoto.url,
   },
 ];
 
