@@ -1,3 +1,4 @@
+import { EBN_LINKS } from "@/lib/ebnLinks";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet-async";
