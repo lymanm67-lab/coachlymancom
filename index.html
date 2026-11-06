@@ -89,6 +89,30 @@
       ]
     }
     </script>
+    <script>
+      // Bobcat Hub addresses must never show Coach Lyman branding, even before the app loads.
+      (function () {
+        var h = location.hostname.toLowerCase();
+        var hub = h === "akroncantonbobcats.com" || h === "www.akroncantonbobcats.com";
+        if (!hub && location.pathname.indexOf("/ebn") !== 0) return;
+        var t = "Akron-Canton Bobcat Hub | Ebony Bobcat Network";
+        var d = "Akron Canton EBN Affiliate of Ohio University alumni. Monthly meetings, events, photos, scholarships and the T-BAR 2028 reunion.";
+        var site = "https://akroncantonbobcats.com";
+        document.title = t;
+        function set(sel, v) { var el = document.querySelector(sel); if (el) el.setAttribute("content", v); }
+        set('meta[name="description"]', d);
+        set('meta[name="author"]', "Akron-Canton Ebony Bobcat Network");
+        set('meta[name="copyright"]', "Akron-Canton Ebony Bobcat Network");
+        set('meta[property="og:site_name"]', "Akron-Canton Bobcat Hub");
+        set('meta[property="og:title"]', t);
+        set('meta[property="og:description"]', d);
+        set('meta[property="og:url"]', site + (hub ? location.pathname : "/"));
+        set('meta[property="og:image"]', site + "/ebn/share.jpg");
+        var c = document.querySelector('link[rel="canonical"]'); if (c) c.setAttribute("href", site + (hub ? location.pathname : "/"));
+        document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function (l) { l.setAttribute("href", "/ebn/favicon.png"); });
+        document.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) { s.remove(); });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
