@@ -35,8 +35,7 @@ import spTracy from "@/assets/ebn-spot/ebn_spotlight_tracy_carter.jpg.asset.json
 import spLyman from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
 import spLori from "@/assets/ebn-spot/sp3_lori.jpg.asset.json";
 import spJosh from "@/assets/ebn-spot/ebony_bobcat_spotlight_josh_cosper.jpg.asset.json";
-import spPrimesImg from "@/assets/ebn-spot/marlon_primes.jpg";
-const spPrimes = { url: spPrimesImg };
+import spPrimes from "@/assets/ebn-spot/marlon_primes.jpg.asset.json";
 import members1 from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
 import members2 from "@/assets/ebn-spot/ebn_website_members.jpg.asset.json";
 import ouBobcat from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";

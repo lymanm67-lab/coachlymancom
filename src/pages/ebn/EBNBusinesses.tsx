@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { Globe, MapPin, Phone, PlusCircle, Search, Store } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
+import lymanPhoto from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
+import primesPhoto from "@/assets/ebn-spot/marlon_primes.jpg.asset.json";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -17,6 +19,7 @@ type Biz = {
   description: string;
   website?: string;
   phone?: string;
+  photo?: string;
 };
 
 // Approved listings. New businesses come in through My Hub and are added after approval.
@@ -29,6 +32,7 @@ const BUSINESSES: Biz[] = [
     local: true,
     description: "Business coaching, leadership training and keynote speaking that helps entrepreneurs and teams gain clarity and grow.",
     website: "https://www.coachlyman.com",
+    photo: lymanPhoto.url,
   },
   {
     name: "Graffitti Print Shop",
@@ -40,6 +44,16 @@ const BUSINESSES: Biz[] = [
       "Promotional products, advertising specialties and business gifts: branded apparel, drinkware, awards, bags, tech items and writing instruments for businesses, schools and events.",
     website: "https://www.graffittiprintshop.com/",
     phone: "(330) 535-5532",
+  },
+  {
+    name: "Brennan Manna Diamond",
+    owner: "Marlon Primes, Partner",
+    category: "Legal Services",
+    city: "Cleveland, OH",
+    local: false,
+    description: "Complex civil litigation. Marlon leads the firm's Business and Tort Litigation Group after more than 30 years as an Assistant U.S. Attorney.",
+    website: "https://www.bmdllc.com/",
+    photo: primesPhoto.url,
   },
 ];
 
@@ -87,7 +101,9 @@ export default function EBNBusinesses() {
             <motion.article key={b.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
               whileHover={{ y: -4 }} className="flex flex-col rounded-3xl p-6 shadow-xl" style={{ background: CARD }}>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: GOLD, color: DARK }}><Store className="h-6 w-6" /></div>
+                {b.photo
+                  ? <img src={b.photo} alt={b.owner} loading="lazy" className="h-20 w-20 shrink-0 rounded-full object-cover object-top ring-4" style={{ ["--tw-ring-color" as string]: GOLD }} />
+                  : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full" style={{ background: GOLD, color: DARK }}><Store className="h-8 w-8" /></div>}
                 {b.local && <span className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: GOLD, color: DARK }}>Akron-Canton</span>}
               </div>
               <h2 className="mt-4 text-2xl font-extrabold">{b.name}</h2>
