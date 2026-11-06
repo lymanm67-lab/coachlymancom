@@ -5,7 +5,7 @@ import { BadgeCheck, CalendarDays, ChevronDown, Landmark, Mail, PartyPopper, Sea
 import EBNShell from "@/components/ebn/EBNShell";
 import EBNVideoCard from "@/components/ebn/EBNVideoCard";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import faqClip from "@/assets/ebn-faq-answers-v3.mp4.asset.json";
+import faqClip from "@/assets/ebn-faq-answers-v4.mp4.asset.json";
 import faqClipCover from "@/assets/ou-faq-presenter-cover.png.asset.json";
 import strip1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import strip2 from "@/assets/ebn-dads-3.jpg.asset.json";
@@ -29,9 +29,9 @@ const contact = (label: string) => (
 );
 
 const FAQS: Faq[] = [
-  { topic: "Meetings", q: "When does EBN Akron/Canton meet?", text: "second wednesday 7 pm zoom virtual", a: <>We meet the second Wednesday of each month at 7:00 PM Eastern. Meetings are held virtually on Zoom.</> },
+  { topic: "Meetings", q: "When does EBN Akron/Canton meet?", text: "second wednesday 7 pm zoom virtual", a: <>We meet the second Wednesday of each month at 7:00 PM Eastern. Meetings are held virtually on Zoom: {ext(EBN_LINKS.zoom, "Join on Zoom")}. See what is coming up on <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link>.</> },
   { topic: "Meetings", q: "How do I get the Zoom link?", text: "zoom link join meeting virtual join on zoom meeting id", a: <>Here is the link for every Akron-Canton EBN meeting: {ext(EBN_LINKS.zoom, "Join on Zoom")}. Meeting ID 559 0911 918. The same link works for every meeting, so you never have to ask for it.</> },
-  { topic: "Meetings", q: "Are there meetings every month?", text: "july december no meetings", a: <>Almost. There are no meetings in July or December.</> },
+  { topic: "Meetings", q: "Are there meetings every month?", text: "july december no meetings", a: <>Almost. There are no meetings in July or December. Check <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> for the next date.</> },
   { topic: "Meetings", q: "Where can I read past agendas and notes?", text: "agendas bylaws notes records", a: <>See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> and <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/documents">Bylaws &amp; Notes</Link> under the Meetings menu.</> },
   { topic: "Membership & Dues", q: "How do I join?", text: "join sign up ou bobcat network group mobile number contact info", a: <>Sign up for our Akron-Canton group on the {ext(EBN_LINKS.bobcatNetwork, "OU Bobcat Network")}, then come to a meeting. While you are here, {contact("add your mobile number")} so we can text you about meetings and events.</> },
   { topic: "Membership & Dues", q: "How do I pay dues?", text: "dues pay joinit mobile number contact info", a: <>Pay securely through our {ext(EBN_LINKS.dues, "Joinit dues portal")}. You can {contact("add or update your contact info")} in the same place.</> },
@@ -40,9 +40,9 @@ const FAQS: Faq[] = [
   { topic: "Events", q: "Where are the photos?", text: "photos albums gallery", a: <>Each event has its own album. Browse them all on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/photos">Photos</Link> page.</> },
   { topic: "T-BAR", q: "What is T-BAR and when is it?", text: "tbar templeton blackburn alumni reunion august 2028", a: <>T-BAR is the Templeton-Blackburn Alumni Reunion. It is proposed for August 25 to 27, 2028. Details on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar">T-BAR page</Link>.</> },
   { topic: "T-BAR", q: "How can I serve on the T-BAR committee?", text: "committee volunteer serve", a: <>Fill out the 30-second <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar-committee">T-BAR Committee interest form</Link>. Just your name, email and mobile.</> },
-  { topic: "Member Hub", q: "How do I send in photos or news?", text: "submit photos reports updates my hub approve", a: <>Signed-in members can send photos, reports and calendar updates from My Hub. Our leaders review and approve them before they go live.</> },
-  { topic: "Member Hub", q: "How do I get featured in the Member Spotlight?", text: "spotlight feature achievement", a: <>Send your photo and achievement from My Hub, or use the "Want to be in the Spotlight?" box on the home page.</> },
-  { topic: "Member Hub", q: "How do I get a member login?", text: "login invite account", a: <>Member logins are by invitation. Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Member%20login">ebnakroncanton@gmail.com</a> to request one.</> },
+  { topic: "Member Hub", q: "How do I send in photos or news?", text: "submit photos reports updates my hub approve", a: <>Signed-in members can send photos, reports and calendar updates from <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/my-hub">My Hub</Link>. Our leaders review and approve them before they go live.</> },
+  { topic: "Member Hub", q: "How do I get featured in the Member Spotlight?", text: "spotlight feature achievement", a: <>Send your photo and achievement from <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/my-hub">My Hub</Link>, or use the <a className="font-semibold underline" style={{ color: LINK }} href="/ebn#member-spotlight">Spotlight box on the home page</a>.</> },
+  { topic: "Member Hub", q: "How do I get a member login?", text: "login invite account", a: <>Member logins are by invitation. Already invited? <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/login">Sign in here</Link>. Need one? Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Member%20login">ebnakroncanton@gmail.com</a> to request one.</> },
 ];
 
 const TOPICS = ["All", "Meetings", "Membership & Dues", "Events", "T-BAR", "Member Hub"];
