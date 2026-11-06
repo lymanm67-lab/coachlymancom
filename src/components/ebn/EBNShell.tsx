@@ -206,7 +206,7 @@ const NEXT: Record<string, { lead: string; steps: Step[] }> = {
   "/ebn/tbar": { lead: "Be part of the story. Join the affiliate today.", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Pay dues", href: EBN_LINKS.dues }] },
   "/ebn/events": { lead: "Relive the moments, then join us next time.", steps: [{ label: "See the photos", to: "/ebn/photos" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/photos": { lead: "Want to be in the next album?", steps: [{ label: "Come to the next meeting", to: "/ebn/agendas" }, { label: "Upcoming events", to: "/ebn/events" }] },
-  "/ebn/agendas": { lead: "Never miss a meeting.", steps: [{ label: "Email us for the Zoom link", href: "mailto:ebnakroncanton@gmail.com?subject=Zoom%20link%20please" }, { label: "Get text reminders", to: "#signup" }] },
+  "/ebn/agendas": { lead: "Never miss a meeting.", steps: [{ label: "Join on Zoom", href: EBN_LINKS.zoom }, { label: "Get text reminders", to: "#signup" }] },
   "/ebn/faq": { lead: "Ready to get involved?", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/documents": { lead: "See what we're working on next.", steps: [{ label: "Read the latest agenda", to: "/ebn/agendas" }, { label: "Our story", to: "/ebn/history" }] },
   "/ebn/businesses": { lead: "Own a business? Get it in front of fellow Bobcats.", steps: [{ label: "List your business", to: "/ebn/my-hub" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
