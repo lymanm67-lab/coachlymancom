@@ -25,6 +25,31 @@ const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion199
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
 
+type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending" };
+
+const COMMITTEE: CommitteeMember[] = [
+  { name: "Dr. Lyman Montgomery", role: "Chair", status: "officer" },
+  { name: "Attorney April Hart", role: "Vice Chair", status: "officer" },
+  { name: "Dr. Lillian Williams", role: "Logistics", status: "officer" },
+  { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer" },
+  { name: "Terry Frazer", role: "Member", status: "member" },
+  { name: "Vincent Briley", role: "Member", status: "member" },
+  { name: "Jillian Causey", role: "Member", status: "member" },
+  { name: "Aaron Thomas", role: "Member", status: "member" },
+  { name: "Dana L. Roberts", role: "Member", status: "pending" },
+  { name: "Kylie Bridgeman", role: "Member", status: "pending" },
+  { name: "Sedric Granger", role: "Member", status: "pending" },
+];
+
+const initialsOf = (name: string) =>
+  name
+    .replace(/^(Dr\.|Attorney)\s+/i, "")
+    .split(" ")
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
 const TIMELINE: TimelineStep[] = [
   { date: "September 2022", title: "The last Black Alumni Reunion in Athens",
     summary: "The triennial reunion drew classes from every decade and stood second only to Homecoming among OHIO alumni gatherings.",
