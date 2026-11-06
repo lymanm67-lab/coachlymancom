@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, CalendarDays, Mail, MapPin, Users } from "lucide-react";
+import { BookOpen, CalendarDays, Video, MapPin, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 
@@ -199,19 +199,14 @@ export default function EBNHistory() {
         </div>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed">
           The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
-          Meetings are held virtually. We welcome individuals to email us at ebnakroncanton@gmail.com
-          to receive a Zoom link to the meeting. Please note: there will be no meetings in July or December.
+          Meetings are held virtually. Click Join on Zoom below to enter the meeting directly.
+          Please note: there will be no meetings in July or December.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <a href="mailto:ebnakroncanton@gmail.com?subject=Please%20send%20me%20the%20Zoom%20link"
+          <a href={EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
             style={{ backgroundColor: GOLD, color: DARK }}>
-            <Mail className="h-4 w-4" /> Email us for the Zoom link
-          </a>
-          <a href={EBN_LINKS.zoom} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-bold transition hover:-translate-y-0.5"
-            style={{ borderColor: GOLD, color: GOLD }}>
-            Join on Zoom <span aria-hidden>→</span>
+            <Video className="h-4 w-4" /> Join on Zoom
           </a>
         </div>
       </motion.section>
