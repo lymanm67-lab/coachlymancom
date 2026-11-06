@@ -48,6 +48,14 @@ const TIMELINE: [string, string, string][] = [
   ["October 28, 2026", "Revised proposal", "T-BAR moves to August 25 to 27, 2028, with an All Decades Tailgate, Gala, step show, sponsor levels and support for Urban Scholars."],
   ["November 2026", "The Alumni Association commits support", "After meeting in Akron, the Alumni Association confirmed an event page, registration and payment, event space and staff support like the EBN National Conference in Washington, D.C. Installments, sponsor registration and campus partner coordination are still being confirmed, and a leadership invitation to T-BAR is being advocated."],
   ["December 1, 2026", "Committee meeting", "The T-BAR planning committee meets at 7 PM, inviting past chairs and new alumni volunteers to help lead the way."],
+  ["Potential partner", "Classic For Columbus collaboration", "Proposed partnership with Classic For Columbus to bring an HBCU football team and marching band to play OHIO in Athens on Saturday, August 26, 2028, during a four day celebration August 23 to 26. The traditional picnic becomes an All Decades Tailgate Party with food trucks, vendors and merchandise. Still a proposal pending university approvals."],
+  ["January to March 2027", "Foundation and agreements", "A joint executive steering committee forms. Institutional alignment, strategic planning, feasibility and the program framework."],
+  ["April to June 2027", "Event design and partnerships", "Football and venue coordination, visiting HBCU and alumni participation, sponsors and event partners."],
+  ["July to September 2027", "Contracts and sponsorship", "Institutional commitments, program host agreements, financial and marketing readiness. T-BAR registration launches in September 2027."],
+  ["October to December 2027", "Programming and launch", "Detailed programming, alumni recruitment, then a public announcement and ticket sales in December 2027."],
+  ["January to March 2028", "Operational development", "Event operations, vendor and hospitality contracts, community and marketing expansion. March 2028 funding review."],
+  ["April to June 2028", "Production and promotion", "Visiting delegation and production planning, ticketing, staffing and communications. June 2028 funding review and operational readiness."],
+  ["July to August 2028", "Final readiness", "Final operational confirmation, then T-BAR August 25 to 27 and the OHIO vs. HBCU Football Classic on August 26, 2028."],
 ];
 
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
