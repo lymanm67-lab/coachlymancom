@@ -20,18 +20,7 @@ import b8 from "@/assets/ebn-tbar/bar_header.jpg.asset.json";
 import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
 import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json";
 import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
-import confBelonging from "@/assets/ebn-tbar/conference_deck_belonging.jpg.asset.json";
-import confPath from "@/assets/ebn-tbar/conference_deck_path.jpg.asset.json";
-import confTakeaways from "@/assets/ebn-tbar/conference_deck_takeaways.jpg.asset.json";
-import confThemes from "@/assets/ebn-tbar/conference_deck_themes.jpg.asset.json";
-import confNotice from "@/assets/ebn-tbar/conference_deck_notice.jpg.asset.json";
-import confSector from "@/assets/ebn-tbar/conference_deck_sector.jpg.asset.json";
-import confSectorTwo from "@/assets/ebn-tbar/conference_deck_sector_two.jpg.asset.json";
-import confPeerModel from "@/assets/ebn-tbar/conference_deck_peer_model.jpg.asset.json";
-import confPathways from "@/assets/ebn-tbar/conference_deck_pathways.jpg.asset.json";
-import confContinuum from "@/assets/ebn-tbar/conference_deck_continuum.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
-const CONF_DECK = [confBelonging, confPath, confTakeaways, confThemes, confNotice, confSector, confSectorTwo, confPeerModel, confPathways, confContinuum];
 
 const TIMELINE: [string, string, string][] = [
   ["September 2022", "The last Black Alumni Reunion in Athens", "Chaired by Ashley Ferguson and Del Robinson, the triennial reunion was second only to Homecoming among OHIO alumni gatherings, with a gala, a 5K and classes from every decade."],
@@ -95,17 +84,6 @@ export default function EBNTbar() {
         </ol>
       </section>
 
-      <section className="mt-8">
-        <h2 className="text-xl font-bold">From the National Conference</h2>
-        <p className="mt-1 text-emerald-100">Slides from the presentation shared with the Ebony Bobcat Network in Washington, D.C.</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-          {CONF_DECK.map((p) => (
-            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="group overflow-hidden rounded-xl border border-emerald-800">
-              <img src={p.url} alt="Slide from the EBN National Conference presentation" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            </a>
-          ))}
-        </div>
-      </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <h2 className="text-xl font-bold">Serve on the committee</h2>
