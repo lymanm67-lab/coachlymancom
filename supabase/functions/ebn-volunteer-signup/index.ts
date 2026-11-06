@@ -13,7 +13,7 @@ const json = (b: unknown, status = 200) =>
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const schema = z.object({
-  event_key: z.enum(["people-feeding-people", "dads-of-distinction", "keep-akron-beautiful"]),
+  event_key: z.enum(["people-feeding-people", "dads-of-distinction", "keep-akron-beautiful", "tbar-committee"]),
   name: z.string().trim().min(2, "name").max(120),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().max(32).optional(),
@@ -76,7 +76,9 @@ Deno.serve(async (req) => {
         ? "Thanksgiving: People Feeding People"
         : p.event_key === "dads-of-distinction"
           ? "Dads of Distinction Luncheon"
-          : "Keep Akron Beautiful Clean Up",
+          : p.event_key === "tbar-committee"
+            ? "T-BAR Committee"
+            : "Keep Akron Beautiful Clean Up",
       name: p.name,
       email: p.email.toLowerCase(),
       phone: p.phone || null,
