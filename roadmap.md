@@ -52,3 +52,6 @@
 - [x] FAQ page video: AI-generated presenter answering common FAQs
 - [x] FAQ/welcome video cover re-themed to Ohio University campus (currently reads like a church)
 - [x] New Zoom link for all meetings after Nov 11, 2026 (Nov 11 keeps the old link)
+- [x] FAQ video presenter must say "Akron-Canton Bobcats" out loud (v3 rendered, transcribed, wired into the page)
+- [x] FAQ: post the actual Zoom meeting link in "How do I get the Zoom link?" instead of asking members to email for it
+- [x] FAQ: Membership & Dues answers link to add/update mobile number and contact info

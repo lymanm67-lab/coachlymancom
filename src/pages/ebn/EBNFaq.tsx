@@ -5,7 +5,7 @@ import { BadgeCheck, CalendarDays, ChevronDown, Landmark, Mail, PartyPopper, Sea
 import EBNShell from "@/components/ebn/EBNShell";
 import EBNVideoCard from "@/components/ebn/EBNVideoCard";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import faqClip from "@/assets/ebn-faq-answers.mp4.asset.json";
+import faqClip from "@/assets/ebn-faq-answers-v3.mp4.asset.json";
 import faqClipCover from "@/assets/ou-faq-presenter-cover.png.asset.json";
 import strip1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import strip2 from "@/assets/ebn-dads-3.jpg.asset.json";
@@ -23,14 +23,19 @@ const ext = (href: string, label: string) => (
   <a href={href} target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: LINK }}>{label}</a>
 );
 
+// Hub home holds the contact form that collects a mobile number and text-reminder choice.
+const contact = (label: string) => (
+  <a href="/ebn#stay-connected" className="font-semibold underline" style={{ color: LINK }}>{label}</a>
+);
+
 const FAQS: Faq[] = [
   { topic: "Meetings", q: "When does EBN Akron/Canton meet?", text: "second wednesday 7 pm zoom virtual", a: <>We meet the second Wednesday of each month at 7:00 PM Eastern. Meetings are held virtually on Zoom.</> },
-  { topic: "Meetings", q: "How do I get the Zoom link?", text: "zoom link email ebnakroncanton", a: <>Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Zoom%20link%20please">ebnakroncanton@gmail.com</a> and we will send you the link. Upcoming agendas also show a Join on Zoom button.</> },
+  { topic: "Meetings", q: "How do I get the Zoom link?", text: "zoom link join meeting virtual join on zoom meeting id", a: <>Here is the link for every Akron-Canton EBN meeting: {ext(EBN_LINKS.zoom, "Join on Zoom")}. Meeting ID 559 0911 918. The same link works for every meeting, so you never have to ask for it.</> },
   { topic: "Meetings", q: "Are there meetings every month?", text: "july december no meetings", a: <>Almost. There are no meetings in July or December.</> },
   { topic: "Meetings", q: "Where can I read past agendas and notes?", text: "agendas bylaws notes records", a: <>See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> and <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/documents">Bylaws &amp; Notes</Link> under the Meetings menu.</> },
-  { topic: "Membership & Dues", q: "How do I join?", text: "join sign up ou bobcat network group", a: <>Sign up for our Akron-Canton group on the {ext(EBN_LINKS.bobcatNetwork, "OU Bobcat Network")}, then come to a meeting.</> },
-  { topic: "Membership & Dues", q: "How do I pay dues?", text: "dues pay joinit", a: <>Pay securely through our {ext(EBN_LINKS.dues, "Joinit dues portal")}.</> },
-  { topic: "Membership & Dues", q: "Can I get text reminders?", text: "text sms reminders mobile phone", a: <>Yes. Share your mobile number in the sign-up form on the home page and choose text reminders.</> },
+  { topic: "Membership & Dues", q: "How do I join?", text: "join sign up ou bobcat network group mobile number contact info", a: <>Sign up for our Akron-Canton group on the {ext(EBN_LINKS.bobcatNetwork, "OU Bobcat Network")}, then come to a meeting. While you are here, {contact("add your mobile number")} so we can text you about meetings and events.</> },
+  { topic: "Membership & Dues", q: "How do I pay dues?", text: "dues pay joinit mobile number contact info", a: <>Pay securely through our {ext(EBN_LINKS.dues, "Joinit dues portal")}. You can {contact("add or update your contact info")} in the same place.</> },
+  { topic: "Membership & Dues", q: "Can I get text reminders?", text: "text sms reminders mobile phone update contact information", a: <>Yes. {contact("Add your mobile number")} or update your contact information any time, then turn on text reminders for meetings and events.</> },
   { topic: "Events", q: "What events does the affiliate host?", text: "events dads of distinction tailgate cleanup thanksgiving", a: <>Our signature event is Dads of Distinction. We also host tailgates, community cleanups with Keep Akron Beautiful, and People Feeding People at Thanksgiving. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/events">Events &amp; Photos</Link>.</> },
   { topic: "Events", q: "Where are the photos?", text: "photos albums gallery", a: <>Each event has its own album. Browse them all on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/photos">Photos</Link> page.</> },
   { topic: "T-BAR", q: "What is T-BAR and when is it?", text: "tbar templeton blackburn alumni reunion august 2028", a: <>T-BAR is the Templeton-Blackburn Alumni Reunion. It is proposed for August 25 to 27, 2028. Details on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar">T-BAR page</Link>.</> },
