@@ -51,3 +51,4 @@
 - [ ] Volunteer sign-up page for People Feeding People, Dads of Distinction, Keep Akron Beautiful (store + admin tab + email notice)
 - [ ] FAQ page video: AI-generated presenter answering common FAQs
 - [ ] FAQ/welcome video cover re-themed to Ohio University campus (currently reads like a church)
+- [ ] New Zoom link for all meetings after Nov 11, 2026 (Nov 11 keeps the old link)
