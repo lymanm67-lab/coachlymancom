@@ -7,6 +7,7 @@ import { Video, CalendarPlus, ArrowRight, Search, ChevronDown, Clapperboard, Pla
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Clock, ExternalLink, Printer } from "lucide-react";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
+import { Button } from "@/components/ui/button";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
@@ -69,14 +70,26 @@ const heroFor = (a: any) =>
 
 /** Player for a meeting recording: YouTube embed, hosted video file, or a plain link. */
 function RecordingPlayer({ a }: { a: any }) {
+  const [playing, setPlaying] = useState(false);
   const u = String(a.recording_url || "");
+  useEffect(() => setPlaying(false), [u]);
   const y = ytIdOf(u);
   const zoomRecording = /^https:\/\/[a-z0-9.-]+\.zoom\.us\/rec\/(?:share|play)\//i.test(u);
   const title = a.recording_title || a.title;
   return (
     <div className="relative rounded-3xl p-[3px]" style={{ background: `linear-gradient(135deg, ${GOLD}, ${EBN_THEME.GREEN} 50%, ${GOLD})` }}>
       <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
-        {y ? (
+        {!playing ? (
+          <div className="relative flex h-full flex-col items-center justify-end gap-3 p-5 pb-8 text-center md:p-8">
+            <img src={heroFor(a)} alt="Akron-Canton Bobcat alumni" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-background/70" />
+            <p className="relative text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
+            <p className="relative text-sm text-foreground">{fmt(a.meeting_date)}</p>
+            <Button onClick={() => setPlaying(true)} className="relative gap-2" aria-label={`Play ${title}`}>
+              <Play className="h-5 w-5" />Play meeting
+            </Button>
+          </div>
+        ) : y ? (
           <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1&playsinline=1`}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -85,7 +98,7 @@ function RecordingPlayer({ a }: { a: any }) {
           <iframe className="h-full w-full" src={u} title={title}
             allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
         ) : isClip(u) ? (
-          <video className="h-full w-full" src={u} controls playsInline poster={heroFor(a)} />
+          <video className="h-full w-full" src={u} controls autoPlay playsInline poster={heroFor(a)} />
         ) : (
           <div className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
             <img src={heroFor(a)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
@@ -139,12 +152,14 @@ function Recordings({ rows }: { rows: any[] }) {
         </div>
       ) : (
         <>
+          <h3 className="mb-4 mt-6 text-xl font-extrabold">Latest meeting</h3>
           <RecordingPlayer a={a} />
           {a.notes && (
             <Link to={`/ebn/agendas/${a.id}`} className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
               Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
             </Link>
           )}
+          <h3 id="recording-library" className="mt-8 text-xl font-extrabold">Meeting recording library</h3>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
               const y = ytIdOf(r.recording_url);
@@ -163,6 +178,7 @@ function Recordings({ rows }: { rows: any[] }) {
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
                     <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
+                    <span className="mt-1 block text-xs font-bold">{on ? "Latest recording" : "Archived recording"}</span>
                   </span>
                 </Link>
               );
