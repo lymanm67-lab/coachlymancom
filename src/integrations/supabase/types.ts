@@ -5553,6 +5553,51 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_volunteer_signups: {
+        Row: {
+          created_at: string
+          email: string
+          event_key: string
+          event_title: string
+          guests: number
+          id: string
+          member_level: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          text_reminders: boolean
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          event_key: string
+          event_title: string
+          guests?: number
+          id?: string
+          member_level?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+          text_reminders?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          event_key?: string
+          event_title?: string
+          guests?: number
+          id?: string
+          member_level?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          text_reminders?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       email_ab_tests: {
         Row: {
           campaign_id: string | null
