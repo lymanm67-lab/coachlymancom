@@ -228,7 +228,7 @@ export default function EBNTbar() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.role}</span>
-                  <span className="block truncate font-bold">{m.name}</span>
+                  <span className="block font-bold">{m.name}</span>
                 </span>
               </div>
             </div>
@@ -243,7 +243,7 @@ export default function EBNTbar() {
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold" style={{ borderColor: GOLD, color: GOLD }}>
                   {initialsOf(m.name)}
                 </span>
-                <span className="min-w-0 truncate font-bold">{m.name}</span>
+                <span className="min-w-0 font-bold">{m.name}</span>
               </div>
             </div>
           ))}
@@ -258,7 +258,7 @@ export default function EBNTbar() {
                   {initialsOf(m.name)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-bold">{m.name}</span>
+                  <span className="block font-bold">{m.name}</span>
                   <span className="block text-xs uppercase tracking-widest text-emerald-300">Invited</span>
                 </span>
               </div>
