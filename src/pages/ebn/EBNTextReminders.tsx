@@ -38,7 +38,7 @@ export default function EBNTextReminders() {
   };
 
   return (
-    <EBNShell>
+    <EBNShell title="Text Reminders">
       <section className="mx-auto max-w-lg px-4 py-12">
         <h1 className="text-3xl font-bold">Get meeting reminders by text</h1>
         <p className="mt-2 text-muted-foreground">Add your cell number and we will text you before each monthly meeting. Your number stays private to chapter leaders.</p>
