@@ -225,6 +225,8 @@ export default function EBNContent() {
               </div>
               <F label="Theme"><Input value={f.theme ?? ""} onChange={(e) => set("theme", e.target.value)} /></F>
               <F label="Zoom link (blank uses the standard meeting link)"><Input value={f.zoom_url ?? ""} onChange={(e) => set("zoom_url", e.target.value)} /></F>
+              <F label="Recording link (YouTube, Zoom on-demand, or an .mp4)"><Input value={f.recording_url ?? ""} onChange={(e) => set("recording_url", e.target.value)} placeholder="https://youtu.be/..." /></F>
+              <F label="Recording title (blank uses the agenda title)"><Input value={f.recording_title ?? ""} onChange={(e) => set("recording_title", e.target.value)} /></F>
               <F label="Agenda items, one per line: time | title | details"><Textarea rows={10} value={f.itemsText} onChange={(e) => set("itemsText", e.target.value)} placeholder="7:00 PM | Call to Order | Welcome everyone" /></F>
               <F label="Notes"><Textarea value={f.notes ?? ""} onChange={(e) => set("notes", e.target.value)} /></F>
               <p className="text-xs text-muted-foreground">Bobcat Network and Joinit dues links are added to every agenda automatically.</p>
