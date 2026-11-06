@@ -657,7 +657,7 @@ export default function EBNPortal() {
             <div className="rounded-3xl p-7 text-center" style={{ backgroundColor: `${DARK}dd` }}>
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>The OHIO Match</p>
               <p className="mt-3 text-5xl font-extrabold" style={{ color: GOLD }}>50¢</p>
-              <p className="mt-2 text-sm text-emerald-100">added by OHIO for every dollar you give, through June 30, 2026</p>
+              <p className="mt-2 text-sm text-emerald-100">added by OHIO for every dollar you give to the endowment</p>
               <div className="mt-5 space-y-2 text-sm text-emerald-100">
                 <div className="flex justify-between rounded-xl px-4 py-2" style={{ backgroundColor: `${CARD}` }}>
                   <span>You pledge</span><b className="text-white">$5,000</b>

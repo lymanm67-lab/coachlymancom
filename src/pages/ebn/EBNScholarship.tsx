@@ -116,13 +116,12 @@ export default function EBNScholarship() {
         <p className="mt-4 leading-relaxed text-emerald-100">
           The EBN Urban Scholarship Endowment is part of the OHIO Match program, an undergraduate scholarship
           investment program that adds <b className="text-white">50 cents for every dollar</b> committed to eligible
-          scholarship endowments. Every gift received by the EBN Urban Scholarship Endowment qualifies for this match
-          through <b className="text-white">June 30, 2026</b>.
+          scholarship endowments. Every gift received by the EBN Urban Scholarship Endowment qualifies for this match.
         </p>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
-            { label: "You pledge", amount: "$5,000", note: "committed and honored by June 30, 2026" },
+            { label: "You pledge", amount: "$5,000", note: "your committed gift to the endowment" },
             { label: "OHIO Match adds", amount: "$2,500", note: "50 cents on every eligible dollar" },
             { label: "Total to OHIO", amount: "$7,500", note: "the value of one gift" },
           ].map((c, i) => (
