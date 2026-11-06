@@ -20,7 +20,18 @@ import b8 from "@/assets/ebn-tbar/bar_header.jpg.asset.json";
 import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
 import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json";
 import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
+import confBelonging from "@/assets/ebn-tbar/conference_deck_belonging.jpg.asset.json";
+import confPath from "@/assets/ebn-tbar/conference_deck_path.jpg.asset.json";
+import confTakeaways from "@/assets/ebn-tbar/conference_deck_takeaways.jpg.asset.json";
+import confThemes from "@/assets/ebn-tbar/conference_deck_themes.jpg.asset.json";
+import confNotice from "@/assets/ebn-tbar/conference_deck_notice.jpg.asset.json";
+import confSector from "@/assets/ebn-tbar/conference_deck_sector.jpg.asset.json";
+import confSectorTwo from "@/assets/ebn-tbar/conference_deck_sector_two.jpg.asset.json";
+import confPeerModel from "@/assets/ebn-tbar/conference_deck_peer_model.jpg.asset.json";
+import confPathways from "@/assets/ebn-tbar/conference_deck_pathways.jpg.asset.json";
+import confContinuum from "@/assets/ebn-tbar/conference_deck_continuum.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
+const CONF_DECK = [confBelonging, confPath, confTakeaways, confThemes, confNotice, confSector, confSectorTwo, confPeerModel, confPathways, confContinuum];
 
 const TIMELINE: [string, string, string][] = [
   ["September 2022", "The last Black Alumni Reunion in Athens", "Chaired by Ashley Ferguson and Del Robinson, the triennial reunion was second only to Homecoming among OHIO alumni gatherings, with a gala, a 5K and classes from every decade."],
@@ -33,6 +44,7 @@ const TIMELINE: [string, string, string][] = [
   ["April 2026", "The proposals reach the Board of Trustees", "The white paper and proposals were submitted to Ohio University Board of Trustees member Bill Kent."],
   ["September 5, 2026", "A new name is proposed", "Alum Vincent Briley proposed the Templeton Blackburn Alumni Reunion (T-BAR), honoring John Newton Templeton and Martha Jane Hunley Blackburn."],
   ["September 2026", "Strategic plans added", "The proposal was revised to include strategic plans."],
+  ["September 2026", "Board support at the National Conference", "At the EBN National Conference in Washington, D.C., Trustee Bill Kent acknowledged that the Board president is in favor of and supports a reimagined Alumni Reunion in September 2026. Executive Director Jen Bowie shared a presentation on the results of the roundtable discussions and the theme emerging from them."],
   ["October 28, 2026", "Revised proposal", "T-BAR moves to August 25 to 27, 2028, with an All Decades Tailgate, Gala, step show, sponsor levels and support for Urban Scholars."],
   ["November 2026", "The Alumni Association commits support", "After meeting in Akron, the Alumni Association confirmed an event page, registration and payment, event space and staff support like the EBN National Conference in Washington, D.C. Installments, sponsor registration and campus partner coordination are still being confirmed, and a leadership invitation to T-BAR is being advocated."],
   ["December 1, 2026", "Committee meeting", "The T-BAR planning committee meets at 7 PM, inviting past chairs and new alumni volunteers to help lead the way."],
@@ -73,6 +85,18 @@ export default function EBNTbar() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">From the National Conference</h2>
+        <p className="mt-1 text-emerald-100">Slides from the presentation shared with the Ebony Bobcat Network in Washington, D.C.</p>
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+          {CONF_DECK.map((p) => (
+            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="group overflow-hidden rounded-xl border border-emerald-800">
+              <img src={p.url} alt="Slide from the EBN National Conference presentation" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            </a>
+          ))}
+        </div>
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
