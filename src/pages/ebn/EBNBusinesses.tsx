@@ -7,6 +7,7 @@ import { EBN_THEME } from "@/lib/ebnLinks";
 import lymanPhoto from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
 import primesPhoto from "@/assets/ebn-spot/marlon_primes.jpg.asset.json";
 import kathiPhoto from "@/assets/ebn-biz/kathi_primes.jpg.asset.json";
+import russNealPhoto from "@/assets/ebn-biz/russ_neal.webp.asset.json";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -45,6 +46,7 @@ const BUSINESSES: Biz[] = [
       "Promotional products, advertising specialties and business gifts: branded apparel, drinkware, awards, bags, tech items and writing instruments for businesses, schools and events.",
     website: "https://www.graffittiprintshop.com/",
     phone: "(330) 535-5532",
+    photo: russNealPhoto.url,
   },
   {
     name: "Brennan Manna Diamond",
