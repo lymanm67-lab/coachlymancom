@@ -31,6 +31,25 @@ type Biz = {
 // Approved listings. New businesses come in through My Hub and are added after approval.
 const BUSINESSES: Biz[] = [
   {
+    name: "Clearview Golf Club",
+    owner: "Renee Powell",
+    category: "Golf & Recreation",
+    city: "East Canton, OH",
+    local: true,
+    description: "Renee Powell runs historic Clearview Golf Club with her brother Larry. She attended Ohio University and became the second African-American woman to compete on the LPGA Tour.",
+    website: "https://clearviewgolfclub.com",
+    phone: "330-488-0404",
+  },
+  {
+    name: "Vanilla Sanders & Lavonne Consulting",
+    owner: "Ebony Porter, M.Ed",
+    classYear: "2012",
+    category: "Baking & Consulting",
+    city: "Akron, OH",
+    local: true,
+    description: "Ebony Porter, president of the Ebony Bobcat Network Akron/Canton, is founder of Vanilla Sanders baking and principal consultant at Lavonne Consulting.",
+  },
+  {
     name: "Trailhead Community Health Foundation of Greater Akron",
     owner: "Tracy Carter, President",
     category: "Healthcare & Community Leadership",
