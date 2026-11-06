@@ -80,30 +80,31 @@ function RecordingPlayer({ a }: { a: any }) {
   const title = a.recording_title || a.title;
   return (
     <div className="relative rounded-3xl p-[3px]" style={{ background: `linear-gradient(135deg, ${GOLD}, ${EBN_THEME.GREEN} 50%, ${GOLD})` }}>
-      <div className="relative aspect-video w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-black">
+      <div className="relative w-full overflow-hidden rounded-[calc(1.5rem-3px)] bg-background">
         {!playing ? (
-          <div className="relative flex h-full flex-col items-center justify-end gap-3 p-5 pb-8 text-center md:p-8">
-            <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus with a meeting table set in front" width={1920} height={1088} loading="lazy" className="absolute inset-0 h-full w-full object-cover"
-              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; e.currentTarget.className = "absolute inset-0 h-full w-full object-contain p-10"; }} />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/15" />
-            <p className="relative text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
-            <p className="relative text-sm text-foreground">{fmt(a.meeting_date)}</p>
-            <Button onClick={() => setPlaying(true)} className="relative gap-2" aria-label={`Play ${title}`}>
+          <div className="text-center">
+            <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus with a meeting table and open laptop in front" width={1920} height={1088} loading="lazy" className="aspect-video w-full object-contain"
+              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; }} />
+            <div className="flex flex-col items-center gap-3 p-5 md:p-6">
+            <p className="text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
+            <p className="text-sm text-foreground">{fmt(a.meeting_date)}</p>
+            <Button onClick={() => setPlaying(true)} className="gap-2" aria-label={`Play ${title}`}>
               <Play className="h-5 w-5" />Play meeting
             </Button>
+            </div>
           </div>
         ) : y ? (
-          <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1&playsinline=1`}
+          <iframe className="aspect-video w-full" src={`https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1&playsinline=1`}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen />
         ) : zoomRecording ? (
-          <iframe className="h-full w-full" src={u} title={title}
+          <iframe className="aspect-video w-full" src={u} title={title}
             allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
         ) : isClip(u) ? (
-          <video className="h-full w-full" src={u} controls autoPlay playsInline poster={heroFor(a)} />
+          <video className="aspect-video w-full" src={u} controls autoPlay playsInline poster={heroFor(a)} />
         ) : (
-          <div className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
+          <div className="relative flex aspect-video flex-col items-center justify-center gap-4 p-8 text-center">
             <img src={heroFor(a)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
             <p className="relative text-lg font-extrabold md:text-2xl">{title}</p>
             <a href={u} target="_blank" rel="noopener noreferrer"
