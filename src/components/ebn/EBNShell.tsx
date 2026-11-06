@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import mixer from "@/assets/ebn-mixer-2.jpg.asset.json";
 import skyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
 import faqBanner from "@/assets/ebn-mixer-3.jpg.asset.json";
+import bizBanner from "@/assets/ebn-mixer-2.jpg.asset.json";
 import volunteerBanner from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +42,7 @@ type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/photos", label: "Photos" }] },
-  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/faq", label: "FAQ" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/faq", label: "FAQ" }] },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
@@ -194,6 +195,7 @@ const BANNERS: Record<string, { img: string; title: string; text: string; countd
   "/ebn/agendas": { img: mixer.url, title: "Meet with us", text: "Second Wednesday of every month, 7 PM on Zoom.", countdown: true },
   "/ebn/documents": { img: skyline.url, title: "Our records", text: "Bylaws and the story of every meeting, in one place." },
   "/ebn/faq": { img: faqBanner.url, title: "Questions, answered", text: "Meetings, dues, events, T-BAR and the member hub, all in one place." },
+  "/ebn/businesses": { img: bizBanner.url, title: "Bobcat Businesses", text: "Shop, hire and partner with Ebony Bobcats, starting right here in Akron-Canton." },
   "/ebn/volunteer": { img: volunteerBanner.url, title: "Lend a hand", text: "Three service events a year. Pick the one you want to help with." },
 };
 
@@ -207,6 +209,7 @@ const NEXT: Record<string, { lead: string; steps: Step[] }> = {
   "/ebn/agendas": { lead: "Never miss a meeting.", steps: [{ label: "Email us for the Zoom link", href: "mailto:ebnakroncanton@gmail.com?subject=Zoom%20link%20please" }, { label: "Get text reminders", to: "#signup" }] },
   "/ebn/faq": { lead: "Ready to get involved?", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/documents": { lead: "See what we're working on next.", steps: [{ label: "Read the latest agenda", to: "/ebn/agendas" }, { label: "Our story", to: "/ebn/history" }] },
+  "/ebn/businesses": { lead: "Own a business? Get it in front of fellow Bobcats.", steps: [{ label: "List your business", to: "/ebn/my-hub" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/volunteer": { lead: "Bring a friend. Volunteers make these events work.", steps: [{ label: "See all events", to: "/ebn/events" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
 };
 
