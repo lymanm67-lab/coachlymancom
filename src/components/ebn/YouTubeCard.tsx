@@ -37,14 +37,14 @@ export default function YouTubeCard({
             </span>
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110 md:h-20 md:w-20" style={{ backgroundColor: GOLD }}>
-                <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 md:h-8 md:w-8" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
+              <span className="relative flex h-12 w-12 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110 md:h-20 md:w-20" style={{ backgroundColor: GOLD }}>
+                <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 md:h-8 md:w-8" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
               </span>
             </span>
-            <span className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-4 text-left text-white">
+            <span className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 text-left text-white">
               <span>
-                <span className="block text-2xl font-extrabold md:text-3xl">{title}</span>
-                <span className="mt-1 block text-sm text-white/75">{sub}</span>
+                <span className="block text-lg font-extrabold md:text-3xl">{title}</span>
+                <span className="mt-1 block text-xs text-white/75 md:text-sm">{sub}</span>
               </span>
               <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
             </span>
