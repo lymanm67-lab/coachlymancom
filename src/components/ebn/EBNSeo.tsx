@@ -41,6 +41,11 @@ export default function EBNSeo({ page }: { page: EBNPageKey }) {
         'link[rel="canonical"]:not([data-rh]), meta[property^="og:"]:not([data-rh]), meta[name^="twitter:"]:not([data-rh]), meta[name="description"]:not([data-rh]), meta[name="robots"]:not([data-rh])',
       )
       .forEach((el) => el.remove());
+    // Hub pages show the EBN logo in the browser tab; Coach Lyman pages keep their own icon.
+    const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')];
+    const prev = icons.map((l) => l.href);
+    icons.forEach((l) => (l.href = "/ebn/favicon.png"));
+    return () => icons.forEach((l, i) => (l.href = prev[i]));
   }, []);
 
   return (
