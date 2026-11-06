@@ -38,8 +38,8 @@ export default function EBNAgendas() {
   const [rows, setRows] = useState<any[] | null>(null);
 
   useEffect(() => {
-    const q = supabase.from("ebn_agendas").select("*").eq("published", true);
-    (id ? q.eq("id", id) : q.order("meeting_date", { ascending: false })).then(({ data }) => setRows(data ?? []));
+    supabase.from("ebn_agendas").select("*").eq("published", true).order("meeting_date", { ascending: false })
+      .then(({ data }) => setRows(id ? (data ?? []).filter((r) => r.id === id || agendaSlug(r) === id) : data ?? []));
   }, [id]);
 
   if (rows === null) return <EBNShell title="Agendas"><p>Loading...</p></EBNShell>;
@@ -52,6 +52,10 @@ export default function EBNAgendas() {
 
   return <AgendaList rows={rows} />;
 }
+
+/** Short, readable address for an agenda, e.g. t-bar-planning-interest-meeting-2026-12-01. Old id links still work. */
+export const agendaSlug = (a: { title: string; meeting_date: string }) =>
+  `${String(a.title).toLowerCase().replace(/akron\/canton ebn ?/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${a.meeting_date}`;
 
 const today = () => new Date(new Date().toDateString());
 const dateOf = (d: string) => new Date(d + "T12:00:00");
@@ -160,7 +164,7 @@ function Recordings({ rows }: { rows: any[] }) {
           <h3 className="mb-4 mt-6 text-xl font-extrabold">Latest meeting</h3>
           <RecordingPlayer a={a} />
           {a.notes && (
-            <Link to={`/ebn/agendas/${a.id}`} className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
+            <Link to={`/ebn/agendas/${agendaSlug(a)}`} className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
               Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
             </Link>
           )}
@@ -171,7 +175,7 @@ function Recordings({ rows }: { rows: any[] }) {
               const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCoverAsset.url;
               const on = i === 0;
               return (
-                <Link key={r.id} to={`/ebn/agendas/${r.id}`}
+                <Link key={r.id} to={`/ebn/agendas/${agendaSlug(r)}`}
                   className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
                   style={{ borderColor: on ? GOLD : "rgba(6,110,82,.65)", backgroundColor: CARD }}>
                   <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
@@ -234,7 +238,7 @@ function AgendaList({ rows }: { rows: any[] }) {
                 className="inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">
                 <CalendarPlus className="mr-2 h-5 w-5" />Add to calendar
               </a>
-              <Link to={`/ebn/agendas/${next.id}`} className="inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">
+              <Link to={`/ebn/agendas/${agendaSlug(next)}`} className="inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">
                 Full agenda<ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </div>
@@ -288,7 +292,7 @@ function AgendaList({ rows }: { rows: any[] }) {
                       <button onClick={() => setOpen(isOpen ? null : a.id)} className="inline-flex items-center font-bold" style={{ color: GOLD }}>
                         {isOpen ? "Hide preview" : "Quick preview"}<ChevronDown className={`ml-1 h-4 w-4 transition ${isOpen ? "rotate-180" : ""}`} />
                       </button>
-                      <Link to={`/ebn/agendas/${a.id}`} className="ml-auto inline-flex items-center font-bold underline-offset-4 hover:underline">
+                      <Link to={`/ebn/agendas/${agendaSlug(a)}`} className="ml-auto inline-flex items-center font-bold underline-offset-4 hover:underline">
                         Open agenda<ArrowRight className="ml-1 h-4 w-4 transition group-hover:translate-x-1" />
                       </Link>
                     </div>
