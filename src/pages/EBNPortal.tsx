@@ -1,3 +1,4 @@
+import { EBN_LINKS } from "@/lib/ebnLinks";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet-async";
@@ -27,12 +28,13 @@ import hubB from "@/assets/ebn-docs/hub_photo_b.jpg.asset.json";
 import hubC from "@/assets/ebn-docs/hub_photo_c.jpg.asset.json";
 import ouVideo from "@/assets/ebn-docs/ou_black_alumni_montage_narrated_v2.mp4.asset.json";
 import spSeries from "@/assets/ebn-spot/ebn_spotlight_series.jpg.asset.json";
-import spEbony from "@/assets/ebn-spot/ebn_spotlight_ebony_pringle.jpg.asset.json";
-import spKateri from "@/assets/ebn-spot/ebn_spotlight_kateri_hargrove_montgomery.jpg.asset.json";
-import spMyra from "@/assets/ebn-spot/ebn_spotlight_myra_snipes.jpg.asset.json";
-import spTracy from "@/assets/ebn-spot/ebn_spotlight_tracy_carter.jpg.asset.json";
-import spLyman from "@/assets/ebn-spot/eboby_bobcat_spotlight_lyman.jpg.asset.json";
-import spJosh from "@/assets/ebn-spot/ebony_bobcat_spotlight_josh_cosper.jpg.asset.json";
+import spEbony from "@/assets/ebn-spot/sp2_pringle.jpg.asset.json";
+import spKateri from "@/assets/ebn-spot/sp2_kateri.jpg.asset.json";
+import spMyra from "@/assets/ebn-spot/sp2_myra.jpg.asset.json";
+import spTracy from "@/assets/ebn-spot/sp2_tracy.jpg.asset.json";
+import spLyman from "@/assets/ebn-spot/sp2_lyman.jpg.asset.json";
+import spLori from "@/assets/ebn-spot/sp2_lori.jpg.asset.json";
+import spJosh from "@/assets/ebn-spot/sp2_josh.jpg.asset.json";
 import members1 from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
 import members2 from "@/assets/ebn-spot/ebn_website_members.jpg.asset.json";
 import ouBobcat from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
@@ -50,13 +52,56 @@ const INK = "#0f2a22";
 // Background slideshow: only photos at least ~1400px wide so they stay sharp full-screen.
 const SLIDES = [hubB, members1, mixer, childsAward, cleanup, greekLife, dadsAward, block5, mixer2, cleanup2];
 
-const SPOTLIGHTS = [
-  { img: spLyman, name: "Dr. Lyman Montgomery" },
-  { img: spKateri, name: "Kateri Hargrove-Montgomery" },
-  { img: spMyra, name: "Myra Snipes" },
-  { img: spTracy, name: "Tracy Carter" },
-  { img: spEbony, name: "Ebony Pringle" },
-  { img: spJosh, name: "Josh Cosper" },
+type Spot = { img: { url: string }; name: string; role: string; quote: string; story: { h: string; t: string }[] };
+const SPOTLIGHTS: Spot[] = [
+  { img: spLyman, name: "Dr. Lyman Montgomery", role: "Affiliate President · Advocate and speaker",
+    quote: "This network is more than an alumni group. It's a movement.",
+    story: [
+      { h: "Why EBN Akron/Canton?", t: "As a proud Ohio University alumnus, my journey has always been about advocacy, empowerment and impact. I joined EBN Akron/Canton to give back, uplift and continue the fight for equity and opportunity. My passion for civil rights started at OHIO: leading protests, speaking out against injustice and helping bring BET to campus. I was inspired by Dr. Francine \"Mama\" Childs, who taught us not just to witness history, but to make it." },
+      { h: "Cherished OU memory", t: "Seeing Kateri, 35 years ago, on the line for Zeta Phi Beta Sorority, Inc. She took my breath away then, and now she's my wife and life partner." },
+      { h: "Why join?", t: "Beyond graduation, my mission has expanded globally, speaking to over 35,000 people about education and empowerment. If you're looking to make an impact, build a legacy and stay connected to a powerful community, this is where you belong. Join us. Let's make history together." },
+    ] },
+  { img: spEbony, name: "Dr. Eboni Pringle", role: "Vice President, EBN Akron/Canton",
+    quote: "Ebony Bobcats are successful, kind, generous, and fun!",
+    story: [
+      { h: "Why EBN Akron/Canton?", t: "The opportunity to connect with fellow Bobcats and support future Ebony Bobcats interested in attending OU." },
+      { h: "Cherished OU memory", t: "One of my most unforgettable moments was being recognized as a John Newton Templeton Senior Leader of the Year. During my time at OU, I served as president of multiple organizations, and receiving this honor was truly meaningful." },
+      { h: "Why join?", t: "It's an honor to work alongside fellow alumni to support future Ebony Bobcats. In these uncertain times, the fellowship and collective efforts of our EBN family have been incredibly rewarding." },
+    ] },
+  { img: spTracy, name: "Tracy Carter", role: "Founding President",
+    quote: "If you loved your OU journey, consider joining an EBN Affiliate!",
+    story: [
+      { h: "What inspired you?", t: "I attended the 2019 BAR breakfast and was inspired by former OU President Dr. McDavis' call for alumni to support the EBN mission. After returning home, I connected with fellow alumni Myra Snipes, Dr. Greg Hill and Dr. Eboni Pringle, and in February 2020, the Akron/Canton Affiliate was officially launched." },
+      { h: "Cherished OU memory", t: "Meeting my roommate, Dr. Tyjaun Lee. We quickly became sisters and bonded with another roommate pair, Nia Posey and Dr. Eboni Pringle. To this day, we travel together twice a year, including Seattle, where we saw Lauryn Hill on her 25th Anniversary Tour." },
+      { h: "Why join?", t: "Together, we support future students, stay connected with alumni and engage in university initiatives that impact Black faculty, staff and students." },
+    ] },
+  { img: spKateri, name: "Kateri Hargrove-Montgomery", role: "Corresponding Secretary · Class of 1992",
+    quote: "2025 Woman of the Year Award recipient, honored with the Initiative Award.",
+    story: [
+      { h: "About Kateri", t: "A proud 1992 graduate of Ohio University's College of Arts & Sciences, where she studied Sociology and Criminology." },
+      { h: "Exciting news", t: "Kateri was selected as a 2025 Woman of the Year Award recipient and honored with the Initiative Award at the Women's History Project Annual Luncheon. The award recognizes her unwavering dedication, hard work and the positive impact she continues to make in our community." },
+    ] },
+  { img: spMyra, name: "Myra Snipes", role: "Founding Member · Former Vice President",
+    quote: "Reconnect with fellow OU Bobcats and share your wisdom, knowledge, and expertise.",
+    story: [
+      { h: "Why EBN Akron/Canton?", t: "In 2019, Tracy Carter invited me to attend meetings about starting an Akron/Canton affiliate chapter. Being part of those inaugural discussions led to the birth of our chapter, and I was honored to be elected Vice President by my peers." },
+      { h: "Cherished OU memory", t: "Studying hard Sunday through Thursday, then enjoying Fridays with my peers, whether it was a party at the Lindley Center, an event at Baker Center or grabbing a meal uptown. Sundays were special too: church with friends and dinner at Ponderosa with my Delta sorority sisters." },
+      { h: "Why join?", t: "Our Leadership Team is amazing and welcomes ideas to inspire others. Join EBN Akron/Canton today!" },
+    ] },
+  { img: spLori, name: "Lori Roberts Alamin", role: "Member, EBN Akron/Canton",
+    quote: "A minimal commitment with maximum rewards.",
+    story: [
+      { h: "Why EBN Akron/Canton?", t: "Lori joined at the invitation of her longtime friend and sorority sister, Tracy Carter. What started as a simple \"yes\" turned into a fulfilling journey of reconnecting with fellow Bobcats, giving back and making a real impact." },
+      { h: "Cherished OU memory", t: "Being part of the Health Careers Opportunity Program (HCOP), which let her arrive six weeks early, explore health administration and build lifelong friendships. It made Ohio University her home for six amazing years." },
+      { h: "Why join?", t: "Membership is about giving and receiving. It's a chance to uplift future Bobcats, create lasting connections and continue the legacy of excellence." },
+    ] },
+  { img: spJosh, name: "Joshua Cosper", role: "Member, EBN Akron/Canton",
+    quote: "If service is important to you, this is the organization for you!",
+    story: [
+      { h: "Why EBN Akron/Canton?", t: "I wanted to get involved with an alumni association, and Tracy Carter reached out to me about joining. Once I joined Akron/Canton and met the members, it was great to be surrounded by like-minded people who share the same love for our alma mater." },
+      { h: "Cherished OU memory", t: "It's not just one memory, it's the people. I met my wife at OU, gained lifelong brothers through my fraternity and built friendships that will last forever." },
+      { h: "Why join?", t: "EBN is an amazing way to stay connected with fellow alumni, support current students and give back to the Akron/Canton community." },
+    ] },
 ];
 
 function Spotlight() {
@@ -99,7 +144,8 @@ function Spotlight() {
               <motion.h3 key={active} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.4 }}
                 className="mt-3 text-4xl font-extrabold md:text-5xl">{SPOTLIGHTS[active].name}</motion.h3>
             </AnimatePresence>
-            <p className="mt-4 text-lg text-white/80">Linked by legacy, driven by purpose. See how Ohio University shaped this Bobcat's journey.</p>
+            <p className="mt-2 text-sm font-semibold" style={{ color: GOLD }}>{SPOTLIGHTS[active].role}</p>
+            <p className="mt-4 text-xl italic text-white/90">&ldquo;{SPOTLIGHTS[active].quote}&rdquo;</p>
             <Button size="lg" onClick={() => setOpen(active)} className="mt-6 h-12 rounded-full px-7 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Read their story</Button>
             <div className="mt-8 flex flex-wrap gap-3">
               {SPOTLIGHTS.map((s, i) => (
@@ -120,10 +166,20 @@ function Spotlight() {
       </motion.div>
       {open !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setOpen(null)}>
-          <motion.figure initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-4xl text-center">
-            <img src={SPOTLIGHTS[open].img.url} alt={SPOTLIGHTS[open].name} className="max-h-[80vh] w-auto rounded-2xl" />
-            <figcaption className="mt-4 text-lg font-bold text-white">{SPOTLIGHTS[open].name}</figcaption>
-          </motion.figure>
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={(e) => e.stopPropagation()}
+            className="relative grid max-h-[90vh] w-full max-w-5xl gap-6 overflow-y-auto rounded-3xl bg-white p-5 md:grid-cols-2 md:p-8">
+            <button type="button" aria-label="Close" onClick={() => setOpen(null)} className="absolute right-3 top-3 rounded-full bg-stone-100 px-3 py-1 text-sm font-bold text-stone-700">Close ✕</button>
+            <img src={SPOTLIGHTS[open].img.url} alt={SPOTLIGHTS[open].name} className="w-full rounded-2xl object-contain" />
+            <div className="text-left text-stone-800">
+              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Bobcat Spotlight</p>
+              <h3 className="mt-2 text-3xl font-extrabold">{SPOTLIGHTS[open].name}</h3>
+              <p className="mt-1 text-sm font-semibold text-stone-500">{SPOTLIGHTS[open].role}</p>
+              {SPOTLIGHTS[open].story.map((b) => (
+                <div key={b.h} className="mt-5"><h4 className="font-bold" style={{ color: GREEN }}>{b.h}</h4><p className="mt-1 leading-relaxed text-stone-700">{b.t}</p></div>
+              ))}
+              <a href={EBN_LINKS.dues} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full px-6 py-3 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Join EBN Akron/Canton</a>
+            </div>
+          </motion.div>
         </div>
       )}
       <div className="mt-14 rounded-3xl border-2 p-8 text-center md:p-12" style={{ borderColor: GOLD, backgroundColor: "#FBF7EE" }}>
