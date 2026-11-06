@@ -92,6 +92,20 @@
       "when": 1793917049696,
       "tag": "0012_add_past_ebn_agendas",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793924497055,
+      "tag": "0013_create_ebn_volunteer_signups",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793924542516,
+      "tag": "0014_grant_delete_ebn_volunteer_signups",
+      "breakpoints": true
     }
   ]
 }

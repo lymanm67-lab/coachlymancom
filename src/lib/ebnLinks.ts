@@ -1,6 +1,6 @@
 // Links shown on every Bobcat Hub page. Add social pages here as they arrive.
 export const EBN_LINKS = {
-  zoom: "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviUPLk2mR.1",
+  zoom: "https://us06web.zoom.us/j/5590911918?pwd=0rafTI5b2OvJGRjHi1z3lzZePsGGnh.1",
   bobcatNetwork: "https://bobcatnetwork.ohio.edu/groups/189/feed",
   dues: "https://app.joinit.com/o/ebony-bobcat-network-1/",
   hub: "https://akroncantonbobcats.com",

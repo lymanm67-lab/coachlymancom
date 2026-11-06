@@ -123,6 +123,18 @@ export default function EBNEvents() {
       </motion.div>
 
       <KeepAkronBeautiful />
+
+      <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        className="mx-auto mt-14 max-w-3xl rounded-3xl border-2 p-8 text-center" style={{ borderColor: GOLD, backgroundColor: CARD }}>
+        <HeartHandshake className="mx-auto h-8 w-8" style={{ color: GOLD }} />
+        <h2 className="mt-3 text-2xl font-extrabold md:text-3xl">Want to help at one of these?</h2>
+        <p className="mx-auto mt-2 max-w-md text-emerald-200">
+          Three service events a year need hands on deck: People Feeding People, Dads of Distinction and Keep Akron Beautiful.
+        </p>
+        <Link to="/ebn/volunteer" className="mt-5 inline-block rounded-full px-6 py-3 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>
+          Sign up to volunteer
+        </Link>
+      </motion.section>
     </EBNShell>
   );
 }
@@ -168,6 +180,9 @@ function KeepAkronBeautiful() {
             >
               <FileDown className="mr-2 h-4 w-4" />Adult waiver form
             </a>
+            <Link to="/ebn/volunteer" className="inline-flex items-center rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
+              Volunteer for this
+            </Link>
             <a
               href={KAB_SITE}
               target="_blank"

@@ -19,6 +19,7 @@ const EBNDocuments = lazy(() => import("@/pages/ebn/EBNDocuments"));
 const EBNLogin = lazy(() => import("@/pages/ebn/EBNLogin"));
 const EBNSetPassword = lazy(() => import("@/pages/ebn/EBNSetPassword"));
 const EBNMyHub = lazy(() => import("@/pages/ebn/EBNMyHub"));
+const EBNVolunteer = lazy(() => import("@/pages/ebn/EBNVolunteer"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
@@ -196,6 +197,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/ebn/login", element: <P><EBNLogin /></P> },
   { path: "/ebn/set-password", element: <P><EBNSetPassword /></P> },
   { path: "/ebn/my-hub", element: <P><EBNMyHub /></P> },
+  { path: "/ebn/volunteer", element: <P><EBNVolunteer /></P> },
   { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
   { path: "/training", element: <P><Training /></P> },
   { path: "/price-sheet", element: <P><PriceSheet /></P> },

@@ -309,7 +309,7 @@ const DARK = "#04231b";
 const GOLD = "#f0c14b";
 const CARD = "#062e23";
 
-const ZOOM = "https://us06web.zoom.us/j/85022052165?pwd=DowVmYF7w3yoVMSnyCHMvviUPLk2mR.1";
+const ZOOM = "https://us06web.zoom.us/j/5590911918?pwd=0rafTI5b2OvJGRjHi1z3lzZePsGGnh.1";
 const BOBCAT_NETWORK = "https://bobcatnetwork.ohio.edu/groups/189/feed";
 const DUES = "https://app.joinit.com/o/ebony-bobcat-network-1/";
 const HUB = "https://akroncantonbobcats.com";
@@ -325,7 +325,7 @@ const CAL_URL =
   "https://calendar.google.com/calendar/render?action=TEMPLATE" +
   `&text=${encodeURIComponent("Akron/Canton EBN Monthly Meeting")}` +
   `&dates=${MEETING.start}/${MEETING.end}&ctz=America/New_York` +
-  `&details=${encodeURIComponent(`Every 2nd Wednesday, 7 to 8 PM Eastern.\nJoin Zoom: ${ZOOM}\nMeeting ID: 850 2205 2165`)}` +
+  `&details=${encodeURIComponent(`Every 2nd Wednesday, 7 to 8 PM Eastern.\nJoin Zoom: ${ZOOM}\nMeeting ID: 559 0911 918`)}` +
   `&location=${encodeURIComponent(ZOOM)}` +
   `&recur=${encodeURIComponent("RRULE:FREQ=MONTHLY;BYDAY=2WE")}`;
 
@@ -487,7 +487,7 @@ export default function EBNPortal() {
                 <a href={CAL_URL} target="_blank" rel="noopener noreferrer"><CalendarPlus className="mr-2 h-5 w-5" />Add to my calendar</a>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-white/70">Meeting ID 850 2205 2165</p>
+            <p className="mt-4 text-xs text-white/70">Meeting ID 559 0911 918</p>
           </motion.div>
         </div>
       </header>
