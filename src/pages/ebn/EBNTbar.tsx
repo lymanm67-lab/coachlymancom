@@ -36,6 +36,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Vincent Briley", role: "Member", status: "member" },
   { name: "Jillian Causey", role: "Member", status: "member" },
   { name: "Aaron Thomas", role: "Member", status: "member" },
+  { name: "Kenyetta Borden", role: "Member", status: "member" },
   { name: "Dana L. Roberts", role: "Member", status: "pending" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
