@@ -55,3 +55,4 @@
 - [x] FAQ video presenter must say "Akron-Canton Bobcats" out loud (v3 rendered, transcribed, wired into the page)
 - [x] FAQ: post the actual Zoom meeting link in "How do I get the Zoom link?" instead of asking members to email for it
 - [x] FAQ: Membership & Dues answers link to add/update mobile number and contact info
+- [ ] Back-to-top bar at bottom of hub pages
