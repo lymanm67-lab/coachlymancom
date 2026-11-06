@@ -1,0 +1,1 @@
+GRANT DELETE ON public.ebn_volunteer_signups TO authenticated;

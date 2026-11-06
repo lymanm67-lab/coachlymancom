@@ -44,6 +44,62 @@ function useRows(table: Table, order: string) {
   return { rows, load };
 }
 
+/** Volunteer sign-ups for the three annual service events. */
+function VolunteersAdmin() {
+  const [rows, setRows] = useState<any[]>([]);
+  const load = () => supabase.from("ebn_volunteer_signups").select("*").order("created_at", { ascending: false }).then(({ data }) => setRows(data ?? []));
+  useEffect(() => { load(); }, []);
+  const del = async (id: string) => {
+    if (!confirm("Delete this sign-up?")) return;
+    const { error } = await supabase.from("ebn_volunteer_signups").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Deleted"); load();
+  };
+  const csv = () => {
+    const head = ["Event", "Name", "Email", "Mobile", "Text reminders", "Guests", "Hub member", "Notes", "Signed up"];
+    const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const body = rows.map((r) => [r.event_title, r.name, r.email, r.phone, r.text_reminders ? "yes" : "no", r.guests, r.member_level, r.notes, new Date(r.created_at).toLocaleString()].map(cell).join(","));
+    const blob = new Blob([[head.map(cell).join(","), ...body].join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "bobcat-hub-volunteers.csv"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const byEvent: Record<string, number> = {};
+  rows.forEach((r) => { byEvent[r.event_title] = (byEvent[r.event_title] ?? 0) + 1; });
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={csv} variant="outline" disabled={!rows.length}>Download CSV</Button>
+        <span className="text-sm text-muted-foreground">{rows.length} sign-up{rows.length === 1 ? "" : "s"}</span>
+        {Object.entries(byEvent).map(([k, v]) => <span key={k} className="rounded-full bg-muted px-3 py-1 text-xs">{k}: {v}</span>)}
+      </div>
+      <div className="overflow-x-auto rounded-md border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50 text-left"><tr>{["Event", "Name", "Email", "Mobile", "Texts", "Guests", "Member", "Notes", "When", ""].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-t">
+                <td className="px-3 py-2">{r.event_title}</td>
+                <td className="px-3 py-2 font-medium">{r.name}</td>
+                <td className="px-3 py-2">{r.email}</td>
+                <td className="px-3 py-2">{r.phone ?? "-"}</td>
+                <td className="px-3 py-2">{r.text_reminders ? "yes" : "no"}</td>
+                <td className="px-3 py-2">{r.guests}</td>
+                <td className="px-3 py-2">{r.member_level ?? "-"}</td>
+                <td className="max-w-xs px-3 py-2 text-muted-foreground">{r.notes ?? "-"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">{new Date(r.created_at).toLocaleString()}</td>
+                <td className="px-3 py-2"><Button size="icon" variant="ghost" onClick={() => del(r.id)}><Trash2 className="h-4 w-4" /></Button></td>
+              </tr>
+            ))}
+            {!rows.length && <tr><td colSpan={10} className="px-3 py-6 text-center text-muted-foreground">No sign-ups yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted-foreground">Volunteer sign-ups come from the hub's Lend a Hand page. Text reminders follow the same opt-in rules as member contacts.</p>
+    </div>
+  );
+}
+
 function Editor({ table, fields, blank, rows, load, toRow, fromRow, label, view }: {
   table: Table; fields: (f: any, set: (k: string, v: any) => void) => React.ReactNode; blank: any; rows: any[]; load: () => void;
   toRow?: (f: any) => any; fromRow?: (r: any) => any; label: (r: any) => string; view?: (r: any) => string;
