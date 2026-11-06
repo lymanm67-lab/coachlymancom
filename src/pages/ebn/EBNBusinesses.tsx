@@ -31,12 +31,15 @@ const BUSINESSES: Biz[] = [
     website: "https://www.coachlyman.com",
   },
   {
-    name: "Russ Neal",
+    name: "Graffitti Print Shop",
     owner: "Russ Neal",
-    category: "Coming soon",
-    city: "Akron-Canton, OH",
+    category: "Promotional Products & Printing",
+    city: "Akron, OH",
     local: true,
-    description: "Business details coming soon.",
+    description:
+      "Promotional products, advertising specialties and business gifts: branded apparel, drinkware, awards, bags, tech items and writing instruments for businesses, schools and events.",
+    website: "https://www.graffittiprintshop.com/",
+    phone: "(330) 535-5532",
   },
 ];
 
