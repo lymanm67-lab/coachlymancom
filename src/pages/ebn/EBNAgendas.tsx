@@ -69,14 +69,6 @@ export default function EBNAgendas() {
 const today = () => new Date(new Date().toDateString());
 const dateOf = (d: string) => new Date(d + "T12:00:00");
 
-function useCountdown(target: Date | null) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  if (!target) return null;
-  const ms = Math.max(0, target.getTime() - now);
-  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
-}
-
 function calLink(a: any) {
   const d = a.meeting_date.replace(/-/g, "");
   return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
@@ -91,7 +83,6 @@ function AgendaList({ rows }: { rows: any[] }) {
   const t0 = today();
   const upcoming = [...rows].filter((a) => dateOf(a.meeting_date) >= t0).sort((a, b) => a.meeting_date.localeCompare(b.meeting_date));
   const next = upcoming[0] || null;
-  const cd = useCountdown(next ? new Date(next.meeting_date + "T19:00:00-05:00") : null);
   const shown = rows.filter((a) => {
     const up = dateOf(a.meeting_date) >= t0;
     if (filter === "upcoming" && !up) return false;
@@ -112,17 +103,6 @@ function AgendaList({ rows }: { rows: any[] }) {
         {next ? (
           <div className="relative mt-8">
             <p className="text-emerald-100">Next up: <span className="font-bold">{next.title}</span>, {fmt(next.meeting_date)}</p>
-            {cd && (
-              <div className="mt-4 flex gap-3">
-                {([["Days", cd.d], ["Hours", cd.h], ["Min", cd.m], ["Sec", cd.s]] as const).map(([l, v]) => (
-                  <div key={l} className="w-20 rounded-2xl border border-white/15 bg-black/25 py-3 text-center backdrop-blur">
-                    <motion.div key={v} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-                      className="text-3xl font-extrabold tabular-nums" style={{ color: GOLD }}>{v}</motion.div>
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-100">{l}</div>
-                  </div>
-                ))}
-              </div>
-            )}
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={next.zoom_url || EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>
@@ -178,7 +158,7 @@ function AgendaList({ rows }: { rows: any[] }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
                         style={up ? { backgroundColor: `${GOLD}33`, color: GOLD } : { backgroundColor: "rgba(255,255,255,.08)" }}>{up ? "Upcoming" : "Past"}</span>
-                      <span className="text-xs text-emerald-300">{items.filter((x) => x.time).length} agenda items</span>
+                      {items.filter((x) => x.time).length > 0 && <span className="text-xs text-emerald-300">{items.filter((x) => x.time).length} agenda items</span>}
                     </div>
                     <h2 className="mt-1 text-xl font-extrabold">{a.title}</h2>
                     {a.theme && <p className="text-sm text-emerald-200">{a.theme}</p>}
