@@ -368,9 +368,6 @@ function useCountdown(target: number) {
   return { days: Math.floor(d / 864e5), hours: Math.floor(d / 36e5) % 24, mins: Math.floor(d / 6e4) % 60, secs: Math.floor(d / 1e3) % 60, live: d === 0 };
 }
 
-const JOINED_KEY = "ebn-joined";
-
-
 const GREEN = "#00694e";
 const DARK = "#04231b";
 const GOLD = "#f0c14b";
