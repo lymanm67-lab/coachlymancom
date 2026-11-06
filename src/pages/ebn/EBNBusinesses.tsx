@@ -22,6 +22,7 @@ type Biz = {
   website?: string;
   phone?: string;
   photo?: string;
+  photoPosition?: string; // vertical framing for the round avatar, e.g. "center 62%"
 };
 
 // Approved listings. New businesses come in through My Hub and are added after approval.
@@ -47,6 +48,7 @@ const BUSINESSES: Biz[] = [
     website: "https://www.graffittiprintshop.com/",
     phone: "(330) 535-5532",
     photo: russNealPhoto.url,
+    photoPosition: "center 62%",
   },
   {
     name: "Brennan Manna Diamond",
@@ -117,7 +119,7 @@ export default function EBNBusinesses() {
               whileHover={{ y: -4 }} className="flex flex-col rounded-3xl p-6 shadow-xl" style={{ background: CARD }}>
               <div className="flex items-start justify-between gap-3">
                 {b.photo
-                  ? <img src={b.photo} alt={b.owner} loading="lazy" className="h-20 w-20 shrink-0 rounded-full object-cover object-top ring-4" style={{ ["--tw-ring-color" as string]: GOLD }} />
+                  ? <img src={b.photo} alt={b.owner} loading="lazy" className="h-20 w-20 shrink-0 rounded-full object-cover" style={{ objectPosition: b.photoPosition ?? "center top", ["--tw-ring-color" as string]: GOLD }} />
                   : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full" style={{ background: GOLD, color: DARK }}><Store className="h-8 w-8" /></div>}
                 {b.local && <span className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: GOLD, color: DARK }}>Akron-Canton</span>}
               </div>
