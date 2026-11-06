@@ -5496,8 +5496,10 @@ export type Database = {
           reviewer_id: string | null
           share_with_members: boolean
           status: string
+          submitter_email: string | null
+          submitter_name: string | null
           title: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -5510,8 +5512,10 @@ export type Database = {
           reviewer_id?: string | null
           share_with_members?: boolean
           status?: string
+          submitter_email?: string | null
+          submitter_name?: string | null
           title: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -5524,8 +5528,10 @@ export type Database = {
           reviewer_id?: string | null
           share_with_members?: boolean
           status?: string
+          submitter_email?: string | null
+          submitter_name?: string | null
           title?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
