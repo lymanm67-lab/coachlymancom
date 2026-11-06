@@ -244,6 +244,7 @@ function JoinStrip() {
         <div className="flex flex-wrap gap-2">
           <StepLink s={{ label: "Join", href: EBN_LINKS.bobcatNetwork }} primary />
           <StepLink s={{ label: "Pay dues", href: EBN_LINKS.dues }} />
+          <StepLink s={{ label: "Donate", href: EBN_LINKS.donate }} />
           <StepLink s={{ label: "Text reminders", to: "#signup" }} />
         </div>
       </div>
@@ -255,6 +256,7 @@ export function EBNFooter() {
   const links = [
     { label: "Pay dues on Joinit", url: EBN_LINKS.dues },
     { label: "National EBN", url: EBN_LINKS.nationalEbn },
+    { label: "Donate to the Urban Scholarship", url: EBN_LINKS.donate },
     { label: "Urban Scholarship Endowment", url: EBN_LINKS.scholarship },
     { label: "OU Bobcat Network group", url: EBN_LINKS.bobcatNetwork },
     ...EBN_SOCIALS,

@@ -6,6 +6,7 @@ export const EBN_LINKS = {
   hub: "https://akroncantonbobcats.com",
   nationalEbn: "https://www.ebonybobcatnetwork.org/",
   scholarship: "https://www.ebonybobcatnetwork.org/scholarship",
+  donate: "https://www.givecampus.com/campaigns/47567/donations/new?designation=ebonybobcatnetworkurbanscholarshipen",
 };
 
 export const EBN_SOCIALS: { label: string; url: string }[] = [

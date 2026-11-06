@@ -52,7 +52,7 @@ export default function EBNScholarship() {
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <a
-            href={EBN_LINKS.scholarship}
+            href={EBN_LINKS.donate}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
@@ -141,7 +141,7 @@ export default function EBNScholarship() {
         </div>
 
         <a
-          href={EBN_LINKS.scholarship}
+          href={EBN_LINKS.donate}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
