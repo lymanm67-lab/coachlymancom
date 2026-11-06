@@ -43,8 +43,8 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Ty Carr", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
-  { name: "Dell Robinson", role: "Member", status: "pending" },
-  { name: "Ashley Furguson", role: "Member", status: "pending" },
+  { name: "Del Robinson", role: "Member", status: "pending" },
+  { name: "Ashley Ferguson", role: "Member", status: "pending" },
 ];
 
 const initialsOf = (name: string) =>
