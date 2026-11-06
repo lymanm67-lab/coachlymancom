@@ -4,7 +4,24 @@ import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Video, CalendarPlus, ArrowRight, Search, ChevronDown } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { Clock, ExternalLink } from "lucide-react";
+import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
+import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
+import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
+import mixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
+import dc1 from "@/assets/ebn-dc-1.jpg.asset.json";
+import dads3 from "@/assets/ebn-dads-3.jpg.asset.json";
+import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
+import members1 from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
+import members2 from "@/assets/ebn-spot/ebn_website_members.jpg.asset.json";
+import ouBobcat from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
+import block5 from "@/assets/ebn-spot/welcome_week_5_bobcat_block_party_2025.jpg.asset.json";
+import greekLife from "@/assets/ebn-spot/ohio_black_alumni_weekend_class_photo_greek_life.webp.asset.json";
+import hubA from "@/assets/ebn-docs/hub_photo_a.jpg.asset.json";
+import hubB from "@/assets/ebn-docs/hub_photo_b.jpg.asset.json";
+import urbanScholar from "@/assets/ebn-urban-scholar-teaylis-jackson.jpg.asset.json";
+import foodDrive from "@/assets/ebn-people-feeding-people.jpg";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 type Item = { time?: string; title?: string; body?: string; url?: string; urlLabel?: string };
@@ -25,42 +42,7 @@ export default function EBNAgendas() {
   if (id) {
     const a = rows[0];
     if (!a) return <EBNShell title="Agenda"><p>Agenda not found. <Link className="underline" to="/ebn/agendas">See all agendas</Link></p></EBNShell>;
-    const items = (a.items as Item[]) || [];
-    return (
-      <EBNShell title={a.title}>
-        <Link to="/ebn/agendas" className="text-sm underline text-emerald-300">All agendas</Link>
-        <h1 className="mt-2 text-3xl font-extrabold">{a.title}</h1>
-        <p className="mt-1 text-emerald-200">{fmt(a.meeting_date)}, {a.start_time} to {a.end_time} Eastern</p>
-        {a.theme && <p className="mt-1 text-sm" style={{ color: GOLD }}>{a.theme}</p>}
-        <a href={a.zoom_url || EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
-          <Video className="mr-2 h-5 w-5" />Join on Zoom
-        </a>
-        <ol className="mt-6 space-y-3">
-          {items.map((it, i) => (
-            <li key={i} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
-              {it.time && <span className="rounded-full px-3 py-0.5 text-xs font-bold" style={{ backgroundColor: GOLD, color: DARK }}>{it.time}</span>}
-              <h3 className="mt-2 font-bold">{it.title}</h3>
-              {it.body && <p className="mt-1 text-sm text-emerald-100 whitespace-pre-line">{it.body}</p>}
-              {it.url && (
-                <a className="mt-2 inline-block text-sm font-bold underline" style={{ color: GOLD }}
-                  href={it.url} target="_blank" rel="noopener noreferrer">
-                  {it.urlLabel || it.url}
-                </a>
-              )}
-            </li>
-          ))}
-        </ol>
-        {a.notes && <p className="mt-6 whitespace-pre-line text-emerald-100">{a.notes}</p>}
-        <div className="mt-8 rounded-xl p-5" style={{ backgroundColor: EBN_THEME.GREEN }}>
-          <h2 className="font-bold">Membership</h2>
-          <div className="mt-2 flex flex-wrap gap-4 text-sm">
-            <a className="font-bold underline" style={{ color: GOLD }} href={EBN_LINKS.bobcatNetwork} target="_blank" rel="noopener noreferrer">Join our OU Bobcat Network group</a>
-            <a className="font-bold underline" style={{ color: GOLD }} href={EBN_LINKS.dues} target="_blank" rel="noopener noreferrer">Pay dues on Joinit</a>
-          </div>
-        </div>
-      </EBNShell>
-    );
+    return <AgendaDetail a={a} />;
   }
 
   return <AgendaList rows={rows} />;
@@ -190,6 +172,109 @@ function AgendaList({ rows }: { rows: any[] }) {
           );
         })}
       </ol>
+    </EBNShell>
+  );
+}
+
+const RULES: [RegExp, string][] = [
+  [/food|feeding|thanksgiving|holiday/i, foodDrive],
+  [/scholar|student/i, urbanScholar.url],
+  [/t-?bar|reunion|tailgate/i, greekLife.url],
+  [/website|hub/i, members2.url],
+  [/dues|membership|joinit|bobcat network/i, members1.url],
+  [/conference|washington|dc|bus/i, dc1.url],
+  [/dads|distinction/i, dads3.url],
+  [/beautif|clean/i, cleanup.url],
+  [/president|report|alumni association/i, october.url],
+  [/welcome|introduc|call to order/i, block5.url],
+  [/jewelry|fundrais/i, ouBobcat.url],
+];
+const FALLBACK = [mixer2.url, oct2.url, mixer3.url, hubA.url, hubB.url];
+function imgFor(it: Item, i: number) {
+  const t = `${it.title} ${it.body}`;
+  return RULES.find(([r]) => r.test(t))?.[1] ?? FALLBACK[i % FALLBACK.length];
+}
+
+function AgendaDetail({ a }: { a: any }) {
+  const items = ((a.items as Item[]) || []).filter((x) => x.title);
+  const timed = items.filter((x) => x.time);
+  const links = items.filter((x) => !x.time && x.url);
+  const hero = /t-?bar/i.test(a.title) ? greekLife.url : /executive/i.test(a.title) ? hubA.url : october.url;
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 500], [0, 120]);
+  const up = new Date(a.meeting_date + "T23:59:00") >= new Date();
+  return (
+    <EBNShell title={a.title}>
+      <Link to="/ebn/agendas" className="text-sm font-bold underline-offset-4 hover:underline" style={{ color: GOLD }}>&larr; All agendas</Link>
+      <section className="relative mt-4 overflow-hidden rounded-3xl">
+        <motion.img src={hero} alt={`${a.title} photo`} style={{ y }} className="absolute inset-0 h-[130%] w-full object-cover" />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK} 5%, ${DARK}cc 45%, ${DARK}55)` }} />
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="relative px-6 pb-10 pt-40 md:px-12 md:pt-56">
+          <span className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ backgroundColor: up ? GOLD : "rgba(255,255,255,.15)", color: up ? DARK : undefined }}>{up ? "Upcoming meeting" : "Past meeting"}</span>
+          <h1 className="mt-4 text-4xl font-extrabold md:text-6xl" style={{ textShadow: "0 4px 20px rgba(0,0,0,.6)" }}>{a.title}</h1>
+          <p className="mt-2 text-lg text-emerald-100">{fmt(a.meeting_date)} &bull; {a.start_time} to {a.end_time} Eastern</p>
+          {a.theme && <p className="mt-2 max-w-2xl font-semibold" style={{ color: GOLD }}>{a.theme}</p>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={a.zoom_url || EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>
+              <Video className="mr-2 h-5 w-5" />Join on Zoom
+            </a>
+            <a href={calLink(a)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-white/30 bg-black/20 px-5 py-2.5 font-bold backdrop-blur transition hover:bg-white/10">
+              <CalendarPlus className="mr-2 h-5 w-5" />Add to calendar
+            </a>
+          </div>
+          {timed.length > 0 && (
+            <div className="mt-8 flex gap-1 overflow-hidden rounded-full">
+              {timed.map((it, i) => (
+                <a key={i} href={`#item-${i}`} title={it.title} className="h-2 flex-1 transition hover:scale-y-150" style={{ backgroundColor: i % 2 ? GOLD : EBN_THEME.GREEN }} />
+              ))}
+            </div>
+          )}
+        </motion.div>
+      </section>
+
+      <ol className="mt-12 space-y-8">
+        {timed.map((it, i) => (
+          <motion.li id={`item-${i}`} key={i} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6 }}
+            className={`group grid scroll-mt-24 overflow-hidden rounded-3xl border border-emerald-800 md:grid-cols-5 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`} style={{ backgroundColor: CARD }}>
+            <div className="relative h-56 overflow-hidden md:col-span-2 md:h-auto">
+              <img src={imgFor(it, i)} alt={it.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+              <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-lg font-extrabold shadow-lg" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+            </div>
+            <div className="p-6 md:col-span-3 md:p-8">
+              <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: `${GOLD}26`, color: GOLD }}><Clock className="mr-1 h-3.5 w-3.5" />{it.time}</span>
+              <h3 className="mt-3 text-2xl font-extrabold">{it.title}</h3>
+              {it.body && <p className="mt-2 whitespace-pre-line leading-relaxed text-emerald-100">{it.body}</p>}
+              {it.url && (
+                <a href={it.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center rounded-full px-4 py-2 text-sm font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>
+                  {it.urlLabel || "Open link"}<ExternalLink className="ml-2 h-4 w-4" />
+                </a>
+              )}
+            </div>
+          </motion.li>
+        ))}
+      </ol>
+
+      {links.length > 0 && (
+        <div className="mt-8 flex flex-wrap gap-3">
+          {links.map((it, i) => (
+            <a key={i} href={it.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border px-5 py-2.5 font-bold transition hover:bg-white/10" style={{ borderColor: GOLD, color: GOLD }}>
+              {it.urlLabel || it.title}<ExternalLink className="ml-2 h-4 w-4" />
+            </a>
+          ))}
+        </div>
+      )}
+      {a.notes && <p className="mt-8 whitespace-pre-line text-emerald-100">{a.notes}</p>}
+
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
+        className="mt-12 rounded-3xl p-8 text-center" style={{ background: `linear-gradient(135deg, ${EBN_THEME.GREEN}, ${DARK})` }}>
+        <h2 className="text-2xl font-extrabold">Be part of it</h2>
+        <p className="mt-1 text-emerald-100">Stay in good standing and connect with Akron-Canton Bobcats.</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <a href={EBN_LINKS.dues} target="_blank" rel="noopener noreferrer" className="rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>Pay dues on Joinit</a>
+          <a href={EBN_LINKS.bobcatNetwork} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">Join our OU Bobcat Network group</a>
+        </div>
+      </motion.div>
     </EBNShell>
   );
 }
