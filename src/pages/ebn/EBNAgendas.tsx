@@ -166,7 +166,7 @@ function Recordings({ rows }: { rows: any[] }) {
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
               const y = ytIdOf(r.recording_url);
-              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCover;
+              const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCoverAsset.url;
               const on = i === 0;
               return (
                 <Link key={r.id} to={`/ebn/agendas/${r.id}`}
