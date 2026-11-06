@@ -35,6 +35,8 @@ import spTracy from "@/assets/ebn-spot/ebn_spotlight_tracy_carter.jpg.asset.json
 import spLyman from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
 import spLori from "@/assets/ebn-spot/sp3_lori.jpg.asset.json";
 import spJosh from "@/assets/ebn-spot/ebony_bobcat_spotlight_josh_cosper.jpg.asset.json";
+import spPrimesImg from "@/assets/ebn-spot/marlon_primes.jpg";
+const spPrimes = { url: spPrimesImg };
 import members1 from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
 import members2 from "@/assets/ebn-spot/ebn_website_members.jpg.asset.json";
 import ouBobcat from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
@@ -101,6 +103,14 @@ const SPOTLIGHTS: Spot[] = [
       { h: "Why EBN Akron/Canton?", t: "I wanted to get involved with an alumni association, and Tracy Carter reached out to me about joining. Once I joined Akron/Canton and met the members, it was great to be surrounded by like-minded people who share the same love for our alma mater." },
       { h: "Cherished OU memory", t: "It's not just one memory, it's the people. I met my wife at OU, gained lifelong brothers through my fraternity and built friendships that will last forever." },
       { h: "Why join?", t: "EBN is an amazing way to stay connected with fellow alumni, support current students and give back to the Akron/Canton community." },
+    ] },
+  { img: spPrimes, name: "Marlon Primes", role: "Akron Bobcat · Attorney and community leader",
+    quote: "It's so important for students to take advantage of the opportunities to learn outside of the classroom that are available at Ohio University.",
+    story: [
+      { h: "From Akron to Athens", t: "Marlon came to Ohio University from Akron in the early 1980s to study broadcast news, with a minor in political science. He worked at East Green Radio, ACRN and WOUB, where he hosted African American focused programming on Sunday nights and reported in the newsroom." },
+      { h: "A career in law", t: "An externship at the Athens County Prosecutor's Office sparked his interest in law. After Georgetown Law, he served more than 30 years as an Assistant U.S. Attorney in the Northern District of Ohio, then joined Brennan Manna Diamond in Cleveland as a partner leading its Business and Tort Litigation Group." },
+      { h: "Breaking barriers", t: "He was the first Black attorney and the first government attorney to serve as President of the Cleveland Metropolitan Bar Association, served as national Vice President of the National Bar Association, and in 2020 received the first ever Craig Tame Award for Excellence in Community Outreach for teaching students about their constitutional rights and responsibilities." },
+      { h: "Read more", t: "Featured by Ohio University News, February 2023." },
     ] },
 ];
 
