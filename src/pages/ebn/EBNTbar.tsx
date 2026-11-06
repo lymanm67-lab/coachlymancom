@@ -234,6 +234,7 @@ export default function EBNTbar() {
         <p className="mt-1 text-emerald-100">The people planning the reunion, and those who have been invited to join.</p>
 
         {committeeOpen && (
+        <>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
@@ -280,6 +281,7 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        </>
         )}
       </section>
 
