@@ -5333,6 +5333,66 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_directory_profiles: {
+        Row: {
+          bio: string | null
+          city: string | null
+          contact_email: string | null
+          created_at: string
+          display_name: string
+          employer: string | null
+          grad_year: number | null
+          id: string
+          industry: string | null
+          job_title: string | null
+          linkedin_url: string | null
+          major: string | null
+          open_to_mentor: boolean
+          seeking_mentor: boolean
+          updated_at: string
+          user_id: string
+          visible: boolean
+        }
+        Insert: {
+          bio?: string | null
+          city?: string | null
+          contact_email?: string | null
+          created_at?: string
+          display_name?: string
+          employer?: string | null
+          grad_year?: number | null
+          id?: string
+          industry?: string | null
+          job_title?: string | null
+          linkedin_url?: string | null
+          major?: string | null
+          open_to_mentor?: boolean
+          seeking_mentor?: boolean
+          updated_at?: string
+          user_id: string
+          visible?: boolean
+        }
+        Update: {
+          bio?: string | null
+          city?: string | null
+          contact_email?: string | null
+          created_at?: string
+          display_name?: string
+          employer?: string | null
+          grad_year?: number | null
+          id?: string
+          industry?: string | null
+          job_title?: string | null
+          linkedin_url?: string | null
+          major?: string | null
+          open_to_mentor?: boolean
+          seeking_mentor?: boolean
+          updated_at?: string
+          user_id?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
       ebn_events: {
         Row: {
           album_id: string | null

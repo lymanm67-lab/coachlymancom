@@ -127,6 +127,13 @@
       "when": 1793942060394,
       "tag": "0017_ebn_agenda_recordings",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793953113281,
+      "tag": "0018_ebn_member_directory",
+      "breakpoints": true
     }
   ]
 }
