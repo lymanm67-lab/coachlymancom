@@ -4,6 +4,7 @@
 - None
 
 ## Done this pass
+- T-BAR page: new "T-BAR Committee" section with officers (Chair Dr. Lyman Montgomery, Vice Chair Attorney April Hart, Logistics Dr. Lillian Williams, Secretary Kateri Hargrove-Montgomery), four seated members, and three pending (Dana L. Roberts, Kylie Bridgeman, Sedric Granger)
 - Sent individual T-BAR committee invitations to Dana Roberts, Kylie Bridgeman and Sedric Granger, with CC to Lymanm67@gmail.com and info@focuseddriven.com; agenda and PowerPoint attached. All three accepted by the email provider; all document links verified live without republishing.
 - T-BAR page: header photo that pops (Classes of the 1970s cheering photo, dark overlay, gold countdown)
 - T-BAR page: fuller details visible under every timeline date; steps fold individually, whole timeline loads closed

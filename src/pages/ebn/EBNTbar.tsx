@@ -25,6 +25,31 @@ const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion199
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
 
+type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending" };
+
+const COMMITTEE: CommitteeMember[] = [
+  { name: "Dr. Lyman Montgomery", role: "Chair", status: "officer" },
+  { name: "Attorney April Hart", role: "Vice Chair", status: "officer" },
+  { name: "Dr. Lillian Williams", role: "Logistics", status: "officer" },
+  { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer" },
+  { name: "Terry Frazer", role: "Member", status: "member" },
+  { name: "Vincent Briley", role: "Member", status: "member" },
+  { name: "Jillian Causey", role: "Member", status: "member" },
+  { name: "Aaron Thomas", role: "Member", status: "member" },
+  { name: "Dana L. Roberts", role: "Member", status: "pending" },
+  { name: "Kylie Bridgeman", role: "Member", status: "pending" },
+  { name: "Sedric Granger", role: "Member", status: "pending" },
+];
+
+const initialsOf = (name: string) =>
+  name
+    .replace(/^(Dr\.|Attorney)\s+/i, "")
+    .split(" ")
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
 const TIMELINE: TimelineStep[] = [
   { date: "September 2022", title: "The last Black Alumni Reunion in Athens",
     summary: "The triennial reunion drew classes from every decade and stood second only to Homecoming among OHIO alumni gatherings.",
@@ -189,6 +214,58 @@ export default function EBNTbar() {
         )}
       </section>
 
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">T-BAR Committee</h2>
+        <p className="mt-1 text-emerald-100">The people planning the reunion, and those who have been invited to join.</p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
+            <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>
+                  {initialsOf(m.name)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.role}</span>
+                  <span className="block font-bold">{m.name}</span>
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {COMMITTEE.filter((m) => m.status === "member").map((m) => (
+            <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold" style={{ borderColor: GOLD, color: GOLD }}>
+                  {initialsOf(m.name)}
+                </span>
+                <span className="min-w-0 font-bold">{m.name}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Pending confirmation</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {COMMITTEE.filter((m) => m.status === "pending").map((m) => (
+            <div key={m.name} className="rounded-xl border border-dashed border-emerald-600 p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-emerald-600 text-sm font-bold text-emerald-300">
+                  {initialsOf(m.name)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold">{m.name}</span>
+                  <span className="block text-xs uppercase tracking-widest text-emerald-300">Invited</span>
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <h2 className="text-xl font-bold">Serve on the committee</h2>
