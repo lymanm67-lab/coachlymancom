@@ -71,6 +71,7 @@ const heroFor = (a: any) =>
 function RecordingPlayer({ a }: { a: any }) {
   const u = String(a.recording_url || "");
   const y = ytIdOf(u);
+  const zoomRecording = /^https:\/\/[a-z0-9.-]+\.zoom\.us\/rec\/(?:share|play)\//i.test(u);
   const title = a.recording_title || a.title;
   return (
     <div className="relative rounded-3xl p-[3px]" style={{ background: `linear-gradient(135deg, ${GOLD}, ${EBN_THEME.GREEN} 50%, ${GOLD})` }}>
@@ -80,6 +81,9 @@ function RecordingPlayer({ a }: { a: any }) {
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen />
+        ) : zoomRecording ? (
+          <iframe className="h-full w-full" src={u} title={title}
+            allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
         ) : isClip(u) ? (
           <video className="h-full w-full" src={u} controls playsInline poster={heroFor(a)} />
         ) : (
