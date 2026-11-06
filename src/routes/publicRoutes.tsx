@@ -20,6 +20,7 @@ const EBNLogin = lazy(() => import("@/pages/ebn/EBNLogin"));
 const EBNSetPassword = lazy(() => import("@/pages/ebn/EBNSetPassword"));
 const EBNMyHub = lazy(() => import("@/pages/ebn/EBNMyHub"));
 const EBNVolunteer = lazy(() => import("@/pages/ebn/EBNVolunteer"));
+const EBNTbarCommittee = lazy(() => import("@/pages/ebn/EBNTbarCommittee"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
