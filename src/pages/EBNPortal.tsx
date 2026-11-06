@@ -176,7 +176,7 @@ function Spotlight() {
               {SPOTLIGHTS[open].story.map((b) => (
                 <div key={b.h} className="mt-5"><h4 className="font-bold" style={{ color: GREEN }}>{b.h}</h4><p className="mt-1 leading-relaxed text-stone-700">{b.t}</p></div>
               ))}
-              <a href={EBN_LINKS.joinit} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full px-6 py-3 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Join EBN Akron/Canton</a>
+              <a href={EBN_LINKS.dues} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full px-6 py-3 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Join EBN Akron/Canton</a>
             </div>
           </motion.div>
         </div>
