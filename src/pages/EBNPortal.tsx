@@ -232,14 +232,14 @@ function WelcomeVideo() {
               </span>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                 <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
-                  <span className="relative flex h-14 w-14 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110 md:h-24 md:w-24" style={{ backgroundColor: GOLD }}>
-                    <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 md:h-10 md:w-10" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-full shadow-2xl transition-transform group-hover:scale-110 md:h-24 md:w-24" style={{ backgroundColor: GOLD }}>
+                    <svg viewBox="0 0 24 24" className="ml-1 h-5 w-5 md:h-10 md:w-10" fill={DARK}><path d="M8 5v14l11-7z" /></svg>
                 </span>
               </span>
-              <span className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-left text-white">
+              <span className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 text-left text-white md:bottom-6 md:left-6 md:right-6 md:gap-4">
                 <span>
                   <span className="block text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Watch the welcome</span>
-                  <span className="mt-1 block text-xl font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
+                  <span className="mt-1 block text-lg font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
                   <span className="mt-1 block text-sm text-white/75">A quick tour of the Bobcat Hub</span>
                 </span>
                 <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
