@@ -748,6 +748,22 @@ export default function EBNPortal() {
           </ol>
         </section>
 
+        {/* Join the Chapter (Joinit embedded) */}
+        <motion.section {...fade} id="join-chapter" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Join the Chapter</p>
+          <h2 className="mt-3 text-4xl font-extrabold">Become a member, right here</h2>
+          <p className="mt-3 max-w-2xl text-stone-600">Pay your dues below without leaving this page. Full membership unlocks the Akron-Canton Directory, member benefits and voting rights. If the form does not load, <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">open Joinit in a new tab</a>.</p>
+          <div className="mt-8 overflow-hidden rounded-2xl ring-1 ring-black/10">
+            <iframe
+              src={DUES}
+              title="Join the Ebony Bobcat Network on Joinit"
+              className="h-[900px] w-full bg-white"
+              loading="lazy"
+              allow="payment"
+            />
+          </div>
+        </motion.section>
+
         {/* Contact capture */}
         <motion.section {...fade} id="stay-connected" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Free Meeting & SMS Updates</p>

@@ -124,7 +124,7 @@ export function EBNNav() {
   useHashScroll();
   const { pathname } = useLocation();
   const { joined, signedIn } = useEbnJoined();
-  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : null;
+  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : `${ebnHome() === "/" ? "/" : "/ebn"}#join-chapter`;
   const joinLabel = joined ? "Alumni Portal" : "Join the Chapter";
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [pathname]);
