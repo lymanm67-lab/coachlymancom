@@ -128,6 +128,10 @@ function Recordings({ rows }: { rows: any[] }) {
               className="rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>Join the next meeting</a>
             <Link to="/ebn/agendas" className="rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">See upcoming agendas</Link>
           </div>
+          <div className="mx-auto mt-8 max-w-3xl">
+            <YouTubeCard id="6w32U2nSgv4" poster={members2.url} tag="New here?"
+              title="Welcome and hub tour" sub="See how the Akron-Canton Bobcat Hub works in two minutes" />
+          </div>
         </div>
       ) : (
         <>
