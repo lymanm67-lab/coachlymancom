@@ -20,6 +20,7 @@ type Biz = {
   city: string;
   local: boolean; // Akron-Canton area
   description: string;
+  fullBio?: string; // optional longer biography, shown behind "Read full bio"
   website?: string;
   phone?: string;
   photo?: string;
@@ -80,7 +81,9 @@ const BUSINESSES: Biz[] = [
     city: "Cleveland, OH",
     local: false,
     description:
-      "Producer, director and editor delivering top-tier media services to clients nationwide. Devon began his career in Cleveland at Cinecraft Productions, producing, directing and editing national and regional commercial spots and promotional content for Fortune 500 clients including Progressive Insurance, Sherwin Williams, Ernst & Young and BP America. He directed Quincy Jones' on-camera segment for the Anisfield-Wolf Book Awards in 2001 and produced the Gerald Levert Memorial Concert for the Levert family in 2006. His original work includes the documentary \"110 Feet,\" narrated by football Hall of Fame inductee Jim Brown, following Canton McKinley High School football stars pursuing the Pro Football Hall of Fame, and the award-winning film \"TOXIC,\" a critical look at the microaggressions behind infant mortality in the African American community that is used as a teaching tool in one of every seven hospitals in the United States. Devon serves on the board of the Greater Cleveland Urban Film Festival and was an adjunct professor at Cuyahoga Community College. Instagram: @the_dev3.",
+      "Producer, director and editor delivering top-tier video and media services to clients nationwide. Devon's work runs from national commercials and documentaries to teaching films, including the award-winning \"TOXIC,\" used in one of every seven hospitals in the United States. Instagram: @the_dev3.",
+    fullBio:
+      "Devon Collins embarked on his career in Cleveland, OH, serving as a dynamic producer and editor at Cinecraft Productions, Inc. During his tenure, he demonstrated his multifaceted talents by producing, directing and editing national and regional commercial spots as well as promotional content for esteemed Fortune 500 clients such as Progressive Insurance, Sherwin Williams, Ernst & Young, and BP America.\n\nIn a noteworthy collaboration, Devon directed the iconic Quincy Jones' on-camera segment for the Anisfield-Wolf Book Awards in 2001. His contributions extended to producing the Gerald Levert Memorial Concert for the Levert family in 2006.\n\nDiversifying his portfolio, Devon crafted compelling original content, including the documentary \"110 Feet,\" narrated by football Hall of Fame inductee Jim Brown. This impactful project followed the journeys of standout high school football stars from Canton McKinley High School as they aspired to enter the Pro Football Hall of Fame. Devon's directorial prowess also shines in the award-winning film \"TOXIC,\" a critical examination of microaggressions contributing to infant mortality in the African American community. Notably, this film is employed as a teaching tool in one out of every seven hospitals in the United States, addressing the urgent need to combat this issue.\n\nToday, Devon maintains his commitment to delivering top-tier media services to clients nationwide across diverse applications with his company STIMULI Film. His involvement as a board member of the Greater Cleveland Urban Film Festival and past role as an adjunct professor at Cuyahoga Community College underscore his dedication to fostering talent and contributing to the industry. Stay connected with Devon on Instagram @the_dev3 and explore his work at stimulifilm.co.",
     website: "https://stimulifilm.co",
     photo: devonCollinsPhoto.url,
   },
@@ -89,11 +92,12 @@ const BUSINESSES: Biz[] = [
 export default function EBNBusinesses() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
+  const [openBio, setOpenBio] = useState<Record<string, boolean>>({});
   const cats = useMemo(() => ["All", ...Array.from(new Set(BUSINESSES.map((b) => b.category).filter((c) => c !== "Coming soon")))], []);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     return BUSINESSES.filter((b) => (cat === "All" || b.category === cat) &&
-      (!t || [b.name, b.owner, b.category, b.city, b.description].join(" ").toLowerCase().includes(t)))
+      (!t || [b.name, b.owner, b.category, b.city, b.description, b.fullBio ?? ""].join(" ").toLowerCase().includes(t)))
       .sort((a, b) => Number(b.local) - Number(a.local));
   }, [q, cat]);
 
@@ -142,6 +146,15 @@ export default function EBNBusinesses() {
                 <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{b.city}</span>
               </div>
               <p className="mt-3 flex-1 text-emerald-50/90">{b.description}</p>
+              {b.fullBio && (
+                <>
+                  <button type="button" onClick={() => setOpenBio((s) => ({ ...s, [b.name]: !s[b.name] }))}
+                    className="mt-2 self-start text-sm font-bold underline underline-offset-4" style={{ color: GOLD }}>
+                    {openBio[b.name] ? "Show less" : "Read full bio"}
+                  </button>
+                  {openBio[b.name] && <p className="mt-2 whitespace-pre-line text-emerald-100/90">{b.fullBio}</p>}
+                </>
+              )}
               {(b.website || b.phone) && (
                 <div className="mt-5 flex flex-wrap gap-2">
                   {b.website && <a href={b.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style={{ background: GOLD, color: DARK }}><Globe className="h-4 w-4" /> Website</a>}
