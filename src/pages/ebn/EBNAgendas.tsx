@@ -393,6 +393,16 @@ function AgendaDetail({ a }: { a: any }) {
       )}
       {a.notes && <p className="mt-8 whitespace-pre-line text-emerald-100">{a.notes}</p>}
 
+      {a.recording_url && (
+        <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }} className="mt-12">
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Missed it? Watch it back</p>
+          <h2 className="mt-2 text-2xl font-extrabold md:text-3xl">Meeting recording</h2>
+          <p className="mt-1 text-emerald-200">{fmt(a.meeting_date)} &bull; {a.recording_title || a.title}</p>
+          <div className="mt-5"><RecordingPlayer a={a} /></div>
+        </motion.section>
+      )}
+
       <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
         className="mt-12 rounded-3xl p-8 text-center" style={{ background: `linear-gradient(135deg, ${EBN_THEME.GREEN}, ${DARK})` }}>
         <h2 className="text-2xl font-extrabold">Be part of it</h2>
