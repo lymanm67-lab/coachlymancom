@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarPlus, Video, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
 import ebnLogoHd from "@/assets/ebn-logo-hd.png";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
@@ -452,7 +452,7 @@ export default function EBNPortal() {
   const [tbar, setTbar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const { joined, signedIn, markJoined } = useEbnJoined();
+  const { markJoined } = useEbnJoined();
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
