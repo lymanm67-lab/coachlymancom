@@ -487,7 +487,7 @@ export default function EBNPortal() {
                 <a href={CAL_URL} target="_blank" rel="noopener noreferrer"><CalendarPlus className="mr-2 h-5 w-5" />Add to my calendar</a>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-white/70">Meeting ID 850 2205 2165</p>
+            <p className="mt-4 text-xs text-white/70">Meeting ID 559 0911 918</p>
           </motion.div>
         </div>
       </header>
