@@ -452,7 +452,7 @@ export default function EBNPortal() {
   const [tbar, setTbar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const { joined, signedIn, markJoined } = useEbnJoined();
+  const { joined, markJoined } = useEbnJoined();
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -499,13 +499,6 @@ export default function EBNPortal() {
       <section className="mx-auto max-w-5xl px-6 pb-16 pt-12 text-center">
         <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>A welcome from Dr. Lyman Montgomery</p>
         <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Welcome to the Bobcat Hub</h2>
-        <div className="mt-8">
-          <Button asChild size="lg" className="h-14 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GREEN, color: GOLD }}>
-            {joined
-              ? <a href={signedIn ? "/ebn/my-hub" : "/ebn/login"}><Users className="mr-2 h-5 w-5" />Member login</a>
-              : <a href="#stay-connected"><Users className="mr-2 h-5 w-5" />Join</a>}
-          </Button>
-        </div>
         <WelcomeVideo />
       </section>
 
