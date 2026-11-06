@@ -6,6 +6,7 @@ import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Video, CalendarPlus, ArrowRight, Search, ChevronDown, Clapperboard, Play } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Clock, ExternalLink, Printer } from "lucide-react";
+import YouTubeCard from "@/components/ebn/YouTubeCard";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
