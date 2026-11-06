@@ -43,7 +43,7 @@ const BUSINESSES: Biz[] = [
 export default function EBNBusinesses() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
-  const cats = useMemo(() => ["All", ...Array.from(new Set(BUSINESSES.map((b) => b.category)))], []);
+  const cats = useMemo(() => ["All", ...Array.from(new Set(BUSINESSES.map((b) => b.category).filter((c) => c !== "Coming soon")))], []);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     return BUSINESSES.filter((b) => (cat === "All" || b.category === cat) &&
