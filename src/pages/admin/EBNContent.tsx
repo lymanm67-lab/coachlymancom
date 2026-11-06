@@ -1,3 +1,4 @@
+import { agendaSlug } from "@/pages/ebn/EBNAgendas";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -212,7 +213,7 @@ export default function EBNContent() {
         <TabsContent value="volunteers"><VolunteersAdmin /></TabsContent>
 
         <TabsContent value="agendas">
-          <Editor table="ebn_agendas" {...agendas} label={(r) => `${r.meeting_date} · ${r.title}`} view={(r) => `/ebn/agendas/${r.id}`}
+          <Editor table="ebn_agendas" {...agendas} label={(r) => `${r.meeting_date} · ${r.title}`} view={(r) => `/ebn/agendas/${agendaSlug(r)}`}
             blank={{ title: "Akron/Canton EBN Monthly Meeting", meeting_date: "", start_time: "7:00 PM", end_time: "8:00 PM", theme: "", zoom_url: "", itemsText: "", notes: "", recording_url: "", recording_title: "", published: false }}
             fromRow={(r) => ({ ...r, itemsText: itemsToText(r.items) })}
             toRow={({ itemsText, created_at, updated_at, ...r }) => ({ ...r, items: textToItems(itemsText || ""), updated_at: new Date().toISOString() })}
