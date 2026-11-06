@@ -280,6 +280,7 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        )}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
