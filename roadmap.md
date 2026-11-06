@@ -41,3 +41,6 @@
 - [x] Keep Akron Beautiful partner card on the Events page (logo, waiver download, signup link)
 - [x] Pull previous agendas into Meetings: Aug 12 exec committee, Sept 9 general meeting, Dec 1 T-BAR
 - [ ] Confirm Nov 11 agenda email send and Thanksgiving event time
+- [x] Marching 110 homecoming video on the Bobcat Hub home page
+- [ ] Add Homecoming weekend to the Events page with the seven uploaded photos
+- [ ] Review the whole site on mobile and tablet widths
