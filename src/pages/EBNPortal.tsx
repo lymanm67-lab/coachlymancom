@@ -238,7 +238,7 @@ function WelcomeVideo() {
               </span>
               <span className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 text-left text-white md:bottom-6 md:left-6 md:right-6 md:gap-4">
                 <span>
-                  <span className="block text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Watch the welcome</span>
+                  <span className="hidden text-xs font-bold uppercase tracking-[0.3em] md:block" style={{ color: GOLD }}>Watch the welcome</span>
                   <span className="mt-1 block text-lg font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
                   <span className="mt-1 block text-sm text-white/75">A quick tour of the Bobcat Hub</span>
                 </span>
