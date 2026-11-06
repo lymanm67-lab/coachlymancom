@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { BookOpen, CalendarDays, Video, MapPin, Users } from "lucide-react";
@@ -96,6 +97,7 @@ const SIGNATURE = {
 export default function EBNHistory() {
   return (
     <EBNShell title="Our Story">
+      <EBNSeo page="history" />
       <motion.section {...fade} className="overflow-hidden rounded-3xl p-8 md:p-14" style={{ backgroundColor: GREEN }}>
         <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
           <BookOpen className="h-5 w-5" /> Our story

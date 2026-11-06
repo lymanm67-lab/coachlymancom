@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -32,6 +33,7 @@ export default function EBNLogin() {
 
   return (
     <EBNShell title="Member login">
+      <EBNSeo page="login" />
       <div className="mx-auto max-w-md rounded-2xl border border-emerald-800 bg-emerald-950/60 p-8">
         <h1 className="text-2xl font-extrabold">{forgot ? "Reset your password" : "Member login"}</h1>
         <p className="mt-1 text-sm text-emerald-300">Members join by invitation. Check your email for your invite link.</p>

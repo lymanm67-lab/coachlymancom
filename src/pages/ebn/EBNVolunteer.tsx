@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,6 +94,7 @@ export default function EBNVolunteer() {
 
   return (
     <EBNShell title="Volunteer">
+      <EBNSeo page="volunteer" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Pick your event</h1>

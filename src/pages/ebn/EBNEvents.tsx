@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,7 @@ export default function EBNEvents() {
     const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title)}&dates=${gcal(start)}/${gcal(end)}&details=${encodeURIComponent(e.description || "")}&location=${encodeURIComponent(e.location || e.online_url || "")}`;
     return (
       <EBNShell title={e.title}>
+        <EBNSeo page="events" />
         <Link to="/ebn/events" className="text-sm underline text-emerald-300">All events</Link>
         {e.cover_path && media[e.cover_path] && <img src={media[e.cover_path]} alt={e.title} className="mt-4 max-h-96 w-full rounded-2xl object-cover" />}
         {e.online_url?.endsWith(".mp4") && <video src={e.online_url} controls playsInline preload="metadata" className="mx-auto mt-4 max-h-[70vh] rounded-2xl" />}
@@ -92,6 +94,7 @@ export default function EBNEvents() {
   );
   return (
     <EBNShell title="Events">
+      <EBNSeo page="events" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Where Bobcats Gather</h1>

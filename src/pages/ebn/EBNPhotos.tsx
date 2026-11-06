@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +39,7 @@ export default function EBNPhotos() {
     const cur = open !== null ? photos[open] : null;
     return (
       <EBNShell title={a.title}>
+        <EBNSeo page="photos" />
         <Link to="/ebn/photos" className="text-sm underline text-emerald-300">All albums</Link>
         <h1 className="mt-2 text-3xl font-extrabold">{a.title}</h1>
         {a.description && <p className="mt-1 text-emerald-200">{a.description}</p>}
@@ -66,6 +68,7 @@ export default function EBNPhotos() {
 
   return (
     <EBNShell title="Photos">
+      <EBNSeo page="photos" />
       <h1 className="text-3xl font-extrabold">Photo galleries</h1>
       {albums.length === 0 && <p className="mt-6 text-emerald-300">No albums posted yet.</p>}
       <div className="mt-6 grid gap-4 md:grid-cols-3">

@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import bylaws from "@/assets/ebn-docs/ebn_bylaws_2026.pdf.asset.json";
@@ -16,6 +17,7 @@ const NOTES = [
 export default function EBNDocuments() {
   return (
     <EBNShell title="Bylaws & Meeting Notes">
+      <EBNSeo page="documents" />
       <h1 className="text-3xl font-extrabold">Bylaws & Meeting Notes</h1>
       <p className="mt-2 text-emerald-100">Official documents of the Akron Canton EBN Affiliate.</p>
 

@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -213,6 +214,7 @@ function AgendaList({ rows }: { rows: any[] }) {
 
   return (
     <EBNShell title="Agendas">
+      <EBNSeo page="agendas" />
       <motion.section initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}
         className="relative overflow-hidden rounded-3xl p-8 md:p-12"
         style={{ background: `linear-gradient(135deg, ${EBN_THEME.GREEN}, ${DARK})` }}>
@@ -345,6 +347,7 @@ function AgendaDetail({ a }: { a: any }) {
   const up = new Date(a.meeting_date + "T23:59:00") >= new Date();
   return (
     <EBNShell title={a.title}>
+      <EBNSeo page="agendas" />
       <style>{`@media print{@page{margin:0.6in}body *{visibility:hidden!important}#ebn-print,#ebn-print *{visibility:visible!important}#ebn-print{display:block!important;position:absolute;left:0;top:0;width:100%}}`}</style>
       <div id="ebn-print" style={{ display: "none", color: "#000", background: "#fff", fontFamily: "Georgia, serif", fontSize: "12pt" }}>
         <p style={{ fontSize: "10pt", letterSpacing: 2, textTransform: "uppercase", margin: 0 }}>Akron Canton EBN Affiliate &bull; Ebony Bobcat Network</p>

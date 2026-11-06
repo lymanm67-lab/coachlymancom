@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -75,6 +76,7 @@ export default function EBNFaq() {
 
   return (
     <EBNShell title="FAQ">
+      <EBNSeo page="faq" />
       <section className="mx-auto max-w-3xl px-1">
         <h1 className="mb-5 text-3xl font-extrabold md:text-4xl" style={{ color: HEAD }}>Frequently Asked Questions</h1>
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="relative">

@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -63,6 +64,7 @@ export default function EBNShare() {
 
   return (
     <EBNShell title="Share with the Hub">
+      <EBNSeo page="share" />
       <div className="mx-auto max-w-2xl px-4 py-10">
         <h1 className="text-3xl font-bold">Share with the Bobcat Hub</h1>
         <p className="mt-2 opacity-80">Anyone can send photos, events, news or a Spotlight nomination. Our team reviews every post before it goes on the website.</p>

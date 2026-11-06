@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,6 +36,7 @@ export default function EBNTbar() {
 
   return (
     <EBNShell title="T-BAR 2028">
+      <EBNSeo page="tbar" />
       <section className="rounded-2xl p-8 text-center" style={{ backgroundColor: GREEN }}>
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Proposed August 25 to 27, 2028</p>
         <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Templeton-Blackburn Alumni Reunion</h1>

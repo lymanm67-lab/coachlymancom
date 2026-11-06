@@ -1,3 +1,4 @@
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,17 +15,20 @@ export default function EBNMyHub() {
   if (loading) return <EBNShell title="My Hub"><p>Loading...</p></EBNShell>;
   if (!user) return (
     <EBNShell title="My Hub">
+      <EBNSeo page="myHub" />
       <p>Please <Link className="underline" to="/ebn/login">sign in</Link> to use the member area.</p>
     </EBNShell>
   );
   if (!level) return (
     <EBNShell title="My Hub">
+      <EBNSeo page="myHub" />
       <p>Your account ({user.email}) doesn't have Bobcat Hub access yet. Ask Lyman or Kateri for an invite.</p>
     </EBNShell>
   );
 
   return (
     <EBNShell title="My Hub">
+      <EBNSeo page="myHub" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold">My Hub</h1>

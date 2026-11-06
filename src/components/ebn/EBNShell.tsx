@@ -289,10 +289,6 @@ export default function EBNShell({ title, children }: { title: string; children:
   const guided = !!NEXT[path];
   return (
     <div className="min-h-screen text-emerald-50" style={{ backgroundColor: DARK }}>
-      <Helmet>
-        <title>{`${title} | Akron Canton EBN Affiliate`}</title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
       <EBNNav />
       {banner && (
         <header className="relative overflow-hidden">
