@@ -393,6 +393,24 @@ const CAL_URL =
   `&location=${encodeURIComponent(ZOOM)}` +
   `&recur=${encodeURIComponent("RRULE:FREQ=MONTHLY;BYDAY=2WE")}`;
 
+// Apple and Outlook calendars open a downloaded .ics file.
+const ICS_URL =
+  "data:text/calendar;charset=utf-8," +
+  encodeURIComponent(
+    ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Akron Canton EBN//EN", "BEGIN:VEVENT",
+      "UID:ebn-monthly-meeting@akroncantonbobcats.com",
+      `DTSTART;TZID=America/New_York:${MEETING.start}`, `DTEND;TZID=America/New_York:${MEETING.end}`,
+      "RRULE:FREQ=MONTHLY;BYDAY=2WE", "SUMMARY:Akron/Canton EBN Monthly Meeting",
+      `LOCATION:${ZOOM}`, `DESCRIPTION:Join Zoom: ${ZOOM}\\nMeeting ID: 559 0911 918`,
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n"),
+  );
+
+const PERKS = [
+  { icon: MessageSquare, title: "Meeting & SMS Alerts", body: "1-tap Zoom link before every 2nd Wednesday meeting." },
+  { icon: Users, title: "Akron-Canton Directory", body: "Connect with local Black alumni across careers and decades." },
+  { icon: Sparkles, title: "Member Spotlight", body: "Feature your business or promotion to the network." },
+];
+
 type AgendaItem = {
   time: string;
   title: string;
@@ -732,16 +750,36 @@ export default function EBNPortal() {
 
         {/* Contact capture */}
         <motion.section {...fade} id="stay-connected" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
-          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Stay connected</p>
-          <h2 className="mt-3 text-4xl font-extrabold">Never miss a Bobcat moment</h2>
-          <p className="mt-3 text-stone-600">Update your contact info so you get every invitation, and choose text reminders for meetings and events.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Join the Chapter · Free</p>
+          <h2 className="mt-3 text-4xl font-extrabold">What you get when you join</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {PERKS.map((p) => (
+              <div key={p.title} className="rounded-2xl p-5" style={{ backgroundColor: CREAM }}>
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: GREEN, color: GOLD }}>
+                  <p.icon className="h-5 w-5" />
+                </span>
+                <p className="mt-3 font-extrabold">{p.title}</p>
+                <p className="mt-1 text-sm text-stone-600">{p.body}</p>
+              </div>
+            ))}
+          </div>
           {done ? (
             <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }}
               className="mt-10 flex flex-col items-center gap-4 rounded-3xl p-10 text-center" style={{ backgroundColor: CREAM }}>
               <motion.div initial={{ rotate: -90, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", delay: 0.15 }}>
                 <CheckCircle2 className="h-20 w-20" style={{ color: GREEN }} />
               </motion.div>
-              <p className="text-2xl font-extrabold">You're all set. Go Bobcats!</p>
+              <p className="text-2xl font-extrabold">You're on the list for Wednesday's meeting!</p>
+              <p className="text-stone-600">{MEETING.label}, 7 to 8 PM Eastern on Zoom.</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <a href={CAL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-3 font-bold" style={{ backgroundColor: GREEN, color: GOLD }}>
+                  <CalendarPlus className="h-5 w-5" />Google Calendar
+                </a>
+                <a href={ICS_URL} download="ebn-monthly-meeting.ics" className="inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 font-bold" style={{ borderColor: GREEN, color: GREEN }}>
+                  <CalendarPlus className="h-5 w-5" />Apple or Outlook
+                </a>
+              </div>
+              <p className="max-w-md text-sm text-stone-600"><b>Your directory profile:</b> Lyman or Kateri will email you an Alumni Portal invite so you can list yourself in the Akron-Canton Directory.</p>
               <p className="text-stone-600">While you're here, <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">renew your dues</a> and <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">join our Bobcat Network group</a>.</p>
             </motion.div>
           ) : (
@@ -775,7 +813,7 @@ export default function EBNPortal() {
                 <Textarea id="notes" value={form.notes} onChange={set("notes")} maxLength={1000} className="mt-1 rounded-xl border-stone-300 bg-white text-stone-900" />
               </div>
               <Button type="submit" disabled={saving} size="lg" className="h-14 rounded-full text-base transition hover:-translate-y-1 md:col-span-2" style={{ backgroundColor: GREEN, color: GOLD }}>
-                {saving ? "Saving..." : "Keep me connected"}
+                {saving ? "Saving..." : "Join the Chapter"}
               </Button>
             </form>
           )}

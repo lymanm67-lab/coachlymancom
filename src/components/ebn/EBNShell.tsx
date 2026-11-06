@@ -125,7 +125,7 @@ export function EBNNav() {
   const { pathname } = useLocation();
   const { joined, signedIn } = useEbnJoined();
   const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : signupPath();
-  const joinLabel = joined ? "Member login" : "Join";
+  const joinLabel = joined ? "Alumni Portal" : "Join the Chapter";
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [pathname]);
   return (
