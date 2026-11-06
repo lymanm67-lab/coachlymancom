@@ -1,0 +1,118 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Globe, MapPin, Phone, PlusCircle, Search, Store } from "lucide-react";
+import EBNShell from "@/components/ebn/EBNShell";
+import { EBN_THEME } from "@/lib/ebnLinks";
+
+const { GOLD, DARK, CARD } = EBN_THEME;
+
+type Biz = {
+  name: string;
+  owner: string;
+  classYear?: string;
+  category: string;
+  city: string;
+  local: boolean; // Akron-Canton area
+  description: string;
+  website?: string;
+  phone?: string;
+};
+
+// Approved listings. New businesses come in through My Hub and are added after approval.
+const BUSINESSES: Biz[] = [
+  {
+    name: "Coach Lyman",
+    owner: "Dr. Lyman Montgomery",
+    category: "Coaching & Consulting",
+    city: "Akron, OH",
+    local: true,
+    description: "Business coaching, leadership training and keynote speaking that helps entrepreneurs and teams gain clarity and grow.",
+    website: "https://www.coachlyman.com",
+  },
+  {
+    name: "Russ Neal",
+    owner: "Russ Neal",
+    category: "Coming soon",
+    city: "Akron-Canton, OH",
+    local: true,
+    description: "Business details coming soon.",
+  },
+];
+
+export default function EBNBusinesses() {
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("All");
+  const cats = useMemo(() => ["All", ...Array.from(new Set(BUSINESSES.map((b) => b.category)))], []);
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return BUSINESSES.filter((b) => (cat === "All" || b.category === cat) &&
+      (!t || [b.name, b.owner, b.category, b.city, b.description].join(" ").toLowerCase().includes(t)))
+      .sort((a, b) => Number(b.local) - Number(a.local));
+  }, [q, cat]);
+
+  return (
+    <EBNShell title="Bobcat Businesses">
+      <div className="mx-auto max-w-5xl">
+        <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Buy Black. Buy Bobcat.</p>
+        <h1 className="mt-2 text-center text-4xl font-extrabold">Ebony Bobcat Businesses</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-emerald-200">
+          Businesses owned by Ebony Bobcats, with Akron-Canton owners first. Support a fellow alum today.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Link to="/ebn/my-hub" className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-extrabold" style={{ background: GOLD, color: DARK }}>
+            <PlusCircle className="h-5 w-5" /> List your business
+          </Link>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
+          <label className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-300" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, owner or service" aria-label="Search businesses"
+              className="w-full rounded-full border border-emerald-700 bg-black/30 py-3 pl-11 pr-4 text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400" />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {cats.map((c) => (
+              <button key={c} type="button" onClick={() => setCat(c)} className="rounded-full px-4 py-2 text-sm font-bold transition"
+                style={c === cat ? { background: GOLD, color: DARK } : { background: "rgba(255,255,255,0.08)", color: "#d1fae5" }}>{c}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {list.map((b, i) => (
+            <motion.article key={b.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+              whileHover={{ y: -4 }} className="flex flex-col rounded-3xl p-6 shadow-xl" style={{ background: CARD }}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: GOLD, color: DARK }}><Store className="h-6 w-6" /></div>
+                {b.local && <span className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: GOLD, color: DARK }}>Akron-Canton</span>}
+              </div>
+              <h2 className="mt-4 text-2xl font-extrabold">{b.name}</h2>
+              <p className="text-sm font-semibold text-emerald-200">{b.owner}{b.classYear ? `, Class of ${b.classYear}` : ""}</p>
+              <div className="mt-2 flex flex-wrap gap-3 text-xs text-emerald-300">
+                <span className="font-bold uppercase tracking-wider">{b.category}</span>
+                <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{b.city}</span>
+              </div>
+              <p className="mt-3 flex-1 text-emerald-50/90">{b.description}</p>
+              {(b.website || b.phone) && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {b.website && <a href={b.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style={{ background: GOLD, color: DARK }}><Globe className="h-4 w-4" /> Website</a>}
+                  {b.phone && <a href={`tel:${b.phone.replace(/\D/g, "")}`} className="inline-flex items-center gap-2 rounded-full border border-emerald-500 px-4 py-2 text-sm font-bold text-emerald-50"><Phone className="h-4 w-4" /> Call</a>}
+                </div>
+              )}
+            </motion.article>
+          ))}
+        </div>
+        {list.length === 0 && <p className="mt-10 text-center text-emerald-200">No businesses match that search yet.</p>}
+
+        <div className="mt-12 rounded-3xl border-2 p-8 text-center" style={{ borderColor: GOLD }}>
+          <h2 className="text-2xl font-extrabold">Be the next Bobcat business featured</h2>
+          <p className="mx-auto mt-2 max-w-xl text-emerald-200">Sign in to My Hub and send your business name, what you offer, city, website and phone. Once approved, it goes live here.</p>
+          <Link to="/ebn/my-hub" className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-extrabold" style={{ background: GOLD, color: DARK }}>
+            <PlusCircle className="h-5 w-5" /> List your business
+          </Link>
+        </div>
+      </div>
+    </EBNShell>
+  );
+}
