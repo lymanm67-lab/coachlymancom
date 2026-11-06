@@ -133,7 +133,7 @@ function Spotlight() {
             <AnimatePresence mode="wait">
               <motion.img key={active} src={SPOTLIGHTS[active].img.url} alt={`Bobcat Spotlight: ${SPOTLIGHTS[active].name}`}
                 initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5 }}
-                className="absolute inset-0 h-full w-full cursor-zoom-in object-cover" onClick={() => setOpen(active)} />
+                className="absolute inset-0 h-full w-full cursor-zoom-in bg-black object-contain" onClick={() => setOpen(active)} />
             </AnimatePresence>
             <button type="button" aria-label="Previous member" onClick={() => go(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"><ChevronLeft className="h-6 w-6" /></button>
             <button type="button" aria-label="Next member" onClick={() => go(1)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"><ChevronRight className="h-6 w-6" /></button>
