@@ -1,8 +1,11 @@
 # Roadmap
 
 ## In progress
-- T-BAR page: header photo that pops (verify render, then report)
-- T-BAR page: more details visible under each timeline date
+(none)
+
+## Done this pass
+- T-BAR page: header photo that pops (Classes of the 1970s cheering photo, dark overlay, gold countdown)
+- T-BAR page: fuller details visible under every timeline date; steps fold individually, whole timeline loads closed
 
 ## Open (needs the user)
 - Update Hetzner export worker so clip captions, layouts, scores and YouTube import go live
