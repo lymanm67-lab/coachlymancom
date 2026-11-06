@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { useEbnMedia } from "@/components/ebn/EBNShell";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History, HeartHandshake, FileDown, ExternalLink } from "lucide-react";
+import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History, HeartHandshake, FileDown, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import kabLogo from "@/assets/keep-akron-beautiful-logo.png.asset.json";
 import kabWaiver from "@/assets/keep-akron-beautiful-adult-waiver-2026.docx.asset.json";
@@ -127,7 +127,6 @@ export default function EBNEvents() {
   );
 }
 
-const KAB_SIGNUP = "https://www.keepakronbeautiful.org/clean-up-akron-month-signup/";
 const KAB_SITE = "https://www.keepakronbeautiful.org/";
 
 function KeepAkronBeautiful() {
@@ -155,15 +154,12 @@ function KeepAkronBeautiful() {
             cleanup in April 2026, the affiliate's first hands-on service project of the year.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href={KAB_SIGNUP}
-              target="_blank"
-              rel="noopener noreferrer"
+            <span
               className="inline-flex items-center rounded-md px-4 py-2 font-bold"
               style={{ backgroundColor: GOLD, color: DARK }}
             >
-              <ExternalLink className="mr-2 h-4 w-4" />Sign up to volunteer
-            </a>
+              <CheckCircle2 className="mr-2 h-4 w-4" />Affiliate signed up for April, date to be announced
+            </span>
             <a
               href={kabWaiver.url}
               download="Keep-Akron-Beautiful-Adult-Waiver-2026.docx"
