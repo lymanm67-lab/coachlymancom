@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, CalendarDays, ChevronDown, Landmark, Mail, PartyPopper, Search, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
-import YouTubeCard from "@/components/ebn/YouTubeCard";
+import EBNVideoCard from "@/components/ebn/EBNVideoCard";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import videoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
+import faqClip from "@/assets/ebn-faq-answers.mp4.asset.json";
+import faqClipCover from "@/assets/ou-faq-presenter-cover.png.asset.json";
 import strip1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import strip2 from "@/assets/ebn-dads-3.jpg.asset.json";
 import strip3 from "@/assets/ebn-cleanup-1.jpg.asset.json";
@@ -97,11 +98,11 @@ export default function EBNFaq() {
         </p>
 
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-8">
-          <YouTubeCard id="6w32U2nSgv4"
-            poster={videoPoster.url}
-            tag="Quick tour"
-            title="New here? Watch the welcome"
-            sub="Dr. Lyman Montgomery walks you through the hub" />
+          <EBNVideoCard src={faqClip.url}
+            poster={faqClipCover.url}
+            tag="Quick answers"
+            title="New here? Here's the short version"
+            sub="When we meet, how to join, and where to lend a hand" />
         </motion.div>
 
         <div className="mt-8 space-y-3">
