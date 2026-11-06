@@ -258,6 +258,15 @@ export function EBNFooter() {
   ].filter((l) => l.url);
   return (
     <footer className="border-t border-emerald-900 py-8 text-center text-sm text-emerald-300">
+      <nav aria-label="Footer" className="mb-6 flex flex-wrap items-center justify-center gap-2">
+        {[["Home", "/ebn"], ["Meetings", "/ebn/agendas"], ["Events", "/ebn/events"], ["T-BAR", "/ebn/tbar"], ["FAQ", "/ebn/faq"]].map(([l, to]) => (
+          <a key={to} href={to} className="rounded-full border border-emerald-700 px-4 py-1.5 font-semibold text-emerald-100 hover:border-emerald-400">{l}</a>
+        ))}
+        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="rounded-full px-4 py-1.5 font-extrabold" style={{ background: GOLD, color: "#0b2a1d" }}>
+          ↑ Back to top
+        </button>
+      </nav>
       <p className="font-bold" style={{ color: GOLD }}>Akron Canton EBN Affiliate</p>
       <div className="mt-3 flex flex-wrap justify-center gap-4">
         {links.map((l) => (
