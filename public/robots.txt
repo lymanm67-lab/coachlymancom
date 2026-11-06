@@ -20,7 +20,6 @@ Disallow: /financial-command-center
 Disallow: /workflow-office-system
 Disallow: /onboarding
 Disallow: /gateway
-Disallow: /ebn$
 Disallow: /affiliate/dashboard
 Disallow: /seo-dashboard
 Disallow: /email/preferences
@@ -60,4 +59,5 @@ Disallow: /gift-shop
 Disallow: /pay
 
 Sitemap: https://www.coachlyman.com/sitemap.xml
+Sitemap: https://akroncantonbobcats.com/sitemap-ebn.xml
 Disallow: /admin/seo-command-center
