@@ -113,6 +113,13 @@
       "when": 1793941821883,
       "tag": "0015_ebn_public_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793941900715,
+      "tag": "0016_ebn_submissions_kinds",
+      "breakpoints": true
     }
   ]
 }
