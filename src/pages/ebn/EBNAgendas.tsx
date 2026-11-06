@@ -9,7 +9,7 @@ import { Clock, ExternalLink, Printer } from "lucide-react";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
 import ebnLogo from "@/assets/ebn-logo-hd.png";
-import meetingCover from "@/assets/ebn-meeting-cover.jpg";
+import meetingCoverAsset from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
 import mixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
