@@ -100,8 +100,7 @@ function RecordingPlayer({ a }: { a: any }) {
 /** "Watch previous meetings" library shown on the Agendas page. */
 function Recordings({ rows }: { rows: any[] }) {
   const recs = rows.filter((a) => a.recording_url).sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
-  const [cur, setCur] = useState(0);
-  const a = recs[Math.min(cur, recs.length - 1)];
+  const a = recs[0];
 
   return (
     <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
@@ -146,9 +145,9 @@ function Recordings({ rows }: { rows: any[] }) {
             {recs.map((r, i) => {
               const y = ytIdOf(r.recording_url);
               const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : heroFor(r);
-              const on = i === Math.min(cur, recs.length - 1);
+              const on = i === 0;
               return (
-                <button key={r.id} onClick={() => setCur(i)}
+                <Link key={r.id} to={`/ebn/agendas/${r.id}`}
                   className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
                   style={{ borderColor: on ? GOLD : "rgba(6,110,82,.65)", backgroundColor: CARD }}>
                   <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
@@ -161,7 +160,7 @@ function Recordings({ rows }: { rows: any[] }) {
                     <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
                     <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
                   </span>
-                </button>
+                </Link>
               );
             })}
           </div>
