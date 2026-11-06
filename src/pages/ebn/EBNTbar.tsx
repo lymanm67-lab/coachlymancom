@@ -134,6 +134,7 @@ export default function EBNTbar() {
   const [albums, setAlbums] = useState<any[]>([]);
   const [closedSteps, setClosedSteps] = useState<Record<string, boolean>>({});
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [committeeOpen, setCommitteeOpen] = useState(false);
   const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
@@ -217,9 +218,23 @@ export default function EBNTbar() {
 
 
       <section className="mt-8">
-        <h2 className="text-xl font-bold">T-BAR Committee</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">T-BAR Committee</h2>
+          <button
+            type="button"
+            onClick={() => setCommitteeOpen((v) => !v)}
+            aria-expanded={committeeOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {committeeOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${committeeOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
         <p className="mt-1 text-emerald-100">The people planning the reunion, and those who have been invited to join.</p>
 
+        {committeeOpen && (
+        <>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
@@ -266,6 +281,8 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        </>
+        )}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
