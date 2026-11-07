@@ -312,6 +312,79 @@ export default function EBNTbar() {
         )}
       </section>
 
+      <section className="mt-8">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
+          <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
+        {photosOpen && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+          {BAR_PHOTOS.map((p, i) => (
+            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
+              <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            </a>
+          ))}
+        </div>}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
+            <h2 className="mt-1 text-xl font-bold">Can T-BAR pay for itself?</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCalcOpen((v) => !v)}
+            aria-expanded={calcOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {calcOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${calcOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
+        {calcOpen && <div className="mt-5"><TbarPublicCalculator history={history} /></div>}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Paying for T-BAR</p>
+            <h2 className="mt-1 text-xl font-bold">Payment plans, cash plan and the Urban Scholarship</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPlansOpen((v) => !v)}
+            aria-expanded={plansOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {plansOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${plansOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <p className="mt-1 text-emerald-100">How registrants and sponsors can pay over time, when the money arrives, and how any surplus supports Urban Scholars.</p>
+        {plansOpen && (
+          <div className="mt-5">
+            <div className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>Payment milestones: all money in 30 days before T-BAR</h3>
+              <p className="mt-1 text-sm text-emerald-100">Every registration and sponsorship payment is due by <b>July 26, 2028</b>, 30 days before the reunion, so no contract is signed without the cash to cover it.</p>
+              <ol className="mt-3 space-y-2">
+                {MILESTONES.map(([d, pct, note]) => (
+                  <li key={d} className="flex gap-3 rounded-lg bg-emerald-900/30 p-3">
+                    <span className="w-28 shrink-0 text-sm font-extrabold" style={{ color: GOLD }}>{pct}</span>
+                    <span className="text-sm"><b>{d}.</b> <span className="text-emerald-100">{note}</span></span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-xs text-emerald-300">Percentages are targets of the budget. Proposed, pending committee approval.</p>
+            </div>
+            <div className="mt-5"><TbarPaymentPlans /></div>
+          </div>
+        )}
+      </section>
 
       <section className="mt-8">
         <div className="flex items-center justify-between gap-3">
