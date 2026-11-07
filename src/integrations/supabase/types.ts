@@ -5631,6 +5631,150 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_commitments: {
+        Row: {
+          balance_due: string | null
+          cancellation_deadline: string | null
+          created_at: string
+          created_by: string | null
+          deposit_amount: number
+          deposit_due: string | null
+          id: string
+          item: string
+          notes: string | null
+          paid_amount: number
+          smaller_plan_amount: number | null
+          status: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          balance_due?: string | null
+          cancellation_deadline?: string | null
+          created_at?: string
+          created_by?: string | null
+          deposit_amount?: number
+          deposit_due?: string | null
+          id?: string
+          item: string
+          notes?: string | null
+          paid_amount?: number
+          smaller_plan_amount?: number | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          balance_due?: string | null
+          cancellation_deadline?: string | null
+          created_at?: string
+          created_by?: string | null
+          deposit_amount?: number
+          deposit_due?: string | null
+          id?: string
+          item?: string
+          notes?: string | null
+          paid_amount?: number
+          smaller_plan_amount?: number | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ebn_tbar_funding: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          expected_date: string | null
+          id: string
+          kind: string
+          notes: string | null
+          received_date: string | null
+          restricted: boolean
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          expected_date?: string | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          received_date?: string | null
+          restricted?: boolean
+          source: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          expected_date?: string | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          received_date?: string | null
+          restricted?: boolean
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ebn_tbar_settings: {
+        Row: {
+          count_signed_in_projection: boolean
+          history_average_loss: number
+          history_basis: string | null
+          history_source: string | null
+          history_verified: boolean
+          history_years: string | null
+          hold_days: number
+          id: number
+          late_payment_days: number
+          refund_exposure: number
+          reserve_required: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          count_signed_in_projection?: boolean
+          history_average_loss?: number
+          history_basis?: string | null
+          history_source?: string | null
+          history_verified?: boolean
+          history_years?: string | null
+          hold_days?: number
+          id?: number
+          late_payment_days?: number
+          refund_exposure?: number
+          reserve_required?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          count_signed_in_projection?: boolean
+          history_average_loss?: number
+          history_basis?: string | null
+          history_source?: string | null
+          history_verified?: boolean
+          history_years?: string | null
+          hold_days?: number
+          id?: number
+          late_payment_days?: number
+          refund_exposure?: number
+          reserve_required?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       ebn_tbar_updates: {
         Row: {
           body: string | null
@@ -15388,6 +15532,7 @@ export type Database = {
       }
       ebn_level_rank: { Args: { _uid: string }; Returns: number }
       ebn_my_level: { Args: never; Returns: string }
+      ebn_tbar_public_history: { Args: never; Returns: Json }
       get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
         Args: { _token: string }
