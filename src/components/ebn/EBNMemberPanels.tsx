@@ -449,6 +449,33 @@ export function InvitationsPanel() {
           {!rows.length && <li className="opacity-70">No invitations sent yet.</li>}
         </ul>
       </div>
+      <TbarResponses invited={rows.filter((r) => r.invite_type === "tbar")} />
+    </div>
+  );
+}
+
+function TbarResponses({ invited }: { invited: any[] }) {
+  const [rows, setRows] = useState<any[] | null>(null);
+  useEffect(() => { call({ action: "tbar_responses" }).then((r) => setRows(r.rows)).catch(() => setRows([])); }, []);
+  const said = new Set((rows ?? []).map((r) => String(r.email).toLowerCase()));
+  const waiting = invited.filter((i) => !said.has(String(i.email).toLowerCase()));
+  return (
+    <div>
+      <h3 className="font-semibold">T-BAR "Count me in" responses ({rows?.length ?? 0})</h3>
+      <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto text-sm">
+        {(rows ?? []).map((r) => (
+          <li key={r.id} className="rounded-lg border border-amber-400/40 px-3 py-2">
+            <div className="flex flex-wrap justify-between gap-2">
+              <span><b>{r.name}</b> <span className="opacity-70">· {r.email}{r.phone ? ` · ${r.phone}` : ""}</span></span>
+              <span className="opacity-80">{new Date(r.created_at).toLocaleDateString()}</span>
+            </div>
+            <div className="text-amber-300">{r.committee || "No area picked yet"}</div>
+            {r.notes && <div className="opacity-80">{r.notes}</div>}
+          </li>
+        ))}
+        {rows && !rows.length && <li className="opacity-70">No responses yet.</li>}
+      </ul>
+      {waiting.length > 0 && <p className="mt-2 text-sm opacity-80">Still waiting on: {waiting.map((w) => w.name || w.email).join(", ")}</p>}
     </div>
   );
 }
