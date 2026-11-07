@@ -46,3 +46,4 @@
 - [ ] Interactive tables: crowd sizes (sort, click to load), full breakdown (filter, sort)
 - [ ] "How the numbers are worked out" section, including the Monte Carlo simulation
 - [ ] Printable scenario report (letter size, Save as PDF), public page and My Hub
+- [ ] Basic ticket prices: $28.80 early bird, $48.80 regular, $68.80 at the door (All Access unchanged)
