@@ -1,13 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { computeTbar, installments, presetInputs, riskPlan, surplusSplit, TBAR_CONFIG, type PresetKey } from "@/lib/tbarFinance";
+import { computeTbar, installments, planMonths, presetInputs, riskPlan, surplusSplit, TBAR_CONFIG, type PresetKey } from "@/lib/tbarFinance";
 import { cashTimeline } from "@/lib/tbarCashPlan";
 import { money } from "@/components/ebn/TbarCalculator";
 
 const { GOLD, DARK } = EBN_THEME;
 const P = TBAR_CONFIG.paymentPlans;
 const R = TBAR_CONFIG.riskPlan;
+const L = P.longPlan;
+const longMonths = planMonths(L.firstMonth, L.months);
+const SPONSOR_TIERS = [
+  { label: "Corporate / Alumni Business", price: TBAR_CONFIG.prices.corporate },
+  { label: "Gold", price: TBAR_CONFIG.prices.gold },
+  { label: "Platinum", price: TBAR_CONFIG.prices.platinum },
+  { label: "Diamond", price: TBAR_CONFIG.prices.diamond },
+];
 const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 const SCENARIOS: { key: PresetKey; label: string }[] = [
@@ -91,6 +99,45 @@ export default function TbarPaymentPlans() {
         <p className="mt-2 text-xs text-emerald-300">
           Proposed. The Ohio University Alumni Association is still confirming whether its registration system supports installments.
         </p>
+
+        <div className="mt-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+          <p className="font-bold" style={{ color: GOLD }}>18-month sponsor plan</p>
+          <p className="mt-1 text-sm text-emerald-100">
+            Sponsors who sign early can spread their gift over 18 months, from {longMonths[0]} to {longMonths[longMonths.length - 1]}, so the last payment lands before all money is due on {fmtDate(R.finalDeadline)}.
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[30rem] text-sm">
+              <thead>
+                <tr className="text-left text-xs text-emerald-300">
+                  <th className="py-1 pr-2 font-semibold">Sponsor level</th>
+                  <th className="py-1 text-right font-semibold">Total</th>
+                  <th className="py-1 text-right font-semibold">18 monthly</th>
+                  <th className="py-1 text-right font-semibold">6 quarterly</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SPONSOR_TIERS.map((t) => (
+                  <tr key={t.label} className="border-b border-emerald-900">
+                    <td className="py-1.5 pr-2 font-semibold">{t.label}</td>
+                    <td className="py-1.5 text-right tabular-nums">{money(t.price)}</td>
+                    <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: GOLD }}>{money(installments(t.price, L.months)[0], true)}</td>
+                    <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: GOLD }}>{money(installments(t.price, L.quarterlyDates.length)[0], true)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <details className="mt-3">
+            <summary className="cursor-pointer text-xs font-bold" style={{ color: GOLD }}>See the payment dates</summary>
+            <div className="mt-2 grid gap-3 text-xs text-emerald-100 md:grid-cols-2">
+              <p><b>Monthly (1st of each month):</b> {longMonths.join(", ")}.</p>
+              <p><b>Quarterly:</b> {L.quarterlyDates.map(fmtDate).join(", ")}.</p>
+            </div>
+          </details>
+          <p className="mt-2 text-xs text-emerald-300">
+            Any leftover cents land on the last payment. Sponsors who sign after {longMonths[0]} pay any missed months at signing. Passes and logo placements are delivered once paid in full. Proposed, pending committee and Ohio University approval.
+          </p>
+        </div>
       </div>
 
       {/* Scenario controls for 2 and 3 */}
