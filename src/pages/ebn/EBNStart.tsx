@@ -8,7 +8,7 @@ import heroPhoto from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
 import meetingPhoto from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
 import membersPhoto from "@/assets/ebn-dc-1.jpg.asset.json";
 import tbarPhoto from "@/assets/ebn-spot/ou_vs._akron.jpg.asset.json";
-import uploadPhoto from "@/assets/ebn-meeting-cover-cutler-hall-table.jpg.asset.json";
+import uploadPhoto from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import eventsPhoto from "@/assets/ebn-mixer-1.jpg.asset.json";
 import questionsPhoto from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
 
