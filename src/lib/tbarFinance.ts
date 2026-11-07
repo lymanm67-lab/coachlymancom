@@ -4,14 +4,20 @@
  *
  * Starting values mirror the revised proposal (Oct 28, 2026): 600 paid
  * registrations, 60/40 Basic/All Access, 14 Corporate and 2 Diamond sponsors,
- * 20 vendor booths and seven $400 affiliate gifts give $131,176 receipts.
+ * 20 vendor booths and seven $400 affiliate gifts give $131,488 receipts when
+ * every ticket is bought at early bird.
  * The proposal's $55,000 shared cost cap excludes the roughly $25,000 tailgate
  * party spaces, so those are modeled as a separate line on top of the cap.
  */
 
 /** Every price, fee, cost and default lives here. */
 export const TBAR_CONFIG = {
-  prices: { basic: 20.28, allAccess: 200.28, corporate: 2028, gold: 5000, platinum: 10000, diamond: 20280, vendor: 202.8 },
+  /** Ticket prices by purchase window. Sponsors, vendors and affiliates keep one price. */
+  prices: {
+    basic: { early: 20.8, regular: 40.8, onsite: 60 },
+    allAccess: { early: 200.8, regular: 300.8, onsite: 350.8 },
+    corporate: 2028, gold: 5000, platinum: 10000, diamond: 20280, vendor: 202.8,
+  },
   costs: {
     basic: 5,
     allAccess: 130,
@@ -81,6 +87,8 @@ const C = TBAR_CONFIG;
 export type TbarInputs = {
   paid: number;
   allAccessShare: number; // 0..1
+  earlyShare: number; // share of tickets bought at early bird
+  onsiteShare: number; // share bought at the door; regular is what is left
   corporate: number;
   gold: number; // $5,000 sponsors
   platinum: number; // $10,000 sponsors
@@ -103,6 +111,9 @@ export type TbarInputs = {
 export const BASELINE: TbarInputs = {
   paid: 600,
   allAccessShare: 0.4,
+  // The proposal priced every ticket at early bird, so that is the floor this model starts from.
+  earlyShare: 1,
+  onsiteShare: 0,
   corporate: 14,
   gold: 0,
   platinum: 0,
