@@ -224,3 +224,42 @@ describe("18-month sponsor plan", () => {
     expect(installments(10000, 18)[0]).toBe(555.55);
   });
 });
+
+describe("Ticket price ladder: early bird, regular, at the door", () => {
+  it("uses the prices the committee set", () => {
+    expect(TBAR_CONFIG.prices.basic).toEqual({ early: 20.8, regular: 40.8, onsite: 60 });
+    expect(TBAR_CONFIG.prices.allAccess).toEqual({ early: 200.8, regular: 300.8, onsite: 350.8 });
+  });
+
+  it("the proposal floor is every ticket at early bird", () => {
+    const r = computeTbar(BASELINE);
+    expect(r.windows.map((w) => w.label)).toEqual(["Early bird", "Regular", "At the door"]);
+    expect(r.windows[0].basicCount + r.windows[0].allAccessCount).toBe(600);
+    expect(r.windows[1].money).toBe(0);
+    expect(r.windows[2].money).toBe(0);
+    expect(r.revenue.basic).toBe(360 * 20.8);
+    expect(r.revenue.allAccess).toBe(240 * 200.8);
+  });
+
+  it("a mixed sales curve raises ticket money and the three windows add back to paid", () => {
+    const mixed = computeTbar({ ...BASELINE, earlyShare: 0.5, onsiteShare: 0.15 });
+    const flat = computeTbar(BASELINE);
+    const tickets = mixed.windows.reduce((a, w) => a + w.basicCount + w.allAccessCount, 0);
+    expect(tickets).toBe(600);
+    expect(mixed.windows[1].basicCount + mixed.windows[1].allAccessCount).toBe(126 + 84);
+    expect(mixed.revenue.basic + mixed.revenue.allAccess).toBeGreaterThan(flat.revenue.basic + flat.revenue.allAccess);
+    expect(mixed.windows[2].money).toBe(54 * 60 + 36 * 350.8);
+  });
+
+  it("an over-100% door share cannot create tickets", () => {
+    const r = computeTbar({ ...BASELINE, earlyShare: 0.9, onsiteShare: 0.5 });
+    expect(r.windows.reduce((a, w) => a + w.basicCount + w.allAccessCount, 0)).toBe(600);
+    expect(r.windows[1].basicCount + r.windows[1].allAccessCount).toBe(0);
+    expect(r.windows[2].basicCount + r.windows[2].allAccessCount).toBe(36 + 24);
+  });
+
+  it("a missed payment plan loses the early bird upgrade, $180.00 per buyer", () => {
+    const r = riskPlan(presetInputs("baseline600"), 0.5);
+    expect(r.revenueLost).toBe(6 * 180);
+  });
+});
