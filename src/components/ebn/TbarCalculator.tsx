@@ -223,7 +223,7 @@ function AttendanceScenarios() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven affiliate gifts. Sponsor amounts are fundraising goals, not secured cash.</p>
+      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven affiliate gifts. The committee reports sponsors are signed.</p>
     </div>
   );
 }
@@ -444,7 +444,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             </p>
           )}
           <p className="text-xs text-emerald-300">
-            Break-even uses the funding, ticket mix and costs set here. Sponsor and affiliate amounts in the presets are fundraising assumptions, not secured cash.
+            Break-even uses the funding, ticket mix and costs set here. The committee reports sponsors are signed. Affiliate gifts are still planning assumptions.
           </p>
           <Breakdown r={r} base={baseR} baseLabel={baseLabel} />
         </div>

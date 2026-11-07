@@ -148,3 +148,20 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
     expect(s.sharedCap).toBe(65000);
   });
 });
+
+describe("No-show and missed payment plan", () => {
+  it("600 baseline, half on the plan: 240 All Access, guarantee 216, 6 missed plans cost $330 net", async () => {
+    const { riskPlan } = await import("./tbarFinance");
+    const r = riskPlan(presetInputs("baseline600"), 0.5);
+    expect(r.allAccessBuyers).toBe(240);
+    expect(r.guaranteeCount).toBe(216);
+    expect(r.planBuyers).toBe(120);
+    expect(r.expectedDefaults).toBe(6);
+    expect(r.revenueLost).toBe(1080);
+    expect(r.costsAvoided).toBe(750);
+    expect(r.netLoss).toBe(330);
+  });
+  it("all money is due July 26, 2028, 30 days before T-BAR", () => {
+    expect(TBAR_CONFIG.riskPlan.finalDeadline).toBe("2028-07-26");
+  });
+});
