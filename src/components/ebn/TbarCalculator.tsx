@@ -426,6 +426,18 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
     io.observe(s); io.observe(res);
     return () => io.disconnect();
   }, []);
+  // Printable report: mount it, mark the page for print styles, open the print dialog, then clean up.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    document.body.classList.add("tbar-printing");
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    const t = window.setTimeout(() => { window.print(); }, 400);
+    return () => { window.clearTimeout(t); window.removeEventListener("afterprint", done); document.body.classList.remove("tbar-printing"); };
+  }, [printing]);
+  const adjusted = JSON.stringify(inputs) !== JSON.stringify(base);
+  const beText = be.kind === "count" ? `${be.paid.toLocaleString()} paid` : describeBreakEven(be, inputs.salesCapacity);
   const reset = () => { setCuts(REDUCED_SCOPE_CUTS); setBaseKey("baseline600"); setInputs(presetInputs("baseline600", REDUCED_SCOPE_CUTS)); setReserve(reserveDefault); };
 
   return (
@@ -448,9 +460,14 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           <p className="inline-block rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
             Step 1: illustrative planning scenarios
           </p>
-          <button type="button" onClick={reset} className="rounded-md border border-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40">
-            Reset to start
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setPrinting(true)} className="flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ backgroundColor: GOLD, color: DARK }}>
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Print scenario report
+            </button>
+            <button type="button" onClick={reset} className="rounded-md border border-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40">
+              Reset to start
+            </button>
+          </div>
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Scenario presets">
           {PRESETS.map((p) => (
@@ -566,6 +583,39 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           <Breakdown r={r} base={baseR} baseLabel={baseLabel} />
         </div>
       </div>
+
+      <section aria-label="Graphs and tables" className="space-y-4">
+        <div>
+          <H3>See it in graphs and tables</H3>
+          <p className="mt-1 text-xs text-emerald-300">These follow your slider settings.</p>
+        </div>
+        <ChartCard title="Break-even curve" sub="Surplus or deficit at every crowd size, with your other settings held where they are.">
+          <BreakEvenCurve inputs={inputs} />
+        </ChartCard>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ChartCard title="Where the money comes from and goes"><MoneyMix r={r} /></ChartCard>
+          <ChartCard title="Six scenarios compared"><ScenarioBars cuts={cuts} active={baseKey} onPick={loadPreset} /></ChartCard>
+        </div>
+        <ChartCard title="Crowd size table" sub="Click a column name to sort. Click a row to load that crowd into the calculator.">
+          <CrowdTable inputs={inputs} onPick={(paid) => set({ paid })} />
+        </ChartCard>
+      </section>
+
+      <details className="group rounded-xl border border-emerald-800 p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>How the numbers are worked out</span>
+            <span className="block text-xs text-emerald-300">Money in, money out, break-even, the scholarship gift and the Monte Carlo simulation, in plain words</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            <span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+          </span>
+        </summary>
+        <div className="mt-4"><HowTheNumbersWork /></div>
+      </details>
+
+      {printing && <TbarPrintReport inputs={inputs} r={r} base={baseR} baseLabel={baseLabel} adjusted={adjusted} cuts={cuts} breakEvenText={beText} />}
 
       <details className="group rounded-xl border border-emerald-800 p-4" open={committee}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
