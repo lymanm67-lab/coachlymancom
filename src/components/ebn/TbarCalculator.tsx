@@ -116,6 +116,8 @@ const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenu
   { group: "Revenue", label: "Basic registrations", get: (r) => r.revenue.basic },
   { group: "Revenue", label: "All Access registrations", get: (r) => r.revenue.allAccess },
   { group: "Revenue", label: "Corporate sponsors", get: (r) => r.revenue.corporate },
+  { group: "Revenue", label: "Gold sponsors ($5,000)", get: (r) => r.revenue.gold },
+  { group: "Revenue", label: "Platinum sponsors ($10,000)", get: (r) => r.revenue.platinum },
   { group: "Revenue", label: "Diamond sponsors", get: (r) => r.revenue.diamond },
   { group: "Revenue", label: "Vendor booths", get: (r) => r.revenue.vendors },
   { group: "Revenue", label: "Affiliate gifts", get: (r) => r.revenue.affiliates },
@@ -388,6 +390,10 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             hint={`Planning floor ${C.limits.planningFloor}. Historical target ${C.limits.target}.`} />
           <Control label="Corporate sponsors" value={inputs.corporate} min={0} max={C.sliders.corporateMax} step={1} onChange={(v) => set({ corporate: v })}
             hint={`${money(C.prices.corporate)} each, with two All Access passes. Full funding scenario: 14.`} />
+          <Control label="Gold sponsors" value={inputs.gold} min={0} max={C.sliders.goldMax} step={1} onChange={(v) => set({ gold: v })}
+            hint={`${money(C.prices.gold)} each, with ${C.costs.goldPasses} All Access passes. New tier, start: 0.`} />
+          <Control label="Platinum sponsors" value={inputs.platinum} min={0} max={C.sliders.platinumMax} step={1} onChange={(v) => set({ platinum: v })}
+            hint={`${money(C.prices.platinum)} each, with ${C.costs.platinumPasses} All Access passes. New tier, start: 0. Two Platinum net about the same as one Diamond.`} />
           <Control label="Diamond sponsors" value={inputs.diamond} min={0} max={C.sliders.diamondMax} step={1} onChange={(v) => set({ diamond: v })}
             hint={`${money(C.prices.diamond)} each, with ten All Access passes. Full funding scenario: 2.`} />
           <Control label="University or OUAA cash underwriting" value={inputs.underwriting} min={0} max={C.sliders.underwritingMax} step={1000} prefix="$" onChange={(v) => set({ underwriting: v })}
