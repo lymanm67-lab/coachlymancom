@@ -73,7 +73,7 @@ const OFFICERS: Officer[] = [
   {
     initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary",
     line: "Keeps chapter records and reviews member submissions.",
-    bio: "Serves as the chapter's Recording Secretary, keeping official records and helping review member submissions, photos and reports before they go live on the hub.",
+    bio: "Born and raised in Akron, she graduated from Ohio University with a degree in Sociology and Criminology and joined Zeta Phi Beta Sorority, Incorporated. She has spent her career advocating for people with intellectual and developmental disabilities, and serves as a Licensure Compliance Specialist and Lead Reviewer for the Ohio Department of Developmental Disabilities. She is the 2025 Woman of the Year recipient.",
     img: kateriAvatar,
   },
 ];
@@ -281,7 +281,7 @@ export default function EBNHistory() {
     leadership: (
       <>
         <h3 className="text-lg font-extrabold md:text-xl">Executive officers</h3>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {OFFICERS.map((o) => (
             <div key={o.name} className="rounded-2xl border border-emerald-800 p-6 text-center transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
@@ -294,7 +294,7 @@ export default function EBNHistory() {
           ))}
         </div>
         <h3 className="mt-8 text-lg font-extrabold md:text-xl">Immediate past officers</h3>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2">
           {PAST_OFFICERS.map((o) => (
             <div key={o.name} className="flex items-center gap-4 rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
