@@ -10,7 +10,7 @@ const BENEFITS: [string, string, string][] = [
   ["Welcome and registration", "Badge, schedule and information desk", "Everything in Basic, plus priority check-in"],
   ["Legacy and engagement", "History sessions, tours, mentoring, affiliate information and the vendor marketplace", "All Basic activities"],
   ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner"],
-  ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "One vendor meal and nonalcoholic drink voucher"],
+  ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers"],
   ["Step show", "Separate ticket", "One admission"],
   ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event"],
   ["Sunday engagement breakfast", "Separate meal ticket", "One breakfast"],
@@ -30,7 +30,7 @@ export default function TbarTicketBenefits() {
       <div className="grid gap-3 md:grid-cols-2">
         {([
           ["Basic", P.basic, "Affordable access to the history, engagement and community side of the weekend."],
-          ["All Access", P.allAccess, "The full weekend bundle: Gala, tailgate meal, step show, entertainment, breakfast and a shirt. Replaces Basic; it is not an added charge."],
+          ["All Access", P.allAccess, "The full weekend bundle: Gala, two tailgate meals and two drinks, step show, entertainment, breakfast and a shirt. Replaces Basic; it is not an added charge."],
         ] as const).map(([name, prices, blurb]) => (
           <div key={name} className="rounded-xl border p-4" style={{ borderColor: name === "All Access" ? GOLD : "rgb(6 95 70)", backgroundColor: DARK }}>
             <p className="text-lg font-extrabold" style={{ color: name === "All Access" ? GOLD : undefined }}>{name}</p>
