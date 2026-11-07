@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, installmentFees, installments, paidNeededFor, presetInputs, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
@@ -176,5 +176,51 @@ describe("No-show and missed payment plan", () => {
   });
   it("all money is due July 26, 2028, 30 days before T-BAR", () => {
     expect(TBAR_CONFIG.riskPlan.finalDeadline).toBe("2028-07-26");
+  });
+});
+
+describe("Gold and Platinum sponsor tiers", () => {
+  it("one Gold adds $5,000 and one Platinum adds $10,000 in sponsor revenue", () => {
+    const r = computeTbar({ ...BASELINE, gold: 1, platinum: 1 });
+    expect(r.revenue.gold).toBe(5000);
+    expect(r.revenue.platinum).toBe(10000);
+    expect(r.revenue.total).toBe(131176 + 15000);
+  });
+
+  it("each tier adds its All Access passes (Gold 4, Platinum 6)", () => {
+    expect(computeTbar({ ...BASELINE, gold: 1 }).sponsorPasses).toBe(48 + 4);
+    expect(computeTbar({ ...BASELINE, platinum: 1 }).sponsorPasses).toBe(48 + 6);
+  });
+
+  it("two Platinum sponsors net about the same as one Diamond", () => {
+    const base = computeTbar(BASELINE).net;
+    const twoPlat = computeTbar({ ...BASELINE, platinum: 2 }).net - base;
+    const oneDiamond = computeTbar({ ...BASELINE, diamond: 3 }).net - base;
+    expect(Math.abs(twoPlat - oneDiamond)).toBeLessThan(1000);
+  });
+});
+
+describe("18-month sponsor plan", () => {
+  const L = TBAR_CONFIG.paymentPlans.longPlan;
+  it("runs 18 monthly payments, February 2027 to July 2028", () => {
+    const m = planMonths(L.firstMonth, L.months);
+    expect(m).toHaveLength(18);
+    expect(m[0]).toBe("Feb 2027");
+    expect(m[17]).toBe("Jul 2028");
+  });
+
+  it("last quarterly payment is before the July 26, 2028 deadline", () => {
+    expect(L.quarterlyDates).toHaveLength(6);
+    expect(L.quarterlyDates[5] < TBAR_CONFIG.riskPlan.finalDeadline).toBe(true);
+  });
+
+  it("installments add up exactly for every tier", () => {
+    for (const price of [2028, 5000, 10000, 20280]) {
+      for (const n of [18, 6]) {
+        const sum = installments(price, n).reduce((a, b) => a + b, 0);
+        expect(Math.round(sum * 100) / 100).toBe(price);
+      }
+    }
+    expect(installments(10000, 18)[0]).toBe(555.55);
   });
 });
