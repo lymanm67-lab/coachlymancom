@@ -1,8 +1,10 @@
 # Roadmap
 
 ## In progress
-- Join page video: narrator must clearly say "Ebony Bobcat Network" (currently heard as "Every Bobcat" and "bobtext"); needs credits to re-render
-- T-BAR Committee signup: add a committee dropdown with a description for each committee
+- Join page video: narrator must clearly say "Ebony Bobcat Network" and "Bobcats". Newest clip (v4) is now on the page; needs the user's ear to confirm, and ~18.5 credits to re-render if it is still wrong.
+
+## Done this pass
+- T-BAR Committee signup: committee dropdown with a description for each committee, stored and emailed
 
 ## Done this pass
 - T-BAR page: new "T-BAR Committee" section with officers (Chair Dr. Lyman Montgomery, Vice Chair Attorney April Hart, Logistics Dr. Lillian Williams, Secretary Kateri Hargrove-Montgomery), four seated members, and three pending (Dana L. Roberts, Kylie Bridgeman, Sedric Granger)
