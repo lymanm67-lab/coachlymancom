@@ -214,7 +214,7 @@ function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   );
 }
 
-type JumpTarget = "story" | "plan" | "calculator" | "paying" | "committee" | "help-tbar";
+type JumpTarget = "story" | "plan" | "tickets" | "calculator" | "paying" | "committee" | "help-tbar";
 
 const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
   { big: ATTENDANCE_GOALS.breakEven.toLocaleString("en-US"), label: "Paid to break even", sub: "Even if everyone buys at early bird", to: "calculator" },
@@ -224,7 +224,7 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Story", "story"], ["Plan", "plan"], ["Calculator", "calculator"], ["Paying", "paying"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Story", "story"], ["Plan", "plan"], ["Tickets", "tickets"], ["Calculator", "calculator"], ["Paying", "paying"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
 const REUNION = new Date("2028-08-25T12:00:00-04:00");
@@ -260,7 +260,7 @@ export default function EBNTbar() {
   const days = Math.max(0, Math.ceil((REUNION.getTime() - Date.now()) / 86400000));
   const jump = (to: JumpTarget) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
-      story: setTimelineOpen, plan: setProposalOpen, calculator: setCalcOpen, paying: setPlansOpen, committee: setCommitteeOpen,
+      story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, calculator: setCalcOpen, paying: setPlansOpen, committee: setCommitteeOpen,
     };
     openers[to]?.(true);
     setTimeout(() => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
