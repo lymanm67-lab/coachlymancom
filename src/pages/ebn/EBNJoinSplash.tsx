@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { markEbnVisited } from "@/lib/ebnFrontDoor";
 import { Link } from "react-router-dom";
 import { CreditCard, Users, CheckCircle2, Sparkles } from "lucide-react";
 import EBNSeo from "@/components/ebn/EBNSeo";
@@ -19,6 +20,7 @@ export default function EBNJoinSplash() {
   const [joinitOpen, setJoinitOpen] = useState(false);
   const [benefitsOpen, setBenefitsOpen] = useState(false);
   const [tbarOpen, setTbarOpen] = useState(false);
+  useEffect(() => { markEbnVisited(); }, []);
 
   return (
     <EBNShell title="Join">
