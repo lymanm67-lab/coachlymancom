@@ -13,7 +13,8 @@ export default function EBNMyHub() {
   const { user, level, rank, loading } = useEbnMember();
   const [refresh, setRefresh] = useState(0);
   const [params] = useSearchParams();
-  const wantsReport = params.get("submit") === "report";
+  const wantsVideo = params.get("submit") === "video";
+  const wantsReport = params.get("submit") === "report" || wantsVideo;
   const canSubmit = !loading && !!level && rank >= 2;
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function EBNMyHub() {
       <div className="mt-8 space-y-6">
         {rank >= 4 && <ApprovalQueue />}
         {rank >= 4 && <InvitationsPanel />}
-        {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
+        {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsVideo ? "video" : wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
         {rank >= 2 && <MySubmissions refresh={refresh} />}
         <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
         <AlumniDirectory />
