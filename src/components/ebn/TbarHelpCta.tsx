@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EBN_THEME } from "@/lib/ebnLinks";
 
@@ -16,6 +17,7 @@ export default function TbarHelpCta() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,8 +46,23 @@ export default function TbarHelpCta() {
 
   return (
     <section id="help-tbar" className="mt-8 scroll-mt-24 rounded-2xl border-2 p-6" style={{ borderColor: GOLD, backgroundColor: CARD }}>
-      <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Get involved</p>
-      <h2 className="mt-1 text-2xl font-extrabold">Help make T-BAR 2028 possible</h2>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Get involved</p>
+          <h2 className="mt-1 text-2xl font-extrabold">Help make T-BAR 2028 possible</h2>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+          style={{ color: GOLD }}
+        >
+          {open ? "Hide" : "Show"}
+          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        </button>
+      </div>
+      {open && (<>
       <p className="mt-1 text-emerald-100">Sponsors and volunteers are what keep this reunion affordable. Tell us how you would like to help and the committee will follow up.</p>
 
       {done ? (
@@ -88,6 +105,7 @@ export default function TbarHelpCta() {
           </button>
         </form>
       )}
+      </>)}
     </section>
   );
 }
