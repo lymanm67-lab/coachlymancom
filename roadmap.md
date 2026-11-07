@@ -25,6 +25,6 @@
 - [x] Keep EBN top menu buttons on one line
 
 ## Now
-- [ ] Every chapter page gets its own different photo banner (no repeats)
-- [ ] Start Here: redesign the quick buttons to look more engaging
-- [ ] Start Here: short video narrated by a young recent college alum (script needs your approval first)
+- [x] Every chapter page gets its own different photo banner (no repeats)
+- [x] Start Here: redesign the quick buttons to look more engaging
+- [ ] Start Here: short video narrated by a young recent college alum (waiting on script approval)
