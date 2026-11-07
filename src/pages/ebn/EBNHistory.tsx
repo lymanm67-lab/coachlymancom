@@ -55,17 +55,42 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
-type Officer = { initials: string; name: string; role: string; line: string; img: { url: string } };
+type Officer = { initials: string; name: string; role: string; line: string; bio: string; img: { url: string } };
 
 const OFFICERS: Officer[] = [
-  { initials: "LM", name: "Dr. Lyman Montgomery", role: "President", line: "Leads the chapter and chairs the T-BAR 2028 Committee.", img: lymanAvatar },
-  { initials: "JC", name: "Joshua Cosper", role: "Vice President", line: "Serves on the T-BAR Committee and chapter service projects.", img: joshAvatar },
-  { initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary", line: "Keeps chapter records and reviews member submissions.", img: kateriAvatar },
+  {
+    initials: "LM", name: "Dr. Lyman Montgomery", role: "President",
+    line: "Leads the chapter and chairs the T-BAR 2028 Committee.",
+    bio: "Best-selling author, international speaker and leadership coach with more than 30 years in human resources. He holds a Ph.D. in Human Resources Management, is a LEAN Six Sigma Black Belt, founded Sacred Greeks, and wrote Harmony in the Hustle and Shattered Masks. He is a member of Phi Beta Sigma Fraternity, Inc.",
+    img: lymanAvatar,
+  },
+  {
+    initials: "JC", name: "Joshua Cosper", role: "Vice President",
+    line: "Serves on the T-BAR Committee and chapter service projects.",
+    bio: "Manager of the Product Support Group at The Babcock and Wilcox Company in Akron, where he previously served as a Project Manager. He brings more than 18 years of experience in field service and project management to the chapter.",
+    img: joshAvatar,
+  },
+  {
+    initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary",
+    line: "Keeps chapter records and reviews member submissions.",
+    bio: "Serves as the chapter's Recording Secretary, keeping official records and helping review member submissions, photos and reports before they go live on the hub.",
+    img: kateriAvatar,
+  },
 ];
 
 const PAST_OFFICERS: Officer[] = [
-  { initials: "TC", name: "Tracy Carter", role: "Immediate Past President", line: "Helped launch the Akron/Canton affiliate in February 2020.", img: tracyAvatar },
-  { initials: "EP", name: "Dr. Eboni Pringle", role: "Immediate Past Vice President", line: "Served as chapter Vice President.", img: eboniAvatar },
+  {
+    initials: "TC", name: "Tracy Carter", role: "Immediate Past President",
+    line: "Helped launch the Akron/Canton affiliate in February 2020.",
+    bio: "A 1993 Ohio University business graduate and President and CEO of the Trailhead Community Health Foundation of Greater Akron, with 35 years in healthcare leadership. She co-founded the EBN Akron/Canton affiliate and served as its inaugural president, and is a trustee of the Akron Community Foundation.",
+    img: tracyAvatar,
+  },
+  {
+    initials: "EP", name: "Dr. Eboni Pringle", role: "Immediate Past Vice President",
+    line: "Served as chapter Vice President.",
+    bio: "Senior Vice President of Student Life at Kent State University, overseeing 25 departments. She earned her bachelor's degree in speech and hearing from Ohio University and her master's and Ph.D. from Kent State, where she has served for more than 25 years and received the 2023 Outstanding First-Year Student Advocate Award.",
+    img: eboniAvatar,
+  },
 ];
 
 const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
