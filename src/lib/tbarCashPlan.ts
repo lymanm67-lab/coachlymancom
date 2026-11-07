@@ -1,3 +1,4 @@
+import { computeTbar, installmentFees, TBAR_CONFIG, type TbarInputs } from "./tbarFinance";
 /**
  * T-BAR committee cash planning: compares unrestricted cash with what is due
  * at each cancellation deadline and recommends Proceed, Hold or Reduce scope.
@@ -165,5 +166,66 @@ export function sampleData(today: string): { funding: FundingRow[]; commitments:
       { id: "c2", item: "Registration platform setup", total_amount: 1200, deposit_amount: 1200, deposit_due: d(-5), balance_due: null, paid_amount: 1200, cancellation_deadline: null, status: "paid", smaller_plan_amount: null },
       { id: "c3", item: "Step show production", total_amount: 6000, deposit_amount: 1500, deposit_due: d(20), balance_due: d(220), paid_amount: 0, cancellation_deadline: d(12), status: "committed", smaller_plan_amount: 4000 },
     ],
+  };
+}
+
+// ---------- Public cash timeline (money coming in under the payment plans) ----------
+
+
+/** Sept 2027 through Aug 2028, the reunion month. */
+export const TIMELINE_MONTHS = ["Sep 2027", "Oct 2027", "Nov 2027", "Dec 2027", "Jan 2028", "Feb 2028", "Mar 2028", "Apr 2028", "May 2028", "Jun 2028", "Jul 2028", "Aug 2028"];
+/** Checkpoints shown publicly: end of 2027, the two funding reviews, and the reunion. */
+export const TIMELINE_CHECKPOINTS = [
+  { month: 3, label: "End of 2027" },
+  { month: 6, label: "March 2028 funding review" },
+  { month: 9, label: "June 2028 funding review" },
+  { month: 11, label: "Reunion, August 2028" },
+];
+
+export type CashTimeline = {
+  monthly: number[];
+  cumulative: number[];
+  budget: number;
+  checkpoints: { label: string; month: number; cashIn: number; share: number }[];
+  installmentFees: number;
+};
+
+/**
+ * Assumptions: registrations sell evenly September 2027 to July 2028; `planShare` of All Access buyers
+ * who start by February 2028 pay over six months; sponsors pay on the four quarterly dates;
+ * vendors, affiliate gifts and underwriting arrive in June 2028.
+ */
+export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
+  const r = computeTbar(i);
+  const P = TBAR_CONFIG.paymentPlans;
+  const months = TIMELINE_MONTHS.length;
+  const monthly = Array(months).fill(0);
+  const salesMonths = months - 1;
+  const lastStart = TIMELINE_MONTHS.indexOf("Feb 2028");
+  const share = Math.min(1, Math.max(0, planShare));
+  for (let m = 0; m < salesMonths; m++) {
+    monthly[m] += r.revenue.basic / salesMonths;
+    const aa = r.revenue.allAccess / salesMonths;
+    const onPlan = m <= lastStart ? aa * share : 0;
+    monthly[m] += aa - onPlan;
+    for (let k = 0; k < P.registrationMonths; k++) monthly[m + k] += onPlan / P.registrationMonths;
+  }
+  const sponsors = r.revenue.corporate + r.revenue.diamond;
+  P.sponsorDueDates.forEach((d) => {
+    const label = new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    monthly[TIMELINE_MONTHS.indexOf(label)] += sponsors / P.sponsorDueDates.length;
+  });
+  monthly[9] += r.revenue.vendors + r.revenue.affiliates + r.revenue.underwriting;
+
+  const fees = installmentFees(i, share);
+  const budget = r.expenses.total + fees;
+  const cumulative: number[] = [];
+  monthly.reduce((a, v, k) => (cumulative[k] = a + v), 0);
+  return {
+    monthly,
+    cumulative,
+    budget,
+    checkpoints: TIMELINE_CHECKPOINTS.map((c) => ({ ...c, cashIn: cumulative[c.month], share: budget > 0 ? cumulative[c.month] / budget : 0 })),
+    installmentFees: fees,
   };
 }

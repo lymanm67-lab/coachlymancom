@@ -35,6 +35,18 @@ export const TBAR_CONFIG = {
     sharedMax: 85000,
   },
   baseSharedCap: 55000,
+  /**
+   * Proposed payment plans (pending the OU registration platform) and how a surplus is shared.
+   * All Access may be paid monthly; sponsors pay quarterly on the dates below; vendors and affiliates pay in full.
+   */
+  paymentPlans: {
+    registrationMonths: 6,
+    registrationOpens: "2027-09",
+    lastPlanStart: "2028-02",
+    sponsorDueDates: ["2027-09-01", "2027-12-01", "2028-03-01", "2028-06-01"],
+    scholarshipShare: 0.5, // rest goes to the operating reserve
+    ohioMatchRate: 0.5, // OHIO Match adds 50 cents per eligible scholarship dollar
+  },
   /** Proposal's suggested shared cost allowances as attendance grows. */
   suggestedCaps: [
     { from: 1500, cap: 75000 },
@@ -257,6 +269,36 @@ export function stressTests(i: TbarInputs, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS
 
 function money0(n: number) {
   return `$${Math.round(n).toLocaleString("en-US")}`;
+}
+
+// ---------- Payment plans and surplus sharing ----------
+
+/** Equal installments that add up exactly to the price (any leftover cent lands on the last payment). */
+export function installments(price: number, count: number): number[] {
+  const n = Math.max(1, Math.round(count));
+  const each = Math.floor((price / n) * 100) / 100;
+  const out = Array.from({ length: n }, () => each);
+  out[n - 1] = r2(price - each * (n - 1));
+  return out;
+}
+
+/** Extra card fees from splitting payments: each added payment costs the per transaction fee. */
+export function installmentFees(i: TbarInputs, planShare: number): number {
+  const allAccess = Math.min(i.paid, Math.round(i.paid * i.allAccessShare));
+  const planBuyers = allAccess * Math.min(1, Math.max(0, planShare));
+  const p = C.paymentPlans;
+  const extraPayments = planBuyers * (p.registrationMonths - 1) + (i.corporate + i.diamond) * (p.sponsorDueDates.length - 1);
+  const share = Math.min(1, Math.max(0, i.cardShare));
+  return r2(extraPayments * share * C.processing.card.perTransaction);
+}
+
+export type SurplusSplit = { net: number; scholarship: number; reserve: number; ohioMatch: number; loss: number };
+
+/** Half of any surplus goes to the Urban Scholarship, half to the operating reserve. A loss gives nothing. */
+export function surplusSplit(net: number): SurplusSplit {
+  if (net <= 0) return { net: r2(net), scholarship: 0, reserve: 0, ohioMatch: 0, loss: r2(-net) };
+  const scholarship = r2(net * C.paymentPlans.scholarshipShare);
+  return { net: r2(net), scholarship, reserve: r2(net - scholarship), ohioMatch: r2(scholarship * C.paymentPlans.ohioMatchRate), loss: 0 };
 }
 
 /** Past Black Alumni Reunion summary from the OU figures (revenue less expenses). Hidden publicly until verified. */

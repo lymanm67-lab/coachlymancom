@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashOnHand, decisionPoints, DEFAULT_POLICY, type CommitmentRow, type FundingRow } from "./tbarCashPlan";
+import { cashOnHand, cashTimeline, decisionPoints, DEFAULT_POLICY, type CommitmentRow, type FundingRow } from "./tbarCashPlan";
 import { BASELINE, computeTbar } from "./tbarFinance";
 
 const today = "2027-03-01";
@@ -47,5 +47,18 @@ describe("T-BAR cash decisions", () => {
     expect(computeTbar(BASELINE).net).toBeGreaterThan(0);
     const [p] = decisionPoints([received(3000)], [venue], DEFAULT_POLICY, "2027-04-25");
     expect(p.decision).not.toBe("Proceed");
+  });
+});
+
+describe("T-BAR public cash timeline", () => {
+  it("all money planned by the 600 Baseline arrives by the reunion", () => {
+    const t = cashTimeline(BASELINE, 0.5);
+    expect(Math.round(t.cumulative[11] * 100) / 100).toBe(131176);
+  });
+  it("sponsors pay a quarter each in Sep, Dec, Mar and Jun", () => {
+    const t = cashTimeline({ ...BASELINE, paid: 0, vendors: 0, affiliateGifts: 0 }, 0);
+    expect(t.monthly[0]).toBeCloseTo((14 * 2028 + 2 * 20280) / 4, 2);
+    expect(t.monthly[1]).toBe(0);
+    expect(t.monthly[9]).toBeCloseTo((14 * 2028 + 2 * 20280) / 4, 2);
   });
 });
