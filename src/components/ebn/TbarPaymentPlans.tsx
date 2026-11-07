@@ -10,6 +10,8 @@ const P = TBAR_CONFIG.paymentPlans;
 const R = TBAR_CONFIG.riskPlan;
 const L = P.longPlan;
 const longMonths = planMonths(L.firstMonth, L.months);
+const X = P.extendedPlan;
+const extMonths = planMonths(X.firstMonth, X.months);
 const SPONSOR_TIERS = [
   { label: "Corporate / Alumni Business", price: TBAR_CONFIG.prices.corporate },
   { label: "Gold", price: TBAR_CONFIG.prices.gold },
@@ -101,9 +103,9 @@ export default function TbarPaymentPlans() {
         </p>
 
         <div className="mt-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
-          <p className="font-bold" style={{ color: GOLD }}>18-month sponsor plan</p>
+          <p className="font-bold" style={{ color: GOLD }}>18 and 20 month sponsor plans</p>
           <p className="mt-1 text-sm text-emerald-100">
-            Sponsors who sign early can spread their gift over 18 months, from {longMonths[0]} to {longMonths[longMonths.length - 1]}, so the last payment lands before all money is due on {fmtDate(R.finalDeadline)}.
+            Sponsors who sign early can spread their gift over 20 months ({extMonths[0]} to {extMonths[extMonths.length - 1]}) or 18 months ({longMonths[0]} to {longMonths[longMonths.length - 1]}), so the last payment lands before all money is due on {fmtDate(R.finalDeadline)}.
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[30rem] text-sm">
@@ -111,6 +113,7 @@ export default function TbarPaymentPlans() {
                 <tr className="text-left text-xs text-emerald-300">
                   <th className="py-1 pr-2 font-semibold">Sponsor level</th>
                   <th className="py-1 text-right font-semibold">Total</th>
+                  <th className="py-1 text-right font-semibold">{X.months} monthly</th>
                   <th className="py-1 text-right font-semibold">18 monthly</th>
                   <th className="py-1 text-right font-semibold">6 quarterly</th>
                 </tr>
@@ -120,6 +123,7 @@ export default function TbarPaymentPlans() {
                   <tr key={t.label} className="border-b border-emerald-900">
                     <td className="py-1.5 pr-2 font-semibold">{t.label}</td>
                     <td className="py-1.5 text-right tabular-nums">{money(t.price)}</td>
+                    <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: GOLD }}>{money(installments(t.price, X.months)[0], true)}</td>
                     <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: GOLD }}>{money(installments(t.price, L.months)[0], true)}</td>
                     <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: GOLD }}>{money(installments(t.price, L.quarterlyDates.length)[0], true)}</td>
                   </tr>
@@ -129,13 +133,14 @@ export default function TbarPaymentPlans() {
           </div>
           <details className="mt-3">
             <summary className="cursor-pointer text-xs font-bold" style={{ color: GOLD }}>See the payment dates</summary>
-            <div className="mt-2 grid gap-3 text-xs text-emerald-100 md:grid-cols-2">
-              <p><b>Monthly (1st of each month):</b> {longMonths.join(", ")}.</p>
+            <div className="mt-2 grid gap-3 text-xs text-emerald-100 md:grid-cols-3">
+              <p><b>20 monthly (1st of each month):</b> {extMonths.join(", ")}.</p>
+              <p><b>18 monthly (1st of each month):</b> {longMonths.join(", ")}.</p>
               <p><b>Quarterly:</b> {L.quarterlyDates.map(fmtDate).join(", ")}.</p>
             </div>
           </details>
           <p className="mt-2 text-xs text-emerald-300">
-            Any leftover cents land on the last payment. Sponsors who sign after {longMonths[0]} pay any missed months at signing. Passes and logo placements are delivered once paid in full. Proposed, pending committee and Ohio University approval.
+            Any leftover cents land on the last payment. Sponsors who sign after a plan's first month pay any missed months at signing. Passes and logo placements are delivered once paid in full. Proposed, pending committee and Ohio University approval.
           </p>
         </div>
       </div>
