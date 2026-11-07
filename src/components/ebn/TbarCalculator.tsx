@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
+import { ChevronDown } from "lucide-react";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
   BASELINE, HISTORY, PRESETS, REDUCED_SCOPE_CUTS, SIM_DEFAULTS, TBAR_CONFIG,
@@ -86,6 +87,15 @@ function Stat({ label, value, color, sub }: { label: string; value: string; colo
 const H3 = ({ children }: { children: React.ReactNode }) => (
   <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>{children}</h3>
 );
+
+function GroupHead({ title, sub, first }: { title: string; sub: string; first?: boolean }) {
+  return (
+    <div className={first ? "" : "border-t border-emerald-800 pt-5"}>
+      <H3>{title}</H3>
+      <p className="mt-0.5 text-xs text-emerald-300">{sub}</p>
+    </div>
+  );
+}
 
 /* ---------- results ---------- */
 
@@ -450,13 +460,32 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
   const baseLabel = PRESETS.find((p) => p.key === baseKey)?.label ?? "Start";
 
   const loadPreset = (k: PresetKey) => { setBaseKey(k); setInputs(presetInputs(k, cuts)); };
+  const reset = () => { setCuts(REDUCED_SCOPE_CUTS); setBaseKey("baseline600"); setInputs(presetInputs("baseline600", REDUCED_SCOPE_CUTS)); setReserve(reserveDefault); };
 
   return (
     <div className="space-y-8">
+      <ol className="grid gap-2 sm:grid-cols-3" aria-label="How to use this calculator">
+        {[
+          ["Pick a scenario", "Start from one of the six buttons below."],
+          ["Move the sliders", "Change tickets, sponsors, costs or vendors. You can also type a number."],
+          ["Read the result", "The green or red box shows whether T-BAR comes out ahead or short."],
+        ].map(([t, d], i) => (
+          <li key={t} className="flex gap-3 rounded-xl border border-emerald-800 p-3" style={{ backgroundColor: DARK }}>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+            <span><span className="block text-sm font-bold">{t}</span><span className="block text-xs text-emerald-300">{d}</span></span>
+          </li>
+        ))}
+      </ol>
+
       <div>
-        <p className="inline-block rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
-          Illustrative planning scenarios
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="inline-block rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
+            Step 1: illustrative planning scenarios
+          </p>
+          <button type="button" onClick={reset} className="rounded-md border border-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40">
+            Reset to start
+          </button>
+        </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Scenario presets">
           {PRESETS.map((p) => (
             <button key={p.key} type="button" onClick={() => loadPreset(p.key)} aria-pressed={baseKey === p.key}
@@ -472,6 +501,8 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+          <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Step 2: move the sliders</p>
+          <GroupHead title="Tickets" sub="How many people pay, and when they buy" first />
           <Control label="Paid registrations" value={inputs.paid} min={C.limits.minPaid} max={C.limits.maxPaid} step={10} onChange={(v) => set({ paid: v })}
             hint={`Planning floor ${C.limits.planningFloor}. Historical target ${C.limits.target}.`} />
           <PriceLadder r={r} />
@@ -481,6 +512,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           <Control label="Bought at the door" value={Math.round(inputs.onsiteShare * 100)} min={0} max={100} step={5} suffix="%"
             onChange={(v) => set({ onsiteShare: v / 100, earlyShare: Math.min(inputs.earlyShare, 1 - v / 100) })}
             hint="Basic $60.00, All Access $350.80. Whatever is left between the two buys at regular price: Basic $40.80, All Access $300.80." />
+          <GroupHead title="Sponsors and support" sub="Sponsor levels and any cash from the university" />
           <Control label="Corporate sponsors" value={inputs.corporate} min={0} max={C.sliders.corporateMax} step={1} onChange={(v) => set({ corporate: v })}
             hint={`${money(C.prices.corporate)} each, with two All Access passes. Full funding scenario: 14.`} />
           <Control label="Gold sponsors" value={inputs.gold} min={0} max={C.sliders.goldMax} step={1} onChange={(v) => set({ gold: v })}
@@ -491,6 +523,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             hint={`${money(C.prices.diamond)} each, with ten All Access passes. Full funding scenario: 2.`} />
           <Control label="University or OUAA cash underwriting" value={inputs.underwriting} min={0} max={C.sliders.underwritingMax} step={1000} prefix="$" onChange={(v) => set({ underwriting: v })}
             hint="Unrestricted cash only. Campus space or services go under in-kind offsets." />
+          <GroupHead title="Costs" sub="The main bills T-BAR has to cover" />
           <Control label="Shared fixed cost cap" value={inputs.sharedCap} min={C.sliders.sharedMin} max={C.sliders.sharedMax} step={1000} prefix="$" onChange={(v) => set({ sharedCap: v })}
             hint="Venue, talent, AV, security, transport, accessibility, signage, speakers and admin."
             extra={suggested && suggested !== inputs.sharedCap ? (
@@ -503,8 +536,8 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             hint="Extra to the shared cost cap. Being negotiated with the university at about $25,000; the lower-cost option is a planning estimate."
             extra={<TailgateSwitch inputs={inputs} onPick={(v) => set({ tailgateSpace: v })} />} />
 
+          <GroupHead title="Vendors" sub="Food trucks, merchandise tents and Bobcat-owned business booths" />
           <div className="space-y-5 rounded-lg border border-emerald-800 p-3">
-            <p className="text-sm font-bold" style={{ color: GOLD }}>Vendors at the reunion</p>
             <Control label="Food trucks" value={inputs.foodTrucks} min={0} max={20} step={1} onChange={(v) => set({ foodTrucks: v })}
               hint={`${money(C.prices.foodTruck.early)} early bird, ${money(C.prices.foodTruck.regular)} regular. Suggested fees, not yet approved.`} />
             <Control label="Merchandise tents (10 by 10)" value={inputs.merchTents} min={0} max={40} step={1} onChange={(v) => set({ merchTents: v })}
@@ -516,8 +549,9 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             <p className="text-xs text-emerald-300">Every booth costs about {money(C.costs.booth)} to set up. Vendor fees total <b className="tabular-nums" style={{ color: GOLD }}>{money(r.revenue.vendors)}</b> from {vendorCount(inputs)} booths.</p>
           </div>
 
+          <GroupHead title="Advanced" sub="Optional. Most people can leave these alone." />
           <details className="rounded-lg border border-emerald-800 p-3">
-            <summary className="cursor-pointer text-sm font-bold" style={{ color: GOLD }}>Advanced assumptions</summary>
+            <summary className="cursor-pointer text-sm font-bold" style={{ color: GOLD }}>Show advanced assumptions</summary>
             <div className="mt-4 space-y-5">
               <Control label="All Access share of paid registrations" value={Math.round(inputs.allAccessShare * 100)} min={0} max={100} step={5} suffix="%"
                 onChange={(v) => set({ allAccessShare: v / 100 })} hint={`${r.basic} Basic and ${r.allAccess} All Access. Start: 60% Basic, 40% All Access.`} />
@@ -536,7 +570,8 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           </details>
         </div>
 
-        <div className="space-y-4" aria-live="polite">
+        <div className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1" aria-live="polite">
+          <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Step 3: read the result</p>
           <div className="rounded-xl p-4 text-center" style={{ backgroundColor: r.net >= 0 ? "rgba(74,222,128,0.12)" : "rgba(248,113,113,0.12)", border: `1px solid ${tone(r.net)}` }}>
             <span className="inline-block rounded-full px-3 py-0.5 text-xs font-extrabold uppercase tracking-widest" style={{ backgroundColor: tone(r.net), color: DARK }}>
               Status: {status}
@@ -566,6 +601,18 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
         </div>
       </div>
 
+      <details className="group rounded-xl border border-emerald-800 p-4" open={committee}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Deeper analysis</span>
+            <span className="block text-xs text-emerald-300">Reduced Scope cuts, scenarios side by side, stress tests and risk simulation</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            <span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+          </span>
+        </summary>
+        <div className="mt-6 space-y-8">
       <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
         <H3>Reduced Scope: what was cut</H3>
         <p className="mt-1 text-xs text-emerald-300">Illustrative amounts until the committee approves a real smaller plan.{committee ? " Edit them here." : ""}</p>
@@ -607,6 +654,8 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
       <SimulationPanel inputs={inputs} committee={committee} corporateReceived={corporateReceived} />
 
       {history && <HistoryCompare inputs={inputs} info={history} />}
+        </div>
+      </details>
 
       {!committee && (
         <Link to="/ebn/my-hub#tbar-simulator" className="inline-block rounded-md border px-4 py-2 text-sm font-bold" style={{ borderColor: GOLD, color: GOLD }}>
