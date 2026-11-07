@@ -23,10 +23,16 @@ Deno.serve(async (req) => {
       ...(albums.data ?? []).map((r: any) => r.cover_path),
       ...(events.data ?? []).map((r: any) => r.cover_path),
     ]);
-    const ok = list.filter((p) => allowed.has(p));
-    if (!ok.length) return json({ urls: {} });
-    const { data } = await db.storage.from("ebn-media").createSignedUrls(ok, 60 * 60 * 6);
+    const vids = await db.from("ebn_videos").select("video_path").in("video_path", list).eq("published", true);
+    const vidSet = new Set<string>((vids.data ?? []).map((r: any) => r.video_path));
+    const ok = list.filter((p) => allowed.has(p) && !vidSet.has(p));
     const urls: Record<string, string> = {};
+    if (vidSet.size) {
+      const { data: v } = await db.storage.from("ebn-videos").createSignedUrls([...vidSet], 60 * 60 * 6);
+      v?.forEach((d) => { if (d.path && d.signedUrl) urls[d.path] = d.signedUrl; });
+    }
+    if (!ok.length) return json({ urls });
+    const { data } = await db.storage.from("ebn-media").createSignedUrls(ok, 60 * 60 * 6);
     data?.forEach((d) => { if (d.path && d.signedUrl) urls[d.path] = d.signedUrl; });
     return json({ urls });
   } catch {

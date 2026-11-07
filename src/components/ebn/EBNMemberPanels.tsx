@@ -40,8 +40,8 @@ async function submit(kind: string, title: string, payload: Record<string, unkno
 }
 
 /* ---------- Member forms ---------- */
-export function SubmitForms({ rank, onDone, initialTab = "photo" }: { rank: number; onDone: () => void; initialTab?: "photo" | "report" | "event" | "edit" }) {
-  const [tab, setTab] = useState<"photo" | "report" | "event" | "edit">(initialTab);
+export function SubmitForms({ rank, onDone, initialTab = "photo" }: { rank: number; onDone: () => void; initialTab?: "photo" | "report" | "event" | "edit" | "video" }) {
+  const [tab, setTab] = useState<"photo" | "report" | "event" | "edit" | "video">(initialTab);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState<Record<string, any>>({});
   const [files, setFiles] = useState<FileList | null>(null);
@@ -88,6 +88,23 @@ export function SubmitForms({ rank, onDone, initialTab = "photo" }: { rank: numb
         const { error } = await supabase.storage.from("ebn-reports").upload(path, file, { contentType: file.type || undefined });
         if (error) throw error;
         await submit("report", f.title, { description: f.description || null, file_name: file.name }, [path]);
+      } else if (tab === "video") {
+        if (!f.title) throw new Error("Add a title.");
+        const file = files?.[0];
+        const link = (f.embed_url ?? "").trim();
+        if (!file && !link) throw new Error("Choose a video file or paste a YouTube or Vimeo link.");
+        if (link && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be|m\.youtube\.com|vimeo\.com|player\.vimeo\.com)\//i.test(link)) throw new Error("Links must be from YouTube or Vimeo.");
+        const paths: string[] = [];
+        if (file) {
+          if (file.size > 500 * 1024 * 1024) throw new Error("Videos must be under 500 MB.");
+          const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const path = `submissions/${uid}/${crypto.randomUUID()}.${ext}`;
+          toast.info("Uploading video. Keep this page open...");
+          const { error } = await supabase.storage.from("ebn-videos").upload(path, file, { contentType: file.type || "video/mp4" });
+          if (error) throw error;
+          paths.push(path);
+        }
+        await submit("video", f.title, { description: f.description || null, embed_url: file ? null : link, event_date: f.event_date || null }, paths);
       } else if (tab === "event") {
         if (!f.title) throw new Error("Add a title.");
         const isUpdate = f.type === "update";
@@ -107,7 +124,7 @@ export function SubmitForms({ rank, onDone, initialTab = "photo" }: { rank: numb
     } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
   };
 
-  const tabs = [["photo", "Photos"], ["report", "Report"], ["event", "Event or update"], ...(rank >= 3 ? [["edit", "Suggest an edit"]] : [])] as const;
+  const tabs = [["photo", "Photos"], ["report", "Report"], ["video", "Video"], ["event", "Event or update"], ...(rank >= 3 ? [["edit", "Suggest an edit"]] : [])] as const;
   return (
     <div id="submit" className={`${card} scroll-mt-24`}>
       <h2 className="text-xl font-bold">Send something in</h2>
@@ -132,6 +149,14 @@ export function SubmitForms({ rank, onDone, initialTab = "photo" }: { rank: numb
           <div><Label>Short description</Label><Textarea className={inputCls} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
           <div><Label>File (PDF, Word, Excel or image, under 25 MB)</Label><Input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*" className={inputCls} onChange={(e) => setFiles(e.target.files)} /></div>
           <p className="text-xs opacity-70">Reports stay private. Only Lyman and Kateri can open them unless they share it with members.</p>
+        </>}
+        {tab === "video" && <>
+          <div><Label>Video title</Label><Input className={inputCls} value={f.title ?? ""} onChange={(e) => set("title", e.target.value)} /></div>
+          <div><Label>Short description (optional)</Label><Textarea className={inputCls} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
+          <div><Label>Date (optional)</Label><Input type="date" className={inputCls} value={f.event_date ?? ""} onChange={(e) => set("event_date", e.target.value)} /></div>
+          <div><Label>YouTube or Vimeo link</Label><Input className={inputCls} placeholder="https://youtube.com/..." value={f.embed_url ?? ""} onChange={(e) => set("embed_url", e.target.value)} /></div>
+          <div><Label>Or upload a video file (under 500 MB)</Label><Input type="file" accept="video/*" className={inputCls} onChange={(e) => setFiles(e.target.files)} /></div>
+          <p className="text-xs opacity-70">Videos go live on the Videos page only after Lyman or Kateri approve them.</p>
         </>}
         {tab === "event" && <>
           <div><Label>Type</Label>
@@ -276,6 +301,7 @@ export function ApprovalQueue({ light = false }: { light?: boolean }) {
                 {r.kind === "edit" && <p className="whitespace-pre-wrap">New wording: {Object.values(p.changes ?? {}).join(" ")}</p>}
               </div>
               {thumbs[r.id]?.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{thumbs[r.id].map((u) => <img key={u} src={u} alt="" className="h-24 w-24 rounded-md object-cover" />)}</div>}
+              {r.kind === "video" && (p.embed_url ? <a href={p.embed_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm underline">Watch link: {p.embed_url}</a> : <Button size="sm" variant="outline" className="mt-2 bg-white text-stone-900" onClick={() => openFiles(r.id)}>Watch uploaded video</Button>)}
               {r.kind === "report" && <Button size="sm" variant="outline" className="mt-2 bg-white text-stone-900" onClick={() => openFiles(r.id)}>Open report{p.file_name ? `: ${p.file_name}` : ""}</Button>}
               {r.status === "pending" && <>
                 {r.kind === "report" && <label className="mt-3 flex items-center gap-2 text-sm"><Switch checked={!!e.share} onCheckedChange={(v) => setE("share", v)} /> Share with signed-in members</label>}

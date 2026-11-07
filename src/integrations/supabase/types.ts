@@ -5655,6 +5655,42 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_videos: {
+        Row: {
+          created_at: string
+          description: string | null
+          embed_url: string | null
+          event_date: string | null
+          id: string
+          published: boolean
+          submission_id: string | null
+          title: string
+          video_path: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          embed_url?: string | null
+          event_date?: string | null
+          id?: string
+          published?: boolean
+          submission_id?: string | null
+          title: string
+          video_path?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          embed_url?: string | null
+          event_date?: string | null
+          id?: string
+          published?: boolean
+          submission_id?: string | null
+          title?: string
+          video_path?: string | null
+        }
+        Relationships: []
+      }
       ebn_volunteer_signups: {
         Row: {
           committee: string | null
