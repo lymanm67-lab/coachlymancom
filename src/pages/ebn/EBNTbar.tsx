@@ -204,11 +204,11 @@ function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   return (
     <div className="mt-12 flex items-center gap-3">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{n}</span>
-      <div className="shrink-0">
+      <div className="min-w-0 sm:shrink-0">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{title}</p>
         <p className="text-sm text-emerald-200">{sub}</p>
       </div>
-      <span className="h-px flex-1 bg-emerald-800" aria-hidden="true" />
+      <span className="hidden h-px flex-1 bg-emerald-800 sm:block" aria-hidden="true" />
     </div>
   );
 }
