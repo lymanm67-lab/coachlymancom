@@ -1,7 +1,6 @@
+import { describe, expect, it } from "vitest";
 import {
-  allAccessValue, describe, expect, it } from "vitest";
-import {
-  ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  allAccessValue, ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
