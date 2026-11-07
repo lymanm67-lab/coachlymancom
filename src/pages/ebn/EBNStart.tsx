@@ -5,7 +5,8 @@ import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import headerPhoto from "@/assets/ebn-start-header.jpg.asset.json";
+import headerPhotoSrc from "@/assets/ebn-start-header-excited.jpg";
+const headerPhoto = { url: headerPhotoSrc };
 import meetingPhoto from "@/assets/ebn-tbar/ohio_black_alumni_weekend_class_photo_2025_community_meeting_copy.webp.asset.json";
 import membersPhoto from "@/assets/ebn-dc-1.jpg.asset.json";
 import tbarPhoto from "@/assets/ebn-tbar/20220916_bar_gala_rjf_045_1.jpeg.asset.json";
