@@ -139,6 +139,29 @@ export function suggestedCapFor(paid: number): number | null {
   return hit ? hit.cap : null;
 }
 
+/** Whole-ticket split across the three purchase windows. Never negative, always adds back to `total`. */
+export function splitWindows(total: number, earlyShare: number, onsiteShare: number) {
+  const t = Math.max(0, Math.round(total));
+  const e = Math.min(1, Math.max(0, earlyShare));
+  const o = Math.min(1 - e, Math.max(0, onsiteShare));
+  const early = Math.round(t * e);
+  const onsite = Math.min(t - early, Math.round(t * o));
+  return { early, onsite, regular: t - early - onsite };
+}
+
+/** One purchase window: its two prices, how many tickets land there and the money they bring. */
+export type PriceWindow = {
+  key: "early" | "regular" | "onsite";
+  label: string;
+  basicPrice: number;
+  allAccessPrice: number;
+  basicCount: number;
+  allAccessCount: number;
+  basicMoney: number;
+  allAccessMoney: number;
+  money: number;
+};
+
 /** Illustrative reduced scope, until the committee approves a real one. */
 export type ScopeCut = { label: string; amount: number; kind: "shared" | "allAccess" };
 export const REDUCED_SCOPE_CUTS: ScopeCut[] = [
@@ -179,6 +202,7 @@ export type TbarResult = {
   sponsorPasses: number;
   showGuestsAdded: number;
   showOverCapacity: boolean;
+  windows: PriceWindow[];
   revenue: { basic: number; allAccess: number; corporate: number; gold: number; platinum: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
   expenses: {
     shared: number; tailgateSpace: number; allAccessPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
@@ -202,8 +226,8 @@ export function computeTbar(i: TbarInputs): TbarResult {
   const gifts = i.affiliateGift > 0 ? Math.max(0, Math.min(C.affiliates.count, Math.round(i.affiliateGifts))) : 0;
 
   const revenue = {
-    basic: basic * C.prices.basic,
-    allAccess: allAccess * C.prices.allAccess,
+    basic: bw.early * P.basic.early + bw.regular * P.basic.regular + bw.onsite * P.basic.onsite,
+    allAccess: aw.early * P.allAccess.early + aw.regular * P.allAccess.regular + aw.onsite * P.allAccess.onsite,
     corporate: i.corporate * C.prices.corporate,
     gold: gold * C.prices.gold,
     platinum: platinum * C.prices.platinum,
@@ -374,7 +398,7 @@ export function riskPlan(i: TbarInputs, planShare: number): RiskPlan {
   const expectedNoShows = Math.round(allAccessBuyers * R.noShowRate);
   const planBuyers = Math.round(allAccessBuyers * planShare);
   const expectedDefaults = Math.round(planBuyers * R.defaultRate);
-  const revenueLost = r2(expectedDefaults * (C.prices.allAccess - C.prices.basic));
+  const revenueLost = r2(expectedDefaults * (C.prices.allAccess.early - C.prices.basic.early));
   const costsAvoided = r2(expectedDefaults * (i.allAccessCost - i.basicCost));
   return { allAccessBuyers, guaranteeCount: allAccessBuyers - expectedNoShows, expectedNoShows, planBuyers, expectedDefaults, revenueLost, costsAvoided, netLoss: r2(revenueLost - costsAvoided) };
 }
