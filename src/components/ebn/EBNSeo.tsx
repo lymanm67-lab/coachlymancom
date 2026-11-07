@@ -10,6 +10,7 @@ export const EBN_PAGES = {
   home: { path: "/", title: "Akron-Canton Bobcat Hub | Ebony Bobcat Network", description: "Akron Canton EBN Affiliate of Ohio University alumni. Monthly meetings, events, photos, scholarships and the T-BAR 2028 reunion." },
   agendas: { path: "/ebn/agendas", title: "Meeting Agendas & Recordings | Akron-Canton Bobcats", description: "Monthly meeting agendas, Zoom join link, past recordings and meeting notes for the Akron-Canton Ebony Bobcat Network." },
   events: { path: "/ebn/events", title: "Events | Akron-Canton Bobcat Hub", description: "Upcoming and past Akron-Canton EBN events: tailgates, Homecoming, People Feeding People, Keep Akron Beautiful and more." },
+  videos: { path: "/ebn/videos", title: "Videos | Akron-Canton Bobcat Hub", description: "Videos from Akron-Canton Ebony Bobcat Network meetings, events and gatherings." },
   photos: { path: "/ebn/photos", title: "Photo Albums | Akron-Canton Bobcat Hub", description: "Photo albums from Akron-Canton Ebony Bobcat Network gatherings, service projects, reunions and Ohio University events." },
   tbar: { path: "/ebn/tbar", title: "T-BAR 2028 Alumni Reunion | Akron-Canton Bobcats", description: "Templeton-Blackburn Alumni Reunion 2028 plans, proposed dates, registration, sponsorships and countdown to August 25, 2028." },
   join: { path: "/ebn/join", title: "Join | Akron-Canton Bobcat Hub", description: "Two ways to get involved: join the Akron-Canton EBN chapter with Joinit dues, or join the T-BAR 2028 planning committee." },
