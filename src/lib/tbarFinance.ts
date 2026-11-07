@@ -201,7 +201,7 @@ export function applyScopeCuts(i: TbarInputs, cuts: ScopeCut[]): TbarInputs {
   return { ...i, sharedCap: Math.max(0, i.sharedCap - shared), allAccessCost: Math.max(0, i.allAccessCost - aa) };
 }
 
-export type PresetKey = "baseline600" | "breakEven726" | "target800" | "scholarship1000" | "diamondLost" | "reducedScope";
+export type PresetKey = "baseline600" | "breakEven726" | "target800" | "scholarship1000" | "noBigSponsors" | "diamondLost" | "reducedScope";
 /** Committee attendance goals: break even at early bird prices, and the paid count aimed at the scholarship goal. */
 export const ATTENDANCE_GOALS = { breakEven: 726, scholarship: 1000, scholarshipGift: 10000 } as const;
 /** Typical buying mix used for the scholarship goal: 70% early bird, 20% regular, 10% at the door. */
@@ -211,9 +211,21 @@ export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
   { key: "breakEven726", label: "726 Break-even Goal", note: "726 paid, everyone at early bird, same sponsors and costs" },
   { key: "target800", label: "800 Target", note: "Same funding and costs, 800 paid" },
   { key: "scholarship1000", label: "1,000 Paid: $10,000 Scholarship Goal", note: "1,000 paid, 70% early bird, 20% regular, 10% at the door" },
+  { key: "noBigSponsors", label: "No Diamond or Platinum", note: "14 Corporate only, typical mix, loads the break-even count" },
   { key: "diamondLost", label: "One Diamond Sponsor Lost", note: "600 baseline, one fewer Diamond, its avoidable costs removed" },
   { key: "reducedScope", label: "Reduced Scope", note: "600 baseline with illustrative cuts" },
 ];
+
+/** No Diamond, Platinum or Gold sponsors: only the baseline Corporate sponsors, typical buying mix. */
+export function noBigSponsorInputs(): TbarInputs {
+  return { ...BASELINE, diamond: 0, platinum: 0, gold: 0, ...TYPICAL_MIX };
+}
+
+/** Paid counts needed to break even and to give $5,000 and $10,000 to the scholarship (surplus split applies). */
+export function scholarshipGoalCounts(i: TbarInputs) {
+  const forGift = (gift: number) => paidNeededFor(i, gift / C.paymentPlans.scholarshipShare);
+  return { breakEven: paidNeededFor(i, 0), gift5k: forGift(5000), gift10k: forGift(10000) };
+}
 
 export function presetInputs(key: PresetKey, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS): TbarInputs {
   switch (key) {
@@ -221,6 +233,10 @@ export function presetInputs(key: PresetKey, cuts: ScopeCut[] = REDUCED_SCOPE_CU
     case "breakEven726": return { ...BASELINE, paid: ATTENDANCE_GOALS.breakEven };
     case "target800": return { ...BASELINE, paid: 800 };
     case "scholarship1000": return { ...BASELINE, paid: ATTENDANCE_GOALS.scholarship, ...TYPICAL_MIX };
+    case "noBigSponsors": {
+      const i = noBigSponsorInputs();
+      return { ...i, paid: paidNeededFor(i, 0) ?? i.paid };
+    }
     case "diamondLost": return { ...BASELINE, diamond: BASELINE.diamond - 1 };
     case "reducedScope": return applyScopeCuts({ ...BASELINE }, cuts);
   }

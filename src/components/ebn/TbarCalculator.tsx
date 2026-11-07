@@ -4,7 +4,7 @@ import { Slider } from "@/components/ui/slider";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
   BASELINE, HISTORY, PRESETS, REDUCED_SCOPE_CUTS, SIM_DEFAULTS, TBAR_CONFIG,
-  applyScopeCuts, attendanceScenarios, breakEven, computeTbar, vendorCount, describeBreakEven, paidNeededFor, presetInputs, simulate, stressTests, suggestedCapFor,
+  applyScopeCuts, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, vendorCount, describeBreakEven, paidNeededFor, presetInputs, simulate, stressTests, suggestedCapFor,
   type PresetKey, type ScopeCut, type SimSettings, type TbarInputs, type TbarResult,
 } from "@/lib/tbarFinance";
 
@@ -402,6 +402,32 @@ function SimulationPanel({ inputs, committee, corporateReceived }: { inputs: Tba
 
 /* ---------- explorer ---------- */
 
+function NoBigSponsorGoals() {
+  const goals = useMemo(() => scholarshipGoalCounts(noBigSponsorInputs()), []);
+  const fmt = (n: number | null) => (n === null ? "Not reachable" : `${n.toLocaleString("en-US")} paid`);
+  const rows: [string, number | null][] = [
+    ["Break even", goals.breakEven],
+    ["$5,000 scholarship gift", goals.gift5k],
+    ["$10,000 scholarship gift", goals.gift10k],
+  ];
+  return (
+    <div className="mt-3 rounded-xl border p-4" style={{ borderColor: GOLD, backgroundColor: DARK }} aria-label="Goals without Diamond or Platinum sponsors">
+      <p className="text-sm font-bold" style={{ color: GOLD }}>Without Diamond or Platinum sponsors</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        {rows.map(([label, n]) => (
+          <div key={label} className="rounded-lg border border-emerald-800 p-3">
+            <span className="block text-[11px] uppercase tracking-wider text-emerald-300">{label}</span>
+            <span className="mt-1 block text-lg font-bold">{fmt(n)}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-emerald-300">
+        14 Corporate sponsors, $25,000 tailgate area, 70% early bird, 20% regular, 10% at the door. Try the $5,000 tailgate switch below to see how much it helps.
+      </p>
+    </div>
+  );
+}
+
 export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = null, reserveDefault = 10000 }: {
   mode: "public" | "committee"; corporateReceived?: number; history?: HistoryInfo | null; reserveDefault?: number;
 }) {
@@ -441,6 +467,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             </button>
           ))}
         </div>
+        {baseKey === "noBigSponsors" && <NoBigSponsorGoals />}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
