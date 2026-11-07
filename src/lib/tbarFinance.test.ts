@@ -25,6 +25,20 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(computeTbar(i).net).toBe(3226.94);
   });
 
+  it("726 Break-even Goal breaks even with everyone at early bird", () => {
+    const r = computeTbar(presetInputs("breakEven726"));
+    expect(r.paid).toBe(726);
+    expect(r.net).toBe(14.4);
+    expect(computeTbar({ ...presetInputs("breakEven726"), paid: 725 }).net).toBeLessThan(0);
+  });
+
+  it("1,000 Scholarship Goal: about $26,706 surplus, $13,352.91 to the Urban Scholarship, $6,676.46 OHIO Match", () => {
+    const s = surplusSplit(computeTbar(presetInputs("scholarship1000")).net);
+    expect(s.net).toBe(26705.82);
+    expect(s.scholarship).toBe(13352.91);
+    expect(s.ohioMatch).toBe(6676.46);
+  });
+
   it("one Diamond lost with avoidable costs removed is about a $22,286 deficit", () => {
     expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-22286.28, 0);
   });

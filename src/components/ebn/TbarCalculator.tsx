@@ -431,7 +431,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
         <p className="inline-block rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
           Illustrative planning scenarios
         </p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Scenario presets">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Scenario presets">
           {PRESETS.map((p) => (
             <button key={p.key} type="button" onClick={() => loadPreset(p.key)} aria-pressed={baseKey === p.key}
               className="rounded-xl border p-3 text-left transition-colors hover:bg-emerald-900/40"

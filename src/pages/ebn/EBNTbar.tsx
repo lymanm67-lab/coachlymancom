@@ -8,6 +8,15 @@ import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCal
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import { EBN_THEME } from "@/lib/ebnLinks";
+import { ATTENDANCE_GOALS, computeTbar, presetInputs, surplusSplit } from "@/lib/tbarFinance";
+
+const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const goalGift = (tailgateSpace?: number) => {
+  const i = presetInputs("scholarship1000");
+  return surplusSplit(computeTbar(tailgateSpace === undefined ? i : { ...i, tailgateSpace }).net);
+};
+const GIFT_25K = goalGift();
+const GIFT_5K = goalGift(5000);
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
@@ -267,6 +276,7 @@ export default function EBNTbar() {
             ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
             ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
             ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
+            ["Attendance goals", `Break even at ${ATTENDANCE_GOALS.breakEven} paid, even if everyone buys at early bird. Scholarship goal at ${ATTENDANCE_GOALS.scholarship.toLocaleString("en-US")} paid: with 70% early bird, 20% regular and 10% at the door, the projected surplus is about ${usd0(GIFT_25K.net)}, sending about ${usd0(GIFT_25K.scholarship)} to the Urban Scholarship (about ${usd0(GIFT_25K.scholarship + GIFT_25K.ohioMatch)} with the OHIO Match). With the $5,000 tailgate option, about ${usd0(GIFT_5K.scholarship)} (about ${usd0(GIFT_5K.scholarship + GIFT_5K.ohioMatch)} with the match). Estimates assume all sponsors pay.`],
           ].map(([t, d]) => (
             <div key={t} className="rounded-xl border border-emerald-700 p-4">
               <h3 className="font-bold" style={{ color: GOLD }}>{t}</h3>
