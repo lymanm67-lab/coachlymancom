@@ -25,8 +25,8 @@
 - [x] Keep EBN top menu buttons on one line
 
 ## Now
-- [ ] Our Story page: add pictures to the leadership team and past officers cards
-- [ ] Our Story page: make the section buttons match the small button row style on Start Here
+- [x] Our Story page: add pictures to the leadership team and past officers cards
+- [x] Our Story page: make the section buttons match the small button row style on Start Here
 - [x] Every chapter page gets its own different photo banner (no repeats)
 - [x] Start Here: redesign the quick buttons to look more engaging
 - [x] Remove four 0-byte dead photo pointer files in src/assets/ebn-spot/
