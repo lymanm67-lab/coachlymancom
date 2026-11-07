@@ -71,8 +71,8 @@ export const TBAR_CONFIG = {
       firstMonth: "2027-02",
       quarterlyDates: ["2027-02-01", "2027-05-01", "2027-08-01", "2027-11-01", "2028-02-01", "2028-05-01"],
     },
-    /** Longest sponsor plan that still finishes before all money is due: monthly Dec 2026 to Jul 2028. */
-    extendedPlan: { months: 20, firstMonth: "2026-12" },
+    /** Longest sponsor plan that still finishes before all money is due: monthly Jan 2027 to Jul 2028, starting with the January Save the Date. */
+    extendedPlan: { months: 19, firstMonth: "2027-01" },
     scholarshipShare: 0.5, // rest goes to the operating reserve
     ohioMatchRate: 0.5, // OHIO Match adds 50 cents per eligible scholarship dollar
   },

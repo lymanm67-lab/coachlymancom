@@ -281,13 +281,13 @@ describe("Sponsor prices", () => {
   });
 });
 
-describe("20-month sponsor plan", () => {
+describe("19-month sponsor plan", () => {
   const X = TBAR_CONFIG.paymentPlans.extendedPlan;
-  it("runs 20 monthly payments, December 2026 to July 2028, before the July 26, 2028 deadline", () => {
+  it("runs 19 monthly payments, January 2027 to July 2028, before the July 26, 2028 deadline", () => {
     const m = planMonths(X.firstMonth, X.months);
-    expect(m).toHaveLength(20);
-    expect(m[0]).toBe("Dec 2026");
-    expect(m[19]).toBe("Jul 2028");
+    expect(m).toHaveLength(19);
+    expect(m[0]).toBe("Jan 2027");
+    expect(m[18]).toBe("Jul 2028");
   });
   it("Diamond $20,280 is 20 payments of $1,014", () => {
     expect(installments(TBAR_CONFIG.prices.diamond, 20)).toEqual(Array(20).fill(1014));
