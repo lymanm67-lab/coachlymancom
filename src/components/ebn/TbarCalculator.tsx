@@ -91,7 +91,7 @@ function HistoryBars({ inputs }: { inputs: TbarInputs }) {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-emerald-300">Past figures are listed revenue less expenses from the Ohio University summary. The university absorbed those gaps; they were not EBN debts.</p>
+      <p className="mt-2 text-xs text-emerald-300">Past figures are listed revenue less expenses from the Ohio University summary. They are not amounts EBN owed.</p>
     </div>
   );
 }
