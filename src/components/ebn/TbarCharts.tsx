@@ -136,14 +136,14 @@ export function MoneyMix({ r, print }: { r: TbarResult; print?: boolean }) {
 
 export function ScenarioBars({ cuts, active, onPick, print }: { cuts: ScopeCut[]; active?: PresetKey; onPick?: (k: PresetKey) => void; print?: boolean }) {
   const P = print ? PRINT : SCREEN;
-  const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": $10,000 Scholarship Goal", ": $10k gift"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })), [cuts]);
+  const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": $10,000 Scholarship Goal", ": $10k gift"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })).map((d) => ({ ...d, label: `${d.label}: ${usd(d.net)}` })), [cuts]);
   return (
-    <figure aria-label={`Six scenarios: ${data.map((d) => `${d.label} ${usd(d.net)}`).join(", ")}`}>
+    <figure aria-label={`Six scenarios: ${data.map((d) => d.label).join(", ")}`}>
       <Frame print={print} height={280}>
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 4 }}>
           <CartesianGrid stroke={P.grid} strokeDasharray="3 3" horizontal={false} />
           <XAxis type="number" tickFormatter={kUsd} tick={{ fill: P.text, fontSize: 11 }} />
-          <YAxis type="category" dataKey="label" width={150} tick={{ fill: P.text, fontSize: 11 }} />
+          <YAxis type="category" dataKey="label" width={170} tick={{ fill: P.text, fontSize: 11 }} />
           <ReferenceLine x={0} stroke={P.zero} />
           {!print && (
             <Tooltip cursor={{ fill: "rgba(255,255,255,0.05)" }} formatter={(v: number) => [usd(v), "Result"]}
@@ -185,11 +185,11 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
   const clickSort = (key: CrowdKey) => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : key === "paid" ? 1 : -1 }));
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[30rem] text-sm">
+      <table className={`w-full ${print ? "text-sm" : "min-w-[22rem] text-xs"}`}>
         <thead>
           <tr className="text-left" style={{ color: P.text }}>
             {CROWD_COLS.map((c) => (
-              <th key={c.key} className={`py-1.5 font-semibold ${c.key === "paid" ? "pr-2" : "text-right"}`}
+              <th key={c.key} className={`whitespace-nowrap py-1.5 font-semibold ${c.key === "paid" ? "pr-2" : "pl-2 text-right"}`}
                 aria-sort={!print && sort.key === c.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
                 {print ? c.label : (
                   <button type="button" onClick={() => clickSort(c.key)} className="inline-flex items-center gap-1 hover:underline">
@@ -214,13 +214,13 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
                 style={current && !print ? { backgroundColor: "rgba(234,179,8,0.12)" } : undefined}>
                 <td className="py-1.5 pr-2 font-bold tabular-nums">
                   {row.paid.toLocaleString()}
-                  {label && <span className="ml-2 text-[11px] font-normal" style={{ color: print ? PRINT.text : GOLD }}>{label}</span>}
-                  {current && !print && <span className="ml-2 text-[11px] font-normal" style={{ color: GOLD }}>(loaded)</span>}
+                  {label && <span className="block text-[10px] font-normal" style={{ color: print ? PRINT.text : GOLD }}>{label}</span>}
+                  {current && !print && <span className="block text-[10px] font-normal" style={{ color: GOLD }}>Loaded now</span>}
                 </td>
-                <td className="py-1.5 text-right tabular-nums">{usd(row.income)}</td>
-                <td className="py-1.5 text-right tabular-nums">{usd(row.costs)}</td>
-                <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: row.result >= 0 ? P.pos : P.neg }}>{usd(row.result)}</td>
-                <td className="py-1.5 text-right tabular-nums">{row.gift > 0 ? usd(row.gift) : "none"}</td>
+                <td className="py-1.5 pl-2 text-right tabular-nums">{usd(row.income)}</td>
+                <td className="py-1.5 pl-2 text-right tabular-nums">{usd(row.costs)}</td>
+                <td className="py-1.5 pl-2 text-right font-bold tabular-nums" style={{ color: row.result >= 0 ? P.pos : P.neg }}>{usd(row.result)}</td>
+                <td className="py-1.5 pl-2 text-right tabular-nums">{row.gift > 0 ? usd(row.gift) : "none"}</td>
               </tr>
             );
           })}

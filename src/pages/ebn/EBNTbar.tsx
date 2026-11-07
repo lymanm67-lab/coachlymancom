@@ -7,6 +7,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
+import TbarTicketBenefits from "@/components/ebn/TbarTicketBenefits";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { ATTENDANCE_GOALS, computeTbar, presetInputs, surplusSplit } from "@/lib/tbarFinance";
 
@@ -213,7 +214,7 @@ function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   );
 }
 
-type JumpTarget = "story" | "plan" | "calculator" | "paying" | "committee" | "help-tbar";
+type JumpTarget = "story" | "plan" | "tickets" | "calculator" | "paying" | "committee" | "help-tbar";
 
 const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
   { big: ATTENDANCE_GOALS.breakEven.toLocaleString("en-US"), label: "Paid to break even", sub: "Even if everyone buys at early bird", to: "calculator" },
@@ -223,7 +224,7 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Story", "story"], ["Plan", "plan"], ["Calculator", "calculator"], ["Paying", "paying"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Story", "story"], ["Plan", "plan"], ["Tickets", "tickets"], ["Calculator", "calculator"], ["Paying", "paying"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
 const REUNION = new Date("2028-08-25T12:00:00-04:00");
@@ -241,6 +242,7 @@ export default function EBNTbar() {
   const [proposalOpen, setProposalOpen] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const [whoOpen, setWhoOpen] = useState(false);
+  const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
@@ -258,7 +260,7 @@ export default function EBNTbar() {
   const days = Math.max(0, Math.ceil((REUNION.getTime() - Date.now()) / 86400000));
   const jump = (to: JumpTarget) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
-      story: setTimelineOpen, plan: setProposalOpen, calculator: setCalcOpen, paying: setPlansOpen, committee: setCommitteeOpen,
+      story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, calculator: setCalcOpen, paying: setPlansOpen, committee: setCommitteeOpen,
     };
     openers[to]?.(true);
     setTimeout(() => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
@@ -399,7 +401,7 @@ export default function EBNTbar() {
           {[
             ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
             ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $20.80 early bird, $40.80 regular, $60.00 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
+            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $28.80 early bird, $48.80 regular, $68.80 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
             ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
             ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
             ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
@@ -424,6 +426,18 @@ export default function EBNTbar() {
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
         </>)}
+      </section>
+
+      <section id="tickets" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Tickets</p>
+            <h2 className="mt-1 text-xl font-bold">What each ticket includes</h2>
+          </div>
+          <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">Basic and All Access prices, and exactly what you get with each.</p>
+        {ticketsOpen && <div className="mt-5"><TbarTicketBenefits /></div>}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>

@@ -581,25 +581,17 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             Break-even uses the funding, ticket mix and costs set here. The committee reports sponsors are signed. Affiliate gifts are still planning assumptions.
           </p>
           <Breakdown r={r} base={baseR} baseLabel={baseLabel} />
+          <ChartCard title="Break-even curve" sub="Surplus or deficit at every crowd size, with your other settings held where they are.">
+            <BreakEvenCurve inputs={inputs} />
+          </ChartCard>
+          <ChartCard title="Where the money comes from and goes"><MoneyMix r={r} /></ChartCard>
+          <ChartCard title="Six scenarios compared"><ScenarioBars cuts={cuts} active={baseKey} onPick={loadPreset} /></ChartCard>
+          <ChartCard title="Crowd size table" sub="Click a column name to sort. Click a row to load that crowd into the calculator.">
+            <CrowdTable inputs={inputs} onPick={(paid) => set({ paid })} />
+          </ChartCard>
         </div>
       </div>
 
-      <section aria-label="Graphs and tables" className="space-y-4">
-        <div>
-          <H3>See it in graphs and tables</H3>
-          <p className="mt-1 text-xs text-emerald-300">These follow your slider settings.</p>
-        </div>
-        <ChartCard title="Break-even curve" sub="Surplus or deficit at every crowd size, with your other settings held where they are.">
-          <BreakEvenCurve inputs={inputs} />
-        </ChartCard>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ChartCard title="Where the money comes from and goes"><MoneyMix r={r} /></ChartCard>
-          <ChartCard title="Six scenarios compared"><ScenarioBars cuts={cuts} active={baseKey} onPick={loadPreset} /></ChartCard>
-        </div>
-        <ChartCard title="Crowd size table" sub="Click a column name to sort. Click a row to load that crowd into the calculator.">
-          <CrowdTable inputs={inputs} onPick={(paid) => set({ paid })} />
-        </ChartCard>
-      </section>
 
       <details className="group rounded-xl border border-emerald-800 p-4">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">

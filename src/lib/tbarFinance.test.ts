@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
-  it("600 Baseline at every ticket at early bird: $140,816.00 revenue, $146,202.98 expenses, $5,386.98 short", () => {
+  it("600 Baseline at every ticket at early bird: $143,696.00 revenue, $146,289.38 expenses, $2,593.38 short", () => {
     const r = computeTbar(presetInputs("baseline600"));
-    expect(r.revenue.total).toBe(140816);
-    expect(r.expenses.total).toBe(146202.98);
-    expect(r.net).toBe(-5386.98);
+    expect(r.revenue.total).toBe(143696);
+    expect(r.expenses.total).toBe(146289.38);
+    expect(r.net).toBe(-2593.38);
   });
 
   it("tailgate party spaces are extra to the $55,000 shared cost cap", () => {
@@ -19,29 +19,29 @@ describe("T-BAR budget model (revised proposal figures)", () => {
   });
 
   it("the calculator keeps exactly six scenarios, and no separate 800 scenario", () => {
-    expect(PRESETS.map((p) => p.key)).toEqual(["baseline600", "breakEven726", "scholarship1000", "noBigSponsors", "diamondLost", "reducedScope"]);
+    expect(PRESETS.map((p) => p.key)).toEqual(["baseline600", "breakEvenGoal", "scholarship1000", "noBigSponsors", "diamondLost", "reducedScope"]);
   });
 
-  it("800 registered: $3,226.94 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
+  it("800 registered: $6,951.74 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
     const s = attendanceScenarios().find((x) => x.key === "paid800");
     expect(s).toBeDefined();
     expect(s?.inputs.sharedCap).toBe(55000);
     expect(s?.inputs.tailgateSpace).toBe(25000);
-    expect(computeTbar(s!.inputs).net).toBe(3226.94);
+    expect(computeTbar(s!.inputs).net).toBe(6951.74);
   });
 
-  it("726 Break-even Goal breaks even with everyone at early bird", () => {
-    const r = computeTbar(presetInputs("breakEven726"));
-    expect(r.paid).toBe(726);
-    expect(r.net).toBe(14.4);
-    expect(computeTbar({ ...presetInputs("breakEven726"), paid: 725 }).net).toBeLessThan(0);
+  it("654 Break-even Goal breaks even with everyone at early bird", () => {
+    const r = computeTbar(presetInputs("breakEvenGoal"));
+    expect(r.paid).toBe(654);
+    expect(r.net).toBe(6.09);
+    expect(computeTbar({ ...presetInputs("breakEvenGoal"), paid: 653 }).net).toBeLessThan(0);
   });
 
-  it("1,000 Scholarship Goal: about $26,706 surplus, $13,352.91 to the Urban Scholarship, $6,676.46 OHIO Match", () => {
+  it("1,000 Scholarship Goal: about $31,408 surplus, $15,704.19 to the Urban Scholarship, $7,852.10 OHIO Match", () => {
     const s = surplusSplit(computeTbar(presetInputs("scholarship1000")).net);
-    expect(s.net).toBe(26705.82);
-    expect(s.scholarship).toBe(13352.91);
-    expect(s.ohioMatch).toBe(6676.46);
+    expect(s.net).toBe(31408.38);
+    expect(s.scholarship).toBe(15704.19);
+    expect(s.ohioMatch).toBe(7852.1);
   });
 
   it("1,000 paid meets the $10,000 scholarship goal at the typical mix", () => {
@@ -49,15 +49,15 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(s.scholarship).toBeGreaterThanOrEqual(10000);
   });
 
-  it("No Diamond or Platinum: break even 1,129, $5,000 gift at 1,312, $10,000 gift at 1,494", () => {
+  it("No Diamond or Platinum: break even 1,039, $5,000 gift at 1,208, $10,000 gift at 1,376", () => {
     const i = noBigSponsorInputs();
     expect([i.corporate, i.gold, i.platinum, i.diamond]).toEqual([14, 0, 0, 0]);
-    expect(scholarshipGoalCounts(i)).toEqual({ breakEven: 1129, gift5k: 1312, gift10k: 1494 });
-    expect(presetInputs("noBigSponsors").paid).toBe(1129);
+    expect(scholarshipGoalCounts(i)).toEqual({ breakEven: 1039, gift5k: 1208, gift10k: 1376 });
+    expect(presetInputs("noBigSponsors").paid).toBe(1039);
   });
 
-  it("one Diamond lost with avoidable costs removed is about a $22,286 deficit", () => {
-    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-22286.28, 0);
+  it("one Diamond lost with avoidable costs removed is about a $19,493 deficit", () => {
+    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-19492.68, 0);
   });
 
   it("keeping already committed Diamond costs makes the deficit larger", () => {
@@ -88,17 +88,18 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(big.showGuestsAdded).toBe(0);
   });
 
-  it("zero sponsors and zero underwriting lose about $65,500 at 600", () => {
+  it("zero sponsors and zero underwriting lose about $62,700 at 600", () => {
     const r = computeTbar({ ...BASELINE, corporate: 0, diamond: 0, vendors: 0, underwriting: 0 });
-    expect(r.net).toBeLessThan(-65000);
-    expect(r.net).toBeGreaterThan(-66000);
+    expect(r.net).toBeLessThan(-62000);
+    expect(r.net).toBeGreaterThan(-63000);
   });
 
-  it("break-even with full funding needs 726 paid registrations", () => {
+  it("break-even with full funding needs 654 paid registrations, the committee goal", () => {
     const b = breakEven(BASELINE);
     expect(b.kind).toBe("count");
     if (b.kind === "count") {
-      expect(b.paid).toBe(726);
+      expect(b.paid).toBe(654);
+      expect(b.paid).toBe(ATTENDANCE_GOALS.breakEven);
     }
   });
 
@@ -125,7 +126,7 @@ describe("T-BAR budget model (revised proposal figures)", () => {
 
   it("in-kind support only offsets shared costs", () => {
     const r = computeTbar({ ...BASELINE, inKindOffset: 5000 });
-    expect(r.revenue.total).toBe(140816);
+    expect(r.revenue.total).toBe(143696);
     expect(r.expenses.shared).toBe(50000);
   });
 
@@ -160,7 +161,7 @@ describe("T-BAR payment plans and surplus sharing", () => {
     const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
     expect(s.scholarship).toBe(0);
     expect(s.reserve).toBe(0);
-    expect(s.loss).toBe(5386.98);
+    expect(s.loss).toBe(2593.38);
   });
   it("a loss sends nothing to the scholarship", () => {
     const s = surplusSplit(-4137);
@@ -181,9 +182,9 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
     expect(computeTbar(be.inputs).net).toBeGreaterThanOrEqual(0);
     expect(computeTbar({ ...be.inputs, paid: be.inputs.paid - 1 }).net).toBeLessThan(0);
   });
-  it("800 registered is $3,226.94 ahead with the tailgate spaces counted", async () => {
+  it("800 registered is $6,951.74 ahead with the tailgate spaces counted", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
-    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(3226.94);
+    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(6951.74);
   });
   it("1,200 registered uses 1,200 paid and the $65,000 shared cost allowance", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
@@ -194,16 +195,16 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
 });
 
 describe("No-show and missed payment plan", () => {
-  it("600 baseline, half on the plan: 240 All Access, guarantee 216, 6 missed plans cost $493.20 net", async () => {
+  it("600 baseline, half on the plan: 240 All Access, guarantee 216, 6 missed plans cost $445.20 net", async () => {
     const { riskPlan } = await import("./tbarFinance");
     const r = riskPlan(presetInputs("baseline600"), 0.5);
     expect(r.allAccessBuyers).toBe(240);
     expect(r.guaranteeCount).toBe(216);
     expect(r.planBuyers).toBe(120);
     expect(r.expectedDefaults).toBe(6);
-    expect(r.revenueLost).toBe(1243.2);
+    expect(r.revenueLost).toBe(1195.2);
     expect(r.costsAvoided).toBe(750);
-    expect(r.netLoss).toBe(493.2);
+    expect(r.netLoss).toBe(445.2);
   });
   it("all money is due July 26, 2028, 30 days before T-BAR", () => {
     expect(TBAR_CONFIG.riskPlan.finalDeadline).toBe("2028-07-26");
@@ -215,7 +216,7 @@ describe("Gold and Platinum sponsor tiers", () => {
     const r = computeTbar({ ...BASELINE, gold: 1, platinum: 1 });
     expect(r.revenue.gold).toBe(5228);
     expect(r.revenue.platinum).toBe(10228);
-    expect(r.revenue.total).toBe(140816 + 15456);
+    expect(r.revenue.total).toBe(143696 + 15456);
   });
 
   it("each tier adds its All Access passes (Gold 4, Platinum 6)", () => {
@@ -258,7 +259,7 @@ describe("18-month sponsor plan", () => {
 
 describe("Ticket price ladder: early bird, regular, at the door", () => {
   it("uses the prices the committee set", () => {
-    expect(TBAR_CONFIG.prices.basic).toEqual({ early: 20.8, regular: 40.8, onsite: 60 });
+    expect(TBAR_CONFIG.prices.basic).toEqual({ early: 28.8, regular: 48.8, onsite: 68.8 });
     expect(TBAR_CONFIG.prices.allAccess).toEqual({ early: 228, regular: 300.8, onsite: 350.8 });
   });
 
@@ -268,7 +269,7 @@ describe("Ticket price ladder: early bird, regular, at the door", () => {
     expect(r.windows[0].basicCount + r.windows[0].allAccessCount).toBe(600);
     expect(r.windows[1].money).toBe(0);
     expect(r.windows[2].money).toBe(0);
-    expect(r.revenue.basic).toBe(360 * 20.8);
+    expect(r.revenue.basic).toBeCloseTo(360 * 28.8, 2);
     expect(r.revenue.allAccess).toBe(240 * 228);
   });
 
@@ -279,7 +280,7 @@ describe("Ticket price ladder: early bird, regular, at the door", () => {
     expect(tickets).toBe(600);
     expect(mixed.windows[1].basicCount + mixed.windows[1].allAccessCount).toBe(126 + 84);
     expect(mixed.revenue.basic + mixed.revenue.allAccess).toBeGreaterThan(flat.revenue.basic + flat.revenue.allAccess);
-    expect(mixed.windows[2].money).toBeCloseTo(54 * 60 + 36 * 350.8, 2);
+    expect(mixed.windows[2].money).toBeCloseTo(54 * 68.8 + 36 * 350.8, 2);
   });
 
   it("an over-100% door share cannot create tickets", () => {
@@ -289,9 +290,9 @@ describe("Ticket price ladder: early bird, regular, at the door", () => {
     expect(r.windows[2].basicCount + r.windows[2].allAccessCount).toBe(36 + 24);
   });
 
-  it("a missed payment plan loses the early bird upgrade, $207.20 per buyer", () => {
+  it("a missed payment plan loses the early bird upgrade, $199.20 per buyer", () => {
     const r = riskPlan(presetInputs("baseline600"), 0.5);
-    expect(r.revenueLost).toBe(1243.2);
+    expect(r.revenueLost).toBe(1195.2);
   });
 });
 

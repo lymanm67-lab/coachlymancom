@@ -55,7 +55,7 @@ describe("T-BAR cash decisions", () => {
 describe("T-BAR public cash timeline", () => {
   it("all money planned by the 600 Baseline arrives by the reunion", () => {
     const t = cashTimeline(BASELINE, 0.5);
-    expect(Math.round(t.cumulative[11] * 100) / 100).toBe(140816);
+    expect(Math.round(t.cumulative[11] * 100) / 100).toBe(143696);
   });
   it("at-the-door money lands in August 2028, after the July 26 deadline", () => {
     const i = { ...BASELINE, earlyShare: 0.5, onsiteShare: 0.15 };
