@@ -1,12 +1,17 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Award, BookOpen, CalendarDays, ChevronDown, Landmark, MapPin, Sparkles, Users, Video, type LucideIcon } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 
 import akronSkyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
+import lymanAvatar from "@/assets/ebn-history/lyman-avatar.png.asset.json";
+import joshAvatar from "@/assets/ebn-history/josh-avatar.png.asset.json";
+import kateriAvatar from "@/assets/ebn-history/kateri-avatar.png.asset.json";
+import tracyAvatar from "@/assets/ebn-history/tracy-avatar.png.asset.json";
+import eboniAvatar from "@/assets/ebn-history/eboni-avatar.png.asset.json";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -50,17 +55,17 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
-type Officer = { initials: string; name: string; role: string; line: string };
+type Officer = { initials: string; name: string; role: string; line: string; img: { url: string } };
 
 const OFFICERS: Officer[] = [
-  { initials: "LM", name: "Dr. Lyman Montgomery", role: "President", line: "Leads the chapter and chairs the T-BAR 2028 Committee." },
-  { initials: "JC", name: "Joshua Cosper", role: "Vice President", line: "Serves on the T-BAR Committee and chapter service projects." },
-  { initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary", line: "Keeps chapter records and reviews member submissions." },
+  { initials: "LM", name: "Dr. Lyman Montgomery", role: "President", line: "Leads the chapter and chairs the T-BAR 2028 Committee.", img: lymanAvatar },
+  { initials: "JC", name: "Joshua Cosper", role: "Vice President", line: "Serves on the T-BAR Committee and chapter service projects.", img: joshAvatar },
+  { initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary", line: "Keeps chapter records and reviews member submissions.", img: kateriAvatar },
 ];
 
 const PAST_OFFICERS: Officer[] = [
-  { initials: "TC", name: "Tracy Carter", role: "Immediate Past President", line: "Helped launch the Akron/Canton affiliate in February 2020." },
-  { initials: "EP", name: "Dr. Eboni Pringle", role: "Immediate Past Vice President", line: "Served as chapter Vice President." },
+  { initials: "TC", name: "Tracy Carter", role: "Immediate Past President", line: "Helped launch the Akron/Canton affiliate in February 2020.", img: tracyAvatar },
+  { initials: "EP", name: "Dr. Eboni Pringle", role: "Immediate Past Vice President", line: "Served as chapter Vice President.", img: eboniAvatar },
 ];
 
 const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
@@ -108,13 +113,13 @@ const SIGNATURE = {
   body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
 };
 
-type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; summary: string };
+type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; short: string; summary: string };
 
 const SECTIONS: SectionDef[] = [
-  { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
-  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", summary: "Ohio University's president and EBN founding members launched our affiliate, and here is our mission." },
-  { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
-  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", summary: "Dads of Distinction, service projects, partnerships, and leadership of the T-BAR 2028 effort." },
+  { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
+  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Ohio University's president and EBN founding members launched our affiliate, and here is our mission." },
+  { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
+  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, service projects, partnerships, and leadership of the T-BAR 2028 effort." },
 ];
 
 function StorySection({ def, step, open, onToggle, children }: {
@@ -154,11 +159,11 @@ function StorySection({ def, step, open, onToggle, children }: {
   );
 }
 
-function OfficerBadge({ initials, size }: { initials: string; size: "lg" | "md" }) {
+function OfficerBadge({ o, size }: { o: Officer; size: "lg" | "md" }) {
   return (
-    <div className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${size === "lg" ? "mx-auto h-24 w-24 text-2xl" : "h-16 w-16 text-lg"}`}
-      style={{ backgroundColor: `${GOLD}1f`, color: GOLD, boxShadow: `0 0 0 3px ${GOLD}` }}>
-      {initials}
+    <div className={`shrink-0 overflow-hidden rounded-full ${size === "lg" ? "mx-auto h-28 w-28" : "h-20 w-20"}`}
+      style={{ boxShadow: `0 0 0 3px ${GOLD}`, backgroundColor: `${GOLD}1f` }}>
+      <img src={o.img.url} alt={o.name} loading="lazy" className="h-full w-full object-cover" />
     </div>
   );
 }
@@ -234,7 +239,7 @@ export default function EBNHistory() {
           {OFFICERS.map((o) => (
             <div key={o.name} className="rounded-2xl border border-emerald-800 p-6 text-center transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
-              <OfficerBadge initials={o.initials} size="lg" />
+              <OfficerBadge o={o} size="lg" />
               <h4 className="mt-4 text-lg font-bold leading-snug">{o.name}</h4>
               <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
               <p className="mt-3 text-sm leading-relaxed text-emerald-100">{o.line}</p>
@@ -246,7 +251,7 @@ export default function EBNHistory() {
           {PAST_OFFICERS.map((o) => (
             <div key={o.name} className="flex items-center gap-4 rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
-              <OfficerBadge initials={o.initials} size="md" />
+              <OfficerBadge o={o} size="md" />
               <div>
                 <h4 className="text-lg font-bold leading-snug">{o.name}</h4>
                 <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
