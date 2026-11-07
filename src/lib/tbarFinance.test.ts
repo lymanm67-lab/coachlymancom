@@ -4,11 +4,11 @@ import {
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
-  it("600 Baseline at every ticket at early bird: $138,016.00 revenue, $146,118.98 expenses, $8,102.98 short", () => {
+  it("600 Baseline at every ticket at early bird: $140,712.00 revenue, $146,199.86 expenses, $5,487.86 short", () => {
     const r = computeTbar(presetInputs("baseline600"));
-    expect(r.revenue.total).toBe(138016);
-    expect(r.expenses.total).toBe(146118.98);
-    expect(r.net).toBe(-8102.98);
+    expect(r.revenue.total).toBe(140712);
+    expect(r.expenses.total).toBe(146199.86);
+    expect(r.net).toBe(-5487.86);
   });
 
   it("tailgate party spaces are extra to the $55,000 shared cost cap", () => {
@@ -18,15 +18,15 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(r.expenses.tailgateSpace + r.expenses.shared).toBe(80000);
   });
 
-  it("800 Target: $510.94 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
+  it("800 Target: $3,126.06 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
     const i = presetInputs("target800");
     expect(i.sharedCap).toBe(55000);
     expect(i.tailgateSpace).toBe(25000);
-    expect(computeTbar(i).net).toBe(510.94);
+    expect(computeTbar(i).net).toBe(3126.06);
   });
 
-  it("one Diamond lost with avoidable costs removed is about a $25,002 deficit", () => {
-    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-25002.28, 0);
+  it("one Diamond lost with avoidable costs removed is about a $22,337 deficit", () => {
+    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-22336.72, 0);
   });
 
   it("keeping already committed Diamond costs makes the deficit larger", () => {
@@ -63,11 +63,11 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(r.net).toBeGreaterThan(-66000);
   });
 
-  it("break-even with full funding needs 789 paid registrations", () => {
+  it("break-even with full funding needs 728 paid registrations", () => {
     const b = breakEven(BASELINE);
     expect(b.kind).toBe("count");
     if (b.kind === "count") {
-      expect(b.paid).toBe(789);
+      expect(b.paid).toBe(728);
     }
   });
 
@@ -94,7 +94,7 @@ describe("T-BAR budget model (revised proposal figures)", () => {
 
   it("in-kind support only offsets shared costs", () => {
     const r = computeTbar({ ...BASELINE, inKindOffset: 5000 });
-    expect(r.revenue.total).toBe(138016);
+    expect(r.revenue.total).toBe(140712);
     expect(r.expenses.shared).toBe(50000);
   });
 
@@ -116,9 +116,9 @@ describe("T-BAR payment plans and surplus sharing", () => {
   it("All Access $228.00 early bird splits into 6 monthly payments of $38.00", () => {
     expect(installments(TBAR_CONFIG.prices.allAccess.early, 6)).toEqual([38, 38, 38, 38, 38, 38]);
   });
-  it("Corporate $2,028 is 4 quarterly payments of $507; Diamond $20,280 is 4 of $5,070", () => {
-    expect(installments(TBAR_CONFIG.prices.corporate, 4)).toEqual([507, 507, 507, 507]);
-    expect(installments(TBAR_CONFIG.prices.diamond, 4)).toEqual([5070, 5070, 5070, 5070]);
+  it("Corporate $2,228 is 4 quarterly payments of $557; Diamond $20,228 is 4 of $5,057", () => {
+    expect(installments(TBAR_CONFIG.prices.corporate, 4)).toEqual([557, 557, 557, 557]);
+    expect(installments(TBAR_CONFIG.prices.diamond, 4)).toEqual([5057, 5057, 5057, 5057]);
   });
   it("a $12,762.22 surplus splits 50/50: $6,381.11 scholarship, $6,381.11 reserve", () => {
     const s = surplusSplit(12762.22);
@@ -129,7 +129,7 @@ describe("T-BAR payment plans and surplus sharing", () => {
     const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
     expect(s.scholarship).toBe(0);
     expect(s.reserve).toBe(0);
-    expect(s.loss).toBe(8102.98);
+    expect(s.loss).toBe(5487.86);
   });
   it("a loss sends nothing to the scholarship", () => {
     const s = surplusSplit(-4137);
@@ -150,9 +150,9 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
     expect(computeTbar(be.inputs).net).toBeGreaterThanOrEqual(0);
     expect(computeTbar({ ...be.inputs, paid: be.inputs.paid - 1 }).net).toBeLessThan(0);
   });
-  it("800 registered is $510.94 ahead with the tailgate spaces counted", async () => {
+  it("800 registered is $3,126.06 ahead with the tailgate spaces counted", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
-    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(510.94);
+    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(3126.06);
   });
   it("1,200 registered uses 1,200 paid and the $65,000 shared cost allowance", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
@@ -180,11 +180,11 @@ describe("No-show and missed payment plan", () => {
 });
 
 describe("Gold and Platinum sponsor tiers", () => {
-  it("one Gold adds $5,000 and one Platinum adds $10,000 in sponsor revenue", () => {
+  it("one Gold adds $5,228 and one Platinum adds $10,228 in sponsor revenue", () => {
     const r = computeTbar({ ...BASELINE, gold: 1, platinum: 1 });
-    expect(r.revenue.gold).toBe(5000);
-    expect(r.revenue.platinum).toBe(10000);
-    expect(r.revenue.total).toBe(138016 + 15000);
+    expect(r.revenue.gold).toBe(5228);
+    expect(r.revenue.platinum).toBe(10228);
+    expect(r.revenue.total).toBe(140712 + 15456);
   });
 
   it("each tier adds its All Access passes (Gold 4, Platinum 6)", () => {
@@ -215,7 +215,7 @@ describe("18-month sponsor plan", () => {
   });
 
   it("installments add up exactly for every tier", () => {
-    for (const price of [2028, 5000, 10000, 20280]) {
+    for (const price of [2228, 5228, 10228, 20228]) {
       for (const n of [18, 6]) {
         const sum = installments(price, n).reduce((a, b) => a + b, 0);
         expect(Math.round(sum * 100) / 100).toBe(price);
@@ -271,5 +271,12 @@ describe("Ticket sales windows", () => {
   });
   it("door pricing starts on the July 26, 2028 funds-due deadline", () => {
     expect(TBAR_CONFIG.salesWindows.onsite.from).toBe(TBAR_CONFIG.riskPlan.finalDeadline);
+  });
+});
+
+describe("Sponsor prices", () => {
+  it("Corporate $2,228, Gold $5,228, Platinum $10,228, Diamond $20,228", () => {
+    const p = TBAR_CONFIG.prices;
+    expect([p.corporate, p.gold, p.platinum, p.diamond]).toEqual([2228, 5228, 10228, 20228]);
   });
 });
