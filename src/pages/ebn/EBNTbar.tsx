@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronDown } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
-import { TbarPublicCalculator } from "@/components/ebn/TbarCalculator";
+import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
+import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
@@ -145,6 +146,14 @@ export default function EBNTbar() {
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [committeeOpen, setCommitteeOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
+  const [history, setHistory] = useState<HistoryInfo | null>(null);
+  useEffect(() => {
+    // Returns data only after a committee editor records a source, years and accounting basis.
+    supabase.rpc("ebn_tbar_public_history").then(({ data }) => {
+      const d = data as any;
+      if (d && d.source) setHistory({ source: d.source, years: d.years, basis: d.basis, average_loss: Number(d.average_loss), verified: true });
+    });
+  }, []);
   const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
@@ -360,8 +369,10 @@ export default function EBNTbar() {
           </button>
         </div>
         <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
-        {calcOpen && <div className="mt-5"><TbarPublicCalculator /></div>}
+        {calcOpen && <div className="mt-5"><TbarPublicCalculator history={history} /></div>}
       </section>
+
+      <TbarHelpCta />
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">Progress updates</h2>

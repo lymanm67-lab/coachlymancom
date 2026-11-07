@@ -13,7 +13,7 @@ const json = (b: unknown, status = 200) =>
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const schema = z.object({
-  event_key: z.enum(["people-feeding-people", "dads-of-distinction", "keep-akron-beautiful", "tbar-committee"]),
+  event_key: z.enum(["people-feeding-people", "dads-of-distinction", "keep-akron-beautiful", "tbar-committee", "tbar-sponsor", "tbar-volunteer"]),
   name: z.string().trim().min(2, "name").max(120),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().max(32).optional(),
@@ -79,7 +79,11 @@ Deno.serve(async (req) => {
           ? "Dads of Distinction Luncheon"
           : p.event_key === "tbar-committee"
             ? "T-BAR Committee"
-            : "Keep Akron Beautiful Clean Up",
+            : p.event_key === "tbar-sponsor"
+              ? "T-BAR 2028 Sponsor Interest"
+              : p.event_key === "tbar-volunteer"
+                ? "T-BAR 2028 Volunteer"
+                : "Keep Akron Beautiful Clean Up",
       name: p.name,
       email: p.email.toLowerCase(),
       phone: p.phone || null,
@@ -95,17 +99,17 @@ Deno.serve(async (req) => {
     const { data: approvers } = await db.from("ebn_member_roles").select("email").in("level", ["approver", "webmaster"]);
     const to = [...new Set([OWNER_EMAIL, ...(approvers ?? []).map((a: any) => a.email).filter(Boolean)])];
     const lines = [
-      `<p><b>${esc(row.name)}</b> (${esc(row.email)}) wants to volunteer for <b>${esc(row.event_title)}</b>.</p>`,
+      `<p><b>${esc(row.name)}</b> (${esc(row.email)}) ${row.event_key === "tbar-sponsor" ? "is interested in sponsoring T-BAR 2028" : `wants to volunteer for <b>${esc(row.event_title)}</b>`}.</p>`,
       `<ul style="padding-left:18px;line-height:1.7">`,
       row.phone ? `<li>Mobile: ${esc(row.phone)}${row.text_reminders ? " (wants text reminders)" : ""}</li>` : "",
       `<li>Guests: ${row.guests}</li>`,
       row.member_level ? `<li>Hub member: ${esc(row.member_level)}</li>` : "",
-      row.committee ? `<li>Committee: ${esc(row.committee)}</li>` : "",
+      row.committee ? `<li>${row.event_key === "tbar-sponsor" ? "Sponsor level" : "Committee"}: ${esc(row.committee)}</li>` : "",
       row.notes ? `<li>Notes: ${esc(row.notes)}</li>` : "",
       `</ul>`,
       `<p><a href="${HUB}/admin/ebn/content">See all volunteer sign-ups</a></p>`,
     ].join("");
-    const notified = await sendEmail(to, `Volunteer for ${row.event_title}: ${row.name}`, wrap(lines));
+    const notified = await sendEmail(to, row.event_key === "tbar-sponsor" ? `T-BAR sponsor interest: ${row.name}` : `Volunteer for ${row.event_title}: ${row.name}`, wrap(lines));
 
     return json({ ok: true, notified });
   } catch (e) {

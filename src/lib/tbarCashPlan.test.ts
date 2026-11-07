@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { cashOnHand, decisionPoints, DEFAULT_POLICY, type CommitmentRow, type FundingRow } from "./tbarCashPlan";
+import { BASELINE, computeTbar } from "./tbarFinance";
+
+const today = "2027-03-01";
+const venue: CommitmentRow = {
+  id: "v", item: "Venue", total_amount: 10000, deposit_amount: 2500, deposit_due: "2027-03-15", balance_due: "2028-07-01",
+  paid_amount: 0, cancellation_deadline: "2027-04-30", status: "planned", smaller_plan_amount: 7000,
+};
+const received = (amount: number, restricted = false): FundingRow => ({
+  id: crypto.randomUUID(), source: "x", kind: "corporate", amount, status: "received", restricted, expected_date: null, received_date: "2027-02-01",
+});
+const signed = (amount: number, expected: string): FundingRow => ({
+  id: crypto.randomUUID(), source: "Diamond", kind: "diamond", amount, status: "signed", restricted: false, expected_date: expected, received_date: null,
+});
+
+describe("T-BAR cash decisions", () => {
+  it("restricted scholarship money is not operating cash", () => {
+    expect(cashOnHand([received(5000), received(5000, true)], [])).toBe(5000);
+  });
+
+  it("Proceed when cash covers the commitment, refunds and reserve", () => {
+    const [p] = decisionPoints([received(25000)], [venue], DEFAULT_POLICY, today);
+    expect(p.decision).toBe("Proceed");
+  });
+
+  it("Hold when short but the deadline is far enough away to defer", () => {
+    const [p] = decisionPoints([received(5000)], [venue], DEFAULT_POLICY, today);
+    expect(p.decision).toBe("Hold");
+    expect(p.gap).toBe(15000);
+  });
+
+  it("Reduce scope when the gap remains at the decision deadline", () => {
+    const [p] = decisionPoints([received(5000)], [venue], DEFAULT_POLICY, "2027-04-25");
+    expect(p.decision).toBe("Reduce scope");
+  });
+
+  it("a signed sponsor paying late turns Proceed into a shortfall", () => {
+    const funding = [received(2000), signed(20280, "2027-04-01")];
+    const onTime = decisionPoints(funding, [venue], DEFAULT_POLICY, "2027-04-25");
+    const late = decisionPoints(funding, [venue], DEFAULT_POLICY, "2027-04-25", { lateDays: 60 });
+    expect(onTime[0].decision).toBe("Proceed");
+    expect(late[0].decision).toBe("Reduce scope");
+  });
+
+  it("a profitable plan can still face a deposit shortfall", () => {
+    expect(computeTbar(BASELINE).net).toBeGreaterThan(0);
+    const [p] = decisionPoints([received(3000)], [venue], DEFAULT_POLICY, "2027-04-25");
+    expect(p.decision).not.toBe("Proceed");
+  });
+});

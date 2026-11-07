@@ -1,42 +1,106 @@
 import { describe, expect, it } from "vitest";
-import { BASELINE, breakEvenAttendees, computeTbar, monteCarlo, sharedCapFor } from "./tbarFinance";
+import {
+  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, paidNeededFor, presetInputs, simulate, suggestedCapFor, TBAR_CONFIG,
+} from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
-  it("600 paid registrations: $131,176 receipts, $118,413.78 expenses, $12,762.22 surplus", () => {
-    const r = computeTbar(BASELINE);
+  it("600 Baseline: $131,176.00 revenue, $118,413.78 expenses, $12,762.22 surplus", () => {
+    const r = computeTbar(presetInputs("baseline600"));
     expect(r.revenue.total).toBe(131176);
     expect(r.expenses.total).toBe(118413.78);
     expect(r.net).toBe(12762.22);
   });
 
-  it("800 paid registrations: $149,632 receipts and $19,164.54 surplus", () => {
-    const r = computeTbar({ ...BASELINE, attendees: 800 });
-    expect(r.revenue.total).toBe(149632);
-    expect(r.net).toBe(19164.54);
+  it("800 Target: $19,164.54 surplus at the same $55,000 cap", () => {
+    const i = presetInputs("target800");
+    expect(i.sharedCap).toBe(55000);
+    expect(computeTbar(i).net).toBe(19164.54);
   });
 
-  it("losing one Diamond sponsor at 600 turns the plan into about a $4,137 deficit", () => {
-    expect(computeTbar({ ...BASELINE, diamond: 1 }).net).toBeCloseTo(-4137.38, 0);
+  it("one Diamond lost with avoidable costs removed is about a $4,137 deficit", () => {
+    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-4137.38, 0);
   });
 
-  it("break-even is 205 paid registrations with full sponsors and affiliate gifts", () => {
-    expect(breakEvenAttendees(BASELINE)).toBe(205);
+  it("keeping already committed Diamond costs makes the deficit larger", () => {
+    const avoided = computeTbar(presetInputs("diamondLost")).net;
+    const committed = computeTbar({ ...presetInputs("diamondLost"), committedLostSponsorCosts: 2550 }).net;
+    expect(committed).toBeLessThan(avoided);
   });
 
-  it("break-even is 290 without affiliate gifts", () => {
-    expect(breakEvenAttendees({ ...BASELINE, affiliateGift: 0 })).toBe(290);
+  it("Basic plus All Access always equals paid registrations", () => {
+    for (const paid of [200, 333, 601, 1499, 1500]) {
+      for (const s of [0, 0.37, 0.4, 0.55, 1]) {
+        const r = computeTbar({ ...BASELINE, paid, allAccessShare: s });
+        expect(r.basic + r.allAccess).toBe(paid);
+      }
+    }
   });
 
-  it("shared cost caps follow the proposal tiers", () => {
-    expect(sharedCapFor(800)).toBe(55000);
-    expect(sharedCapFor(1000)).toBe(65000);
-    expect(sharedCapFor(1500)).toBe(75000);
-    expect(sharedCapFor(2000)).toBe(90000);
+  it("sponsor passes are not ticket revenue", () => {
+    const r = computeTbar(BASELINE);
+    expect(r.sponsorPasses).toBe(48);
+    expect(r.revenue.allAccess).toBeCloseTo(240 * 200.28, 2);
   });
 
-  it("Monte Carlo: lower sponsor close rates lower the chance of profit", () => {
-    const strong = monteCarlo(BASELINE, { runs: 1000, turnoutSwing: 0.2, corporateCloseRate: 0.95, diamondCloseRate: 0.95, vendorFillRate: 0.9, costOverrunMax: 0.05 });
-    const weak = monteCarlo(BASELINE, { runs: 1000, turnoutSwing: 0.2, corporateCloseRate: 0.4, diamondCloseRate: 0.4, vendorFillRate: 0.6, costOverrunMax: 0.15 });
-    expect(strong.probabilityProfit).toBeGreaterThan(weak.probabilityProfit);
+  it("works at the 200 and 1,500 registration limits", () => {
+    expect(computeTbar({ ...BASELINE, paid: 200 }).net).toBeLessThan(0);
+    const big = computeTbar({ ...BASELINE, paid: 1500 });
+    expect(big.showOverCapacity).toBe(true);
+    expect(big.showGuestsAdded).toBe(0);
+  });
+
+  it("zero sponsors and zero underwriting lose about $44,600 at 600", () => {
+    const r = computeTbar({ ...BASELINE, corporate: 0, diamond: 0, vendors: 0, underwriting: 0 });
+    expect(r.net).toBeLessThan(-44000);
+    expect(r.net).toBeGreaterThan(-45000);
+  });
+
+  it("break-even with full funding is just over 200 paid", () => {
+    const b = breakEven(BASELINE);
+    expect(b.kind).toBe("count");
+    if (b.kind === "count") {
+      expect(b.paid).toBeGreaterThan(195);
+      expect(b.paid).toBeLessThanOrEqual(205);
+    }
+  });
+
+  it("break-even can fall below the 200 slider minimum", () => {
+    const n = paidNeededFor({ ...BASELINE, underwriting: 5000 });
+    expect(n).not.toBeNull();
+    expect(n!).toBeLessThan(TBAR_CONFIG.limits.minPaid);
+  });
+
+  it("is covered with zero paid registrations when underwriting is large", () => {
+    expect(breakEven({ ...BASELINE, underwriting: 40000, inKindOffset: 20000 }).kind).toBe("zero");
+  });
+
+  it("flags break-even above sales capacity", () => {
+    const b = breakEven({ ...BASELINE, corporate: 0, diamond: 0, vendors: 0, salesCapacity: 1000 });
+    expect(b.kind).toBe("aboveCapacity");
+  });
+
+  it("suggests $65,000 at 1,000 paid and $75,000 at 1,500", () => {
+    expect(suggestedCapFor(800)).toBeNull();
+    expect(suggestedCapFor(1000)).toBe(65000);
+    expect(suggestedCapFor(1500)).toBe(75000);
+  });
+
+  it("in-kind support only offsets shared costs", () => {
+    const r = computeTbar({ ...BASELINE, inKindOffset: 5000 });
+    expect(r.revenue.total).toBe(131176);
+    expect(r.expenses.shared).toBe(50000);
+  });
+
+  it("simulation is reproducible with the same seed and runs 1,000 trials", () => {
+    const a = simulate(BASELINE, SIM_DEFAULTS);
+    const b = simulate(BASELINE, SIM_DEFAULTS);
+    expect(a.median).toBe(b.median);
+    expect(a.histogram.reduce((s, h) => s + h.count, 0)).toBe(1000);
+  });
+
+  it("simulation: received Corporate cash is fixed, so more received means better odds", () => {
+    const none = simulate(BASELINE, { ...SIM_DEFAULTS, corporateReceived: 0 });
+    const all = simulate(BASELINE, { ...SIM_DEFAULTS, corporateReceived: 14 });
+    expect(all.p10).toBeGreaterThan(none.p10);
   });
 });

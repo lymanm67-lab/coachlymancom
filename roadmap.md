@@ -27,6 +27,7 @@
 
 ## Now
 - [x] T-BAR reunion calculator: simple version on the T-BAR page, full stress test and Monte Carlo in My Hub
+- [x] T-BAR simulator upgrade from the brief: presets, number fields, break-even and reserve, 1,000-trial simulation, committee cash plan with Proceed/Hold/Reduce scope, late-payment test, sponsor and volunteer sign-up
 - [x] Our Story page: add pictures to the leadership team and past officers cards
 - [x] Our Story page: make the section buttons match the small button row style on Start Here
 - [x] Every chapter page gets its own different photo banner (no repeats)
