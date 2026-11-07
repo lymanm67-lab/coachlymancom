@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight, Sparkles } from "lucide-react";
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
