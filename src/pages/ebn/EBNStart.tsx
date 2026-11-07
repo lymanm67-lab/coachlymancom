@@ -15,7 +15,7 @@ import questionsPhoto from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
 const { GOLD, CARD, DARK } = EBN_THEME;
 
 type Step = { label: string; to?: string; href?: string };
-type Path = { id: string; icon: typeof Users; photo: string; tag: string; title: string; who: string; how: string[]; steps: Step[] };
+type Path = { id: string; icon: typeof Users; photo: string; tag: string; hint: string; title: string; who: string; how: string[]; steps: Step[] };
 
 const PATHS: Path[] = [
   {
