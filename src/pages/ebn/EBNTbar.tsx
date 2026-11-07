@@ -137,7 +137,38 @@ const TIMELINE: TimelineStep[] = [
     body: "Final operational confirmation, then T-BAR August 25 to 27 and the OHIO vs. HBCU Football Classic on August 26, 2028." },
 ];
 
+const STORY_IDEAS: [string, string][] = [
+  ["Historical program", "Include President Robert Wilson, the Rev. William Williamson and the Bingham House in Templeton's story. Give Blackburn a dedicated feature on her life and career, from graduating with highest honors in 1916 to her work as an educator. A short exhibit timeline recognizes Rufus Putnam's role in founding the university, with University Archives asked to verify the statehood vote account before it appears in public materials."],
+  ["Student production", "Invite Ohio University theater faculty and students to create a short original play for the reunion weekend, researched with University Archives: Templeton at the Bingham House in one scene, Blackburn in her classroom in another."],
+  ["Presidential Save the Date video", "Ask the President to record a short video for early 2027, once dates are approved, inviting alumni back to Athens in 2028. A brief acknowledgment of what BAR meant to alumni and how its cancellation affected them can help rebuild trust."],
+  ["Presidential Welcome Reception", "Using campus space the university has confirmed, work with the Alumni Association and the President's Office so the President welcomes alumni and families in person, with a student and a university archivist sharing the history."],
+  ["Archives and families", "Locate photographs from the 1993 auditorium renaming, identify the people pictured and confirm what can be shared. Explore whether the Templeton and Blackburn families would like to take part, then invite other families who can tell part of the story."],
+];
+
+const MILESTONES: [string, string, string][] = [
+  ["September 1, 2027", "25%", "Registration and sponsor sign-up open. First sponsor payment due. Covers early venue holds and deposits."],
+  ["December 1, 2027", "50%", "Second sponsor payment. Last month to start a 6 month All Access plan so it finishes before the deadline."],
+  ["March 1, 2028", "75%", "Third sponsor payment. Committee decides Proceed, Hold or Reduce scope before signing summer contracts."],
+  ["June 1, 2028", "100% billed", "Final sponsor payment and final plan payments. Time to follow up on late invoices or replace a sponsor."],
+  ["July 26, 2028", "100% in hand", "All registration and sponsorship money due, 30 days before T-BAR. Final headcount locked for food, shirts and programs."],
+];
+
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
+
+function Toggle({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+      style={{ color: GOLD }}
+    >
+      {open ? "Hide" : "Show"}
+      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+    </button>
+  );
+}
 const REUNION = new Date("2028-08-25T12:00:00-04:00");
 
 export default function EBNTbar() {
@@ -148,6 +179,10 @@ export default function EBNTbar() {
   const [committeeOpen, setCommitteeOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
+  const [serveOpen, setServeOpen] = useState(true);
+  const [photosOpen, setPhotosOpen] = useState(true);
+  const [proposalOpen, setProposalOpen] = useState(true);
+  const [updatesOpen, setUpdatesOpen] = useState(true);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
@@ -307,7 +342,11 @@ export default function EBNTbar() {
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <h2 className="text-xl font-bold">Serve on the committee</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Serve on the committee</h2>
+          <Toggle open={serveOpen} onClick={() => setServeOpen((v) => !v)} />
+        </div>
+        {serveOpen && (<>
         <p className="mt-1 text-emerald-100">Next committee meeting: <b>Tuesday, December 1 at 7 PM</b>. Want to help plan T-BAR? Let us know.</p>
         <Link to="/ebn/tbar-committee" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           Join the T-BAR Committee
@@ -316,23 +355,33 @@ export default function EBNTbar() {
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
         </div>
+        </>)}
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
+          <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
+        </div>
         <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
-        <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+        {photosOpen && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
           {BAR_PHOTOS.map((p, i) => (
             <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
               <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             </a>
           ))}
-        </div>
+        </div>}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
-        <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
+            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
+          </div>
+          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
+        </div>
+        {proposalOpen && (<>
         <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {[
@@ -349,8 +398,19 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        <h3 className="mt-6 text-lg font-bold">Telling the story</h3>
+        <p className="mt-1 text-sm text-emerald-100">Ideas added November 2026 after Trustee Bill Kent's advice to "Tell the Story," keeping Templeton and Blackburn at the center. Proposed for the planning committee.</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          {STORY_IDEAS.map(([t, d]) => (
+            <div key={t} className="rounded-xl border border-emerald-700 p-4">
+              <h4 className="font-bold" style={{ color: GOLD }}>{t}</h4>
+              <p className="mt-1 text-sm text-emerald-100">{d}</p>
+            </div>
+          ))}
+        </div>
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
+        </>)}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
@@ -392,15 +452,35 @@ export default function EBNTbar() {
           </button>
         </div>
         <p className="mt-1 text-emerald-100">How registrants and sponsors can pay over time, when the money arrives, and how any surplus supports Urban Scholars.</p>
-        {plansOpen && <div className="mt-5"><TbarPaymentPlans /></div>}
+        {plansOpen && (
+          <div className="mt-5">
+            <div className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>Payment milestones: all money in 30 days before T-BAR</h3>
+              <p className="mt-1 text-sm text-emerald-100">Every registration and sponsorship payment is due by <b>July 26, 2028</b>, 30 days before the reunion, so no contract is signed without the cash to cover it.</p>
+              <ol className="mt-3 space-y-2">
+                {MILESTONES.map(([d, pct, note]) => (
+                  <li key={d} className="flex gap-3 rounded-lg bg-emerald-900/30 p-3">
+                    <span className="w-28 shrink-0 text-sm font-extrabold" style={{ color: GOLD }}>{pct}</span>
+                    <span className="text-sm"><b>{d}.</b> <span className="text-emerald-100">{note}</span></span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-xs text-emerald-300">Percentages are targets of the budget. Proposed, pending committee approval.</p>
+            </div>
+            <div className="mt-5"><TbarPaymentPlans /></div>
+          </div>
+        )}
       </section>
 
       <TbarHelpCta />
 
       <section className="mt-8">
-        <h2 className="text-xl font-bold">Progress updates</h2>
-        {updates.length === 0 && <p className="mt-2 text-emerald-300">Updates coming soon.</p>}
-        <div className="mt-3 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Progress updates</h2>
+          <Toggle open={updatesOpen} onClick={() => setUpdatesOpen((v) => !v)} />
+        </div>
+        {updatesOpen && updates.length === 0 && <p className="mt-2 text-emerald-300">Updates coming soon.</p>}
+        {updatesOpen && <div className="mt-3 space-y-3">
           {updates.map((u) => (
             <article key={u.id} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <p className="text-xs font-bold" style={{ color: GOLD }}>{new Date(u.posted_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
@@ -408,7 +488,7 @@ export default function EBNTbar() {
               {u.body && <p className="mt-1 whitespace-pre-line text-sm text-emerald-100">{u.body}</p>}
             </article>
           ))}
-        </div>
+        </div>}
       </section>
 
       {albums.length > 0 && (
