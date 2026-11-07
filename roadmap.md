@@ -34,6 +34,6 @@
 - [ ] Start Here: short video narrated by a young recent college alum (waiting on script approval)
 - [x] EBN invitations: invite people to the T-BAR Committee or to monthly meetings and events
 - [ ] EBN member video submissions: upload a video file or a YouTube/Vimeo link, approval required (plan sent, waiting on "go")
-- [ ] Our Story page: make the officer faces larger so features read clearly
-- [ ] Our Story page: enlarge Joshua Cosper's and Dr. Eboni Pringle's faces more
+- [x] Our Story page: make the officer faces larger so features read clearly
+- [x] Our Story page: enlarge Joshua Cosper's and Dr. Eboni Pringle's faces more
 - [ ] Our Story page: find online bios for each of the five officers
