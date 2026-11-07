@@ -156,10 +156,10 @@ export function sampleData(today: string): { funding: FundingRow[]; commitments:
     funding: [
       { id: "s1", source: "Sample Corporate sponsor A", kind: "corporate", amount: 2228, status: "received", restricted: false, expected_date: d(-20), received_date: d(-18) },
       { id: "s2", source: "Sample Corporate sponsor B", kind: "corporate", amount: 2228, status: "signed", restricted: false, expected_date: d(30), received_date: null },
-      { id: "s3", source: "Sample Diamond sponsor", kind: "diamond", amount: 20228, status: "signed", restricted: false, expected_date: d(45), received_date: null },
+      { id: "s3", source: "Sample Diamond sponsor", kind: "diamond", amount: 20280, status: "signed", restricted: false, expected_date: d(45), received_date: null },
       { id: "s4", source: "Seven affiliate gifts", kind: "affiliate", amount: 2800, status: "received", restricted: false, expected_date: d(-40), received_date: d(-35) },
       { id: "s5", source: "Urban Scholars gift (restricted)", kind: "other", amount: 5000, status: "received", restricted: true, expected_date: d(-10), received_date: d(-10) },
-      { id: "s6", source: "Second Diamond prospect", kind: "diamond", amount: 20228, status: "targeted", restricted: false, expected_date: d(120), received_date: null },
+      { id: "s6", source: "Second Diamond prospect", kind: "diamond", amount: 20280, status: "targeted", restricted: false, expected_date: d(120), received_date: null },
     ],
     commitments: [
       { id: "c1", item: "Gala venue deposit", total_amount: 10000, deposit_amount: 2500, deposit_due: d(10), balance_due: d(200), paid_amount: 0, cancellation_deadline: d(60), status: "planned", smaller_plan_amount: 7000 },

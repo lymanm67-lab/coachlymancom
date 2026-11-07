@@ -55,7 +55,7 @@ describe("T-BAR cash decisions", () => {
 describe("T-BAR public cash timeline", () => {
   it("all money planned by the 600 Baseline arrives by the reunion", () => {
     const t = cashTimeline(BASELINE, 0.5);
-    expect(Math.round(t.cumulative[11] * 100) / 100).toBe(140712);
+    expect(Math.round(t.cumulative[11] * 100) / 100).toBe(140816);
   });
   it("at-the-door money lands in August 2028, after the July 26 deadline", () => {
     const i = { ...BASELINE, earlyShare: 0.5, onsiteShare: 0.15 };
@@ -68,9 +68,9 @@ describe("T-BAR public cash timeline", () => {
   });
   it("sponsors pay a quarter each in Sep, Dec, Mar and Jun", () => {
     const t = cashTimeline({ ...BASELINE, paid: 0, vendors: 0, affiliateGifts: 0 }, 0);
-    expect(t.monthly[0]).toBeCloseTo((14 * 2228 + 2 * 20228) / 4, 2);
+    expect(t.monthly[0]).toBeCloseTo((14 * 2228 + 2 * 20280) / 4, 2);
     expect(t.monthly[1]).toBe(0);
-    expect(t.monthly[9]).toBeCloseTo((14 * 2228 + 2 * 20228) / 4, 2);
+    expect(t.monthly[9]).toBeCloseTo((14 * 2228 + 2 * 20280) / 4, 2);
   });
 });
 

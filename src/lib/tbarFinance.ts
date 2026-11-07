@@ -16,7 +16,7 @@ export const TBAR_CONFIG = {
   prices: {
     basic: { early: 20.8, regular: 40.8, onsite: 60 },
     allAccess: { early: 228, regular: 300.8, onsite: 350.8 },
-    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20228, vendor: 202.8,
+    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280, vendor: 202.8,
   },
   /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
   salesWindows: {
