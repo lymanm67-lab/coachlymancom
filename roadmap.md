@@ -27,3 +27,4 @@
 ## Now
 - [ ] Every chapter page gets its own different photo banner (no repeats)
 - [ ] Start Here: redesign the quick buttons to look more engaging
+- [ ] Start Here: short video narrated by a young recent college alum (script needs your approval first)
