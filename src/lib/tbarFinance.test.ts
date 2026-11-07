@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  BASELINE, SIM_DEFAULTS, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
@@ -42,6 +42,13 @@ describe("T-BAR budget model (revised proposal figures)", () => {
   it("1,000 paid meets the $10,000 scholarship goal at the typical mix", () => {
     const s = surplusSplit(computeTbar(presetInputs("scholarship1000")).net);
     expect(s.scholarship).toBeGreaterThanOrEqual(10000);
+  });
+
+  it("No Diamond or Platinum: break even 1,129, $5,000 gift at 1,312, $10,000 gift at 1,494", () => {
+    const i = noBigSponsorInputs();
+    expect([i.corporate, i.gold, i.platinum, i.diamond]).toEqual([14, 0, 0, 0]);
+    expect(scholarshipGoalCounts(i)).toEqual({ breakEven: 1129, gift5k: 1312, gift10k: 1494 });
+    expect(presetInputs("noBigSponsors").paid).toBe(1129);
   });
 
   it("one Diamond lost with avoidable costs removed is about a $22,286 deficit", () => {
