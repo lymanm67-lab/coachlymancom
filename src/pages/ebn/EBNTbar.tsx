@@ -165,6 +165,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
   ]],
   ["Ohio University Alumni Association", [
     "Provides campus spaces and buildings in-kind, at no cost to T-BAR",
+    "Supplies staff",
   ]],
   ["T-BAR Committee", [
     "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Vice Chair",
