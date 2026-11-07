@@ -71,9 +71,10 @@ export function useEbnMedia(paths: (string | null | undefined)[]) {
 
 type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
-  { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }, { to: "/ebn/my-hub?submit=report", label: "Upload Reports & Files" }] },
-  { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/share", label: "Share a post" }] },
-  { label: "About", items: [{ to: "/ebn/start", label: "Start Here" }, { to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: "/ebn/tbar-committee", label: "Join T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: "/ebn/text-reminders", label: "Text Reminders" }, { to: "/ebn/faq", label: "FAQ" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/faq", label: "FAQ" }] },
+  { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }, { to: "/ebn/my-hub?submit=report", label: "Upload Reports & Files" }, { to: "/ebn/text-reminders", label: "Text Reminders" }] },
+  { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/share", label: "Share a post" }] },
+  { label: "T-BAR 2028", items: [{ to: "/ebn/tbar", label: "The T-BAR Plan" }, { to: "/ebn/tbar-committee", label: "Join the Committee" }] },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
@@ -144,6 +145,10 @@ export function EBNNav() {
             className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
             Home
           </NavLink>
+          <NavLink to="/ebn/start"
+            className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+            Start Here
+          </NavLink>
           {GROUPS.map((g) => <NavGroup key={g.label} {...g} />)}
           <NavLink to={joinTo}
             className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
@@ -158,6 +163,10 @@ export function EBNNav() {
             <NavLink to={ebnHome()} end
               className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
               Home
+            </NavLink>
+            <NavLink to="/ebn/start"
+              className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+              Start Here
             </NavLink>
             {GROUPS.map((g) => (
               <div key={g.label} className="mt-2">
