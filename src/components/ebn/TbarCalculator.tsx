@@ -422,7 +422,7 @@ function NoBigSponsorGoals() {
         ))}
       </div>
       <p className="mt-2 text-[11px] text-emerald-300">
-        14 Corporate sponsors, $25,000 tailgate area, 70% early bird, 20% regular, 10% at the door. The biggest recent reunion, Fall 2022, drew 663. Try the $5,000 tailgate switch below to see how much it helps.
+        14 Corporate sponsors, $25,000 tailgate area, 70% early bird, 20% regular, 10% at the door. Try the $5,000 tailgate switch below to see how much it helps.
       </p>
     </div>
   );
