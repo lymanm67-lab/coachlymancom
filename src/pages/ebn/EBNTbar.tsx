@@ -200,10 +200,10 @@ export default function EBNTbar() {
   const [committeeOpen, setCommitteeOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
-  const [serveOpen, setServeOpen] = useState(true);
-  const [photosOpen, setPhotosOpen] = useState(true);
-  const [proposalOpen, setProposalOpen] = useState(true);
-  const [updatesOpen, setUpdatesOpen] = useState(true);
+  const [serveOpen, setServeOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
+  const [proposalOpen, setProposalOpen] = useState(false);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
