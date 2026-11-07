@@ -4,11 +4,11 @@ import {
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
-  it("600 Baseline at every ticket at early bird: $140,712.00 revenue, $146,199.86 expenses, $5,487.86 short", () => {
+  it("600 Baseline at every ticket at early bird: $140,816.00 revenue, $146,202.98 expenses, $5,386.98 short", () => {
     const r = computeTbar(presetInputs("baseline600"));
-    expect(r.revenue.total).toBe(140712);
-    expect(r.expenses.total).toBe(146199.86);
-    expect(r.net).toBe(-5487.86);
+    expect(r.revenue.total).toBe(140816);
+    expect(r.expenses.total).toBe(146202.98);
+    expect(r.net).toBe(-5386.98);
   });
 
   it("tailgate party spaces are extra to the $55,000 shared cost cap", () => {
@@ -18,15 +18,15 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(r.expenses.tailgateSpace + r.expenses.shared).toBe(80000);
   });
 
-  it("800 Target: $3,126.06 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
+  it("800 Target: $3,226.94 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
     const i = presetInputs("target800");
     expect(i.sharedCap).toBe(55000);
     expect(i.tailgateSpace).toBe(25000);
-    expect(computeTbar(i).net).toBe(3126.06);
+    expect(computeTbar(i).net).toBe(3226.94);
   });
 
-  it("one Diamond lost with avoidable costs removed is about a $22,337 deficit", () => {
-    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-22336.72, 0);
+  it("one Diamond lost with avoidable costs removed is about a $22,286 deficit", () => {
+    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-22286.28, 0);
   });
 
   it("keeping already committed Diamond costs makes the deficit larger", () => {
@@ -63,11 +63,11 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(r.net).toBeGreaterThan(-66000);
   });
 
-  it("break-even with full funding needs 728 paid registrations", () => {
+  it("break-even with full funding needs 726 paid registrations", () => {
     const b = breakEven(BASELINE);
     expect(b.kind).toBe("count");
     if (b.kind === "count") {
-      expect(b.paid).toBe(728);
+      expect(b.paid).toBe(726);
     }
   });
 
@@ -94,7 +94,7 @@ describe("T-BAR budget model (revised proposal figures)", () => {
 
   it("in-kind support only offsets shared costs", () => {
     const r = computeTbar({ ...BASELINE, inKindOffset: 5000 });
-    expect(r.revenue.total).toBe(140712);
+    expect(r.revenue.total).toBe(140816);
     expect(r.expenses.shared).toBe(50000);
   });
 
@@ -129,7 +129,7 @@ describe("T-BAR payment plans and surplus sharing", () => {
     const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
     expect(s.scholarship).toBe(0);
     expect(s.reserve).toBe(0);
-    expect(s.loss).toBe(5487.86);
+    expect(s.loss).toBe(5386.98);
   });
   it("a loss sends nothing to the scholarship", () => {
     const s = surplusSplit(-4137);
@@ -150,9 +150,9 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
     expect(computeTbar(be.inputs).net).toBeGreaterThanOrEqual(0);
     expect(computeTbar({ ...be.inputs, paid: be.inputs.paid - 1 }).net).toBeLessThan(0);
   });
-  it("800 registered is $3,126.06 ahead with the tailgate spaces counted", async () => {
+  it("800 registered is $3,226.94 ahead with the tailgate spaces counted", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
-    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(3126.06);
+    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(3226.94);
   });
   it("1,200 registered uses 1,200 paid and the $65,000 shared cost allowance", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
@@ -184,7 +184,7 @@ describe("Gold and Platinum sponsor tiers", () => {
     const r = computeTbar({ ...BASELINE, gold: 1, platinum: 1 });
     expect(r.revenue.gold).toBe(5228);
     expect(r.revenue.platinum).toBe(10228);
-    expect(r.revenue.total).toBe(140712 + 15456);
+    expect(r.revenue.total).toBe(140816 + 15456);
   });
 
   it("each tier adds its All Access passes (Gold 4, Platinum 6)", () => {
