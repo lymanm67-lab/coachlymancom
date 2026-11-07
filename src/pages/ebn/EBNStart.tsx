@@ -4,7 +4,7 @@ import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import heroPhoto from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
+import heroPhoto from "@/assets/ebn-spot/welcome_week_6_bobcat_block_party_2025.jpg.asset.json";
 import meetingPhoto from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
 import membersPhoto from "@/assets/ebn-dc-1.jpg.asset.json";
 import tbarPhoto from "@/assets/ebn-spot/ou_vs._akron.jpg.asset.json";

@@ -2,7 +2,6 @@ import { ReactNode, useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import mixer from "@/assets/ebn-mixer-2.jpg.asset.json";
-import skyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
 import faqBanner from "@/assets/ebn-mixer-3.jpg.asset.json";
 import bizBanner from "@/assets/ebn-dads-5.jpg.asset.json";
 import volunteerBanner from "@/assets/ebn-cleanup-3.jpg.asset.json";
