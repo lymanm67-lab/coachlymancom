@@ -7,6 +7,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
+import TbarTicketBenefits from "@/components/ebn/TbarTicketBenefits";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { ATTENDANCE_GOALS, computeTbar, presetInputs, surplusSplit } from "@/lib/tbarFinance";
 
@@ -241,6 +242,7 @@ export default function EBNTbar() {
   const [proposalOpen, setProposalOpen] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const [whoOpen, setWhoOpen] = useState(false);
+  const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
@@ -424,6 +426,18 @@ export default function EBNTbar() {
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
         </>)}
+      </section>
+
+      <section id="tickets" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Tickets</p>
+            <h2 className="mt-1 text-xl font-bold">What each ticket includes</h2>
+          </div>
+          <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">Basic and All Access prices, and exactly what you get with each.</p>
+        {ticketsOpen && <div className="mt-5"><TbarTicketBenefits /></div>}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
