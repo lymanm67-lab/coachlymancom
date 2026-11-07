@@ -4,7 +4,7 @@ import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import heroPhoto from "@/assets/ebn-spot/welcome_week_6_bobcat_block_party_2025.jpg.asset.json";
+import heroPhoto from "@/assets/ebn-october-2026-IMG_9057.jpeg.asset.json";
 import meetingPhoto from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
 import membersPhoto from "@/assets/ebn-dc-1.jpg.asset.json";
 import tbarPhoto from "@/assets/ebn-spot/ou_vs._akron.jpg.asset.json";
@@ -94,7 +94,7 @@ export default function EBNStart() {
         <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${DARK}22 0%, ${DARK}aa 55%, ${DARK} 100%)` }} />
         <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 20% 10%, ${GOLD}33, transparent 55%)` }} />
 
-        <div className="relative px-6 pb-10 pt-28 text-center md:px-12 md:pb-14 md:pt-40">
+        <div className="relative px-6 pb-24 pt-32 text-center md:px-12 md:pb-32 md:pt-48">
           <motion.p
             {...fadeUp(0.1)}
             className="mx-auto inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.3em] backdrop-blur"
@@ -113,11 +113,15 @@ export default function EBNStart() {
             Six easy paths into the Akron-Canton chapter. Tap what you want to do and we will take you there.
           </motion.p>
 
+        </div>
+      </section>
+
+      <div className="relative z-10 -mt-14 px-2 md:-mt-20">
           {/* Quick picker */}
-          <motion.p {...fadeUp(0.35)} className="mt-9 text-sm font-bold uppercase tracking-[0.25em]" style={{ color: GOLD }}>
+          <motion.p {...fadeUp(0.35)} className="text-center text-sm font-bold uppercase tracking-[0.25em]" style={{ color: GOLD }}>
             I want to...
           </motion.p>
-          <div className="mx-auto mt-4 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <div className="mx-auto mt-3 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
             {PATHS.map(({ id, icon: Icon, title, hint }, i) => (
               <motion.button
                 key={id}
@@ -153,15 +157,7 @@ export default function EBNStart() {
             ))}
           </div>
 
-          <motion.div
-            className="mt-8 flex justify-center"
-            animate={reduce ? undefined : { y: [0, 8, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity }}
-          >
-            <ChevronDown className="h-7 w-7" style={{ color: GOLD }} aria-hidden />
-          </motion.div>
-        </div>
-      </section>
+      </div>
 
       {/* Path cards */}
       <div className="mx-auto mt-12 grid max-w-5xl gap-7 md:grid-cols-2">
