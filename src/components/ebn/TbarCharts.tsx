@@ -185,7 +185,7 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
   const clickSort = (key: CrowdKey) => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : key === "paid" ? 1 : -1 }));
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[30rem] text-sm">
+      <table className="w-full min-w-[24rem] text-sm">
         <thead>
           <tr className="text-left" style={{ color: P.text }}>
             {CROWD_COLS.map((c) => (
