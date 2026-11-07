@@ -1,11 +1,16 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, CalendarDays, Video, MapPin, Users } from "lucide-react";
+import { Award, BookOpen, CalendarDays, Video, MapPin, Users } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 
 import akronSkyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
+import spLyman from "@/assets/ebn-spot/sp3_lyman.jpg.asset.json";
+import spJosh from "@/assets/ebn-spot/ebony_bobcat_spotlight_josh_cosper.jpg.asset.json";
+import spKateri from "@/assets/ebn-spot/ebn_spotlight_kateri_hargrove_montgomery.jpg.asset.json";
+import spTracy from "@/assets/ebn-spot/ebn_spotlight_tracy_carter.jpg.asset.json";
+import spEbony from "@/assets/ebn-spot/ebn_spotlight_ebony_pringle.jpg.asset.json";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -48,6 +53,19 @@ const FOUNDERS = [
 
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
+
+type Officer = { img: { url: string }; name: string; role: string; line: string };
+
+const OFFICERS: Officer[] = [
+  { img: spLyman, name: "Dr. Lyman Montgomery", role: "President", line: "Leads the chapter and chairs the T-BAR 2028 Committee." },
+  { img: spJosh, name: "Joshua Cosper", role: "Vice President", line: "Serves on the T-BAR Committee and chapter service projects." },
+  { img: spKateri, name: "Kateri Hargrove-Montgomery", role: "Recording Secretary", line: "Keeps chapter records and reviews member submissions." },
+];
+
+const PAST_OFFICERS: Officer[] = [
+  { img: spTracy, name: "Tracy Carter", role: "Immediate Past President", line: "Helped launch the Akron/Canton affiliate in February 2020." },
+  { img: spEbony, name: "Dr. Eboni Pringle", role: "Immediate Past Vice President", line: "Served as chapter Vice President." },
+];
 
 const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
   {
@@ -193,6 +211,47 @@ export default function EBNHistory() {
           ))}
         </div>
       </section>
+
+      <motion.section {...fade} className="mt-14 rounded-3xl border border-emerald-800 p-8 md:p-12" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <Award className="h-5 w-5" /> Chapter leadership
+        </div>
+        <h2 className="mt-4 text-2xl font-extrabold md:text-3xl">Executive officers</h2>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {OFFICERS.map((o, i) => (
+            <motion.div key={o.name} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }}
+              className="rounded-2xl border border-emerald-800 p-6 text-center transition hover:-translate-y-1"
+              style={{ backgroundColor: `${DARK}cc` }}>
+              <img src={o.img.url} alt={o.name} loading="lazy" className="mx-auto h-24 w-24 rounded-full object-cover"
+                style={{ boxShadow: `0 0 0 3px ${GOLD}` }} />
+              <h3 className="mt-4 text-lg font-bold leading-snug">{o.name}</h3>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-100">{o.line}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        <h3 className="mt-10 text-xl font-extrabold md:text-2xl">Immediate past officers</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          {PAST_OFFICERS.map((o, i) => (
+            <motion.div key={o.name} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }}
+              className="flex items-center gap-4 rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1"
+              style={{ backgroundColor: `${DARK}cc` }}>
+              <img src={o.img.url} alt={o.name} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover"
+                style={{ boxShadow: `0 0 0 3px ${GOLD}` }} />
+              <div>
+                <h4 className="text-lg font-bold leading-snug">{o.name}</h4>
+                <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
+                <p className="mt-2 text-sm leading-relaxed text-emerald-100">{o.line}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-emerald-100">
+          Officers serve alongside the T-BAR 2028 Committee and the volunteers who keep chapter meetings,
+          service projects and events running.
+        </p>
+      </motion.section>
 
       <motion.section {...fade} className="mt-12 rounded-3xl border p-8 md:p-12"
         style={{ borderColor: `${GOLD}55`, backgroundColor: `${GOLD}14` }}>
