@@ -5,7 +5,7 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import explainerVideo from "@/assets/ebn/ebn-join-slideshow.mp4.asset.json";
+import explainerVideo from "@/assets/ebn/ebn-join-slideshow-ebn.mp4.asset.json";
 import explainerPoster from "@/assets/ebn/ebn-join-poster.jpg";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
