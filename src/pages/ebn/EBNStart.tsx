@@ -4,11 +4,11 @@ import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
-import heroPhoto from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
+import heroPhoto from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
 import meetingPhoto from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
-import membersPhoto from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
+import membersPhoto from "@/assets/ebn-dc-1.jpg.asset.json";
 import tbarPhoto from "@/assets/ebn-spot/ou_vs._akron.jpg.asset.json";
-import uploadPhoto from "@/assets/ebn-docs/hub_photo_a.jpg.asset.json";
+import uploadPhoto from "@/assets/ebn-meeting-cover-cutler-hall-table.jpg.asset.json";
 import eventsPhoto from "@/assets/ebn-mixer-1.jpg.asset.json";
 import questionsPhoto from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
 
@@ -91,7 +91,7 @@ export default function EBNStart() {
           animate={reduce ? undefined : { scale: 1 }}
           transition={{ duration: 8, ease: "easeOut" }}
         />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${DARK}55 0%, ${DARK}cc 60%, ${DARK} 100%)` }} />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${DARK}22 0%, ${DARK}aa 55%, ${DARK} 100%)` }} />
         <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 20% 10%, ${GOLD}33, transparent 55%)` }} />
 
         <div className="relative px-6 pb-10 pt-28 text-center md:px-12 md:pb-14 md:pt-40">
