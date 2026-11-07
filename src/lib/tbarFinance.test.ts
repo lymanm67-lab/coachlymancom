@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, paidNeededFor, presetInputs, simulate, suggestedCapFor, TBAR_CONFIG,
+  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, installmentFees, installments, paidNeededFor, presetInputs, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
@@ -104,3 +104,28 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(all.p10).toBeGreaterThan(none.p10);
   });
 });
+
+describe("T-BAR payment plans and surplus sharing", () => {
+  it("All Access $200.28 splits into 6 monthly payments of $33.38", () => {
+    expect(installments(TBAR_CONFIG.prices.allAccess, 6)).toEqual([33.38, 33.38, 33.38, 33.38, 33.38, 33.38]);
+  });
+  it("Corporate $2,028 is 4 quarterly payments of $507; Diamond $20,280 is 4 of $5,070", () => {
+    expect(installments(TBAR_CONFIG.prices.corporate, 4)).toEqual([507, 507, 507, 507]);
+    expect(installments(TBAR_CONFIG.prices.diamond, 4)).toEqual([5070, 5070, 5070, 5070]);
+  });
+  it("600 Baseline surplus of $12,762.22 splits 50/50: $6,381.11 scholarship, $6,381.11 reserve", () => {
+    const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
+    expect(s.scholarship).toBe(6381.11);
+    expect(s.reserve).toBe(6381.11);
+  });
+  it("a loss sends nothing to the scholarship", () => {
+    const s = surplusSplit(-4137);
+    expect(s.scholarship).toBe(0);
+    expect(s.loss).toBe(4137);
+  });
+  it("each added installment costs the $0.30 card fee", () => {
+    // 240 All Access buyers all on the plan: 240 x 5 extra payments; 16 sponsors x 3 extra payments.
+    expect(installmentFees(BASELINE, 1)).toBe(r2((240 * 5 + 16 * 3) * 0.3));
+  });
+});
+const r2 = (n: number) => Math.round(n * 100) / 100;
