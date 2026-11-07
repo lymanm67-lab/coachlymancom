@@ -5443,6 +5443,36 @@ export type Database = {
           },
         ]
       }
+      ebn_invitations: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          invite_type: string
+          invited_by: string | null
+          name: string | null
+          note: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          invite_type: string
+          invited_by?: string | null
+          name?: string | null
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          invite_type?: string
+          invited_by?: string | null
+          name?: string | null
+          note?: string | null
+        }
+        Relationships: []
+      }
       ebn_member_contacts: {
         Row: {
           cell_phone: string | null
