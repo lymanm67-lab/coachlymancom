@@ -30,5 +30,5 @@
 - [x] Remove four 0-byte dead photo pointer files in src/assets/ebn-spot/
 - [x] Start Here: swap photos so each card image matches its title (meetings, T-BAR, reports)
 - [ ] Start Here: short video narrated by a young recent college alum (waiting on script approval)
-- [ ] EBN invitations: invite people to the T-BAR Committee or to monthly meetings and events (plan sent, waiting on "go")
+- [x] EBN invitations: invite people to the T-BAR Committee or to monthly meetings and events
 - [ ] EBN member video submissions: upload a video file or a YouTube/Vimeo link, approval required (plan sent, waiting on "go")
