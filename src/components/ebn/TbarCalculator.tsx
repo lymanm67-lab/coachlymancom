@@ -181,6 +181,41 @@ function Breakdown({ r, base, baseLabel }: { r: TbarResult; base: TbarResult; ba
   );
 }
 
+function PriceLadder({ r }: { r: TbarResult }) {
+  return (
+    <div className="rounded-lg border border-emerald-800 p-3" style={{ backgroundColor: CARD }}>
+      <p className="text-sm font-bold" style={{ color: GOLD }}>Ticket prices by when people buy</p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[24rem] text-xs">
+          <thead>
+            <tr className="text-left text-emerald-300">
+              <th className="py-1 pr-2 font-semibold">When bought</th>
+              <th className="py-1 text-right font-semibold">Basic</th>
+              <th className="py-1 text-right font-semibold">All Access</th>
+              <th className="py-1 text-right font-semibold">Tickets</th>
+              <th className="py-1 text-right font-semibold">Money</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.windows.map((w) => (
+              <tr key={w.key} className="border-b border-emerald-900">
+                <td className="py-1.5 pr-2 font-semibold">{w.label}</td>
+                <td className="py-1.5 text-right tabular-nums">{money(w.basicPrice, true)}</td>
+                <td className="py-1.5 text-right tabular-nums">{money(w.allAccessPrice, true)}</td>
+                <td className="py-1.5 text-right tabular-nums">{(w.basicCount + w.allAccessCount).toLocaleString()}</td>
+                <td className="py-1.5 text-right font-bold tabular-nums" style={{ color: GOLD }}>{money(w.money)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-emerald-300">
+        At-the-door money arrives in August 2028, after all money is due on July 26, 2028, so it cannot pay a bill that comes due earlier.
+      </p>
+    </div>
+  );
+}
+
 function ScenarioCompare({ cuts }: { cuts: ScopeCut[] }) {
   const cols = [
     { label: "600 Baseline", inputs: presetInputs("baseline600") },
@@ -388,6 +423,13 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
         <div className="space-y-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
           <Control label="Paid registrations" value={inputs.paid} min={C.limits.minPaid} max={C.limits.maxPaid} step={10} onChange={(v) => set({ paid: v })}
             hint={`Planning floor ${C.limits.planningFloor}. Historical target ${C.limits.target}.`} />
+          <PriceLadder r={r} />
+          <Control label="Bought at early bird" value={Math.round(inputs.earlyShare * 100)} min={0} max={100} step={5} suffix="%"
+            onChange={(v) => set({ earlyShare: v / 100, onsiteShare: Math.min(inputs.onsiteShare, 1 - v / 100) })}
+            hint="The revised proposal priced every ticket at early bird, so the model starts there. Lower it to see what a normal sales curve adds." />
+          <Control label="Bought at the door" value={Math.round(inputs.onsiteShare * 100)} min={0} max={100} step={5} suffix="%"
+            onChange={(v) => set({ onsiteShare: Math.min(v / 100, 1 - inputs.earlyShare) })}
+            hint="Basic $60.00, All Access $350.80. Whatever is left between the two buys at regular price: Basic $40.80, All Access $300.80." />
           <Control label="Corporate sponsors" value={inputs.corporate} min={0} max={C.sliders.corporateMax} step={1} onChange={(v) => set({ corporate: v })}
             hint={`${money(C.prices.corporate)} each, with two All Access passes. Full funding scenario: 14.`} />
           <Control label="Gold sponsors" value={inputs.gold} min={0} max={C.sliders.goldMax} step={1} onChange={(v) => set({ gold: v })}
