@@ -14,7 +14,7 @@
 export const TBAR_CONFIG = {
   /** Ticket prices by purchase window. Sponsors, vendors and affiliates keep one price. */
   prices: {
-    basic: { early: 20.8, regular: 40.8, onsite: 60 },
+    basic: { early: 28.8, regular: 48.8, onsite: 68.8 },
     allAccess: { early: 228, regular: 300.8, onsite: 350.8 },
     corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280,
     /** Bobcat-owned business booth: one price all year. */
