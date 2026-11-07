@@ -46,6 +46,17 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action ?? "");
 
+    // Open sign-up: a confirmed account with no level becomes a contributor
+    // (can only send items to the approval queue). Never changes an existing level.
+    if (action === "self_join") {
+      if (rank > 0) return json({ ok: true, joined: false });
+      if (!me.email || !me.email_confirmed_at) return json({ error: "Please confirm your email first." }, 403);
+      const name = String((me.user_metadata as Record<string, unknown>)?.full_name ?? "").slice(0, 120) || null;
+      const { error } = await db.from("ebn_member_roles").insert({ user_id: me.id, email: me.email.toLowerCase(), full_name: name, level: "contributor", invited_by: null });
+      if (error && !String(error.message).includes("duplicate")) return json({ error: error.message }, 400);
+      return json({ ok: true, joined: true });
+    }
+
     if (action === "invite") {
       if (rank < 5) return json({ error: "Only the webmaster can invite." }, 403);
       const p = z.object({ email: z.string().trim().email().max(255), name: z.string().trim().max(120).optional(), level: z.enum(LEVELS), origin: z.string().optional() }).safeParse(body);

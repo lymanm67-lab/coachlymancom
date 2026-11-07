@@ -24,13 +24,22 @@ export default function EBNMyHub() {
   if (!user) return (
     <EBNShell title="My Hub">
       <EBNSeo page="myHub" />
-      <p>Please <Link className="underline" to={wantsReport ? "/ebn/login?next=report" : "/ebn/login"}>sign in</Link> to use the member area.</p>
+      <div className="mx-auto max-w-md rounded-2xl border border-emerald-800 bg-emerald-950/60 p-8 text-center">
+        <h1 className="text-2xl font-extrabold">Upload reports, photos and more</h1>
+        <p className="mt-2 text-emerald-200">Sign in, or create a free account if this is your first time.</p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <Button asChild><Link to={wantsReport ? "/ebn/login?next=report&mode=signup" : "/ebn/login?mode=signup"}>Sign up</Link></Button>
+          <Button asChild variant="outline" className="bg-white text-stone-900"><Link to={wantsReport ? "/ebn/login?next=report" : "/ebn/login"}>Sign in</Link></Button>
+        </div>
+      </div>
     </EBNShell>
   );
   if (!level) return (
     <EBNShell title="My Hub">
       <EBNSeo page="myHub" />
-      <p>Your account ({user.email}) doesn't have Bobcat Hub access yet. Ask Lyman or Kateri for an invite.</p>
+      <p>{user.email_confirmed_at
+        ? `We couldn't open the member area for ${user.email} yet. Please refresh the page, or email ebnakroncanton@gmail.com for help.`
+        : `Please confirm your email (${user.email}) using the link we sent, then come back here.`}</p>
     </EBNShell>
   );
 

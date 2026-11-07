@@ -14,7 +14,12 @@ export function useEbnMember() {
     const load = async (u: User | null) => {
       setUser(u);
       if (!u) { setLevel(null); setLoading(false); return; }
-      const { data } = await supabase.rpc("ebn_my_level");
+      let { data } = await supabase.rpc("ebn_my_level");
+      // Open sign-up: confirmed accounts without a level join as contributors.
+      if (!data && u.email_confirmed_at) {
+        const { data: r } = await supabase.functions.invoke("ebn-hub", { body: { action: "self_join" } });
+        if (r?.joined) ({ data } = await supabase.rpc("ebn_my_level"));
+      }
       setLevel((data as EbnLevel) ?? null);
       setLoading(false);
     };
