@@ -1,4 +1,6 @@
 import { EBN_LINKS } from "@/lib/ebnLinks";
+import { useLocation, useNavigate } from "react-router-dom";
+import { shouldShowFrontDoor, hasEbnVisited, markEbnVisited } from "@/lib/ebnFrontDoor";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import EBNSeo from "@/components/ebn/EBNSeo";
@@ -464,6 +466,24 @@ const schema = z.object({
 });
 
 export default function EBNPortal() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const show = shouldShowFrontDoor({
+        visited: hasEbnVisited(),
+        joined: (() => { try { return localStorage.getItem("ebn-joined") === "1"; } catch { return true; } })(),
+        signedIn: !!data.session,
+        hash: location.hash,
+        search: location.search,
+        userAgent: navigator.userAgent,
+      });
+      markEbnVisited();
+      if (show) navigate("/ebn/join", { replace: true });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [form, setForm] = useState({ first_name: "", last_name: "", email: "", cell_phone: "", city: "", grad_year: "", notes: "" });
   const [sms, setSms] = useState(true);
   const [outOfState, setOutOfState] = useState(false);
