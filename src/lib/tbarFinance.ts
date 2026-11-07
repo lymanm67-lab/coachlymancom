@@ -4,7 +4,7 @@
  *
  * Starting values mirror the revised proposal (Oct 28, 2026): 600 paid
  * registrations, 60/40 Basic/All Access, 14 Corporate and 2 Diamond sponsors,
- * 20 vendor booths and seven $400 affiliate gifts give $131,488 receipts when
+ * 20 vendor booths and seven $400 affiliate gifts give $138,016 receipts when
  * every ticket is bought at early bird.
  * The proposal's $55,000 shared cost cap excludes the roughly $25,000 tailgate
  * party spaces, so those are modeled as a separate line on top of the cap.
