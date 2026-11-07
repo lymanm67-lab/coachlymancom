@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import { ChevronDown } from "lucide-react";
@@ -460,6 +460,21 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
   const baseLabel = PRESETS.find((p) => p.key === baseKey)?.label ?? "Start";
 
   const loadPreset = (k: PresetKey) => { setBaseKey(k); setInputs(presetInputs(k, cuts)); };
+  // A small result bar follows the visitor while the sliders are on screen but the result box is not.
+  const resultRef = useRef<HTMLDivElement>(null);
+  const slidersRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const s = slidersRef.current, res = resultRef.current;
+    if (!s || !res || typeof IntersectionObserver === "undefined") return;
+    const vis = { sliders: false, result: true };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.target === s) vis.sliders = e.isIntersecting; else vis.result = e.isIntersecting; });
+      setShowBar(vis.sliders && !vis.result);
+    });
+    io.observe(s); io.observe(res);
+    return () => io.disconnect();
+  }, []);
   const reset = () => { setCuts(REDUCED_SCOPE_CUTS); setBaseKey("baseline600"); setInputs(presetInputs("baseline600", REDUCED_SCOPE_CUTS)); setReserve(reserveDefault); };
 
   return (
@@ -500,7 +515,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+        <div ref={slidersRef} className="space-y-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Step 2: move the sliders</p>
           <GroupHead title="Tickets" sub="How many people pay, and when they buy" first />
           <Control label="Paid registrations" value={inputs.paid} min={C.limits.minPaid} max={C.limits.maxPaid} step={10} onChange={(v) => set({ paid: v })}
@@ -570,9 +585,9 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           </details>
         </div>
 
-        <div className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1" aria-live="polite">
+        <div className="space-y-4" aria-live="polite">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Step 3: read the result</p>
-          <div className="rounded-xl p-4 text-center" style={{ backgroundColor: r.net >= 0 ? "rgba(74,222,128,0.12)" : "rgba(248,113,113,0.12)", border: `1px solid ${tone(r.net)}` }}>
+          <div ref={resultRef} className="rounded-xl p-4 text-center" style={{ backgroundColor: r.net >= 0 ? "rgba(74,222,128,0.12)" : "rgba(248,113,113,0.12)", border: `1px solid ${tone(r.net)}` }}>
             <span className="inline-block rounded-full px-3 py-0.5 text-xs font-extrabold uppercase tracking-widest" style={{ backgroundColor: tone(r.net), color: DARK }}>
               Status: {status}
             </span>
@@ -656,6 +671,16 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
       {history && <HistoryCompare inputs={inputs} info={history} />}
         </div>
       </details>
+
+      {showBar && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 px-4 py-3 backdrop-blur" style={{ backgroundColor: `${DARK}f2`, borderColor: tone(r.net) }} aria-hidden="true" data-testid="tbar-result-bar">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">Your result</span>
+            <span className="text-lg font-extrabold tabular-nums" style={{ color: tone(r.net) }}>{status}: {money(r.net, true)}</span>
+            <span className="text-xs text-emerald-200">Break-even: {be.kind === "count" ? `${be.paid.toLocaleString()} paid` : describeBreakEven(be, inputs.salesCapacity)}</span>
+          </div>
+        </div>
+      )}
 
       {!committee && (
         <Link to="/ebn/my-hub#tbar-simulator" className="inline-block rounded-md border px-4 py-2 text-sm font-bold" style={{ borderColor: GOLD, color: GOLD }}>
