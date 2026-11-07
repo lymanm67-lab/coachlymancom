@@ -16,7 +16,7 @@ export const TBAR_CONFIG = {
   prices: {
     basic: { early: 20.8, regular: 40.8, onsite: 60 },
     allAccess: { early: 228, regular: 300.8, onsite: 350.8 },
-    corporate: 2028, gold: 5000, platinum: 10000, diamond: 20280, vendor: 202.8,
+    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20228, vendor: 202.8,
   },
   /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
   salesWindows: {
@@ -96,8 +96,8 @@ export type TbarInputs = {
   earlyShare: number; // share of tickets bought at early bird
   onsiteShare: number; // share bought at the door; regular is what is left
   corporate: number;
-  gold: number; // $5,000 sponsors
-  platinum: number; // $10,000 sponsors
+  gold: number; // Gold sponsors (price in TBAR_CONFIG)
+  platinum: number; // Platinum sponsors (price in TBAR_CONFIG)
   diamond: number;
   vendors: number;
   affiliateGifts: number; // how many of the seven affiliates give
