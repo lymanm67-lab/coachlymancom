@@ -73,7 +73,7 @@ const OFFICERS: Officer[] = [
   {
     initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary",
     line: "Keeps chapter records and reviews member submissions.",
-    bio: "Serves as the chapter's Recording Secretary, keeping official records and helping review member submissions, photos and reports before they go live on the hub.",
+    bio: "Born and raised in Akron, she graduated from Ohio University with a degree in Sociology and Criminology and joined Zeta Phi Beta Sorority, Incorporated. She has spent her career advocating for people with intellectual and developmental disabilities, and serves as a Licensure Compliance Specialist and Lead Reviewer for the Ohio Department of Developmental Disabilities. She is the 2025 Woman of the Year recipient.",
     img: kateriAvatar,
   },
 ];
