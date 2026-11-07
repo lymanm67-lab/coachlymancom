@@ -1,92 +1,137 @@
 /**
- * T-BAR 2028 budget model. Mirrors the revised proposal (Oct 28, 2026):
- * 600 paid registrations, 60/40 Basic/All Access mix, 14 Corporate and 2 Diamond
- * sponsors, 20 vendor booths and seven $400 affiliate gifts give $131,176 receipts,
+ * T-BAR 2028 budget model. One engine for the live dashboard, presets,
+ * break-even search, stress tests and the scenario simulation.
+ *
+ * Starting values mirror the revised proposal (Oct 28, 2026): 600 paid
+ * registrations, 60/40 Basic/All Access, 14 Corporate and 2 Diamond sponsors,
+ * 20 vendor booths and seven $400 affiliate gifts give $131,176 receipts,
  * $118,413.78 expenses and a $12,762.22 surplus.
  */
 
-export const PRICES = {
-  basic: 20.28,
-  allAccess: 200.28,
-  corporate: 2028,
-  diamond: 20280,
-  vendor: 202.8,
+/** Every price, fee, cost and default lives here. */
+export const TBAR_CONFIG = {
+  prices: { basic: 20.28, allAccess: 200.28, corporate: 2028, diamond: 20280, vendor: 202.8 },
+  costs: {
+    basic: 5,
+    allAccess: 130,
+    corporatePasses: 2,
+    diamondPasses: 10,
+    corporateFulfillment: 150,
+    diamondFulfillment: 1250,
+    booth: 75,
+    studentVolunteer: 2500,
+    contingencyRate: 0.1,
+  },
+  show: { capacity: 1000, extraGuestCost: 3 },
+  /** Fee treatment by payment method. Underwriting arrives by transfer. */
+  processing: { card: { rate: 0.03, perTransaction: 0.3 }, checkOrTransfer: { rate: 0, perTransaction: 0 } },
+  affiliates: { count: 7, gift: 400 },
+  limits: { minPaid: 200, maxPaid: 1500, planningFloor: 600, target: 800, searchMax: 10000 },
+  sliders: {
+    corporateMax: 20,
+    diamondMax: 4,
+    underwritingMax: 40000,
+    sharedMin: 45000,
+    sharedMax: 85000,
+  },
+  baseSharedCap: 55000,
+  /** Proposal's suggested shared cost allowances as attendance grows. */
+  suggestedCaps: [
+    { from: 1500, cap: 75000 },
+    { from: 1000, cap: 65000 },
+  ],
 };
 
-export const COSTS = {
-  basicSupplies: 5,
-  corporatePasses: 2,
-  diamondPasses: 10,
-  corporateFulfillment: 150,
-  diamondFulfillment: 1250,
-  boothService: 75,
-  showCapacity: 1000,
-  showExtraPerPerson: 3,
-  studentVolunteerPool: 2500,
-  contingencyRate: 0.1,
-  processingRate: 0.03,
-  processingPerOrder: 0.3,
-};
-
-export const AFFILIATES = 7;
+const C = TBAR_CONFIG;
 
 export type TbarInputs = {
-  attendees: number;
+  paid: number;
   allAccessShare: number; // 0..1
   corporate: number;
   diamond: number;
   vendors: number;
-  affiliateGift: number; // per affiliate, seven affiliates
-  universitySupport: number; // unrestricted cash from OUAA / partners
-  sharedCosts: number;
-  allAccessBundleCost: number;
+  affiliateGifts: number; // how many of the seven affiliates give
+  affiliateGift: number; // dollars per gift
+  underwriting: number; // unrestricted university / OUAA cash
+  inKindOffset: number; // campus space or services that replace a budgeted shared cost
+  sharedCap: number;
+  allAccessCost: number;
+  basicCost: number;
+  studentVolunteer: number;
+  cardShare: number; // share of receipts and transactions paid by card (rest by check or transfer)
+  committedLostSponsorCosts: number; // sponsor costs already signed for sponsors who later drop out
+  salesCapacity: number; // most paid registrations that can actually be sold
 };
 
-/** Shared cost cap the proposal uses for a given paid registration count. */
-export function sharedCapFor(attendees: number): number {
-  if (attendees <= 800) return 55000;
-  if (attendees <= 1000) return 65000;
-  if (attendees <= 1500) return 75000;
-  return 90000;
-}
-
 export const BASELINE: TbarInputs = {
-  attendees: 600,
+  paid: 600,
   allAccessShare: 0.4,
   corporate: 14,
   diamond: 2,
   vendors: 20,
-  affiliateGift: 400,
-  universitySupport: 0,
-  sharedCosts: 55000,
-  allAccessBundleCost: 130,
+  affiliateGifts: C.affiliates.count,
+  affiliateGift: C.affiliates.gift,
+  underwriting: 0,
+  inKindOffset: 0,
+  sharedCap: C.baseSharedCap,
+  allAccessCost: C.costs.allAccess,
+  basicCost: C.costs.basic,
+  studentVolunteer: C.costs.studentVolunteer,
+  cardShare: 1,
+  committedLostSponsorCosts: 0,
+  salesCapacity: C.limits.maxPaid,
 };
 
+/** Suggested shared cost cap for a paid registration count (null when the base cap applies). */
+export function suggestedCapFor(paid: number): number | null {
+  const hit = C.suggestedCaps.find((s) => paid >= s.from);
+  return hit ? hit.cap : null;
+}
+
+/** Illustrative reduced scope, until the committee approves a real one. */
+export type ScopeCut = { label: string; amount: number; kind: "shared" | "allAccess" };
+export const REDUCED_SCOPE_CUTS: ScopeCut[] = [
+  { label: "Talent, entertainment and step show", amount: 3000, kind: "shared" },
+  { label: "AV, staging and technical", amount: 2000, kind: "shared" },
+  { label: "Venue setup and cleanup", amount: 1500, kind: "shared" },
+  { label: "Transport", amount: 1500, kind: "shared" },
+  { label: "All Access package (simpler shirt and breakfast), per package", amount: 10, kind: "allAccess" },
+];
+
+export function applyScopeCuts(i: TbarInputs, cuts: ScopeCut[]): TbarInputs {
+  const shared = cuts.filter((c) => c.kind === "shared").reduce((a, c) => a + c.amount, 0);
+  const aa = cuts.filter((c) => c.kind === "allAccess").reduce((a, c) => a + c.amount, 0);
+  return { ...i, sharedCap: Math.max(0, i.sharedCap - shared), allAccessCost: Math.max(0, i.allAccessCost - aa) };
+}
+
+export type PresetKey = "baseline600" | "target800" | "diamondLost" | "reducedScope";
+export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
+  { key: "baseline600", label: "600 Baseline", note: "600 paid, 14 Corporate, 2 Diamond, $55,000 cap" },
+  { key: "target800", label: "800 Target", note: "Same funding and costs, 800 paid" },
+  { key: "diamondLost", label: "One Diamond Sponsor Lost", note: "600 baseline, one fewer Diamond, its avoidable costs removed" },
+  { key: "reducedScope", label: "Reduced Scope", note: "600 baseline with illustrative cuts" },
+];
+
+export function presetInputs(key: PresetKey, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS): TbarInputs {
+  switch (key) {
+    case "baseline600": return { ...BASELINE };
+    case "target800": return { ...BASELINE, paid: 800 };
+    case "diamondLost": return { ...BASELINE, diamond: BASELINE.diamond - 1 };
+    case "reducedScope": return applyScopeCuts({ ...BASELINE }, cuts);
+  }
+}
+
 export type TbarResult = {
+  paid: number;
   basic: number;
   allAccess: number;
   sponsorPasses: number;
-  revenue: {
-    basic: number;
-    allAccess: number;
-    corporate: number;
-    diamond: number;
-    vendors: number;
-    affiliates: number;
-    university: number;
-    total: number;
-  };
+  showGuestsAdded: number;
+  showOverCapacity: boolean;
+  revenue: { basic: number; allAccess: number; corporate: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
   expenses: {
-    shared: number;
-    allAccessBundles: number;
-    basicSupplies: number;
-    sponsorFulfillment: number;
-    boothServices: number;
-    showExtras: number;
-    studentVolunteer: number;
-    contingency: number;
-    processing: number;
-    total: number;
+    shared: number; allAccessPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
+    showExtras: number; studentVolunteer: number; committedLostSponsors: number; contingency: number; processing: number; total: number;
   };
   net: number;
   margin: number;
@@ -97,58 +142,61 @@ export type TbarResult = {
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function computeTbar(i: TbarInputs): TbarResult {
-  const attendees = Math.max(0, Math.round(i.attendees));
-  const allAccess = Math.round(attendees * i.allAccessShare);
-  const basic = attendees - allAccess;
-  const sponsorPasses = i.corporate * COSTS.corporatePasses + i.diamond * COSTS.diamondPasses;
-  const affiliatesGiving = i.affiliateGift > 0 ? AFFILIATES : 0;
+  const paid = Math.max(0, Math.round(i.paid));
+  const allAccess = Math.min(paid, Math.max(0, Math.round(paid * i.allAccessShare)));
+  const basic = paid - allAccess;
+  const sponsorPasses = i.corporate * C.costs.corporatePasses + i.diamond * C.costs.diamondPasses;
+  const gifts = i.affiliateGift > 0 ? Math.max(0, Math.min(C.affiliates.count, Math.round(i.affiliateGifts))) : 0;
 
   const revenue = {
-    basic: basic * PRICES.basic,
-    allAccess: allAccess * PRICES.allAccess,
-    corporate: i.corporate * PRICES.corporate,
-    diamond: i.diamond * PRICES.diamond,
-    vendors: i.vendors * PRICES.vendor,
-    affiliates: affiliatesGiving * i.affiliateGift,
-    university: i.universitySupport,
+    basic: basic * C.prices.basic,
+    allAccess: allAccess * C.prices.allAccess,
+    corporate: i.corporate * C.prices.corporate,
+    diamond: i.diamond * C.prices.diamond,
+    vendors: i.vendors * C.prices.vendor,
+    affiliates: gifts * i.affiliateGift,
+    underwriting: i.underwriting,
     total: 0,
   };
-  revenue.total = revenue.basic + revenue.allAccess + revenue.corporate + revenue.diamond + revenue.vendors + revenue.affiliates + revenue.university;
+  revenue.total = revenue.basic + revenue.allAccess + revenue.corporate + revenue.diamond + revenue.vendors + revenue.affiliates + revenue.underwriting;
 
-  const showExtras = Math.max(0, COSTS.showCapacity - attendees - sponsorPasses) * COSTS.showExtraPerPerson;
-  const nonProcessing =
-    i.sharedCosts +
-    (allAccess + sponsorPasses) * i.allAccessBundleCost +
-    basic * COSTS.basicSupplies +
-    i.corporate * COSTS.corporateFulfillment + i.diamond * COSTS.diamondFulfillment +
-    i.vendors * COSTS.boothService +
-    showExtras +
-    COSTS.studentVolunteerPool;
-  const contingency = nonProcessing * COSTS.contingencyRate;
-  const orders = attendees + i.corporate + i.diamond + i.vendors + affiliatesGiving;
-  const processing = revenue.total * COSTS.processingRate + orders * COSTS.processingPerOrder;
+  // Show: each paid registrant and pass holder counted once; extra guests fill up to capacity.
+  const headcount = paid + sponsorPasses;
+  const showGuestsAdded = Math.max(0, C.show.capacity - headcount);
+  const showExtras = showGuestsAdded * C.show.extraGuestCost;
+  const shared = Math.max(0, i.sharedCap - Math.max(0, i.inKindOffset));
 
-  const expenses = {
-    shared: i.sharedCosts,
-    allAccessBundles: (allAccess + sponsorPasses) * i.allAccessBundleCost,
-    basicSupplies: basic * COSTS.basicSupplies,
-    sponsorFulfillment: i.corporate * COSTS.corporateFulfillment + i.diamond * COSTS.diamondFulfillment,
-    boothServices: i.vendors * COSTS.boothService,
+  const exp = {
+    shared,
+    allAccessPackages: (allAccess + sponsorPasses) * i.allAccessCost,
+    basicSupplies: basic * i.basicCost,
+    sponsorFulfillment: i.corporate * C.costs.corporateFulfillment + i.diamond * C.costs.diamondFulfillment,
+    boothServices: i.vendors * C.costs.booth,
     showExtras,
-    studentVolunteer: COSTS.studentVolunteerPool,
-    contingency,
-    processing,
-    total: nonProcessing + contingency + processing,
+    studentVolunteer: i.studentVolunteer,
+    committedLostSponsors: i.committedLostSponsorCosts,
   };
+  const nonProcessing = Object.values(exp).reduce((a, b) => a + b, 0);
+  const contingency = nonProcessing * C.costs.contingencyRate;
 
-  const net = revenue.total - expenses.total;
+  // Fees: card share pays 3% + $0.30 per transaction; check or transfer pays none. Underwriting is a transfer.
+  const feeable = revenue.total - revenue.underwriting;
+  const transactions = paid + i.corporate + i.diamond + i.vendors + gifts;
+  const card = C.processing.card, other = C.processing.checkOrTransfer;
+  const share = Math.min(1, Math.max(0, i.cardShare));
+  const processing =
+    share * (feeable * card.rate + transactions * card.perTransaction) +
+    (1 - share) * (feeable * other.rate + transactions * other.perTransaction);
+
+  const total = nonProcessing + contingency + processing;
+  const net = revenue.total - total;
   const business = revenue.corporate + revenue.diamond + revenue.vendors;
   return {
-    basic,
-    allAccess,
-    sponsorPasses,
+    paid, basic, allAccess, sponsorPasses,
+    showGuestsAdded,
+    showOverCapacity: headcount > C.show.capacity,
     revenue: { ...revenue, total: r2(revenue.total) },
-    expenses: { ...expenses, total: r2(expenses.total) },
+    expenses: { ...exp, contingency, processing, total: r2(total) },
     net: r2(net),
     margin: revenue.total > 0 ? net / revenue.total : 0,
     sponsorShare: revenue.total > 0 ? business / revenue.total : 0,
@@ -156,68 +204,106 @@ export function computeTbar(i: TbarInputs): TbarResult {
   };
 }
 
-/** Smallest paid registration count (in blocks of 5, like the proposal) that breaks even. Null if none up to 3,000. */
-export function breakEvenAttendees(i: TbarInputs, step = 5, max = 3000): number | null {
-  for (let n = 0; n <= max; n += step) {
-    if (computeTbar({ ...i, attendees: n }).net >= 0) return n;
+/** Lowest whole paid registration count whose result reaches `target` (null if none up to the search limit). */
+export function paidNeededFor(i: TbarInputs, target = 0): number | null {
+  for (let n = 0; n <= C.limits.searchMax; n++) {
+    if (computeTbar({ ...i, paid: n }).net >= target) return n;
   }
   return null;
 }
 
-export type StressTest = { label: string; net: number };
+export type BreakEven =
+  | { kind: "zero" }
+  | { kind: "count"; paid: number }
+  | { kind: "aboveModel"; paid: number | null }
+  | { kind: "aboveCapacity"; paid: number | null };
 
-export function stressTests(i: TbarInputs): StressTest[] {
+export function breakEven(i: TbarInputs): BreakEven {
+  const n = paidNeededFor(i, 0);
+  if (n === 0) return { kind: "zero" };
+  if (n !== null && n <= Math.min(i.salesCapacity, C.limits.maxPaid)) return { kind: "count", paid: n };
+  if (n === null || n > i.salesCapacity) return { kind: "aboveCapacity", paid: n };
+  return { kind: "aboveModel", paid: n };
+}
+
+export function describeBreakEven(b: BreakEven, capacity: number): string {
+  switch (b.kind) {
+    case "zero": return "Covered with zero paid registrations";
+    case "count": return `${b.paid.toLocaleString()} paid registrations`;
+    case "aboveModel": return `${b.paid?.toLocaleString()} paid, above the ${C.limits.maxPaid.toLocaleString()} registration model limit`;
+    case "aboveCapacity": return b.paid === null
+      ? "Not reachable at any attendance"
+      : `${b.paid.toLocaleString()} paid, above the ${capacity.toLocaleString()} person sales capacity`;
+  }
+}
+
+export type StressTest = { label: string; detail: string; net: number };
+
+export function stressTests(i: TbarInputs, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS): StressTest[] {
+  const diamondPackage = C.costs.diamondPasses * i.allAccessCost + C.costs.diamondFulfillment;
+  const lessDiamond = Math.max(0, i.diamond - 1);
   return [
-    { label: "Your plan as set", net: computeTbar(i).net },
-    { label: "One Diamond sponsor lost", net: computeTbar({ ...i, diamond: Math.max(0, i.diamond - 1) }).net },
-    { label: "Half the Corporate sponsors lost", net: computeTbar({ ...i, corporate: Math.floor(i.corporate / 2) }).net },
-    { label: "All Access costs $20 more per person", net: computeTbar({ ...i, allAccessBundleCost: i.allAccessBundleCost + 20 }).net },
-    { label: "Shared costs $10,000 over", net: computeTbar({ ...i, sharedCosts: i.sharedCosts + 10000 }).net },
-    { label: "Turnout 25% lower", net: computeTbar({ ...i, attendees: Math.round(i.attendees * 0.75) }).net },
-    { label: "No sponsors or vendors at all", net: computeTbar({ ...i, corporate: 0, diamond: 0, vendors: 0 }).net },
+    { label: "Your settings", detail: "No changes", net: computeTbar(i).net },
+    { label: "One Diamond sponsor lost", detail: "Its passes and fulfillment are avoided", net: computeTbar({ ...i, diamond: lessDiamond }).net },
+    { label: "One Diamond lost after costs were committed", detail: `Its ${money0(diamondPackage)} in passes and fulfillment are still owed`, net: computeTbar({ ...i, diamond: lessDiamond, committedLostSponsorCosts: i.diamond > 0 ? diamondPackage : 0 }).net },
+    { label: "Diamond concentration: both Diamonds lost", detail: "All Diamond sponsors fall through", net: computeTbar({ ...i, diamond: 0 }).net },
+    { label: "Half the Corporate sponsors lost", detail: "Avoidable costs removed", net: computeTbar({ ...i, corporate: Math.floor(i.corporate / 2) }).net },
+    { label: "All Access costs $20 more", detail: "Per package, including sponsor passes", net: computeTbar({ ...i, allAccessCost: i.allAccessCost + 20 }).net },
+    { label: "Shared costs $10,000 over", detail: "Venue, talent, AV and the rest", net: computeTbar({ ...i, sharedCap: i.sharedCap + 10000 }).net },
+    { label: "Reduced scope", detail: "Illustrative cuts applied", net: computeTbar(applyScopeCuts(i, cuts)).net },
+    { label: "No sponsors or vendors", detail: "Affiliate gifts kept", net: computeTbar({ ...i, corporate: 0, diamond: 0, vendors: 0 }).net },
   ];
 }
 
-/** Past Black Alumni Reunion results from the supplied OU summary (revenue less expenses). */
+function money0(n: number) {
+  return `$${Math.round(n).toLocaleString("en-US")}`;
+}
+
+/** Past Black Alumni Reunion summary from the OU figures (revenue less expenses). Hidden publicly until verified. */
 export const HISTORY = [
-  { label: "Fall 2016", revenue: 26142, expenses: 185176, net: -159035, attendees: 424 },
-  { label: "Fall 2019", revenue: 22580, expenses: 121153, net: -98573, attendees: 361 },
-  { label: "Fall 2022", revenue: 47385, expenses: 160161, net: -112776, attendees: 663 },
+  { label: "Fall 2016", revenue: 26142, expenses: 185176, net: -159035, attendees: 424 as number | null },
+  { label: "Fall 2019", revenue: 22580, expenses: 121153, net: -98573, attendees: 361 as number | null },
+  { label: "Fall 2022", revenue: 47385, expenses: 160161, net: -112776, attendees: 663 as number | null },
   { label: "Spring 2025 budget", revenue: 65000, expenses: 180000, net: -115000, attendees: null as number | null },
 ];
 
-export type MonteCarloSettings = {
-  runs: number;
-  turnoutSwing: number; // e.g. 0.25 = turnout varies plus or minus 25%
-  corporateCloseRate: number; // chance each Corporate sponsor actually pays
-  diamondCloseRate: number;
-  vendorFillRate: number; // average share of booths sold
-  costOverrunMax: number; // shared and All Access costs can run up to this share over
-  seed?: number;
+// ---------- Scenario simulation ----------
+
+export type SimSettings = {
+  trials: number;
+  seed: number;
+  demandLow: number; // share of the selected paid registrations
+  demandHigh: number;
+  corporateLow: number; // share of the open Corporate pipeline that closes
+  corporateHigh: number;
+  corporateReceived: number; // Corporate sponsors whose cash is already in hand (fixed)
+  diamondProbability: number | null; // chance each Diamond pays; null keeps Diamonds fixed
 };
 
-export const MC_DEFAULTS: MonteCarloSettings = {
-  runs: 2000,
-  turnoutSwing: 0.25,
-  corporateCloseRate: 0.7,
-  diamondCloseRate: 0.6,
-  vendorFillRate: 0.8,
-  costOverrunMax: 0.15,
+export const SIM_DEFAULTS: SimSettings = {
+  trials: 1000,
+  seed: 20280825,
+  demandLow: 0.85,
+  demandHigh: 1.15,
+  corporateLow: 0.5,
+  corporateHigh: 1,
+  corporateReceived: 0,
+  diamondProbability: null,
 };
 
-export type MonteCarloResult = {
-  probabilityProfit: number;
+export type SimResult = {
+  shareSurplus: number;
+  median: number;
   p10: number;
-  p50: number;
   p90: number;
-  average: number;
   worst: number;
   best: number;
   histogram: { from: number; to: number; count: number }[];
-  drivers: { label: string; swing: number }[];
+  drivers: { label: string; change: number }[];
+  largestDriver: { label: string; change: number } | null;
 };
 
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -228,62 +314,51 @@ function mulberry32(seed: number) {
   };
 }
 
-function binomial(n: number, p: number, rand: () => number) {
-  let k = 0;
-  for (let j = 0; j < n; j++) if (rand() < p) k++;
-  return k;
-}
-
 const quantile = (sorted: number[], q: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(q * (sorted.length - 1))))];
 
-export function monteCarlo(i: TbarInputs, s: MonteCarloSettings = MC_DEFAULTS): MonteCarloResult {
-  const rand = mulberry32(s.seed ?? 20280825);
+function corporateWins(i: TbarInputs, s: SimSettings, rate: number) {
+  const received = Math.min(i.corporate, Math.max(0, s.corporateReceived));
+  const open = i.corporate - received;
+  return received + Math.min(open, Math.max(0, Math.round(open * rate)));
+}
+
+export function simulate(i: TbarInputs, s: SimSettings = SIM_DEFAULTS): SimResult {
+  const rand = mulberry32(s.seed);
   const nets: number[] = [];
-  for (let k = 0; k < s.runs; k++) {
-    // triangular turnout around the plan
-    const tri = (rand() + rand()) - 1; // -1..1, peaked at 0
-    const attendees = Math.max(0, Math.round(i.attendees * (1 + tri * s.turnoutSwing)));
-    const vendorRate = Math.min(1, Math.max(0, s.vendorFillRate + (rand() - 0.5) * 0.3));
-    const overrun = rand() * s.costOverrunMax;
-    nets.push(
-      computeTbar({
-        ...i,
-        attendees,
-        corporate: binomial(i.corporate, s.corporateCloseRate, rand),
-        diamond: binomial(i.diamond, s.diamondCloseRate, rand),
-        vendors: Math.round(i.vendors * vendorRate),
-        sharedCosts: i.sharedCosts * (1 + overrun),
-        allAccessBundleCost: i.allAccessBundleCost * (1 + overrun * 0.5),
-      }).net,
-    );
+  for (let k = 0; k < s.trials; k++) {
+    const demand = s.demandLow + rand() * (s.demandHigh - s.demandLow);
+    const paid = Math.min(i.salesCapacity, Math.max(0, Math.round(i.paid * demand)));
+    const corpRate = s.corporateLow + rand() * (s.corporateHigh - s.corporateLow);
+    let diamond = i.diamond;
+    if (s.diamondProbability !== null) {
+      diamond = 0;
+      for (let d = 0; d < i.diamond; d++) if (rand() < s.diamondProbability) diamond++;
+    }
+    nets.push(computeTbar({ ...i, paid, corporate: corporateWins(i, s, corpRate), diamond }).net);
   }
   const sorted = [...nets].sort((a, b) => a - b);
-  const worst = sorted[0];
-  const best = sorted[sorted.length - 1];
+  const worst = sorted[0], best = sorted[sorted.length - 1];
   const bins = 12;
   const width = (best - worst) / bins || 1;
   const histogram = Array.from({ length: bins }, (_, b) => ({ from: worst + b * width, to: worst + (b + 1) * width, count: 0 }));
   for (const n of nets) histogram[Math.min(bins - 1, Math.floor((n - worst) / width))].count++;
 
-  // One-at-a-time swing: plan result vs. each risk at its downside.
+  // One input at its tested downside, the rest held at your settings.
   const plan = computeTbar(i).net;
   const drivers = [
-    { label: "Diamond sponsors", swing: plan - computeTbar({ ...i, diamond: Math.round(i.diamond * s.diamondCloseRate) }).net },
-    { label: "Corporate sponsors", swing: plan - computeTbar({ ...i, corporate: Math.round(i.corporate * s.corporateCloseRate) }).net },
-    { label: "Turnout", swing: plan - computeTbar({ ...i, attendees: Math.round(i.attendees * (1 - s.turnoutSwing)) }).net },
-    { label: "Cost overruns", swing: plan - computeTbar({ ...i, sharedCosts: i.sharedCosts * (1 + s.costOverrunMax), allAccessBundleCost: i.allAccessBundleCost * (1 + s.costOverrunMax / 2) }).net },
-    { label: "Vendor booths", swing: plan - computeTbar({ ...i, vendors: Math.round(i.vendors * s.vendorFillRate) }).net },
-  ].sort((a, b) => b.swing - a.swing);
-
+    { label: `Registrations at ${Math.round(s.demandLow * 100)}% of plan`, change: computeTbar({ ...i, paid: Math.min(i.salesCapacity, Math.round(i.paid * s.demandLow)) }).net - plan },
+    { label: `Corporate pipeline closes at ${Math.round(s.corporateLow * 100)}%`, change: computeTbar({ ...i, corporate: corporateWins(i, s, s.corporateLow) }).net - plan },
+  ];
+  if (s.diamondProbability !== null && i.diamond > 0) {
+    drivers.push({ label: "One Diamond sponsor does not pay", change: computeTbar({ ...i, diamond: i.diamond - 1 }).net - plan });
+  }
+  drivers.sort((a, b) => a.change - b.change);
   return {
-    probabilityProfit: nets.filter((n) => n >= 0).length / nets.length,
+    shareSurplus: nets.filter((n) => n > 0).length / nets.length,
+    median: quantile(sorted, 0.5),
     p10: quantile(sorted, 0.1),
-    p50: quantile(sorted, 0.5),
     p90: quantile(sorted, 0.9),
-    average: nets.reduce((a, b) => a + b, 0) / nets.length,
-    worst,
-    best,
-    histogram,
-    drivers,
+    worst, best, histogram, drivers,
+    largestDriver: drivers[0] && drivers[0].change < 0 ? drivers[0] : null,
   };
 }
