@@ -289,7 +289,7 @@ describe("19-month sponsor plan", () => {
     expect(m[0]).toBe("Jan 2027");
     expect(m[18]).toBe("Jul 2028");
   });
-  it("Diamond $20,280 is 20 payments of $1,014", () => {
-    expect(installments(TBAR_CONFIG.prices.diamond, 20)).toEqual(Array(20).fill(1014));
+  it("Diamond $20,280 spreads over 19 payments that add back to the total", () => {
+    const p = installments(TBAR_CONFIG.prices.diamond, 19); expect(p).toHaveLength(19); expect(p.reduce((a, b) => a + b, 0)).toBeCloseTo(20280, 2); expect(p[0]).toBeCloseTo(1067.37, 1);
   });
 });

@@ -134,7 +134,7 @@ export default function TbarPaymentPlans() {
           <details className="mt-3">
             <summary className="cursor-pointer text-xs font-bold" style={{ color: GOLD }}>See the payment dates</summary>
             <div className="mt-2 grid gap-3 text-xs text-emerald-100 md:grid-cols-3">
-              <p><b>20 monthly (1st of each month):</b> {extMonths.join(", ")}.</p>
+              <p><b>19 monthly (1st of each month):</b> {extMonths.join(", ")}.</p>
               <p><b>18 monthly (1st of each month):</b> {longMonths.join(", ")}.</p>
               <p><b>Quarterly:</b> {L.quarterlyDates.map(fmtDate).join(", ")}.</p>
             </div>
