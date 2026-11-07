@@ -1,50 +1,60 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
+import heroPhoto from "@/assets/ebn-spot/ebn_members.jpg.asset.json";
+import meetingPhoto from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
+import membersPhoto from "@/assets/ebn-dc-1.jpg.asset.json";
+import tbarPhoto from "@/assets/ebn-spot/ou_vs._akron.jpg.asset.json";
+import uploadPhoto from "@/assets/ebn-cleanup-1.jpg.asset.json";
+import eventsPhoto from "@/assets/ebn-mixer-1.jpg.asset.json";
+import questionsPhoto from "@/assets/ebn-spot/ou_bobcat.jpg.asset.json";
 
-const { GOLD, CARD } = EBN_THEME;
+const { GOLD, CARD, DARK } = EBN_THEME;
 
 type Step = { label: string; to?: string; href?: string };
-const PATHS: { icon: typeof Users; title: string; who: string; how: string[]; steps: Step[] }[] = [
+type Path = { id: string; icon: typeof Users; photo: string; tag: string; title: string; who: string; how: string[]; steps: Step[] };
+
+const PATHS: Path[] = [
   {
-    icon: CalendarDays,
+    id: "meetings", icon: CalendarDays, photo: meetingPhoto.url, tag: "Free",
     title: "Join a monthly meeting",
     who: "Free for every Bobcat. No dues needed to try us out.",
     how: ["We meet the second Wednesday of each month at 7 PM Eastern on Zoom (no meetings in July or December).", "Open Meetings, then Agendas, to see what we will cover.", "Sign up for email or text reminders so you never miss one."],
     steps: [{ label: "Join on Zoom", href: EBN_LINKS.zoom }, { label: "See agendas", to: "/ebn/agendas" }, { label: "Text reminders", to: "/ebn/text-reminders" }],
   },
   {
-    icon: CreditCard,
+    id: "dues", icon: CreditCard, photo: membersPhoto.url, tag: "Members",
     title: "Pay chapter dues",
     who: "Ready to commit? Dues unlock full member benefits.",
     how: ["Use the Join the Chapter button in the top menu. The Joinit form opens right on this site.", "After you pay, sign in to the Alumni Portal for the member directory and benefits."],
     steps: [{ label: "Join the Chapter", to: "/ebn/join" }, { label: "Member benefits", to: "/ebn/benefits" }],
   },
   {
-    icon: Users,
+    id: "tbar", icon: Users, photo: tbarPhoto.url, tag: "2028",
     title: "Help plan T-BAR 2028",
     who: "For alumni who want to shape the reunion.",
     how: ["Read the T-BAR page for the plan and the full timeline.", "Sign up and pick the committee you want to serve on. Each one has a short description."],
     steps: [{ label: "T-BAR plan", to: "/ebn/tbar" }, { label: "Join a committee", to: "/ebn/tbar-committee" }],
   },
   {
-    icon: Upload,
+    id: "uploads", icon: Upload, photo: uploadPhoto.url, tag: "Chairs",
     title: "Submit reports and files",
     who: "For committee chairs and members sharing updates.",
     how: ["Open Meetings, then Upload Reports & Files.", "Sign in, add a title and description, attach your file, and send it for approval."],
     steps: [{ label: "Upload a file", to: "/ebn/my-hub?submit=report" }, { label: "Bylaws & Notes", to: "/ebn/documents" }],
   },
   {
-    icon: Camera,
+    id: "events", icon: Camera, photo: eventsPhoto.url, tag: "Photos",
     title: "See events and photos",
     who: "Catch up on what the chapter has been doing.",
     how: ["Open Events & Photos for upcoming events and past albums."],
     steps: [{ label: "Events", to: "/ebn/events" }, { label: "Photos", to: "/ebn/photos" }],
   },
   {
-    icon: HelpCircle,
+    id: "questions", icon: HelpCircle, photo: questionsPhoto.url, tag: "About",
     title: "Still have questions?",
     who: "Learn more about who we are.",
     how: ["Open About for our story, the scholarship, Bobcat Businesses and the FAQ."],
@@ -52,40 +62,153 @@ const PATHS: { icon: typeof Users; title: string; who: string; how: string[]; st
   },
 ];
 
-const btn = "inline-flex items-center rounded-full px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5";
+const btn = "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5 hover:shadow-lg";
+
+function jumpTo(id: string) {
+  document.getElementById(`path-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
 export default function EBNStart() {
+  const reduce = useReducedMotion();
+  const fadeUp = (delay = 0) => reduce ? {} : {
+    initial: { opacity: 0, y: 24 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.2 },
+    transition: { duration: 0.55, delay, ease: "easeOut" as const },
+  };
+
   return (
     <EBNShell title="Start Here">
       <EBNSeo page="start" />
-      <div className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>New here?</p>
-        <h1 className="mt-3 text-4xl font-extrabold md:text-5xl">Start here</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-emerald-100">Pick what you want to do. Each card shows where to go and one click to get there.</p>
-      </div>
-      <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-2">
-        {PATHS.map(({ icon: Icon, title, who, how, steps }, i) => (
-          <section key={title} className="rounded-3xl border p-6 shadow-xl" style={{ background: CARD, borderColor: `${GOLD}55` }}>
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full font-extrabold" style={{ background: GOLD, color: "#0b2e1f" }}>{i + 1}</span>
-              <Icon className="h-6 w-6" style={{ color: GOLD }} />
-              <h2 className="text-xl font-extrabold">{title}</h2>
+
+      {/* Photo banner */}
+      <section className="relative -mt-4 overflow-hidden rounded-[2rem] border shadow-2xl" style={{ borderColor: `${GOLD}66` }}>
+        <motion.img
+          src={heroPhoto.url}
+          alt="Akron-Canton Ebony Bobcat Network members together at a chapter event"
+          className="absolute inset-0 h-full w-full object-cover"
+          initial={reduce ? false : { scale: 1.15 }}
+          animate={reduce ? undefined : { scale: 1 }}
+          transition={{ duration: 8, ease: "easeOut" }}
+        />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${DARK}22 0%, ${DARK}aa 55%, ${DARK} 100%)` }} />
+        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 20% 10%, ${GOLD}33, transparent 55%)` }} />
+
+        <div className="relative px-6 pb-10 pt-28 text-center md:px-12 md:pb-14 md:pt-40">
+          <motion.p
+            {...fadeUp(0.1)}
+            className="mx-auto inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.3em] backdrop-blur"
+            style={{ color: GOLD, borderColor: `${GOLD}88`, background: `${DARK}88` }}
+          >
+            <Sparkles className="h-3.5 w-3.5" /> New here? Welcome home
+          </motion.p>
+          <motion.h1
+            {...fadeUp(0.2)}
+            className="mt-5 text-4xl font-extrabold leading-tight md:text-6xl"
+            style={{ textShadow: "0 4px 24px rgba(0,0,0,0.6)" }}
+          >
+            Start here, <span style={{ color: GOLD }}>Bobcat.</span>
+          </motion.h1>
+          <motion.p {...fadeUp(0.3)} className="mx-auto mt-4 max-w-2xl text-lg text-emerald-50" style={{ textShadow: "0 2px 12px rgba(0,0,0,0.7)" }}>
+            Six easy paths into the Akron-Canton chapter. Tap what you want to do and we will take you there.
+          </motion.p>
+
+          {/* Quick picker */}
+          <motion.div {...fadeUp(0.4)} className="mt-8 flex flex-wrap justify-center gap-2">
+            {PATHS.map(({ id, icon: Icon, title }, i) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => jumpTo(id)}
+                className="group inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold backdrop-blur transition hover:-translate-y-0.5"
+                style={{ borderColor: `${GOLD}77`, background: `${DARK}99` }}
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold" style={{ background: GOLD, color: DARK }}>{i + 1}</span>
+                <Icon className="h-4 w-4" style={{ color: GOLD }} />
+                <span className="group-hover:underline">{title}</span>
+              </button>
+            ))}
+          </motion.div>
+
+          <motion.div
+            className="mt-8 flex justify-center"
+            animate={reduce ? undefined : { y: [0, 8, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity }}
+          >
+            <ChevronDown className="h-7 w-7" style={{ color: GOLD }} aria-hidden />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Path cards */}
+      <div className="mx-auto mt-12 grid max-w-5xl gap-7 md:grid-cols-2">
+        {PATHS.map(({ id, icon: Icon, photo, tag, title, who, how, steps }, i) => (
+          <motion.section
+            key={id}
+            id={`path-${id}`}
+            {...fadeUp((i % 2) * 0.12)}
+            whileHover={reduce ? undefined : { y: -6 }}
+            className="group relative scroll-mt-24 overflow-hidden rounded-3xl border shadow-xl transition-shadow duration-300 hover:shadow-2xl"
+            style={{ background: CARD, borderColor: `${GOLD}55` }}
+          >
+            <div className="relative h-44 overflow-hidden">
+              <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 30%, ${CARD} 100%)` }} />
+              <span
+                className="absolute left-4 top-4 flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-extrabold shadow-lg transition duration-300 group-hover:rotate-6 group-hover:scale-110"
+                style={{ background: GOLD, color: DARK }}
+              >
+                {i + 1}
+              </span>
+              <span className="absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur" style={{ background: `${DARK}aa`, color: GOLD }}>
+                {tag}
+              </span>
             </div>
-            <p className="mt-3 text-sm text-emerald-100">{who}</p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
-              {how.map((h) => <li key={h}>{h}</li>)}
-            </ul>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {steps.map((s, j) => {
-                const style = j === 0 ? { background: GOLD, color: "#0b2e1f" } : { border: `1px solid ${GOLD}`, color: GOLD };
-                return s.href
-                  ? <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className={btn} style={style}>{s.label}</a>
-                  : <Link key={s.label} to={s.to!} className={btn} style={style}>{s.label}</Link>;
-              })}
+
+            <div className="relative -mt-6 p-6 pt-0">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border" style={{ borderColor: `${GOLD}88`, background: DARK }}>
+                  <Icon className="h-5 w-5" style={{ color: GOLD }} />
+                </span>
+                <h2 className="text-xl font-extrabold">{title}</h2>
+              </div>
+              <p className="mt-3 text-sm font-semibold text-emerald-100">{who}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {how.map((h) => (
+                  <li key={h} className="flex gap-2">
+                    <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GOLD }} />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {steps.map((s, j) => {
+                  const style = j === 0 ? { background: GOLD, color: DARK } : { border: `1px solid ${GOLD}`, color: GOLD };
+                  const inner = <>{s.label}{j === 0 && <ArrowRight className="h-4 w-4" />}</>;
+                  return s.href
+                    ? <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className={btn} style={style}>{inner}</a>
+                    : <Link key={s.label} to={s.to!} className={btn} style={style}>{inner}</Link>;
+                })}
+              </div>
             </div>
-          </section>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100" style={{ background: GOLD }} />
+          </motion.section>
         ))}
       </div>
+
+      {/* Closing call */}
+      <motion.section
+        {...fadeUp(0)}
+        className="mx-auto mt-14 max-w-5xl rounded-3xl border p-8 text-center shadow-xl"
+        style={{ borderColor: `${GOLD}66`, background: `linear-gradient(135deg, ${CARD}, ${DARK})` }}
+      >
+        <h2 className="text-2xl font-extrabold md:text-3xl">Not sure where to begin?</h2>
+        <p className="mx-auto mt-2 max-w-xl text-emerald-100">Come to the next monthly meeting. It is free, it is on Zoom, and you will meet your fellow Bobcats right away.</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <a href={EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer" className={btn} style={{ background: GOLD, color: DARK }}>Join the next meeting <ArrowRight className="h-4 w-4" /></a>
+          <Link to="/ebn/join" className={btn} style={{ border: `1px solid ${GOLD}`, color: GOLD }}>Compare your options</Link>
+        </div>
+      </motion.section>
     </EBNShell>
   );
 }
