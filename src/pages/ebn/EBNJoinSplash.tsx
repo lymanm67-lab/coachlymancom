@@ -18,6 +18,7 @@ const PAID = ["Akron-Canton member directory", "Member benefits", "Voting rights
 export default function EBNJoinSplash() {
   const [joinitOpen, setJoinitOpen] = useState(false);
   const [benefitsOpen, setBenefitsOpen] = useState(false);
+  const [tbarOpen, setTbarOpen] = useState(false);
 
   return (
     <EBNShell title="Join">
@@ -77,7 +78,7 @@ export default function EBNJoinSplash() {
           </ul>
           <div className="mt-8 space-y-3">
             <Link to="/ebn/tbar-committee" className={btn} style={{ backgroundColor: GOLD, color: DARK }}>Join the T-BAR Committee</Link>
-            <Link to="/ebn/tbar" className={`${btn} border border-emerald-500`}>See the T-BAR plan</Link>
+            <button type="button" onClick={() => setTbarOpen(true)} className={`${btn} border border-emerald-500`}>See the T-BAR plan</button>
           </div>
         </section>
       </div>
@@ -86,6 +87,25 @@ export default function EBNJoinSplash() {
         <DialogContent className="h-[90vh] max-w-4xl p-0">
           <DialogTitle className="sr-only">Pay dues on Joinit</DialogTitle>
           <iframe src={EBN_LINKS.dues} title="Pay EBN dues on Joinit" className="h-full w-full rounded-lg bg-background" />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={tbarOpen} onOpenChange={setTbarOpen}>
+        <DialogContent className="max-w-2xl border-2 text-emerald-50" style={{ borderColor: GOLD, backgroundColor: CARD }}>
+          <DialogTitle className="text-2xl font-extrabold">The T-BAR plan at a glance</DialogTitle>
+          <p className="mt-2 text-sm text-emerald-100">
+            T-BAR is the Templeton-Blackburn Alumni Reunion: a 2028 homecoming and tailgate partnership bringing every decade of Black Ohio University alumni back to Athens.
+          </p>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: GOLD }} /><span><strong>Community roundtables:</strong> Columbus (Dec 4, 2025), Cleveland (Apr 28, 2026) and Cincinnati (May 12, 2026) to gather alumni input.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: GOLD }} /><span><strong>White paper and Board support:</strong> a formal proposal backed by the EBN Board before university strategic plans.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: GOLD }} /><span><strong>The goal:</strong> an official 2028 tailgate partnership with Ohio University, planned milestone by milestone.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: GOLD }} /><span><strong>Free to join:</strong> serve on a planning committee and help shape the reunion.</span></li>
+          </ul>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <Link to="/ebn/tbar" className={btn} style={{ backgroundColor: GOLD, color: DARK }}>View the full T-BAR page</Link>
+            <Link to="/ebn/tbar-committee" className={`${btn} border border-emerald-500`}>Join the committee</Link>
+          </div>
         </DialogContent>
       </Dialog>
 
