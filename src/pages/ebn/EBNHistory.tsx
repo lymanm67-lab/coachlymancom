@@ -54,17 +54,17 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
-type Officer = { img: { url: string }; name: string; role: string; line: string };
+type Officer = { initials: string; name: string; role: string; line: string };
 
 const OFFICERS: Officer[] = [
-  { img: spLyman, name: "Dr. Lyman Montgomery", role: "President", line: "Leads the chapter and chairs the T-BAR 2028 Committee." },
-  { img: spJosh, name: "Joshua Cosper", role: "Vice President", line: "Serves on the T-BAR Committee and chapter service projects." },
-  { img: spKateri, name: "Kateri Hargrove-Montgomery", role: "Recording Secretary", line: "Keeps chapter records and reviews member submissions." },
+  { initials: "LM", name: "Dr. Lyman Montgomery", role: "President", line: "Leads the chapter and chairs the T-BAR 2028 Committee." },
+  { initials: "JC", name: "Joshua Cosper", role: "Vice President", line: "Serves on the T-BAR Committee and chapter service projects." },
+  { initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary", line: "Keeps chapter records and reviews member submissions." },
 ];
 
 const PAST_OFFICERS: Officer[] = [
-  { img: spTracy, name: "Tracy Carter", role: "Immediate Past President", line: "Helped launch the Akron/Canton affiliate in February 2020." },
-  { img: spEbony, name: "Dr. Eboni Pringle", role: "Immediate Past Vice President", line: "Served as chapter Vice President." },
+  { initials: "TC", name: "Tracy Carter", role: "Immediate Past President", line: "Helped launch the Akron/Canton affiliate in February 2020." },
+  { initials: "EP", name: "Dr. Eboni Pringle", role: "Immediate Past Vice President", line: "Served as chapter Vice President." },
 ];
 
 const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
@@ -222,8 +222,10 @@ export default function EBNHistory() {
             <motion.div key={o.name} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }}
               className="rounded-2xl border border-emerald-800 p-6 text-center transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
-              <img src={o.img.url} alt={o.name} loading="lazy" className="mx-auto h-24 w-24 rounded-full object-cover"
-                style={{ boxShadow: `0 0 0 3px ${GOLD}` }} />
+              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full text-2xl font-extrabold"
+                style={{ backgroundColor: `${GOLD}1f`, color: GOLD, boxShadow: `0 0 0 3px ${GOLD}` }}>
+                {o.initials}
+              </div>
               <h3 className="mt-4 text-lg font-bold leading-snug">{o.name}</h3>
               <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
               <p className="mt-3 text-sm leading-relaxed text-emerald-100">{o.line}</p>
@@ -237,8 +239,10 @@ export default function EBNHistory() {
             <motion.div key={o.name} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }}
               className="flex items-center gap-4 rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
-              <img src={o.img.url} alt={o.name} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover"
-                style={{ boxShadow: `0 0 0 3px ${GOLD}` }} />
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-lg font-extrabold"
+                style={{ backgroundColor: `${GOLD}1f`, color: GOLD, boxShadow: `0 0 0 3px ${GOLD}` }}>
+                {o.initials}
+              </div>
               <div>
                 <h4 className="text-lg font-bold leading-snug">{o.name}</h4>
                 <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
