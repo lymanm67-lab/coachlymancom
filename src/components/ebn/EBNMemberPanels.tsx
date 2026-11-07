@@ -351,3 +351,78 @@ export function MembersAdmin({ light = false }: { light?: boolean }) {
     </div>
   );
 }
+
+/* ---------- Invitations (approvers only) ---------- */
+const INVITE_LABEL: Record<string, string> = { tbar: "T-BAR Committee", meetings: "Monthly meetings & events" };
+
+export function InvitationsPanel() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [f, setF] = useState({ emails: "", name: "", note: "", type: "meetings" as "meetings" | "tbar" });
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => {
+    supabase.from("ebn_invitations").select("*").order("created_at", { ascending: false }).limit(200).then(({ data }) => setRows(data ?? []));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const emails = f.emails.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const dupes = emails.filter((e) => rows.some((r) => r.invite_type === f.type && String(r.email).toLowerCase() === e));
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emails.length) return toast.error("Add at least one email.");
+    const bad = emails.filter((x) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (bad.length) return toast.error(`Check these emails: ${bad.join(", ")}`);
+    setBusy(true);
+    try {
+      const r = await call({ action: "send_invitations", emails, type: f.type, name: f.name || undefined, note: f.note || undefined });
+      const parts = [`${r.sent.length} sent`];
+      if (r.skipped.length) parts.push(`${r.skipped.length} already invited, skipped`);
+      if (r.failed.length) parts.push(`${r.failed.length} could not be sent: ${r.failed.join(", ")}`);
+      (r.failed.length ? toast.warning : toast.success)(parts.join(" · "));
+      setF({ ...f, emails: "", name: "", note: "" }); load();
+    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className={`${card} space-y-4`}>
+      <div>
+        <h2 className="text-xl font-bold">Send invitations</h2>
+        <p className="text-sm text-emerald-300">Personal invites from the chapter. Replies go to ebnakroncanton@gmail.com.</p>
+      </div>
+      <form onSubmit={send} className="space-y-3">
+        <div>
+          <Label>Invite them to</Label>
+          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+            {(["meetings", "tbar"] as const).map((t) => (
+              <button type="button" key={t} onClick={() => setF({ ...f, type: t })}
+                className={`rounded-lg border px-3 py-2 text-left text-sm ${f.type === t ? "border-amber-400 bg-amber-400/15 font-semibold" : "border-emerald-800"}`}>
+                {INVITE_LABEL[t]}
+                <span className="block text-xs font-normal opacity-80">{t === "tbar" ? "Button to the committee sign-up page" : "Next meeting Zoom link, events and text reminders"}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div><Label htmlFor="inv-emails">Emails (one or more, separated by commas or new lines)</Label>
+          <Textarea id="inv-emails" rows={3} className={inputCls} value={f.emails} onChange={(e) => setF({ ...f, emails: e.target.value })} placeholder="name@example.com, another@example.com" /></div>
+        {dupes.length > 0 && <p className="text-sm text-amber-300">Already invited to {INVITE_LABEL[f.type]}, will be skipped: {dupes.join(", ")}</p>}
+        <div><Label htmlFor="inv-name">First name (optional, used when sending to one person)</Label>
+          <Input id="inv-name" className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+        <div><Label htmlFor="inv-note">Personal note (optional)</Label>
+          <Textarea id="inv-note" rows={3} maxLength={1000} className={inputCls} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+        <Button type="submit" disabled={busy || !emails.length}>{busy ? "Sending..." : `Send ${emails.length || ""} invitation${emails.length === 1 ? "" : "s"}`}</Button>
+      </form>
+      <div>
+        <h3 className="font-semibold">Invited so far ({rows.length})</h3>
+        <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto text-sm">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap justify-between gap-2 rounded-lg border border-emerald-800/60 px-3 py-2">
+              <span><b>{r.name || r.email}</b>{r.name && <span className="opacity-70"> · {r.email}</span>}</span>
+              <span className="opacity-80">{INVITE_LABEL[r.invite_type]} · {new Date(r.created_at).toLocaleDateString()}</span>
+            </li>
+          ))}
+          {!rows.length && <li className="opacity-70">No invitations sent yet.</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}
