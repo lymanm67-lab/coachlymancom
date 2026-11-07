@@ -22,6 +22,19 @@ export const TBAR_CONFIG = {
     /** Suggested vendor fees (planning proposal): early bird through Dec 31, 2027, regular after. */
     foodTruck: { early: 350, regular: 450 },
     merchTent: { early: 250, regular: 325 },
+    /**
+     * Proposed prices if each All Access item were bought on its own (revised proposal), with Basic at the
+     * current early bird price and two tailgate meal packages. Advertise savings only where they are real.
+     */
+    alaCarte: [
+      { item: "Basic registration", price: 28.8 },
+      { item: "Urban Scholars Gala", price: 100.28 },
+      { item: "Two tailgate meal packages", price: 50.56 },
+      { item: "Step show", price: 30.28 },
+      { item: "Designated entertainment", price: 25.28 },
+      { item: "Sunday breakfast", price: 25.28 },
+      { item: "Commemorative shirt", price: 25.28 },
+    ],
   },
   /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
   salesWindows: {
@@ -591,4 +604,16 @@ export function simulate(i: TbarInputs, s: SimSettings = SIM_DEFAULTS): SimResul
     worst, best, histogram, drivers,
     largestDriver: drivers[0] && drivers[0].change < 0 ? drivers[0] : null,
   };
+}
+
+/** All Access compared with buying the same items separately, for each purchase window. */
+export function allAccessValue() {
+  const P = TBAR_CONFIG.prices;
+  const separate = Math.round(P.alaCarte.reduce((t, x) => t + x.price, 0) * 100) / 100;
+  const windows = (["early", "regular", "onsite"] as const).map((w) => {
+    const price = P.allAccess[w];
+    const savings = Math.round((separate - price) * 100) / 100;
+    return { window: w, price, savings, savingsPct: savings > 0 ? savings / separate : 0 };
+  });
+  return { separate, windows };
 }

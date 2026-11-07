@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import {
+  allAccessValue, describe, expect, it } from "vitest";
 import {
   ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
@@ -343,5 +344,17 @@ describe("tailgate switch and vendor fees", () => {
     const r = computeTbar({ ...BASELINE, vendors: 1, foodTrucks: 1, merchTents: 1 });
     expect(r.expenses.boothServices).toBe(3 * TBAR_CONFIG.costs.booth);
     expect(computeTbar({ ...BASELINE, vendors: 1, foodTrucks: 0, merchTents: 0 }).revenue.vendors).toBeCloseTo(202.8, 2);
+  });
+});
+
+describe("All Access value", () => {
+  it("separate prices for the same items add to $285.76", () => {
+    expect(allAccessValue().separate).toBe(285.76);
+  });
+  it("early bird All Access saves $57.76 against buying separately", () => {
+    expect(allAccessValue().windows.find((w) => w.window === "early")!.savings).toBe(57.76);
+  });
+  it("regular All Access has no savings at today's separate prices", () => {
+    expect(allAccessValue().windows.find((w) => w.window === "regular")!.savings).toBeLessThan(0);
   });
 });
