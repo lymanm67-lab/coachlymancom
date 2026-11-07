@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CreditCard, Users, CheckCircle2, Sparkles, X } from "lucide-react";
+import { CreditCard, Users, CheckCircle2, Sparkles } from "lucide-react";
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
