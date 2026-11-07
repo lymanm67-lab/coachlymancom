@@ -169,6 +169,7 @@ function OfficerBadge({ o, size }: { o: Officer; size: "lg" | "md" }) {
 }
 
 export default function EBNHistory() {
+  const reduce = useReducedMotion();
   const [open, setOpen] = useState<Record<string, boolean>>({ origins: true });
 
   useEffect(() => {
@@ -309,15 +310,31 @@ export default function EBNHistory() {
           It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
           It grew into a network of Black Bobcats around the world, including our Akron/Canton affiliate.
         </p>
-        <nav aria-label="Our story sections" className="mt-7 flex flex-wrap gap-2">
-          {SECTIONS.map((s, i) => (
-            <button key={s.id} type="button" onClick={() => jumpTo(s.id)}
-              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5"
-              style={{ borderColor: `${GOLD}88`, backgroundColor: `${DARK}66` }}>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full text-xs" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
-              {s.title.replace("How the Ebony Bobcat Network began", "How EBN began")}
-            </button>
-          ))}
+        <nav aria-label="Our story sections" className="mt-7 flex snap-x gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible md:pb-0">
+          {SECTIONS.map((s, i) => {
+            const Icon = s.icon;
+            const on = !!open[s.id];
+            return (
+              <motion.button key={s.id} type="button" onClick={() => jumpTo(s.id)} aria-pressed={on}
+                initial={reduce ? false : { opacity: 0, y: 14 }}
+                animate={reduce ? undefined : { opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 240, damping: 20, delay: 0.3 + i * 0.06 }}
+                whileHover={reduce ? undefined : { y: -3 }}
+                whileTap={reduce ? undefined : { scale: 0.95 }}
+                className="flex min-w-[7.5rem] shrink-0 snap-start flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 text-center shadow-md transition-[background,border-color,box-shadow] duration-300 md:min-w-0"
+                style={{
+                  borderColor: on ? GOLD : `${GOLD}44`,
+                  background: on ? GOLD : `linear-gradient(145deg, ${CARD}ee, ${DARK}cc)`,
+                  color: on ? DARK : undefined,
+                  boxShadow: on ? `0 10px 32px -10px ${GOLD}aa` : undefined,
+                }}>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: on ? DARK : `${GOLD}22`, color: GOLD }}>
+                  <Icon style={{ width: 18, height: 18 }} />
+                </span>
+                <span className="text-xs font-extrabold leading-tight md:text-sm">{s.short}</span>
+              </motion.button>
+            );
+          })}
         </nav>
       </motion.section>
 
