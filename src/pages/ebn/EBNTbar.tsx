@@ -204,6 +204,8 @@ export default function EBNTbar() {
   const [photosOpen, setPhotosOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
+  const [whoOpen, setWhoOpen] = useState(false);
+  const [albumsOpen, setAlbumsOpen] = useState(false);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
@@ -287,8 +289,14 @@ export default function EBNTbar() {
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
-        <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
+            <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
+          </div>
+          <Toggle open={whoOpen} onClick={() => setWhoOpen((v) => !v)} />
+        </div>
+        {whoOpen && (
         <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {WHO_HANDLES_WHAT.map(([who, items]) => (
             <div key={who} className="rounded-xl border border-emerald-700 p-4">
@@ -299,6 +307,7 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        )}
       </section>
 
       <section className="mt-8">
@@ -534,10 +543,15 @@ export default function EBNTbar() {
 
       {albums.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-xl font-bold">T-BAR photos</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">T-BAR photos</h2>
+            <Toggle open={albumsOpen} onClick={() => setAlbumsOpen((v) => !v)} />
+          </div>
+          {albumsOpen && (
           <div className="mt-3 flex flex-wrap gap-2">
             {albums.map((a) => <Link key={a.id} to={`/ebn/photos/${a.id}`} className="rounded-full border border-emerald-500 px-3 py-1 text-sm">{a.title}</Link>)}
           </div>
+          )}
         </section>
       )}
     </EBNShell>
