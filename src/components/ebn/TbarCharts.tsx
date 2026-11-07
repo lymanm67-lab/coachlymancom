@@ -138,7 +138,7 @@ export function ScenarioBars({ cuts, active, onPick, print }: { cuts: ScopeCut[]
   const P = print ? PRINT : SCREEN;
   const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": $10,000 Scholarship Goal", ": $10k gift"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })).map((d) => ({ ...d, label: `${d.label}: ${usd(d.net)}` })), [cuts]);
   return (
-    <figure aria-label={`Six scenarios: ${data.map((d) => `${d.label} ${usd(d.net)}`).join(", ")}`}>
+    <figure aria-label={`Six scenarios: ${data.map((d) => d.label).join(", ")}`}>
       <Frame print={print} height={280}>
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 4 }}>
           <CartesianGrid stroke={P.grid} strokeDasharray="3 3" horizontal={false} />

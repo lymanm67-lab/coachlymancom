@@ -42,10 +42,10 @@
 - [ ] Our Story page: find online bios for each of the five officers
 
 ## T-BAR calculator upgrade
-- [ ] Graphs: break-even curve, income and costs, six scenarios compared
-- [ ] Interactive tables: crowd sizes (sort, click to load), full breakdown (filter, sort)
-- [ ] "How the numbers are worked out" section, including the Monte Carlo simulation
-- [ ] Printable scenario report (letter size, Save as PDF), public page and My Hub
-- [ ] Basic ticket prices: $28.80 early bird, $48.80 regular, $68.80 at the door (All Access unchanged)
-- [ ] Show what each ticket includes (Basic and All Access) on the T-BAR page and calculator
-- [ ] Break-even goal moves 726 -> 654 (follows prices)
+- [x] Graphs: break-even curve, income and costs, six scenarios compared
+- [x] Interactive tables: crowd sizes (sort, click to load), full breakdown (filter, sort)
+- [x] "How the numbers are worked out" section, including the Monte Carlo simulation
+- [x] Printable scenario report (letter size, Save as PDF), public page and My Hub
+- [x] Basic ticket prices: $28.80 early bird, $48.80 regular, $68.80 at the door (All Access unchanged)
+- [x] Show what each ticket includes (Basic and All Access) on the T-BAR page and calculator
+- [x] Break-even goal moves 726 -> 654 (follows prices)
