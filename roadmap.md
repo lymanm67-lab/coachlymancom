@@ -49,3 +49,4 @@
 - [x] Basic ticket prices: $28.80 early bird, $48.80 regular, $68.80 at the door (All Access unchanged)
 - [x] Show what each ticket includes (Basic and All Access) on the T-BAR page and calculator
 - [x] Break-even goal moves 726 -> 654 (follows prices)
+- [ ] Balance calculator: fill empty gap under "See the full breakdown" (move graphs into the result column)
