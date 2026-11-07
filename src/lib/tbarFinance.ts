@@ -225,6 +225,20 @@ export function computeTbar(i: TbarInputs): TbarResult {
   const sponsorPasses = i.corporate * C.costs.corporatePasses + gold * C.costs.goldPasses + platinum * C.costs.platinumPasses + i.diamond * C.costs.diamondPasses;
   const gifts = i.affiliateGift > 0 ? Math.max(0, Math.min(C.affiliates.count, Math.round(i.affiliateGifts))) : 0;
 
+  const P = C.prices;
+  const bw = splitWindows(basic, i.earlyShare, i.onsiteShare);
+  const aw = splitWindows(allAccess, i.earlyShare, i.onsiteShare);
+  const windows: PriceWindow[] = ([
+    ["early", "Early bird", P.basic.early, P.allAccess.early, bw.early, aw.early],
+    ["regular", "Regular", P.basic.regular, P.allAccess.regular, bw.regular, aw.regular],
+    ["onsite", "At the door", P.basic.onsite, P.allAccess.onsite, bw.onsite, aw.onsite],
+  ] as const).map(([key, label, basicPrice, allAccessPrice, basicCount, allAccessCount]) => ({
+    key, label, basicPrice, allAccessPrice, basicCount, allAccessCount,
+    basicMoney: r2(basicCount * basicPrice),
+    allAccessMoney: r2(allAccessCount * allAccessPrice),
+    money: r2(basicCount * basicPrice + allAccessCount * allAccessPrice),
+  }));
+
   const revenue = {
     basic: bw.early * P.basic.early + bw.regular * P.basic.regular + bw.onsite * P.basic.onsite,
     allAccess: aw.early * P.allAccess.early + aw.regular * P.allAccess.regular + aw.onsite * P.allAccess.onsite,
@@ -273,6 +287,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
   const business = revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors;
   return {
     paid, basic, allAccess, sponsorPasses,
+    windows,
     showGuestsAdded,
     showOverCapacity: headcount > C.show.capacity,
     revenue: { ...revenue, total: r2(revenue.total) },
