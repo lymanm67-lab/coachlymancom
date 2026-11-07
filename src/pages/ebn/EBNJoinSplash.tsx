@@ -18,6 +18,7 @@ const PAID = ["Akron-Canton member directory", "Member benefits", "Voting rights
 export default function EBNJoinSplash() {
   const [joinitOpen, setJoinitOpen] = useState(false);
   const [benefitsOpen, setBenefitsOpen] = useState(false);
+  const [tbarOpen, setTbarOpen] = useState(false);
 
   return (
     <EBNShell title="Join">
@@ -77,7 +78,7 @@ export default function EBNJoinSplash() {
           </ul>
           <div className="mt-8 space-y-3">
             <Link to="/ebn/tbar-committee" className={btn} style={{ backgroundColor: GOLD, color: DARK }}>Join the T-BAR Committee</Link>
-            <Link to="/ebn/tbar" className={`${btn} border border-emerald-500`}>See the T-BAR plan</Link>
+            <button type="button" onClick={() => setTbarOpen(true)} className={`${btn} border border-emerald-500`}>See the T-BAR plan</button>
           </div>
         </section>
       </div>
