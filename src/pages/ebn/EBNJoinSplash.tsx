@@ -5,6 +5,8 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import explainerVideo from "@/assets/ebn/ebn-join-explainer.mp4.asset.json";
+import explainerPoster from "@/assets/ebn/ebn-join-poster.jpg";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -24,6 +26,17 @@ export default function EBNJoinSplash() {
         <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcat Hub</p>
         <h1 className="mt-3 text-4xl font-extrabold md:text-5xl">Two ways to get involved</h1>
         <p className="mx-auto mt-3 max-w-2xl text-emerald-100">Pick the path that fits you. You can do both.</p>
+      </div>
+
+      <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-3xl border-2 shadow-2xl" style={{ borderColor: GOLD }}>
+        <video
+          src={(explainerVideo as { url: string }).url}
+          poster={explainerPoster}
+          controls
+          playsInline
+          preload="metadata"
+          className="aspect-video w-full bg-black"
+        />
       </div>
 
       <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border p-5" style={{ borderColor: GOLD, backgroundColor: CARD }}>
