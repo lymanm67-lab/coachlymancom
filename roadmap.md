@@ -26,6 +26,7 @@
 - [x] Keep EBN top menu buttons on one line
 
 ## Now
+- [x] T-BAR reunion calculator: simple version on the T-BAR page, full stress test and Monte Carlo in My Hub
 - [x] Our Story page: add pictures to the leadership team and past officers cards
 - [x] Our Story page: make the section buttons match the small button row style on Start Here
 - [x] Every chapter page gets its own different photo banner (no repeats)
