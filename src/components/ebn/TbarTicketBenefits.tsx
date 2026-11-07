@@ -88,32 +88,40 @@ export default function TbarTicketBenefits() {
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
           <p className="text-sm font-bold" style={{ color: GOLD }}>All Access vs. buying each item separately</p>
-          <table className="mt-2 w-full text-sm">
-            <tbody>
-              {P.alaCarte.map((x) => (
-                <tr key={x.item} className="border-t border-emerald-900">
-                  <td className="py-1.5 pr-2 text-emerald-100">{x.item}</td>
-                  <td className="py-1.5 text-right tabular-nums">{usd(x.price)}</td>
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[20rem] text-sm">
+              <thead>
+                <tr className="text-[11px] uppercase tracking-wider text-emerald-300">
+                  <th className="py-1 pr-2 text-left font-bold">Bought alone</th>
+                  {VALUE.windows.map((w) => <th key={w.window} className="py-1 pl-2 text-right font-bold">{WINDOW_LABEL[w.window]}</th>)}
                 </tr>
-              ))}
-              <tr className="border-t-2 border-emerald-700 font-bold">
-                <td className="py-1.5 pr-2">Bought separately</td>
-                <td className="py-1.5 text-right tabular-nums">{usd(VALUE.separate)}</td>
-              </tr>
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {P.alaCarte.map((x) => (
+                  <tr key={x.item} className="border-t border-emerald-900">
+                    <td className="py-1.5 pr-2 text-emerald-100">{x.item}</td>
+                    {VALUE.windows.map((w) => <td key={w.window} className="py-1.5 pl-2 text-right tabular-nums">{usd(x[w.window])}</td>)}
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-emerald-700 font-bold">
+                  <td className="py-1.5 pr-2">Total bought separately</td>
+                  {VALUE.windows.map((w) => <td key={w.window} className="py-1.5 pl-2 text-right tabular-nums">{usd(w.separate)}</td>)}
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             {VALUE.windows.map((w) => (
               <div key={w.window} className="rounded-lg border p-2" style={{ borderColor: w.savings > 0 ? GOLD : "rgb(6 95 70)" }}>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">{WINDOW_LABEL[w.window]}</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">All Access {WINDOW_LABEL[w.window].toLowerCase()}</p>
                 <p className="text-base font-extrabold tabular-nums">{usd(w.price)}</p>
                 {w.savings > 0
-                  ? <p className="text-xs font-bold" style={{ color: GOLD }}>You save {usd(w.savings)} ({Math.round(w.savingsPct * 100)}%)</p>
-                  : <p className="text-[11px] text-emerald-300">Buy by Dec 31, 2027 for the savings</p>}
+                  ? <p className="text-xs font-bold" style={{ color: GOLD }}>You save {usd(w.savings)} ({(w.savingsPct * 100).toFixed(1)}%)</p>
+                  : <p className="text-[11px] text-emerald-300">No bundle savings at this price</p>}
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-emerald-300">Separate prices are proposed and need committee approval. Savings are shown only where they are real.</p>
+          <p className="mt-2 text-[11px] text-emerald-300">Separate prices are proposed and need committee approval. Like tickets, they go up after December 31, 2027 and again at the door.</p>
         </div>
 
         <div className="space-y-4">

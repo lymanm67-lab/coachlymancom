@@ -15,7 +15,7 @@ export const TBAR_CONFIG = {
   /** Ticket prices by purchase window. Sponsors, vendors and affiliates keep one price. */
   prices: {
     basic: { early: 28.8, regular: 48.8, onsite: 68.8 },
-    allAccess: { early: 228, regular: 300.8, onsite: 350.8 },
+    allAccess: { early: 218.8, regular: 290.8, onsite: 340.8 },
     corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280,
     /** Bobcat-owned business booth: one price all year. */
     vendor: 202.8,
@@ -23,17 +23,17 @@ export const TBAR_CONFIG = {
     foodTruck: { early: 350, regular: 450 },
     merchTent: { early: 250, regular: 325 },
     /**
-     * Proposed prices if each All Access item were bought on its own (revised proposal), with Basic at the
-     * current early bird price and two tailgate meal packages. Advertise savings only where they are real.
+     * Prices if each All Access item is bought on its own, by sales window (Mix B, Nov 7 2026): set so
+     * All Access saves 37.5% in every window. Basic uses its real ticket price.
      */
     alaCarte: [
-      { item: "Basic registration", price: 28.8 },
-      { item: "Urban Scholars Gala", price: 100.28 },
-      { item: "Two tailgate meal packages", price: 50.56 },
-      { item: "Step show", price: 30.28 },
-      { item: "Designated entertainment", price: 25.28 },
-      { item: "Sunday breakfast", price: 25.28 },
-      { item: "Commemorative shirt", price: 25.28 },
+      { item: "Basic registration", early: 28.8, regular: 48.8, onsite: 68.8 },
+      { item: "Urban Scholars Gala", early: 125.37, regular: 162.54, onsite: 185.94 },
+      { item: "Two tailgate meal packages", early: 63.22, regular: 81.95, onsite: 93.75 },
+      { item: "Step show", early: 37.86, regular: 49.08, onsite: 56.15 },
+      { item: "Designated entertainment", early: 31.61, regular: 40.97, onsite: 46.88 },
+      { item: "Sunday breakfast", early: 31.61, regular: 40.97, onsite: 46.88 },
+      { item: "Commemorative shirt", early: 31.61, regular: 40.97, onsite: 46.88 },
     ],
   },
   /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
@@ -216,7 +216,7 @@ export function applyScopeCuts(i: TbarInputs, cuts: ScopeCut[]): TbarInputs {
 
 export type PresetKey = "baseline600" | "breakEvenGoal" | "scholarship1000" | "noBigSponsors" | "diamondLost" | "reducedScope";
 /** Committee attendance goals: break even at early bird prices, and the paid count aimed at the scholarship goal. */
-export const ATTENDANCE_GOALS = { breakEven: 654, scholarship: 1000, scholarshipGift: 10000 } as const;
+export const ATTENDANCE_GOALS = { breakEven: 708, scholarship: 1000, scholarshipGift: 10000 } as const;
 /** Typical buying mix used for the scholarship goal: 70% early bird, 20% regular, 10% at the door. */
 export const TYPICAL_MIX = { earlyShare: 0.7, onsiteShare: 0.1 } as const;
 export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
@@ -609,11 +609,11 @@ export function simulate(i: TbarInputs, s: SimSettings = SIM_DEFAULTS): SimResul
 /** All Access compared with buying the same items separately, for each purchase window. */
 export function allAccessValue() {
   const P = TBAR_CONFIG.prices;
-  const separate = Math.round(P.alaCarte.reduce((t, x) => t + x.price, 0) * 100) / 100;
   const windows = (["early", "regular", "onsite"] as const).map((w) => {
+    const separate = Math.round(P.alaCarte.reduce((t, x) => t + x[w], 0) * 100) / 100;
     const price = P.allAccess[w];
     const savings = Math.round((separate - price) * 100) / 100;
-    return { window: w, price, savings, savingsPct: savings > 0 ? savings / separate : 0 };
+    return { window: w, price, separate, savings, savingsPct: savings > 0 ? savings / separate : 0 };
   });
-  return { separate, windows };
+  return { windows };
 }
