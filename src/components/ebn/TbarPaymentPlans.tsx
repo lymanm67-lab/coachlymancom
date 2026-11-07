@@ -76,10 +76,10 @@ export default function TbarPaymentPlans() {
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <PlanCard
             title="All Access registration"
-            price={pr.allAccess}
-            payments={installments(pr.allAccess, P.registrationMonths)}
+            price={pr.allAccess.early}
+            payments={installments(pr.allAccess.early, P.registrationMonths)}
             schedule="Six monthly payments, starting the day you register."
-            note="Start by February 2028 so the last payment lands by July 2028. After that, pay in full. Basic ($20.28) is paid in full."
+            note="Start by February 2028 so the last payment lands by July 2028. After that, pay in full. The plan uses the early bird price: All Access $200.80 early, $300.80 regular, $350.80 at the door. Basic is paid in full at $20.80 early, $40.80 regular, $60.00 at the door."
           />
           <PlanCard
             title="Corporate sponsor"
@@ -175,6 +175,7 @@ export default function TbarPaymentPlans() {
         </div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-emerald-300">
           <li>Assumes registrations sell evenly from September 2027 to July 2028.</li>
+          <li>At-the-door money arrives in August 2028, after all money is due on {fmtDate(R.finalDeadline)}, so it cannot cover a bill that comes due earlier.</li>
           <li>Sponsors pay on the four quarterly dates; vendors and affiliate gifts arrive by June 2028.</li>
           <li>Splitting payments adds about {money(timeline.installmentFees)} in card fees, included in the budget above.</li>
           <li>Bill due dates are tracked by the committee as contracts are signed.</li>
