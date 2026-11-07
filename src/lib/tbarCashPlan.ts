@@ -193,23 +193,27 @@ export type CashTimeline = {
 /**
  * Assumptions: registrations sell evenly September 2027 to July 2028; `planShare` of All Access buyers
  * who start by February 2028 pay over six months; sponsors pay on the four quarterly dates;
- * vendors, affiliate gifts and underwriting arrive in June 2028.
+ * vendors, affiliate gifts and underwriting arrive in June 2028; at-the-door money lands in August 2028.
  */
 export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
   const r = computeTbar(i);
   const P = TBAR_CONFIG.paymentPlans;
   const months = TIMELINE_MONTHS.length;
+  const door = r.windows.find((w) => w.key === "onsite") ?? { basicMoney: 0, allAccessMoney: 0 };
+  const basicBooked = r.revenue.basic - door.basicMoney;
+  const aaBooked = r.revenue.allAccess - door.allAccessMoney;
   const monthly = Array(months).fill(0);
   const salesMonths = months - 1;
   const lastStart = TIMELINE_MONTHS.indexOf("Feb 2028");
   const share = Math.min(1, Math.max(0, planShare));
   for (let m = 0; m < salesMonths; m++) {
-    monthly[m] += r.revenue.basic / salesMonths;
-    const aa = r.revenue.allAccess / salesMonths;
+    monthly[m] += basicBooked / salesMonths;
+    const aa = aaBooked / salesMonths;
     const onPlan = m <= lastStart ? aa * share : 0;
     monthly[m] += aa - onPlan;
     for (let k = 0; k < P.registrationMonths; k++) monthly[m + k] += onPlan / P.registrationMonths;
   }
+  monthly[months - 1] += door.basicMoney + door.allAccessMoney;
   const sponsors = r.revenue.corporate + r.revenue.gold + r.revenue.platinum + r.revenue.diamond;
   P.sponsorDueDates.forEach((d) => {
     const label = new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });

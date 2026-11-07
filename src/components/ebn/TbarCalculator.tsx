@@ -226,7 +226,7 @@ function AttendanceScenarios() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven affiliate gifts. The committee reports sponsors are signed.</p>
+      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven affiliate gifts, with every ticket at early bird. The committee reports sponsors are signed.</p>
     </div>
   );
 }
