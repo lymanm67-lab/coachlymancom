@@ -16,7 +16,12 @@ export const TBAR_CONFIG = {
   prices: {
     basic: { early: 20.8, regular: 40.8, onsite: 60 },
     allAccess: { early: 228, regular: 300.8, onsite: 350.8 },
-    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280, vendor: 202.8,
+    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280,
+    /** Bobcat-owned business booth: one price all year. */
+    vendor: 202.8,
+    /** Suggested vendor fees (planning proposal): early bird through Dec 31, 2027, regular after. */
+    foodTruck: { early: 350, regular: 450 },
+    merchTent: { early: 250, regular: 325 },
   },
   /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
   salesWindows: {
@@ -40,6 +45,8 @@ export const TBAR_CONFIG = {
     contingencyRate: 0.1,
     /** Campus tailgate party spaces, negotiated separately and extra to the shared cost cap. */
     tailgateSpace: 25000,
+    /** Fallback if the tailgate party spaces fall through: a lower-cost campus area (planning estimate). */
+    tailgateAlternative: 5000,
   },
   show: { capacity: 1000, extraGuestCost: 3 },
   /** Fee treatment by payment method. Underwriting arrives by transfer. */
@@ -101,7 +108,10 @@ export type TbarInputs = {
   gold: number; // Gold sponsors (price in TBAR_CONFIG)
   platinum: number; // Platinum sponsors (price in TBAR_CONFIG)
   diamond: number;
-  vendors: number;
+  vendors: number; // Bobcat-owned business booths
+  foodTrucks: number;
+  merchTents: number;
+  vendorEarlyShare: number; // share of food trucks and tents that book at the early bird fee
   affiliateGifts: number; // how many of the seven affiliates give
   affiliateGift: number; // dollars per gift
   underwriting: number; // unrestricted university / OUAA cash
@@ -127,6 +137,9 @@ export const BASELINE: TbarInputs = {
   platinum: 0,
   diamond: 2,
   vendors: 20,
+  foodTrucks: 0,
+  merchTents: 0,
+  vendorEarlyShare: 0.5,
   affiliateGifts: C.affiliates.count,
   affiliateGift: C.affiliates.gift,
   underwriting: 0,
@@ -226,6 +239,23 @@ export type TbarResult = {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Every booth at the event: Bobcat-owned businesses, food trucks and merchandise tents. */
+export function vendorCount(i: Pick<TbarInputs, "vendors" | "foodTrucks" | "merchTents">) {
+  return Math.max(0, Math.round(i.vendors)) + Math.max(0, Math.round(i.foodTrucks ?? 0)) + Math.max(0, Math.round(i.merchTents ?? 0));
+}
+
+/** Vendor fees: Bobcat-owned booths at one price; food trucks and tents split between early bird and regular fees. */
+export function vendorFees(i: Pick<TbarInputs, "vendors" | "foodTrucks" | "merchTents" | "vendorEarlyShare">) {
+  const P = C.prices;
+  const e = Math.min(1, Math.max(0, i.vendorEarlyShare ?? 0.5));
+  const tier = (n: number, price: { early: number; regular: number }) => {
+    const t = Math.max(0, Math.round(n ?? 0));
+    const early = Math.round(t * e);
+    return early * price.early + (t - early) * price.regular;
+  };
+  return Math.max(0, Math.round(i.vendors)) * P.vendor + tier(i.foodTrucks, P.foodTruck) + tier(i.merchTents, P.merchTent);
+}
+
 export function computeTbar(i: TbarInputs): TbarResult {
   const paid = Math.max(0, Math.round(i.paid));
   const allAccess = Math.min(paid, Math.max(0, Math.round(paid * i.allAccessShare)));
@@ -256,7 +286,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     gold: gold * C.prices.gold,
     platinum: platinum * C.prices.platinum,
     diamond: i.diamond * C.prices.diamond,
-    vendors: i.vendors * C.prices.vendor,
+    vendors: vendorFees(i),
     affiliates: gifts * i.affiliateGift,
     underwriting: i.underwriting,
     total: 0,
@@ -275,7 +305,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     allAccessPackages: (allAccess + sponsorPasses) * i.allAccessCost,
     basicSupplies: basic * i.basicCost,
     sponsorFulfillment: i.corporate * C.costs.corporateFulfillment + gold * C.costs.goldFulfillment + platinum * C.costs.platinumFulfillment + i.diamond * C.costs.diamondFulfillment,
-    boothServices: i.vendors * C.costs.booth,
+    boothServices: vendorCount(i) * C.costs.booth,
     showExtras,
     studentVolunteer: i.studentVolunteer,
     committedLostSponsors: i.committedLostSponsorCosts,
@@ -285,7 +315,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
 
   // Fees: card share pays 3% + $0.30 per transaction; check or transfer pays none. Underwriting is a transfer.
   const feeable = revenue.total - revenue.underwriting;
-  const transactions = paid + i.corporate + gold + platinum + i.diamond + i.vendors + gifts;
+  const transactions = paid + i.corporate + gold + platinum + i.diamond + vendorCount(i) + gifts;
   const card = C.processing.card, other = C.processing.checkOrTransfer;
   const share = Math.min(1, Math.max(0, i.cardShare));
   const processing =
@@ -371,7 +401,7 @@ export function stressTests(i: TbarInputs, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS
     { label: "All Access costs $20 more", detail: "Per package, including sponsor passes", net: computeTbar({ ...i, allAccessCost: i.allAccessCost + 20 }).net },
     { label: "Shared costs $10,000 over", detail: "Venue, talent, AV and the rest", net: computeTbar({ ...i, sharedCap: i.sharedCap + 10000 }).net },
     { label: "Reduced scope", detail: "Illustrative cuts applied", net: computeTbar(applyScopeCuts(i, cuts)).net },
-    { label: "No sponsors or vendors", detail: "Affiliate gifts kept", net: computeTbar({ ...i, corporate: 0, diamond: 0, vendors: 0 }).net },
+    { label: "No sponsors or vendors", detail: "Affiliate gifts kept", net: computeTbar({ ...i, corporate: 0, diamond: 0, vendors: 0, foodTrucks: 0, merchTents: 0 }).net },
   ];
 }
 
