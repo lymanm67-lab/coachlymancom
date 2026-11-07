@@ -103,9 +103,9 @@ export default function TbarPaymentPlans() {
         </p>
 
         <div className="mt-5 rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
-          <p className="font-bold" style={{ color: GOLD }}>18 and 20 month sponsor plans</p>
+          <p className="font-bold" style={{ color: GOLD }}>18 and 19 month sponsor plans</p>
           <p className="mt-1 text-sm text-emerald-100">
-            Sponsors who sign early can spread their gift over 20 months ({extMonths[0]} to {extMonths[extMonths.length - 1]}) or 18 months ({longMonths[0]} to {longMonths[longMonths.length - 1]}), so the last payment lands before all money is due on {fmtDate(R.finalDeadline)}.
+            Sponsors who sign early can spread their gift over 19 months ({extMonths[0]} to {extMonths[extMonths.length - 1]}) or 18 months ({longMonths[0]} to {longMonths[longMonths.length - 1]}), so the last payment lands before all money is due on {fmtDate(R.finalDeadline)}.
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[30rem] text-sm">
@@ -134,7 +134,7 @@ export default function TbarPaymentPlans() {
           <details className="mt-3">
             <summary className="cursor-pointer text-xs font-bold" style={{ color: GOLD }}>See the payment dates</summary>
             <div className="mt-2 grid gap-3 text-xs text-emerald-100 md:grid-cols-3">
-              <p><b>20 monthly (1st of each month):</b> {extMonths.join(", ")}.</p>
+              <p><b>19 monthly (1st of each month):</b> {extMonths.join(", ")}.</p>
               <p><b>18 monthly (1st of each month):</b> {longMonths.join(", ")}.</p>
               <p><b>Quarterly:</b> {L.quarterlyDates.map(fmtDate).join(", ")}.</p>
             </div>
