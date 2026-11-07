@@ -39,6 +39,11 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(s.ohioMatch).toBe(6676.46);
   });
 
+  it("1,000 paid meets the $10,000 scholarship goal at the typical mix", () => {
+    const s = surplusSplit(computeTbar(presetInputs("scholarship1000")).net);
+    expect(s.scholarship).toBeGreaterThanOrEqual(10000);
+  });
+
   it("one Diamond lost with avoidable costs removed is about a $22,286 deficit", () => {
     expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-22286.28, 0);
   });
