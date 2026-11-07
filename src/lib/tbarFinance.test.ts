@@ -248,7 +248,7 @@ describe("Ticket price ladder: early bird, regular, at the door", () => {
     expect(tickets).toBe(600);
     expect(mixed.windows[1].basicCount + mixed.windows[1].allAccessCount).toBe(126 + 84);
     expect(mixed.revenue.basic + mixed.revenue.allAccess).toBeGreaterThan(flat.revenue.basic + flat.revenue.allAccess);
-    expect(mixed.windows[2].money).toBe(54 * 60 + 36 * 350.8);
+    expect(mixed.windows[2].money).toBeCloseTo(54 * 60 + 36 * 350.8, 2);
   });
 
   it("an over-100% door share cannot create tickets", () => {
