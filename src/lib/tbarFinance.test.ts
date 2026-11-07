@@ -293,3 +293,23 @@ describe("19-month sponsor plan", () => {
     const p = installments(TBAR_CONFIG.prices.diamond, 19); expect(p).toHaveLength(19); expect(p.reduce((a, b) => a + b, 0)).toBeCloseTo(20280, 2); expect(p[0]).toBeCloseTo(1067.37, 1);
   });
 });
+
+describe("tailgate switch and vendor fees", () => {
+  it("lower-cost tailgate option is $5,000 and saves $22,000 with the 10% contingency", () => {
+    expect(TBAR_CONFIG.costs.tailgateAlternative).toBe(5000);
+    const full = computeTbar(BASELINE);
+    const alt = computeTbar({ ...BASELINE, tailgateSpace: TBAR_CONFIG.costs.tailgateAlternative });
+    expect(alt.net - full.net).toBeCloseTo(22000, 2);
+  });
+  it("food trucks pay $350 early bird and $450 regular; tents $250 and $325", () => {
+    const base = { ...BASELINE, vendors: 0, merchTents: 0 };
+    expect(computeTbar({ ...base, foodTrucks: 2, vendorEarlyShare: 1 }).revenue.vendors).toBe(700);
+    expect(computeTbar({ ...base, foodTrucks: 2, vendorEarlyShare: 0 }).revenue.vendors).toBe(900);
+    expect(computeTbar({ ...base, merchTents: 2, vendorEarlyShare: 0.5 }).revenue.vendors).toBe(575);
+  });
+  it("Bobcat-owned booths stay $202.80 and every booth carries the setup cost", () => {
+    const r = computeTbar({ ...BASELINE, vendors: 1, foodTrucks: 1, merchTents: 1 });
+    expect(r.expenses.boothServices).toBe(3 * TBAR_CONFIG.costs.booth);
+    expect(computeTbar({ ...BASELINE, vendors: 1, foodTrucks: 0, merchTents: 0 }).revenue.vendors).toBeCloseTo(202.8, 2);
+  });
+});
