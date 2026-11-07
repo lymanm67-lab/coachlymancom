@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { computeTbar, installments, presetInputs, surplusSplit, TBAR_CONFIG, type PresetKey } from "@/lib/tbarFinance";
+import { computeTbar, installments, presetInputs, riskPlan, surplusSplit, TBAR_CONFIG, type PresetKey } from "@/lib/tbarFinance";
 import { cashTimeline } from "@/lib/tbarCashPlan";
 import { money } from "@/components/ebn/TbarCalculator";
 
 const { GOLD, DARK } = EBN_THEME;
 const P = TBAR_CONFIG.paymentPlans;
+const R = TBAR_CONFIG.riskPlan;
 const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 const SCENARIOS: { key: PresetKey; label: string }[] = [
@@ -54,6 +55,7 @@ export default function TbarPaymentPlans() {
   const inputs = useMemo(() => presetInputs(scenario), [scenario]);
   const timeline = useMemo(() => cashTimeline(inputs, planShare), [inputs, planShare]);
   const split = useMemo(() => surplusSplit(computeTbar(inputs).net - timeline.installmentFees), [inputs, timeline]);
+  const risk = useMemo(() => riskPlan(inputs, planShare), [inputs, planShare]);
   const pr = TBAR_CONFIG.prices;
   const quarters = P.sponsorDueDates.map(fmtDate).join(", ");
 
@@ -161,6 +163,46 @@ export default function TbarPaymentPlans() {
         <Link to="/ebn/scholarship" className="mt-3 inline-block text-sm font-bold underline" style={{ color: GOLD }}>
           About the Urban Scholarship Endowment
         </Link>
+      </div>
+
+      {/* 4. No-show and missed payment plan */}
+      <div>
+        <h3 className="text-lg font-bold">4. No-show and missed payment plan</h3>
+        <p className="mt-1 text-sm text-emerald-100">How T-BAR protects the budget when people do not show up or stop paying.</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+            <p className="font-bold" style={{ color: GOLD }}>No-shows</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
+              <li>Meal and venue counts are guaranteed at {Math.round((1 - R.noShowRate) * 100)}% of All Access registrations: <b>{risk.guaranteeCount.toLocaleString()}</b> of {risk.allAccessBuyers.toLocaleString()} in this scenario.</li>
+              <li>Reminders go out 30 days, 7 days and 1 day before, with a "Still coming?" check.</li>
+              <li>No refunds after {fmtDate(R.finalDeadline)}. Registrations can be transferred to another guest until {fmtDate(R.transferDeadline)}.</li>
+              <li>Badges are picked up at check-in, so the committee knows the real attendance for each event.</li>
+            </ul>
+          </div>
+          <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+            <p className="font-bold" style={{ color: GOLD }}>Missed payments</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
+              <li>Payment plans run on automatic card payments. A failed payment is retried after 3 and 7 days, with an email each time.</li>
+              <li>After two missed payments, a committee member calls.</li>
+              <li>Anyone not paid in full by {fmtDate(R.finalDeadline)} drops to Basic, before final meal and shirt orders, so T-BAR does not buy a package nobody paid for.</li>
+              <li>Sponsors are signed. Their passes and logo placements are delivered once paid in full; a quarter 30 days late gets a call from the Chair.</li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {[
+            { label: "Expected missed plans", value: `${risk.expectedDefaults} of ${risk.planBuyers}`, note: `${Math.round(R.defaultRate * 100)}% of payment plan buyers` },
+            { label: "Upgrade money lost", value: money(risk.revenueLost), note: `Less ${money(risk.costsAvoided)} in packages not bought` },
+            { label: "Net cost to T-BAR", value: money(risk.netLoss), note: "Covered by the 10% contingency" },
+          ].map((b) => (
+            <div key={b.label} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">{b.label}</p>
+              <p className="mt-1 text-2xl font-extrabold tabular-nums" style={{ color: GOLD }}>{b.value}</p>
+              <p className="mt-1 text-xs text-emerald-300">{b.note}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-emerald-300">Uses the scenario and plan choices above. The {Math.round(R.noShowRate * 100)}% no-show and {Math.round(R.defaultRate * 100)}% missed payment rates are planning assumptions. Refunds follow Ohio University policy. Proposed, pending committee approval.</p>
       </div>
     </div>
   );

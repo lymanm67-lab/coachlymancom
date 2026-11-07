@@ -155,6 +155,27 @@ const MILESTONES: [string, string, string][] = [
 
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
 
+const WHO_HANDLES_WHAT: [string, string[]][] = [
+  ["Ohio University", [
+    "Holds all T-BAR money",
+    "Collects registrations and sponsor payments",
+    "Pays the bills",
+    "Carries the required insurance",
+    "No overhead fee",
+  ]],
+  ["Ohio University Alumni Association", [
+    "Provides campus spaces and buildings in-kind, at no cost to T-BAR",
+  ]],
+  ["T-BAR Committee", [
+    "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Vice Chair",
+    "Negotiating tailgate party spaces, estimated at about $25,000",
+    "Signs and manages sponsors",
+  ]],
+  ["Food and merchandise vendors", [
+    "Pay T-BAR to use space and sell, which lowers the reunion's costs",
+  ]],
+];
+
 function Toggle({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <button
@@ -263,6 +284,21 @@ export default function EBNTbar() {
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
         </>)}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
+        <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          {WHO_HANDLES_WHAT.map(([who, items]) => (
+            <div key={who} className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>{who}</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
+                {items.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="mt-8">
