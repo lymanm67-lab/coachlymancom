@@ -1,3 +1,4 @@
+import { computeTbar, installmentFees, TBAR_CONFIG, type TbarInputs } from "./tbarFinance";
 /**
  * T-BAR committee cash planning: compares unrestricted cash with what is due
  * at each cancellation deadline and recommends Proceed, Hold or Reduce scope.
@@ -170,7 +171,6 @@ export function sampleData(today: string): { funding: FundingRow[]; commitments:
 
 // ---------- Public cash timeline (money coming in under the payment plans) ----------
 
-import { computeTbar, installmentFees, TBAR_CONFIG, type TbarInputs } from "./tbarFinance";
 
 /** Sept 2027 through Aug 2028, the reunion month. */
 export const TIMELINE_MONTHS = ["Sep 2027", "Oct 2027", "Nov 2027", "Dec 2027", "Jan 2028", "Feb 2028", "Mar 2028", "Apr 2028", "May 2028", "Jun 2028", "Jul 2028", "Aug 2028"];
