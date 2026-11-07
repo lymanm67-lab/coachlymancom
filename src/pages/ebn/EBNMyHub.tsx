@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import EBNShell from "@/components/ebn/EBNShell";
 import { AlumniDirectory, MyDirectoryProfile } from "@/components/ebn/EBNDirectoryPanels";
 import { useEbnMember } from "@/hooks/useEbnMember";
-import { ApprovalQueue, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
+import { ApprovalQueue, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
 export default function EBNMyHub() {
   const nav = useNavigate();
@@ -55,6 +55,7 @@ export default function EBNMyHub() {
       </div>
       <div className="mt-8 space-y-6">
         {rank >= 4 && <ApprovalQueue />}
+        {rank >= 4 && <InvitationsPanel />}
         {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
         {rank >= 2 && <MySubmissions refresh={refresh} />}
         <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
