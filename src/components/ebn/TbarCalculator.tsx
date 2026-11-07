@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
 import { EBN_THEME } from "@/lib/ebnLinks";
@@ -148,8 +148,8 @@ function Breakdown({ r, base, baseLabel }: { r: TbarResult; base: TbarResult; ba
           </thead>
           <tbody>
             {(["Revenue", "Expenses"] as const).map((g) => (
-              <>
-                <tr key={g}><td colSpan={4} className="pt-3 pb-1 font-bold uppercase tracking-widest" style={{ color: GOLD }}>{g}</td></tr>
+              <Fragment key={g}>
+                <tr><td colSpan={4} className="pt-3 pb-1 font-bold uppercase tracking-widest" style={{ color: GOLD }}>{g}</td></tr>
                 {BREAKDOWN.filter((b) => b.group === g).map((b) => {
                   const now = b.get(r), was = b.get(base), d = now - was;
                   return (
@@ -163,7 +163,7 @@ function Breakdown({ r, base, baseLabel }: { r: TbarResult; base: TbarResult; ba
                     </tr>
                   );
                 })}
-              </>
+              </Fragment>
             ))}
             <tr className="font-bold">
               <td className="pt-2">Operating result</td>
