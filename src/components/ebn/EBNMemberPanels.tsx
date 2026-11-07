@@ -301,6 +301,7 @@ export function ApprovalQueue({ light = false }: { light?: boolean }) {
                 {r.kind === "edit" && <p className="whitespace-pre-wrap">New wording: {Object.values(p.changes ?? {}).join(" ")}</p>}
               </div>
               {thumbs[r.id]?.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{thumbs[r.id].map((u) => <img key={u} src={u} alt="" className="h-24 w-24 rounded-md object-cover" />)}</div>}
+              {r.kind === "video" && (p.embed_url ? <a href={p.embed_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm underline">Watch link: {p.embed_url}</a> : <Button size="sm" variant="outline" className="mt-2 bg-white text-stone-900" onClick={() => openFiles(r.id)}>Watch uploaded video</Button>)}
               {r.kind === "report" && <Button size="sm" variant="outline" className="mt-2 bg-white text-stone-900" onClick={() => openFiles(r.id)}>Open report{p.file_name ? `: ${p.file_name}` : ""}</Button>}
               {r.status === "pending" && <>
                 {r.kind === "report" && <label className="mt-3 flex items-center gap-2 text-sm"><Switch checked={!!e.share} onCheckedChange={(v) => setE("share", v)} /> Share with signed-in members</label>}
