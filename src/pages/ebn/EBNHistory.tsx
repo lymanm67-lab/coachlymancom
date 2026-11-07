@@ -193,6 +193,26 @@ function OfficerBadge({ o, size }: { o: Officer; size: "lg" | "md" }) {
   );
 }
 
+function OfficerBio({ bio }: { bio: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="mt-3">
+      <button type="button" onClick={() => setShow((s) => !s)} aria-expanded={show}
+        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest transition hover:opacity-80"
+        style={{ color: GOLD }}>
+        {show ? "Hide bio" : "Read bio"}
+        <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${show ? "rotate-180" : ""}`} />
+      </button>
+      {show && (
+        <p className="mt-3 rounded-xl border border-emerald-800 p-4 text-left text-sm leading-relaxed text-emerald-100"
+          style={{ backgroundColor: `${GOLD}0d` }}>
+          {bio}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function EBNHistory() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState<Record<string, boolean>>({ origins: true });
