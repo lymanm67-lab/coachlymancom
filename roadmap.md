@@ -28,4 +28,5 @@
 - [x] Every chapter page gets its own different photo banner (no repeats)
 - [x] Start Here: redesign the quick buttons to look more engaging
 - [x] Remove four 0-byte dead photo pointer files in src/assets/ebn-spot/
+- [x] Start Here: swap photos so each card image matches its title (meetings, T-BAR, reports)
 - [ ] Start Here: short video narrated by a young recent college alum (waiting on script approval)
