@@ -4,7 +4,7 @@ import { Slider } from "@/components/ui/slider";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
   BASELINE, HISTORY, PRESETS, REDUCED_SCOPE_CUTS, SIM_DEFAULTS, TBAR_CONFIG,
-  applyScopeCuts, attendanceScenarios, breakEven, computeTbar, describeBreakEven, paidNeededFor, presetInputs, simulate, stressTests, suggestedCapFor,
+  applyScopeCuts, attendanceScenarios, breakEven, computeTbar, vendorCount, describeBreakEven, paidNeededFor, presetInputs, simulate, stressTests, suggestedCapFor,
   type PresetKey, type ScopeCut, type SimSettings, type TbarInputs, type TbarResult,
 } from "@/lib/tbarFinance";
 
@@ -112,6 +112,30 @@ function RevenueExpenseChart({ r }: { r: TbarResult }) {
   );
 }
 
+function TailgateSwitch({ inputs, onPick }: { inputs: TbarInputs; onPick: (v: number) => void }) {
+  const options = [
+    { v: C.costs.tailgateSpace, label: "Tailgate area", sub: "University spaces" },
+    { v: C.costs.tailgateAlternative, label: "Lower-cost option", sub: "If we can't get the tailgate area" },
+  ];
+  return (
+    <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Tailgate space options">
+      {options.map((o) => {
+        const active = inputs.tailgateSpace === o.v;
+        const net = computeTbar({ ...inputs, tailgateSpace: o.v }).net;
+        return (
+          <button key={o.v} type="button" onClick={() => onPick(o.v)} aria-pressed={active}
+            className="rounded-lg border p-2 text-left transition-colors hover:bg-emerald-900/40"
+            style={{ borderColor: active ? GOLD : "rgb(6 95 70)", backgroundColor: CARD }}>
+            <span className="block text-xs font-bold" style={{ color: active ? GOLD : undefined }}>{o.label}: {money(o.v)}</span>
+            <span className="block text-[11px] text-emerald-300">{o.sub}</span>
+            <span className="mt-1 block text-sm font-extrabold tabular-nums" style={{ color: tone(net) }}>{net >= 0 ? "Ahead " : "Short "}{money(Math.abs(net))}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenue" | "Expenses" }[] = [
   { group: "Revenue", label: "Basic registrations", get: (r) => r.revenue.basic },
   { group: "Revenue", label: "All Access registrations", get: (r) => r.revenue.allAccess },
@@ -119,7 +143,7 @@ const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenu
   { group: "Revenue", label: "Gold sponsors ($5,228)", get: (r) => r.revenue.gold },
   { group: "Revenue", label: "Platinum sponsors ($10,228)", get: (r) => r.revenue.platinum },
   { group: "Revenue", label: "Diamond sponsors", get: (r) => r.revenue.diamond },
-  { group: "Revenue", label: "Vendor booths", get: (r) => r.revenue.vendors },
+  { group: "Revenue", label: "Vendor fees (booths, food trucks, tents)", get: (r) => r.revenue.vendors },
   { group: "Revenue", label: "Affiliate gifts", get: (r) => r.revenue.affiliates },
   { group: "Revenue", label: "University or OUAA cash", get: (r) => r.revenue.underwriting },
   { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
@@ -449,14 +473,27 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             ) : null} />
 
           <Control label="Tailgate party spaces" value={inputs.tailgateSpace} min={0} max={60000} step={1000} prefix="$" onChange={(v) => set({ tailgateSpace: v })}
-            hint="Extra to the shared cost cap. Being negotiated with the university at about $25,000." />
+            hint="Extra to the shared cost cap. Being negotiated with the university at about $25,000; the lower-cost option is a planning estimate."
+            extra={<TailgateSwitch inputs={inputs} onPick={(v) => set({ tailgateSpace: v })} />} />
+
+          <div className="space-y-5 rounded-lg border border-emerald-800 p-3">
+            <p className="text-sm font-bold" style={{ color: GOLD }}>Vendors at the reunion</p>
+            <Control label="Food trucks" value={inputs.foodTrucks} min={0} max={20} step={1} onChange={(v) => set({ foodTrucks: v })}
+              hint={`${money(C.prices.foodTruck.early)} early bird, ${money(C.prices.foodTruck.regular)} regular. Suggested fees, not yet approved.`} />
+            <Control label="Merchandise tents (10 by 10)" value={inputs.merchTents} min={0} max={40} step={1} onChange={(v) => set({ merchTents: v })}
+              hint={`${money(C.prices.merchTent.early)} early bird, ${money(C.prices.merchTent.regular)} regular. Suggested fees, not yet approved.`} />
+            <Control label="Bobcat-owned business booths" value={inputs.vendors} min={0} max={60} step={1} onChange={(v) => set({ vendors: v })}
+              hint={`${money(C.prices.vendor, true)} each all year. The proposal's 20 booths start here.`} />
+            <Control label="Vendors booking at early bird" value={Math.round(inputs.vendorEarlyShare * 100)} min={0} max={100} step={5} suffix="%"
+              onChange={(v) => set({ vendorEarlyShare: v / 100 })} hint="Food trucks and tents only. Early bird runs through December 31, 2027." />
+            <p className="text-xs text-emerald-300">Every booth costs about {money(C.costs.booth)} to set up. Vendor fees total <b className="tabular-nums" style={{ color: GOLD }}>{money(r.revenue.vendors)}</b> from {vendorCount(inputs)} booths.</p>
+          </div>
 
           <details className="rounded-lg border border-emerald-800 p-3">
             <summary className="cursor-pointer text-sm font-bold" style={{ color: GOLD }}>Advanced assumptions</summary>
             <div className="mt-4 space-y-5">
               <Control label="All Access share of paid registrations" value={Math.round(inputs.allAccessShare * 100)} min={0} max={100} step={5} suffix="%"
                 onChange={(v) => set({ allAccessShare: v / 100 })} hint={`${r.basic} Basic and ${r.allAccess} All Access. Start: 60% Basic, 40% All Access.`} />
-              <Control label="Standard vendor booths" value={inputs.vendors} min={0} max={60} step={1} onChange={(v) => set({ vendors: v })} hint="$202.80 each, $75 direct cost. Start: 20." />
               <Control label="Affiliates giving" value={inputs.affiliateGifts} min={0} max={C.affiliates.count} step={1} onChange={(v) => set({ affiliateGifts: v })} hint="Start: all seven." />
               <Control label="Gift per affiliate" value={inputs.affiliateGift} min={0} max={1000} step={50} prefix="$" onChange={(v) => set({ affiliateGift: v })} hint="Start: $400." />
               <Control label="In-kind offsets (campus space or services)" value={inputs.inKindOffset} min={0} max={30000} step={500} prefix="$" onChange={(v) => set({ inKindOffset: v })}
