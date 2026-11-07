@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import EBNShell from "@/components/ebn/EBNShell";
 import { AlumniDirectory, MyDirectoryProfile } from "@/components/ebn/EBNDirectoryPanels";
 import { useEbnMember } from "@/hooks/useEbnMember";
+import { TbarFullSimulator } from "@/components/ebn/TbarCalculator";
 import { ApprovalQueue, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
 export default function EBNMyHub() {
@@ -20,6 +21,12 @@ export default function EBNMyHub() {
   useEffect(() => {
     if (wantsReport && canSubmit) document.getElementById("submit")?.scrollIntoView({ behavior: "smooth" });
   }, [wantsReport, canSubmit]);
+
+  useEffect(() => {
+    if (canSubmit && window.location.hash === "#tbar-simulator") {
+      setTimeout(() => document.getElementById("tbar-simulator")?.scrollIntoView({ behavior: "smooth" }), 300);
+    }
+  }, [canSubmit]);
 
   if (loading) return <EBNShell title="My Hub"><p>Loading...</p></EBNShell>;
   if (!user) return (
@@ -59,6 +66,7 @@ export default function EBNMyHub() {
         {rank >= 4 && <InvitationsPanel />}
         {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsVideo ? "video" : wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
         {rank >= 2 && <MySubmissions refresh={refresh} />}
+        {rank >= 2 && <TbarFullSimulator />}
         <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
         <AlumniDirectory />
         <SharedReports />
