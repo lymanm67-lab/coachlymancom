@@ -333,7 +333,7 @@ export default function EBNTbar() {
         </div>}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+      <section id="calculator" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
