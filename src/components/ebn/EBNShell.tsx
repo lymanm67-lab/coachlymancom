@@ -145,6 +145,10 @@ export function EBNNav() {
             className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
             Home
           </NavLink>
+          <NavLink to="/ebn/start"
+            className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+            Start Here
+          </NavLink>
           {GROUPS.map((g) => <NavGroup key={g.label} {...g} />)}
           <NavLink to={joinTo}
             className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
@@ -159,6 +163,10 @@ export function EBNNav() {
             <NavLink to={ebnHome()} end
               className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
               Home
+            </NavLink>
+            <NavLink to="/ebn/start"
+              className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+              Start Here
             </NavLink>
             {GROUPS.map((g) => (
               <div key={g.label} className="mt-2">
