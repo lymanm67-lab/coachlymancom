@@ -94,8 +94,21 @@ Deno.serve(async (req) => {
       const btn = (href: string, label: string) => `<p><a href="${href}" style="display:inline-block;background:#00694e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${label}</a></p>`;
       let subject: string, html: string;
       if (p.data.type === "tbar") {
-        subject = "You're invited to the T-BAR 2028 Reunion Committee";
-        html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to join the <b>T-BAR 2028 Reunion Committee</b>. We're planning the Templeton-Blackburn Alumni Reunion for every decade of Bobcats, and we'd love your help.</p>${note}<p>Pick the committee that fits you, from programs and the football tailgate to sponsorship, logistics and outreach. Joining the committee is free.</p>${btn(`${HUB}/ebn/tbar-committee`, "Join the T-BAR Committee")}<p><a href="${HUB}/ebn/tbar">See the full T-BAR plan</a></p>`);
+        subject = "You're invited to serve on the T-BAR 2028 Committee";
+        const dear = p.data.name && emails.length === 1 ? `Dear ${esc(p.data.name)},` : "Dear Ebony Bobcat Network Member,";
+        const qs = new URLSearchParams({ invite: "1" });
+        if (p.data.name && emails.length === 1) qs.set("name", p.data.name);
+        if (emails.length === 1) qs.set("email", emails[0]);
+        const link = `${HUB}/ebn/tbar-committee?${qs.toString()}`;
+        html = wrap(`<p>${dear}</p>
+<p>Think back to the people who helped you find your footing at Ohio University. For many of us, a conversation, an introduction, or a word of encouragement made all the difference. T-BAR 2028 is an opportunity to reconnect with those who helped shape our experience and offer that same support to today's students.</p>
+<p>I'm inviting you to serve on the Templeton-Blackburn Alumni Reunion (T-BAR) Committee. The Ebony Bobcat Network authorized a special committee to develop recommendations for the proposed 2028 reunion. Our first job is to bring EBN a plan it can review and act on, covering the program, student involvement, alumni outreach, partnerships, budget, and event logistics.</p>
+<p>Our goal for T-BAR 2028 is to shape an alumni-led reunion that students help plan. We want to mark 200 years since John Newton Templeton graduated from Ohio University, honor the legacy of Martha Jane Hunley Blackburn, and share the stories of Black alumni across generations. We also want the connections made during the reunion to continue through mentoring, stronger EBN affiliates, and fundraising to support the Urban Scholars program. The current proposal sets a target of 800 paid registrations for EBN's consideration.</p>
+<p>If you enjoy bringing people together, telling our history, mentoring students, building partnerships, or handling the details that make an event run well, there's a place for your skills in this work.</p>${note}
+<p>To express interest, click <b>Count me in</b> below and choose the area you'd most like to help with. It takes about 30 seconds, and I'll follow up with the proposed roles, time commitment, and next steps.</p>
+${btn(link, "Count me in")}
+<p><a href="${HUB}/ebn/tbar">See the full T-BAR plan</a></p>
+<p>Warmly,<br>Dr. Lyman Montgomery</p>`);
       } else {
         const when = nextMeetingLabel();
         subject = "You're invited to our next Akron-Canton EBN meeting";
@@ -116,6 +129,15 @@ Deno.serve(async (req) => {
         } else failed.push(email);
       }
       return json({ ok: true, sent, skipped: emails.filter((e) => already.has(e)), failed });
+    }
+
+    // T-BAR committee responses for approvers, shown in My Hub.
+    if (action === "tbar_responses") {
+      if (rank < 4) return json({ error: "Not allowed." }, 403);
+      const { data } = await db.from("ebn_volunteer_signups")
+        .select("id,name,email,phone,committee,notes,created_at")
+        .eq("event_key", "tbar-committee").order("created_at", { ascending: false }).limit(500);
+      return json({ ok: true, rows: data ?? [] });
     }
 
     if (action === "invite") {

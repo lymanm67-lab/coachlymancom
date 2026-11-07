@@ -1,6 +1,6 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
@@ -20,7 +20,9 @@ const COMMITTEES: Committee[] = [
 ];
 
 export default function EBNTbarCommittee() {
-  const [f, setF] = useState({ name: "", email: "", phone: "", committee: "", notes: "" });
+  const [qs] = useSearchParams();
+  const invited = qs.get("invite") === "1";
+  const [f, setF] = useState({ name: qs.get("name") ?? "", email: qs.get("email") ?? "", phone: "", committee: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +59,8 @@ export default function EBNTbarCommittee() {
       <EBNSeo page="tbarCommittee" />
       <div className="mx-auto max-w-lg">
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>T-BAR 2028</p>
-        <h1 className="mt-2 text-center text-4xl font-extrabold">Join the T-BAR Committee</h1>
+        <h1 className="mt-2 text-center text-4xl font-extrabold">{invited ? "Count me in!" : "Join the T-BAR Committee"}</h1>
+        {invited && <p className="mt-2 text-center font-semibold" style={{ color: GOLD }}>Thanks for answering the invitation. Pick the area you'd most like to help with.</p>}
         <p className="mt-3 text-center text-emerald-200">
           Help plan the Templeton-Blackburn Alumni Reunion, August 25 to 27, 2028. Takes 30 seconds.
         </p>
