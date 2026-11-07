@@ -258,69 +258,6 @@ export default function EBNTbar() {
         </div>
       </section>
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
-            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
-          </div>
-          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
-        </div>
-        {proposalOpen && (<>
-        <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {[
-            ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
-            ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $20.80 early bird, $40.80 regular, $60.00 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
-            ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
-            ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
-            ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
-            ["Attendance goals", `Break even at ${ATTENDANCE_GOALS.breakEven} paid, even if everyone buys at early bird. Reach ${ATTENDANCE_GOALS.scholarship.toLocaleString("en-US")} paid to meet the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} Urban Scholarship goal. With 70% early bird, 20% regular and 10% at the door, the projected surplus is about ${usd0(GIFT_25K.net)}, enough for about ${usd0(GIFT_25K.scholarship)} to the Urban Scholarship, a cushion above the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} goal (about ${usd0(GIFT_25K.scholarship + GIFT_25K.ohioMatch)} with the OHIO Match). With the $5,000 tailgate option, about ${usd0(GIFT_5K.scholarship)} (about ${usd0(GIFT_5K.scholarship + GIFT_5K.ohioMatch)} with the match). Estimates assume all sponsors pay.`],
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-emerald-700 p-4">
-              <h3 className="font-bold" style={{ color: GOLD }}>{t}</h3>
-              <p className="mt-1 text-sm text-emerald-100">{d}</p>
-            </div>
-          ))}
-        </div>
-        <h3 className="mt-6 text-lg font-bold">Telling the story</h3>
-        <p className="mt-1 text-sm text-emerald-100">Ideas added November 2026 after Trustee Bill Kent's advice to "Tell the Story," keeping Templeton and Blackburn at the center. Proposed for the planning committee.</p>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {STORY_IDEAS.map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-emerald-700 p-4">
-              <h4 className="font-bold" style={{ color: GOLD }}>{t}</h4>
-              <p className="mt-1 text-sm text-emerald-100">{d}</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
-        <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
-        </>)}
-      </section>
-
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
-            <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
-          </div>
-          <Toggle open={whoOpen} onClick={() => setWhoOpen((v) => !v)} />
-        </div>
-        {whoOpen && (
-        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          {WHO_HANDLES_WHAT.map(([who, items]) => (
-            <div key={who} className="rounded-xl border border-emerald-700 p-4">
-              <h3 className="font-bold" style={{ color: GOLD }}>{who}</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
-                {items.map((t) => <li key={t}>{t}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-        )}
-      </section>
-
       <section className="mt-8">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">How we got to T-BAR</h2>
@@ -387,6 +324,69 @@ export default function EBNTbar() {
             </a>
           ))}
         </div>}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
+            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
+          </div>
+          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
+        </div>
+        {proposalOpen && (<>
+        <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {[
+            ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
+            ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
+            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $20.80 early bird, $40.80 regular, $60.00 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
+            ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
+            ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
+            ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
+            ["Attendance goals", `Break even at ${ATTENDANCE_GOALS.breakEven} paid, even if everyone buys at early bird. Reach ${ATTENDANCE_GOALS.scholarship.toLocaleString("en-US")} paid to meet the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} Urban Scholarship goal. With 70% early bird, 20% regular and 10% at the door, the projected surplus is about ${usd0(GIFT_25K.net)}, enough for about ${usd0(GIFT_25K.scholarship)} to the Urban Scholarship, a cushion above the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} goal (about ${usd0(GIFT_25K.scholarship + GIFT_25K.ohioMatch)} with the OHIO Match). With the $5,000 tailgate option, about ${usd0(GIFT_5K.scholarship)} (about ${usd0(GIFT_5K.scholarship + GIFT_5K.ohioMatch)} with the match). Estimates assume all sponsors pay.`],
+          ].map(([t, d]) => (
+            <div key={t} className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>{t}</h3>
+              <p className="mt-1 text-sm text-emerald-100">{d}</p>
+            </div>
+          ))}
+        </div>
+        <h3 className="mt-6 text-lg font-bold">Telling the story</h3>
+        <p className="mt-1 text-sm text-emerald-100">Ideas added November 2026 after Trustee Bill Kent's advice to "Tell the Story," keeping Templeton and Blackburn at the center. Proposed for the planning committee.</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          {STORY_IDEAS.map(([t, d]) => (
+            <div key={t} className="rounded-xl border border-emerald-700 p-4">
+              <h4 className="font-bold" style={{ color: GOLD }}>{t}</h4>
+              <p className="mt-1 text-sm text-emerald-100">{d}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
+        <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
+        </>)}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
+            <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
+          </div>
+          <Toggle open={whoOpen} onClick={() => setWhoOpen((v) => !v)} />
+        </div>
+        {whoOpen && (
+        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          {WHO_HANDLES_WHAT.map(([who, items]) => (
+            <div key={who} className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>{who}</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
+                {items.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        )}
       </section>
 
       <section id="calculator" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
