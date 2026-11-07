@@ -47,6 +47,13 @@ export const TBAR_CONFIG = {
     scholarshipShare: 0.5, // rest goes to the operating reserve
     ohioMatchRate: 0.5, // OHIO Match adds 50 cents per eligible scholarship dollar
   },
+  /** Proposed no-show and missed payment plan (planning assumptions until the committee approves). */
+  riskPlan: {
+    noShowRate: 0.1, // meal and venue guarantees are set at 90% of All Access registrations
+    defaultRate: 0.05, // share of payment plan buyers expected to stop paying
+    finalDeadline: "2028-07-26", // all money due 30 days before T-BAR
+    transferDeadline: "2028-08-11", // registrations can be transferred until two weeks before
+  },
   /** Proposal's suggested shared cost allowances as attendance grows. */
   suggestedCaps: [
     { from: 1500, cap: 75000 },
@@ -305,6 +312,25 @@ export function installmentFees(i: TbarInputs, planShare: number): number {
   const extraPayments = planBuyers * (p.registrationMonths - 1) + (i.corporate + i.diamond) * (p.sponsorDueDates.length - 1);
   const share = Math.min(1, Math.max(0, i.cardShare));
   return r2(extraPayments * share * C.processing.card.perTransaction);
+}
+
+/**
+ * No-show and missed payment exposure. A buyer who stops paying before the final deadline drops to Basic,
+ * so T-BAR loses the All Access upgrade price but also avoids the All Access package cost.
+ */
+export type RiskPlan = {
+  allAccessBuyers: number; guaranteeCount: number; expectedNoShows: number;
+  planBuyers: number; expectedDefaults: number; revenueLost: number; costsAvoided: number; netLoss: number;
+};
+export function riskPlan(i: TbarInputs, planShare: number): RiskPlan {
+  const R = C.riskPlan;
+  const allAccessBuyers = Math.round(i.paid * i.allAccessShare);
+  const expectedNoShows = Math.round(allAccessBuyers * R.noShowRate);
+  const planBuyers = Math.round(allAccessBuyers * planShare);
+  const expectedDefaults = Math.round(planBuyers * R.defaultRate);
+  const revenueLost = r2(expectedDefaults * (C.prices.allAccess - C.prices.basic));
+  const costsAvoided = r2(expectedDefaults * (i.allAccessCost - i.basicCost));
+  return { allAccessBuyers, guaranteeCount: allAccessBuyers - expectedNoShows, expectedNoShows, planBuyers, expectedDefaults, revenueLost, costsAvoided, netLoss: r2(revenueLost - costsAvoided) };
 }
 
 export type SurplusSplit = { net: number; scholarship: number; reserve: number; ohioMatch: number; loss: number };
