@@ -289,6 +289,7 @@ export default function EBNHistory() {
               <h4 className="mt-4 text-lg font-bold leading-snug">{o.name}</h4>
               <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
               <p className="mt-3 text-sm leading-relaxed text-emerald-100">{o.line}</p>
+              <OfficerBio bio={o.bio} />
             </div>
           ))}
         </div>
