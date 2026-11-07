@@ -207,12 +207,12 @@ export const ATTENDANCE_GOALS = { breakEven: 726, scholarship: 1000, scholarship
 /** Typical buying mix used for the scholarship goal: 70% early bird, 20% regular, 10% at the door. */
 export const TYPICAL_MIX = { earlyShare: 0.7, onsiteShare: 0.1 } as const;
 export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
-  { key: "baseline600", label: "600 Baseline", note: "600 paid, 14 Corporate, 2 Diamond, $55,000 cap" },
-  { key: "breakEven726", label: "726 Break-even Goal", note: "726 paid, everyone at early bird, same sponsors and costs" },
-  { key: "scholarship1000", label: "1,000 Paid: $10,000 Scholarship Goal", note: "1,000 paid, 70% early bird, 20% regular, 10% at the door" },
-  { key: "noBigSponsors", label: "No Diamond or Platinum", note: "14 Corporate only, typical mix, loads the break-even count" },
-  { key: "diamondLost", label: "One Diamond Sponsor Lost", note: "600 baseline, one fewer Diamond, its avoidable costs removed" },
-  { key: "reducedScope", label: "Reduced Scope", note: "600 baseline with illustrative cuts" },
+  { key: "baseline600", label: "600 Baseline", note: "The planning starting point: 600 paid, 14 Corporate and 2 Diamond sponsors, $55,000 in shared costs." },
+  { key: "breakEven726", label: "726 Break-even Goal", note: "The smallest crowd that pays for itself: 726 paid, everyone buying at early bird prices." },
+  { key: "scholarship1000", label: "1,000 Paid: $10,000 Scholarship Goal", note: "The crowd needed to give $10,000 to the Urban Scholarship: 1,000 paid, 70% early bird, 20% regular, 10% at the door." },
+  { key: "noBigSponsors", label: "No Diamond or Platinum", note: "The worst-case funding: no Diamond, Platinum or Gold sponsors, only 14 Corporate, so it loads the crowd needed to break even." },
+  { key: "diamondLost", label: "One Diamond Sponsor Lost", note: "The risk case: one Diamond sponsor drops out, and the costs that go away with it are removed." },
+  { key: "reducedScope", label: "Reduced Scope", note: "The cheaper version: $8,000 cut from talent and the step show, staging, setup and transport, plus a simpler All Access package." },
 ];
 
 /** No Diamond, Platinum or Gold sponsors: only the baseline Corporate sponsors, typical buying mix. */
