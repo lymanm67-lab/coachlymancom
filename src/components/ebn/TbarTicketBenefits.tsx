@@ -1,9 +1,20 @@
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { TBAR_CONFIG } from "@/lib/tbarFinance";
+import { TBAR_CONFIG, allAccessValue } from "@/lib/tbarFinance";
 
 const { GOLD, DARK } = EBN_THEME;
 const P = TBAR_CONFIG.prices;
 const usd = (n: number) => `$${n.toFixed(2)}`;
+const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const C = TBAR_CONFIG.costs;
+const PLAN = TBAR_CONFIG.paymentPlans;
+const VALUE = allAccessValue();
+const WINDOW_LABEL = { early: "Early bird", regular: "Regular", onsite: "At the door" } as const;
+const SPONSORS: [string, number, number, string][] = [
+  ["Corporate", P.corporate, C.corporatePasses, "Optional standard booth and recognition"],
+  ["Gold", P.gold, C.goldPasses, "Other benefits being set by the committee"],
+  ["Platinum", P.platinum, C.platinumPasses, "Other benefits being set by the committee"],
+  ["Diamond", P.diamond, C.diamondPasses, "Gala table where available, premium activation, recognition and activity underwriting"],
+];
 
 /** Attendee package benefits from the revised proposal's "Recommended attendee packages and value" table. */
 const BENEFITS: [string, string, string][] = [
@@ -74,6 +85,61 @@ export default function TbarTicketBenefits() {
           </tbody>
         </table>
       </div>
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+          <p className="text-sm font-bold" style={{ color: GOLD }}>All Access vs. buying each item separately</p>
+          <table className="mt-2 w-full text-sm">
+            <tbody>
+              {P.alaCarte.map((x) => (
+                <tr key={x.item} className="border-t border-emerald-900">
+                  <td className="py-1.5 pr-2 text-emerald-100">{x.item}</td>
+                  <td className="py-1.5 text-right tabular-nums">{usd(x.price)}</td>
+                </tr>
+              ))}
+              <tr className="border-t-2 border-emerald-700 font-bold">
+                <td className="py-1.5 pr-2">Bought separately</td>
+                <td className="py-1.5 text-right tabular-nums">{usd(VALUE.separate)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            {VALUE.windows.map((w) => (
+              <div key={w.window} className="rounded-lg border p-2" style={{ borderColor: w.savings > 0 ? GOLD : "rgb(6 95 70)" }}>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">{WINDOW_LABEL[w.window]}</p>
+                <p className="text-base font-extrabold tabular-nums">{usd(w.price)}</p>
+                {w.savings > 0
+                  ? <p className="text-xs font-bold" style={{ color: GOLD }}>You save {usd(w.savings)} ({Math.round(w.savingsPct * 100)}%)</p>
+                  : <p className="text-[11px] text-emerald-300">Buy by Dec 31, 2027 for the savings</p>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-emerald-300">Separate prices are proposed and need committee approval. Savings are shown only where they are real.</p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+            <p className="text-sm font-bold" style={{ color: GOLD }}>Pay over time</p>
+            <p className="mt-1 text-sm text-emerald-100">
+              All Access can be paid in {PLAN.registrationMonths} monthly payments, about {usd(P.allAccess.early / PLAN.registrationMonths)} a month at the early bird price.
+              Plans open when registration opens in September 2027; the last plan starts in February 2028 so every payment is in by July 2028.
+            </p>
+            <p className="mt-1 text-xs text-emerald-300">Basic is paid in full. Payment plans are proposed and depend on the university registration system.</p>
+          </div>
+          <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+            <p className="text-sm font-bold" style={{ color: GOLD }}>What sponsors get</p>
+            <ul className="mt-2 space-y-2 text-sm">
+              {SPONSORS.map(([name, price, passes, extra]) => (
+                <li key={name} className="border-t border-emerald-900 pt-2 first:border-0 first:pt-0">
+                  <span className="font-bold">{name} {usd0(price)}</span>
+                  <span className="text-emerald-100">: {passes} All Access passes (worth {usd0(passes * P.allAccess.early)} at early bird). {extra}.</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-emerald-300">Sponsor packages are subject to approval and capacity.</p>
+          </div>
+        </div>
+      </div>
+
       <p className="mt-2 text-xs text-emerald-300">
         From the revised proposal. Benefits, capacity and refund terms are proposed and still need committee approval. Football tickets are separate.
       </p>
