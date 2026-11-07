@@ -116,9 +116,9 @@ describe("T-BAR payment plans and surplus sharing", () => {
   it("All Access $228.00 early bird splits into 6 monthly payments of $38.00", () => {
     expect(installments(TBAR_CONFIG.prices.allAccess.early, 6)).toEqual([38, 38, 38, 38, 38, 38]);
   });
-  it("Corporate $2,228 is 4 quarterly payments of $557; Diamond $20,228 is 4 of $5,057", () => {
+  it("Corporate $2,228 is 4 quarterly payments of $557; Diamond $20,280 is 4 of $5,070", () => {
     expect(installments(TBAR_CONFIG.prices.corporate, 4)).toEqual([557, 557, 557, 557]);
-    expect(installments(TBAR_CONFIG.prices.diamond, 4)).toEqual([5057, 5057, 5057, 5057]);
+    expect(installments(TBAR_CONFIG.prices.diamond, 4)).toEqual([5070, 5070, 5070, 5070]);
   });
   it("a $12,762.22 surplus splits 50/50: $6,381.11 scholarship, $6,381.11 reserve", () => {
     const s = surplusSplit(12762.22);
@@ -215,7 +215,7 @@ describe("18-month sponsor plan", () => {
   });
 
   it("installments add up exactly for every tier", () => {
-    for (const price of [2228, 5228, 10228, 20228]) {
+    for (const price of [2228, 5228, 10228, 20280]) {
       for (const n of [18, 6]) {
         const sum = installments(price, n).reduce((a, b) => a + b, 0);
         expect(Math.round(sum * 100) / 100).toBe(price);
@@ -275,9 +275,9 @@ describe("Ticket sales windows", () => {
 });
 
 describe("Sponsor prices", () => {
-  it("Corporate $2,228, Gold $5,228, Platinum $10,228, Diamond $20,228", () => {
+  it("Corporate $2,228, Gold $5,228, Platinum $10,228, Diamond $20,280", () => {
     const p = TBAR_CONFIG.prices;
-    expect([p.corporate, p.gold, p.platinum, p.diamond]).toEqual([2228, 5228, 10228, 20228]);
+    expect([p.corporate, p.gold, p.platinum, p.diamond]).toEqual([2228, 5228, 10228, 20280]);
   });
 });
 
@@ -289,7 +289,7 @@ describe("20-month sponsor plan", () => {
     expect(m[0]).toBe("Dec 2026");
     expect(m[19]).toBe("Jul 2028");
   });
-  it("Diamond $20,228 is 20 payments of $1,011.40", () => {
-    expect(installments(TBAR_CONFIG.prices.diamond, 20)).toEqual(Array(20).fill(1011.4));
+  it("Diamond $20,280 is 20 payments of $1,014", () => {
+    expect(installments(TBAR_CONFIG.prices.diamond, 20)).toEqual(Array(20).fill(1014));
   });
 });

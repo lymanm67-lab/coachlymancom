@@ -68,9 +68,9 @@ describe("T-BAR public cash timeline", () => {
   });
   it("sponsors pay a quarter each in Sep, Dec, Mar and Jun", () => {
     const t = cashTimeline({ ...BASELINE, paid: 0, vendors: 0, affiliateGifts: 0 }, 0);
-    expect(t.monthly[0]).toBeCloseTo((14 * 2228 + 2 * 20228) / 4, 2);
+    expect(t.monthly[0]).toBeCloseTo((14 * 2228 + 2 * 20280) / 4, 2);
     expect(t.monthly[1]).toBe(0);
-    expect(t.monthly[9]).toBeCloseTo((14 * 2228 + 2 * 20228) / 4, 2);
+    expect(t.monthly[9]).toBeCloseTo((14 * 2228 + 2 * 20280) / 4, 2);
   });
 });
 
