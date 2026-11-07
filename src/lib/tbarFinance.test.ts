@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE, SIM_DEFAULTS, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
@@ -18,11 +18,16 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(r.expenses.tailgateSpace + r.expenses.shared).toBe(80000);
   });
 
-  it("800 Target: $3,226.94 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
-    const i = presetInputs("target800");
-    expect(i.sharedCap).toBe(55000);
-    expect(i.tailgateSpace).toBe(25000);
-    expect(computeTbar(i).net).toBe(3226.94);
+  it("the calculator keeps exactly six scenarios, and no separate 800 scenario", () => {
+    expect(PRESETS.map((p) => p.key)).toEqual(["baseline600", "breakEven726", "scholarship1000", "noBigSponsors", "diamondLost", "reducedScope"]);
+  });
+
+  it("800 registered: $3,226.94 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
+    const s = attendanceScenarios().find((x) => x.key === "paid800");
+    expect(s).toBeDefined();
+    expect(s?.inputs.sharedCap).toBe(55000);
+    expect(s?.inputs.tailgateSpace).toBe(25000);
+    expect(computeTbar(s!.inputs).net).toBe(3226.94);
   });
 
   it("726 Break-even Goal breaks even with everyone at early bird", () => {
