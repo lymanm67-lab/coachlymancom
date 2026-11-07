@@ -158,7 +158,7 @@ export function EBNNav() {
         </div>
       </div>
       {menu && (
-        <div className="border-t border-emerald-900 px-4 pb-4 pt-1 lg:hidden" style={{ backgroundColor: DARK }}>
+        <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-emerald-900 px-4 pb-6 pt-1 lg:hidden" style={{ backgroundColor: DARK }}>
           <div className="flex flex-col gap-1 text-sm text-emerald-50">
             <NavLink to={ebnHome()} end
               className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
@@ -171,6 +171,7 @@ export function EBNNav() {
             {GROUPS.map((g) => (
               <div key={g.label} className="mt-2">
                 <p className="px-3 text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{g.label}</p>
+                <div className="grid grid-cols-2 gap-x-1">
                 {g.items.map((i) =>
                   i.to.includes("#") ? (
                     <Link key={i.to} to={i.to} className="block rounded-lg px-3 py-2 hover:bg-emerald-900">{i.label}</Link>
@@ -181,6 +182,7 @@ export function EBNNav() {
                     </NavLink>
                   ),
                 )}
+                </div>
               </div>
             ))}
             <NavLink to={joinTo}
