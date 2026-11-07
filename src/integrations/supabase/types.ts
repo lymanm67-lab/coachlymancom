@@ -5627,6 +5627,7 @@ export type Database = {
       }
       ebn_volunteer_signups: {
         Row: {
+          committee: string | null
           created_at: string
           email: string
           event_key: string
@@ -5641,6 +5642,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          committee?: string | null
           created_at?: string
           email: string
           event_key: string
@@ -5655,6 +5657,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          committee?: string | null
           created_at?: string
           email?: string
           event_key?: string

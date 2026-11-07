@@ -59,7 +59,7 @@ function VolunteersAdmin() {
   const csv = () => {
     const head = ["Event", "Name", "Email", "Mobile", "Text reminders", "Guests", "Hub member", "Notes", "Signed up"];
     const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const body = rows.map((r) => [r.event_title, r.name, r.email, r.phone, r.text_reminders ? "yes" : "no", r.guests, r.member_level, r.notes, new Date(r.created_at).toLocaleString()].map(cell).join(","));
+    const body = rows.map((r) => [r.event_title, r.name, r.email, r.phone, r.text_reminders ? "yes" : "no", r.guests, r.member_level, r.committee, r.notes, new Date(r.created_at).toLocaleString()].map(cell).join(","));
     const blob = new Blob([[head.map(cell).join(","), ...body].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "bobcat-hub-volunteers.csv"; a.click();
@@ -76,7 +76,7 @@ function VolunteersAdmin() {
       </div>
       <div className="overflow-x-auto rounded-md border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left"><tr>{["Event", "Name", "Email", "Mobile", "Texts", "Guests", "Member", "Notes", "When", ""].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-muted/50 text-left"><tr>{["Event", "Name", "Email", "Mobile", "Texts", "Guests", "Member", "Committee", "Notes", "When", ""].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t">
@@ -87,12 +87,13 @@ function VolunteersAdmin() {
                 <td className="px-3 py-2">{r.text_reminders ? "yes" : "no"}</td>
                 <td className="px-3 py-2">{r.guests}</td>
                 <td className="px-3 py-2">{r.member_level ?? "-"}</td>
+                <td className="px-3 py-2">{r.committee ?? "-"}</td>
                 <td className="max-w-xs px-3 py-2 text-muted-foreground">{r.notes ?? "-"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">{new Date(r.created_at).toLocaleString()}</td>
                 <td className="px-3 py-2"><Button size="icon" variant="ghost" onClick={() => del(r.id)}><Trash2 className="h-4 w-4" /></Button></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={10} className="px-3 py-6 text-center text-muted-foreground">No sign-ups yet.</td></tr>}
+            {!rows.length && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">No sign-ups yet.</td></tr>}
           </tbody>
         </table>
       </div>

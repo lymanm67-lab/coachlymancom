@@ -20,6 +20,7 @@ const schema = z.object({
   text_reminders: z.boolean().optional(),
   guests: z.coerce.number().int().min(0).max(20).optional(),
   notes: z.string().trim().max(600).optional(),
+  committee: z.string().trim().max(120).optional(),
 });
 
 async function sendEmail(to: string[], subject: string, html: string) {
@@ -85,6 +86,7 @@ Deno.serve(async (req) => {
       text_reminders: !!p.text_reminders,
       guests: p.guests ?? 0,
       notes: p.notes || null,
+      committee: p.committee || null,
       user_id: userId,
       member_level: level,
     }).select("*").single();
@@ -98,6 +100,7 @@ Deno.serve(async (req) => {
       row.phone ? `<li>Mobile: ${esc(row.phone)}${row.text_reminders ? " (wants text reminders)" : ""}</li>` : "",
       `<li>Guests: ${row.guests}</li>`,
       row.member_level ? `<li>Hub member: ${esc(row.member_level)}</li>` : "",
+      row.committee ? `<li>Committee: ${esc(row.committee)}</li>` : "",
       row.notes ? `<li>Notes: ${esc(row.notes)}</li>` : "",
       `</ul>`,
       `<p><a href="${HUB}/admin/ebn/content">See all volunteer sign-ups</a></p>`,
