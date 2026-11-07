@@ -8,8 +8,19 @@ import { CheckCircle2, Send } from "lucide-react";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
+type Committee = { name: string; description: string };
+
+const COMMITTEES: Committee[] = [
+  { name: "Program & Legacy", description: "Shapes the reunion program: the gala, the step show, legacy recognition, and the history behind the Templeton-Blackburn name." },
+  { name: "Football Classic & Tailgate", description: "Works the OHIO vs. HBCU Football Classic and the All Decades Tailgate: the visiting team, the marching band, vendors and campus coordination." },
+  { name: "Sponsorship & Finance", description: "Builds sponsor levels and funding, tracks the funding reviews, and looks after support for Urban Scholars." },
+  { name: "Logistics & Venue", description: "Books event space, vendors, hospitality and staffing for August 25 to 27, 2028." },
+  { name: "Communications & Alumni Outreach", description: "Gets the word out: personal invitations, roundtables, marketing, and the registration launch in September 2027." },
+  { name: "Membership & Volunteer Coordination", description: "Recruits and welcomes new alumni volunteers, keeps the committee roster current, and runs committee meetings." },
+];
+
 export default function EBNTbarCommittee() {
-  const [f, setF] = useState({ name: "", email: "", phone: "", notes: "" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", committee: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +41,7 @@ export default function EBNTbarCommittee() {
         text_reminders: !!f.phone.trim(),
         guests: 0,
         notes: f.notes.trim() || undefined,
+        committee: f.committee || undefined,
       },
     });
     setBusy(false);
@@ -38,6 +50,7 @@ export default function EBNTbarCommittee() {
   };
 
   const field = "w-full rounded-xl border border-emerald-700 bg-black/30 px-4 py-3 text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400";
+  const picked = COMMITTEES.find((c) => c.name === f.committee);
 
   return (
     <EBNShell title="T-BAR Committee">
@@ -61,6 +74,20 @@ export default function EBNTbarCommittee() {
               <input className={field} placeholder="Your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={100} aria-label="Name" />
               <input className={field} type="email" placeholder="Email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} maxLength={255} aria-label="Email" />
               <input className={field} type="tel" placeholder="Mobile (optional, for text updates)" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={30} aria-label="Mobile" />
+              <select
+                className={field}
+                value={f.committee}
+                onChange={(e) => setF({ ...f, committee: e.target.value })}
+                aria-label="Committee to serve on"
+                style={{ colorScheme: "dark" }}
+              >
+                <option value="">Which committee would you like to serve on? (optional)</option>
+                {COMMITTEES.map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
+                <option value="No preference">No preference, put me where I am needed</option>
+              </select>
+              <p className="min-h-[2.5rem] text-sm text-emerald-300">{picked ? picked.description : "Pick a committee to see what it does, or choose no preference and we will find the right fit."}</p>
               <textarea className={field} rows={2} placeholder="How you would like to help (optional)" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} maxLength={1000} aria-label="How you would like to help" />
               {error && <p className="text-sm font-semibold text-red-300">{error}</p>}
               <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full py-3 font-extrabold disabled:opacity-60" style={{ background: GOLD, color: DARK }}>
