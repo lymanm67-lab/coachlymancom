@@ -6,6 +6,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import explainerVideo from "@/assets/ebn/ebn-join-explainer.mp4.asset.json";
+import explainerPoster from "@/assets/ebn/ebn-join-poster.jpg";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -30,6 +31,7 @@ export default function EBNJoinSplash() {
       <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-3xl border-2 shadow-2xl" style={{ borderColor: GOLD }}>
         <video
           src={(explainerVideo as { url: string }).url}
+          poster={explainerPoster}
           controls
           playsInline
           preload="metadata"
