@@ -5,7 +5,7 @@ import { computeTbar, installments, presetInputs, surplusSplit, TBAR_CONFIG, typ
 import { cashTimeline } from "@/lib/tbarCashPlan";
 import { money } from "@/components/ebn/TbarCalculator";
 
-const { GOLD, DARK, CARD } = EBN_THEME;
+const { GOLD, DARK } = EBN_THEME;
 const P = TBAR_CONFIG.paymentPlans;
 const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -166,4 +166,3 @@ export default function TbarPaymentPlans() {
   );
 }
 
-export { CARD as TBAR_PLAN_CARD };
