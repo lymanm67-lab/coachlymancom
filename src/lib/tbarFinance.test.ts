@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  BASELINE, SIM_DEFAULTS, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
