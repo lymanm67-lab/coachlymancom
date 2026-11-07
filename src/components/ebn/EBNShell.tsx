@@ -4,8 +4,19 @@ import { ChevronDown } from "lucide-react";
 import mixer from "@/assets/ebn-mixer-2.jpg.asset.json";
 import skyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
 import faqBanner from "@/assets/ebn-mixer-3.jpg.asset.json";
-import bizBanner from "@/assets/ebn-mixer-2.jpg.asset.json";
-import volunteerBanner from "@/assets/ebn-cleanup-1.jpg.asset.json";
+import bizBanner from "@/assets/ebn-dads-5.jpg.asset.json";
+import volunteerBanner from "@/assets/ebn-cleanup-3.jpg.asset.json";
+import docsBanner from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
+import benefitsBanner from "@/assets/ebn-october-IMG_6431-tight.jpg.asset.json";
+import eventsBanner from "@/assets/ebn-dc-2.jpg.asset.json";
+import photosBanner from "@/assets/ebn-tbar/bar_3.jpg.asset.json";
+import historyBanner from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
+import scholarshipBanner from "@/assets/ebn-spot/welcome_week_5_bobcat_block_party_2025.jpg.asset.json";
+import committeeBanner from "@/assets/ebn-tbar/20220916_bar_gala_rjf_045_1.jpeg.asset.json";
+import remindersBanner from "@/assets/ebn-mixer-5.jpg.asset.json";
+import shareBanner from "@/assets/ebn-docs/hub_photo_c.jpg.asset.json";
+import myHubBanner from "@/assets/ebn-october-IMG_9045-tight.jpg.asset.json";
+import loginBanner from "@/assets/ebn-dads-4.jpg.asset.json";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
@@ -238,10 +249,20 @@ export function EBNCountdown() {
 
 const BANNERS: Record<string, { img: string; title: string; text: string; countdown?: boolean }> = {
   "/ebn/agendas": { img: mixer.url, title: "Meet with us", text: "Second Wednesday of every month, 7 PM on Zoom.", countdown: true },
-  "/ebn/documents": { img: skyline.url, title: "Our records", text: "Bylaws and the story of every meeting, in one place." },
+  "/ebn/documents": { img: docsBanner.url, title: "Our records", text: "Bylaws and the story of every meeting, in one place." },
   "/ebn/faq": { img: faqBanner.url, title: "Questions, answered", text: "Meetings, dues, events, T-BAR and the member hub, all in one place." },
   "/ebn/businesses": { img: bizBanner.url, title: "Bobcat Businesses", text: "Shop, hire and partner with Ebony Bobcats, starting right here in Akron-Canton." },
   "/ebn/volunteer": { img: volunteerBanner.url, title: "Lend a hand", text: "Three service events a year. Pick the one you want to help with." },
+  "/ebn/benefits": { img: benefitsBanner.url, title: "More than a membership", text: "Connections, mentoring and a chapter that shows up for you." },
+  "/ebn/events": { img: eventsBanner.url, title: "See you there", text: "Mixers, service days and reunions with fellow Bobcats." },
+  "/ebn/photos": { img: photosBanner.url, title: "Moments we share", text: "Every album tells part of our story." },
+  "/ebn/history": { img: historyBanner.url, title: "Generations of Bobcats", text: "The people and moments that built Akron-Canton E-B-N." },
+  "/ebn/scholarship": { img: scholarshipBanner.url, title: "Investing in the next class", text: "Our gifts help Black students thrive at Ohio University." },
+  "/ebn/tbar-committee": { img: committeeBanner.url, title: "Bring everyone home", text: "Help plan the T-BAR 2028 reunion with a committee that fits you." },
+  "/ebn/text-reminders": { img: remindersBanner.url, title: "Never miss a meeting", text: "A friendly text before every chapter meeting." },
+  "/ebn/share": { img: shareBanner.url, title: "Share your news", text: "Wins, photos and updates for the Bobcat Hub." },
+  "/ebn/my-hub": { img: myHubBanner.url, title: "Your chapter home", text: "Your profile, your submissions and your member tools." },
+  "/ebn/login": { img: loginBanner.url, title: "Welcome back, Bobcat", text: "Sign in to your Alumni Portal." },
 };
 
 type Step = { label: string; to?: string; href?: string };
