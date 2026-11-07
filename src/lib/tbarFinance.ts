@@ -11,13 +11,17 @@
 
 /** Every price, fee, cost and default lives here. */
 export const TBAR_CONFIG = {
-  prices: { basic: 20.28, allAccess: 200.28, corporate: 2028, diamond: 20280, vendor: 202.8 },
+  prices: { basic: 20.28, allAccess: 200.28, corporate: 2028, gold: 5000, platinum: 10000, diamond: 20280, vendor: 202.8 },
   costs: {
     basic: 5,
     allAccess: 130,
     corporatePasses: 2,
+    goldPasses: 4, // planning assumption until the committee sets Gold benefits
+    platinumPasses: 6, // planning assumption until the committee sets Platinum benefits
     diamondPasses: 10,
     corporateFulfillment: 150,
+    goldFulfillment: 350,
+    platinumFulfillment: 600,
     diamondFulfillment: 1250,
     booth: 75,
     studentVolunteer: 2500,
@@ -32,6 +36,8 @@ export const TBAR_CONFIG = {
   limits: { minPaid: 200, maxPaid: 1500, planningFloor: 600, target: 800, searchMax: 10000 },
   sliders: {
     corporateMax: 20,
+    goldMax: 12,
+    platinumMax: 8,
     diamondMax: 4,
     underwritingMax: 40000,
     sharedMin: 45000,
@@ -47,6 +53,12 @@ export const TBAR_CONFIG = {
     registrationOpens: "2027-09",
     lastPlanStart: "2028-02",
     sponsorDueDates: ["2027-09-01", "2027-12-01", "2028-03-01", "2028-06-01"],
+    /** Optional 18-month sponsor plan: monthly Feb 2027 to Jul 2028, or quarterly Feb 2027 to May 2028. */
+    longPlan: {
+      months: 18,
+      firstMonth: "2027-02",
+      quarterlyDates: ["2027-02-01", "2027-05-01", "2027-08-01", "2027-11-01", "2028-02-01", "2028-05-01"],
+    },
     scholarshipShare: 0.5, // rest goes to the operating reserve
     ohioMatchRate: 0.5, // OHIO Match adds 50 cents per eligible scholarship dollar
   },
@@ -70,6 +82,8 @@ export type TbarInputs = {
   paid: number;
   allAccessShare: number; // 0..1
   corporate: number;
+  gold: number; // $5,000 sponsors
+  platinum: number; // $10,000 sponsors
   diamond: number;
   vendors: number;
   affiliateGifts: number; // how many of the seven affiliates give
@@ -90,6 +104,8 @@ export const BASELINE: TbarInputs = {
   paid: 600,
   allAccessShare: 0.4,
   corporate: 14,
+  gold: 0,
+  platinum: 0,
   diamond: 2,
   vendors: 20,
   affiliateGifts: C.affiliates.count,
@@ -152,7 +168,7 @@ export type TbarResult = {
   sponsorPasses: number;
   showGuestsAdded: number;
   showOverCapacity: boolean;
-  revenue: { basic: number; allAccess: number; corporate: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
+  revenue: { basic: number; allAccess: number; corporate: number; gold: number; platinum: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
   expenses: {
     shared: number; tailgateSpace: number; allAccessPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
     showExtras: number; studentVolunteer: number; committedLostSponsors: number; contingency: number; processing: number; total: number;
@@ -169,20 +185,24 @@ export function computeTbar(i: TbarInputs): TbarResult {
   const paid = Math.max(0, Math.round(i.paid));
   const allAccess = Math.min(paid, Math.max(0, Math.round(paid * i.allAccessShare)));
   const basic = paid - allAccess;
-  const sponsorPasses = i.corporate * C.costs.corporatePasses + i.diamond * C.costs.diamondPasses;
+  const gold = Math.max(0, Math.round(i.gold ?? 0));
+  const platinum = Math.max(0, Math.round(i.platinum ?? 0));
+  const sponsorPasses = i.corporate * C.costs.corporatePasses + gold * C.costs.goldPasses + platinum * C.costs.platinumPasses + i.diamond * C.costs.diamondPasses;
   const gifts = i.affiliateGift > 0 ? Math.max(0, Math.min(C.affiliates.count, Math.round(i.affiliateGifts))) : 0;
 
   const revenue = {
     basic: basic * C.prices.basic,
     allAccess: allAccess * C.prices.allAccess,
     corporate: i.corporate * C.prices.corporate,
+    gold: gold * C.prices.gold,
+    platinum: platinum * C.prices.platinum,
     diamond: i.diamond * C.prices.diamond,
     vendors: i.vendors * C.prices.vendor,
     affiliates: gifts * i.affiliateGift,
     underwriting: i.underwriting,
     total: 0,
   };
-  revenue.total = revenue.basic + revenue.allAccess + revenue.corporate + revenue.diamond + revenue.vendors + revenue.affiliates + revenue.underwriting;
+  revenue.total = revenue.basic + revenue.allAccess + revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors + revenue.affiliates + revenue.underwriting;
 
   // Show: each paid registrant and pass holder counted once; extra guests fill up to capacity.
   const headcount = paid + sponsorPasses;
@@ -195,7 +215,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     tailgateSpace: Math.max(0, i.tailgateSpace),
     allAccessPackages: (allAccess + sponsorPasses) * i.allAccessCost,
     basicSupplies: basic * i.basicCost,
-    sponsorFulfillment: i.corporate * C.costs.corporateFulfillment + i.diamond * C.costs.diamondFulfillment,
+    sponsorFulfillment: i.corporate * C.costs.corporateFulfillment + gold * C.costs.goldFulfillment + platinum * C.costs.platinumFulfillment + i.diamond * C.costs.diamondFulfillment,
     boothServices: i.vendors * C.costs.booth,
     showExtras,
     studentVolunteer: i.studentVolunteer,
@@ -206,7 +226,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
 
   // Fees: card share pays 3% + $0.30 per transaction; check or transfer pays none. Underwriting is a transfer.
   const feeable = revenue.total - revenue.underwriting;
-  const transactions = paid + i.corporate + i.diamond + i.vendors + gifts;
+  const transactions = paid + i.corporate + gold + platinum + i.diamond + i.vendors + gifts;
   const card = C.processing.card, other = C.processing.checkOrTransfer;
   const share = Math.min(1, Math.max(0, i.cardShare));
   const processing =
@@ -215,7 +235,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
 
   const total = nonProcessing + contingency + processing;
   const net = revenue.total - total;
-  const business = revenue.corporate + revenue.diamond + revenue.vendors;
+  const business = revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors;
   return {
     paid, basic, allAccess, sponsorPasses,
     showGuestsAdded,
@@ -310,12 +330,21 @@ export function installments(price: number, count: number): number[] {
   return out;
 }
 
+/** Month labels ("Feb 2027") for a plan that starts in `firstMonth` ("YYYY-MM") and runs `count` months. */
+export function planMonths(firstMonth: string, count: number): string[] {
+  const [y, m] = firstMonth.split("-").map(Number);
+  return Array.from({ length: count }, (_, k) =>
+    new Date(y, m - 1 + k, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+  );
+}
+
 /** Extra card fees from splitting payments: each added payment costs the per transaction fee. */
 export function installmentFees(i: TbarInputs, planShare: number): number {
   const allAccess = Math.min(i.paid, Math.round(i.paid * i.allAccessShare));
   const planBuyers = allAccess * Math.min(1, Math.max(0, planShare));
   const p = C.paymentPlans;
-  const extraPayments = planBuyers * (p.registrationMonths - 1) + (i.corporate + i.diamond) * (p.sponsorDueDates.length - 1);
+  const sponsors = i.corporate + (i.gold ?? 0) + (i.platinum ?? 0) + i.diamond;
+  const extraPayments = planBuyers * (p.registrationMonths - 1) + sponsors * (p.sponsorDueDates.length - 1);
   const share = Math.min(1, Math.max(0, i.cardShare));
   return r2(extraPayments * share * C.processing.card.perTransaction);
 }

@@ -210,7 +210,7 @@ export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
     monthly[m] += aa - onPlan;
     for (let k = 0; k < P.registrationMonths; k++) monthly[m + k] += onPlan / P.registrationMonths;
   }
-  const sponsors = r.revenue.corporate + r.revenue.diamond;
+  const sponsors = r.revenue.corporate + r.revenue.gold + r.revenue.platinum + r.revenue.diamond;
   P.sponsorDueDates.forEach((d) => {
     const label = new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
     monthly[TIMELINE_MONTHS.indexOf(label)] += sponsors / P.sponsorDueDates.length;
