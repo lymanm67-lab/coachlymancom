@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Printer } from "lucide-react";
+import { BreakEvenCurve, BreakdownTable, CrowdTable, HowTheNumbersWork, MoneyMix, ScenarioBars, TbarPrintReport } from "@/components/ebn/TbarCharts";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
   BASELINE, HISTORY, PRESETS, REDUCED_SCOPE_CUTS, SIM_DEFAULTS, TBAR_CONFIG,
@@ -146,72 +147,22 @@ function TailgateSwitch({ inputs, onPick }: { inputs: TbarInputs; onPick: (v: nu
   );
 }
 
-const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenue" | "Expenses" }[] = [
-  { group: "Revenue", label: "Basic registrations", get: (r) => r.revenue.basic },
-  { group: "Revenue", label: "All Access registrations", get: (r) => r.revenue.allAccess },
-  { group: "Revenue", label: "Corporate sponsors", get: (r) => r.revenue.corporate },
-  { group: "Revenue", label: "Gold sponsors ($5,228)", get: (r) => r.revenue.gold },
-  { group: "Revenue", label: "Platinum sponsors ($10,228)", get: (r) => r.revenue.platinum },
-  { group: "Revenue", label: "Diamond sponsors", get: (r) => r.revenue.diamond },
-  { group: "Revenue", label: "Vendor fees (booths, food trucks, tents)", get: (r) => r.revenue.vendors },
-  { group: "Revenue", label: "Affiliate gifts", get: (r) => r.revenue.affiliates },
-  { group: "Revenue", label: "University or OUAA cash", get: (r) => r.revenue.underwriting },
-  { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
-  { group: "Expenses", label: "Tailgate party spaces (extra to shared costs)", get: (r) => r.expenses.tailgateSpace },
-  { group: "Expenses", label: "All Access packages, including sponsor passes", get: (r) => r.expenses.allAccessPackages },
-  { group: "Expenses", label: "Basic supplies", get: (r) => r.expenses.basicSupplies },
-  { group: "Expenses", label: "Sponsor fulfillment", get: (r) => r.expenses.sponsorFulfillment },
-  { group: "Expenses", label: "Vendor booth services", get: (r) => r.expenses.boothServices },
-  { group: "Expenses", label: "Extra talent show guests", get: (r) => r.expenses.showExtras },
-  { group: "Expenses", label: "Student and volunteer support", get: (r) => r.expenses.studentVolunteer },
-  { group: "Expenses", label: "Costs still owed for lost sponsors", get: (r) => r.expenses.committedLostSponsors },
-  { group: "Expenses", label: "10% contingency", get: (r) => r.expenses.contingency },
-  { group: "Expenses", label: "Card and processing fees", get: (r) => r.expenses.processing },
-];
-
 function Breakdown({ r, base, baseLabel }: { r: TbarResult; base: TbarResult; baseLabel: string }) {
   return (
     <details className="rounded-xl border border-emerald-800 p-3" style={{ backgroundColor: DARK }}>
       <summary className="cursor-pointer text-sm font-bold" style={{ color: GOLD }}>See the full breakdown and what changed</summary>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[28rem] text-xs">
-          <thead>
-            <tr className="text-left text-emerald-300">
-              <th className="py-1 pr-2 font-semibold">Line</th>
-              <th className="py-1 text-right font-semibold">This scenario</th>
-              <th className="py-1 text-right font-semibold">{baseLabel}</th>
-              <th className="py-1 text-right font-semibold">Change</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(["Revenue", "Expenses"] as const).map((g) => (
-              <Fragment key={g}>
-                <tr><td colSpan={4} className="pt-3 pb-1 font-bold uppercase tracking-widest" style={{ color: GOLD }}>{g}</td></tr>
-                {BREAKDOWN.filter((b) => b.group === g).map((b) => {
-                  const now = b.get(r), was = b.get(base), d = now - was;
-                  return (
-                    <tr key={b.label} className="border-b border-emerald-900">
-                      <td className="py-1 pr-2">{b.label}</td>
-                      <td className="py-1 text-right tabular-nums">{money(now)}</td>
-                      <td className="py-1 text-right tabular-nums text-emerald-300">{money(was)}</td>
-                      <td className="py-1 text-right font-semibold tabular-nums" style={{ color: Math.abs(d) < 0.5 ? undefined : (g === "Revenue" ? d > 0 : d < 0) ? POS : NEG }}>
-                        {Math.abs(d) < 0.5 ? "none" : `${d > 0 ? "+" : ""}${money(d)}`}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </Fragment>
-            ))}
-            <tr className="font-bold">
-              <td className="pt-2">Operating result</td>
-              <td className="pt-2 text-right tabular-nums" style={{ color: tone(r.net) }}>{money(r.net, true)}</td>
-              <td className="pt-2 text-right tabular-nums text-emerald-300">{money(base.net, true)}</td>
-              <td className="pt-2 text-right tabular-nums">{`${r.net - base.net >= 0 ? "+" : ""}${money(r.net - base.net)}`}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <div className="mt-3"><BreakdownTable r={r} base={base} baseLabel={baseLabel} /></div>
     </details>
+  );
+}
+
+function ChartCard({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+      <p className="text-sm font-bold" style={{ color: GOLD }}>{title}</p>
+      {sub && <p className="mt-0.5 text-xs text-emerald-300">{sub}</p>}
+      <div className="mt-3">{children}</div>
+    </div>
   );
 }
 
