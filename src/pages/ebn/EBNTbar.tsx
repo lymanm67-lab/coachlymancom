@@ -147,10 +147,10 @@ const STORY_IDEAS: [string, string][] = [
 
 const MILESTONES: [string, string, string][] = [
   ["September 1, 2027", "25%", "Registration and sponsor sign-up open. First sponsor payment due. Covers early venue holds and deposits."],
-  ["December 1, 2027", "50%", "Second sponsor payment. Last month to start a 6 month All Access plan so it finishes before the deadline."],
+  ["December 1, 2027", "50%", "Second sponsor payment. Early bird prices end December 31, 2027; regular prices start January 1, 2028."],
   ["March 1, 2028", "75%", "Third sponsor payment. Committee decides Proceed, Hold or Reduce scope before signing summer contracts."],
   ["June 1, 2028", "100% billed", "Final sponsor payment and final plan payments. Time to follow up on late invoices or replace a sponsor."],
-  ["July 26, 2028", "100% in hand", "All registration and sponsorship money due, 30 days before T-BAR. Final headcount locked for food, shirts and programs."],
+  ["July 26, 2028", "100% in hand", "All registration and sponsorship money due, 30 days before T-BAR. Regular prices end July 25; at-the-door prices start today. Final headcount locked for food, shirts and programs."],
 ];
 
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
@@ -263,7 +263,7 @@ export default function EBNTbar() {
           {[
             ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
             ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Basic $20.80 early bird, $40.80 regular, $60.00 at the door. All Access $200.80 early, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
+            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $20.80 early bird, $40.80 regular, $60.00 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
             ["Sponsors", "Corporate $2,028 with two All Access passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
             ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
             ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],

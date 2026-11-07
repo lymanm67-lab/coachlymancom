@@ -191,28 +191,33 @@ export type CashTimeline = {
 };
 
 /**
- * Assumptions: registrations sell evenly September 2027 to July 2028; `planShare` of All Access buyers
- * who start by February 2028 pay over six months; sponsors pay on the four quarterly dates;
- * vendors, affiliate gifts and underwriting arrive in June 2028; at-the-door money lands in August 2028.
+ * Assumptions: early bird tickets sell evenly September to December 2027 and regular tickets January to
+ * July 2028 (the sales windows in TBAR_CONFIG); `planShare` of All Access buyers who start by February 2028
+ * pay over six months; sponsors pay on the four quarterly dates; vendors, affiliate gifts and underwriting
+ * arrive in June 2028; at-the-door pricing starts July 26, 2028, so that money is counted in August 2028.
  */
 export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
   const r = computeTbar(i);
   const P = TBAR_CONFIG.paymentPlans;
   const months = TIMELINE_MONTHS.length;
-  const door = r.windows.find((w) => w.key === "onsite") ?? { basicMoney: 0, allAccessMoney: 0 };
-  const basicBooked = r.revenue.basic - door.basicMoney;
-  const aaBooked = r.revenue.allAccess - door.allAccessMoney;
-  const monthly = Array(months).fill(0);
-  const salesMonths = months - 1;
+  const win = (k: "early" | "regular" | "onsite") => r.windows.find((w) => w.key === k) ?? { basicMoney: 0, allAccessMoney: 0 };
   const lastStart = TIMELINE_MONTHS.indexOf("Feb 2028");
   const share = Math.min(1, Math.max(0, planShare));
-  for (let m = 0; m < salesMonths; m++) {
-    monthly[m] += basicBooked / salesMonths;
-    const aa = aaBooked / salesMonths;
-    const onPlan = m <= lastStart ? aa * share : 0;
-    monthly[m] += aa - onPlan;
-    for (let k = 0; k < P.registrationMonths; k++) monthly[m + k] += onPlan / P.registrationMonths;
-  }
+  const monthly = Array(months).fill(0);
+  const spread = (k: "early" | "regular", first: number, last: number) => {
+    const w = win(k);
+    const n = last - first + 1;
+    for (let m = first; m <= last; m++) {
+      monthly[m] += w.basicMoney / n;
+      const aa = w.allAccessMoney / n;
+      const onPlan = m <= lastStart ? aa * share : 0;
+      monthly[m] += aa - onPlan;
+      for (let k2 = 0; k2 < P.registrationMonths; k2++) monthly[m + k2] += onPlan / P.registrationMonths;
+    }
+  };
+  spread("early", TIMELINE_MONTHS.indexOf("Sep 2027"), TIMELINE_MONTHS.indexOf("Dec 2027"));
+  spread("regular", TIMELINE_MONTHS.indexOf("Jan 2028"), TIMELINE_MONTHS.indexOf("Jul 2028"));
+  const door = win("onsite");
   monthly[months - 1] += door.basicMoney + door.allAccessMoney;
   const sponsors = r.revenue.corporate + r.revenue.gold + r.revenue.platinum + r.revenue.diamond;
   P.sponsorDueDates.forEach((d) => {
