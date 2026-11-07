@@ -121,6 +121,7 @@ const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenu
   { group: "Revenue", label: "Affiliate gifts", get: (r) => r.revenue.affiliates },
   { group: "Revenue", label: "University or OUAA cash", get: (r) => r.revenue.underwriting },
   { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
+  { group: "Expenses", label: "Tailgate party spaces (extra to shared costs)", get: (r) => r.expenses.tailgateSpace },
   { group: "Expenses", label: "All Access packages, including sponsor passes", get: (r) => r.expenses.allAccessPackages },
   { group: "Expenses", label: "Basic supplies", get: (r) => r.expenses.basicSupplies },
   { group: "Expenses", label: "Sponsor fulfillment", get: (r) => r.expenses.sponsorFulfillment },
@@ -398,6 +399,9 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
                 The proposal suggests {money(suggested)} at {inputs.paid.toLocaleString()} paid. Apply it
               </button>
             ) : null} />
+
+          <Control label="Tailgate party spaces" value={inputs.tailgateSpace} min={0} max={60000} step={1000} prefix="$" onChange={(v) => set({ tailgateSpace: v })}
+            hint="Extra to the shared cost cap. Being negotiated with the university at about $25,000." />
 
           <details className="rounded-lg border border-emerald-800 p-3">
             <summary className="cursor-pointer text-sm font-bold" style={{ color: GOLD }}>Advanced assumptions</summary>
