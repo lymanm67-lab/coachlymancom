@@ -43,7 +43,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Ty Carr", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
-  { name: "Del Robinson", role: "Member", status: "pending" },
+  { name: "Dell Robinson", role: "Member", status: "pending" },
   { name: "Ashley Ferguson", role: "Member", status: "pending" },
 ];
 
@@ -59,7 +59,7 @@ const initialsOf = (name: string) =>
 const TIMELINE: TimelineStep[] = [
   { date: "September 2022", title: "The last Black Alumni Reunion in Athens",
     summary: "The triennial reunion drew classes from every decade and stood second only to Homecoming among OHIO alumni gatherings.",
-    body: "Chaired by Ashley Ferguson and Del Robinson, the triennial reunion was second only to Homecoming among OHIO alumni gatherings, with a gala, a 5K and classes from every decade." },
+    body: "Chaired by Ashley Ferguson and Dell Robinson, the triennial reunion was second only to Homecoming among OHIO alumni gatherings, with a gala, a 5K and classes from every decade." },
   { date: "February 14, 2025", title: "The Department of Education's Dear Colleague letter",
     summary: "The U.S. Department of Education ordered schools and universities to end any race-based practice within two weeks or risk losing federal funding. Ohio University later cited this letter as a reason for pausing the Black Alumni Reunion.",
     body: "The Dear Colleague letter, signed by acting assistant secretary for civil rights Craig Trainor, gave schools and universities two weeks to eliminate any practice that treats people differently because of their race, or risk losing federal money. It cited the Supreme Court decision banning race in college admissions and applied it broadly to admissions, hiring, financial aid, graduation ceremonies and all other aspects of student, academic and campus life. On February 25, 2025, the American Federation of Teachers and the American Sociological Association sued, arguing the letter violated the First and Fifth Amendments and was so vague that schools could not tell what crossed the line, even appearing to forbid voluntary groups like Black student unions. Ohio University cited this letter, along with proposed Ohio legislation, when it paused the 2025 reunion." },
