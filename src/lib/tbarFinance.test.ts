@@ -129,3 +129,22 @@ describe("T-BAR payment plans and surplus sharing", () => {
   });
 });
 const r2 = (n: number) => Math.round(n * 100) / 100;
+
+describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
+  it("break-even scenario lands on the smallest paid count with no loss", async () => {
+    const { attendanceScenarios } = await import("./tbarFinance");
+    const [be] = attendanceScenarios();
+    expect(computeTbar(be.inputs).net).toBeGreaterThanOrEqual(0);
+    expect(computeTbar({ ...be.inputs, paid: be.inputs.paid - 1 }).net).toBeLessThan(0);
+  });
+  it("800 registered matches the 800 Target surplus of $19,164.54", async () => {
+    const { attendanceScenarios } = await import("./tbarFinance");
+    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(19164.54);
+  });
+  it("1,200 registered uses 1,200 paid and the $65,000 shared cost allowance", async () => {
+    const { attendanceScenarios } = await import("./tbarFinance");
+    const s = attendanceScenarios()[2].inputs;
+    expect(s.paid).toBe(1200);
+    expect(s.sharedCap).toBe(65000);
+  });
+});
