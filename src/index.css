@@ -486,6 +486,19 @@
   animation: marquee 30s linear infinite;
 }
 
+/* T-BAR printable scenario report: hidden on screen, the only thing printed while active */
+@media screen {
+  .tbar-print-root { display: none; }
+}
+@media print {
+  @page { size: letter; margin: 0.5in; }
+  body.tbar-printing > *:not(.tbar-print-root) { display: none !important; }
+  body.tbar-printing { background: #fff !important; overflow: visible !important; }
+  .tbar-print-root { display: block; background: #fff; color: #111; font-size: 12px; }
+  .tbar-print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tbar-print-block { break-inside: avoid; page-break-inside: avoid; }
+}
+
 /* Print styles for documents */
 @media print {
   .print\:hidden {

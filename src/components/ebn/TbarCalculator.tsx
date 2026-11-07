@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Slider } from "@/components/ui/slider";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Printer } from "lucide-react";
+import { BreakEvenCurve, BreakdownTable, CrowdTable, HowTheNumbersWork, MoneyMix, ScenarioBars, TbarPrintReport } from "@/components/ebn/TbarCharts";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
   BASELINE, HISTORY, PRESETS, REDUCED_SCOPE_CUTS, SIM_DEFAULTS, TBAR_CONFIG,
@@ -146,72 +147,22 @@ function TailgateSwitch({ inputs, onPick }: { inputs: TbarInputs; onPick: (v: nu
   );
 }
 
-const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenue" | "Expenses" }[] = [
-  { group: "Revenue", label: "Basic registrations", get: (r) => r.revenue.basic },
-  { group: "Revenue", label: "All Access registrations", get: (r) => r.revenue.allAccess },
-  { group: "Revenue", label: "Corporate sponsors", get: (r) => r.revenue.corporate },
-  { group: "Revenue", label: "Gold sponsors ($5,228)", get: (r) => r.revenue.gold },
-  { group: "Revenue", label: "Platinum sponsors ($10,228)", get: (r) => r.revenue.platinum },
-  { group: "Revenue", label: "Diamond sponsors", get: (r) => r.revenue.diamond },
-  { group: "Revenue", label: "Vendor fees (booths, food trucks, tents)", get: (r) => r.revenue.vendors },
-  { group: "Revenue", label: "Affiliate gifts", get: (r) => r.revenue.affiliates },
-  { group: "Revenue", label: "University or OUAA cash", get: (r) => r.revenue.underwriting },
-  { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
-  { group: "Expenses", label: "Tailgate party spaces (extra to shared costs)", get: (r) => r.expenses.tailgateSpace },
-  { group: "Expenses", label: "All Access packages, including sponsor passes", get: (r) => r.expenses.allAccessPackages },
-  { group: "Expenses", label: "Basic supplies", get: (r) => r.expenses.basicSupplies },
-  { group: "Expenses", label: "Sponsor fulfillment", get: (r) => r.expenses.sponsorFulfillment },
-  { group: "Expenses", label: "Vendor booth services", get: (r) => r.expenses.boothServices },
-  { group: "Expenses", label: "Extra talent show guests", get: (r) => r.expenses.showExtras },
-  { group: "Expenses", label: "Student and volunteer support", get: (r) => r.expenses.studentVolunteer },
-  { group: "Expenses", label: "Costs still owed for lost sponsors", get: (r) => r.expenses.committedLostSponsors },
-  { group: "Expenses", label: "10% contingency", get: (r) => r.expenses.contingency },
-  { group: "Expenses", label: "Card and processing fees", get: (r) => r.expenses.processing },
-];
-
 function Breakdown({ r, base, baseLabel }: { r: TbarResult; base: TbarResult; baseLabel: string }) {
   return (
     <details className="rounded-xl border border-emerald-800 p-3" style={{ backgroundColor: DARK }}>
       <summary className="cursor-pointer text-sm font-bold" style={{ color: GOLD }}>See the full breakdown and what changed</summary>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[28rem] text-xs">
-          <thead>
-            <tr className="text-left text-emerald-300">
-              <th className="py-1 pr-2 font-semibold">Line</th>
-              <th className="py-1 text-right font-semibold">This scenario</th>
-              <th className="py-1 text-right font-semibold">{baseLabel}</th>
-              <th className="py-1 text-right font-semibold">Change</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(["Revenue", "Expenses"] as const).map((g) => (
-              <Fragment key={g}>
-                <tr><td colSpan={4} className="pt-3 pb-1 font-bold uppercase tracking-widest" style={{ color: GOLD }}>{g}</td></tr>
-                {BREAKDOWN.filter((b) => b.group === g).map((b) => {
-                  const now = b.get(r), was = b.get(base), d = now - was;
-                  return (
-                    <tr key={b.label} className="border-b border-emerald-900">
-                      <td className="py-1 pr-2">{b.label}</td>
-                      <td className="py-1 text-right tabular-nums">{money(now)}</td>
-                      <td className="py-1 text-right tabular-nums text-emerald-300">{money(was)}</td>
-                      <td className="py-1 text-right font-semibold tabular-nums" style={{ color: Math.abs(d) < 0.5 ? undefined : (g === "Revenue" ? d > 0 : d < 0) ? POS : NEG }}>
-                        {Math.abs(d) < 0.5 ? "none" : `${d > 0 ? "+" : ""}${money(d)}`}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </Fragment>
-            ))}
-            <tr className="font-bold">
-              <td className="pt-2">Operating result</td>
-              <td className="pt-2 text-right tabular-nums" style={{ color: tone(r.net) }}>{money(r.net, true)}</td>
-              <td className="pt-2 text-right tabular-nums text-emerald-300">{money(base.net, true)}</td>
-              <td className="pt-2 text-right tabular-nums">{`${r.net - base.net >= 0 ? "+" : ""}${money(r.net - base.net)}`}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <div className="mt-3"><BreakdownTable r={r} base={base} baseLabel={baseLabel} /></div>
     </details>
+  );
+}
+
+function ChartCard({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+      <p className="text-sm font-bold" style={{ color: GOLD }}>{title}</p>
+      {sub && <p className="mt-0.5 text-xs text-emerald-300">{sub}</p>}
+      <div className="mt-3">{children}</div>
+    </div>
   );
 }
 
@@ -475,6 +426,18 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
     io.observe(s); io.observe(res);
     return () => io.disconnect();
   }, []);
+  // Printable report: mount it, mark the page for print styles, open the print dialog, then clean up.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    document.body.classList.add("tbar-printing");
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    const t = window.setTimeout(() => { window.print(); }, 400);
+    return () => { window.clearTimeout(t); window.removeEventListener("afterprint", done); document.body.classList.remove("tbar-printing"); };
+  }, [printing]);
+  const adjusted = JSON.stringify(inputs) !== JSON.stringify(base);
+  const beText = be.kind === "count" ? `${be.paid.toLocaleString()} paid` : describeBreakEven(be, inputs.salesCapacity);
   const reset = () => { setCuts(REDUCED_SCOPE_CUTS); setBaseKey("baseline600"); setInputs(presetInputs("baseline600", REDUCED_SCOPE_CUTS)); setReserve(reserveDefault); };
 
   return (
@@ -497,9 +460,14 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           <p className="inline-block rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
             Step 1: illustrative planning scenarios
           </p>
-          <button type="button" onClick={reset} className="rounded-md border border-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40">
-            Reset to start
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setPrinting(true)} className="flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ backgroundColor: GOLD, color: DARK }}>
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Print scenario report
+            </button>
+            <button type="button" onClick={reset} className="rounded-md border border-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40">
+              Reset to start
+            </button>
+          </div>
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Scenario presets">
           {PRESETS.map((p) => (
@@ -526,7 +494,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             hint="The revised proposal priced every ticket at early bird, so the model starts there. Lower it to see what a normal sales curve adds." />
           <Control label="Bought at the door" value={Math.round(inputs.onsiteShare * 100)} min={0} max={100} step={5} suffix="%"
             onChange={(v) => set({ onsiteShare: v / 100, earlyShare: Math.min(inputs.earlyShare, 1 - v / 100) })}
-            hint="Basic $60.00, All Access $350.80. Whatever is left between the two buys at regular price: Basic $40.80, All Access $300.80." />
+            hint="Basic $68.80, All Access $350.80. Whatever is left between the two buys at regular price: Basic $48.80, All Access $300.80." />
           <GroupHead title="Sponsors and support" sub="Sponsor levels and any cash from the university" />
           <Control label="Corporate sponsors" value={inputs.corporate} min={0} max={C.sliders.corporateMax} step={1} onChange={(v) => set({ corporate: v })}
             hint={`${money(C.prices.corporate)} each, with two All Access passes. Full funding scenario: 14.`} />
@@ -615,6 +583,39 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           <Breakdown r={r} base={baseR} baseLabel={baseLabel} />
         </div>
       </div>
+
+      <section aria-label="Graphs and tables" className="space-y-4">
+        <div>
+          <H3>See it in graphs and tables</H3>
+          <p className="mt-1 text-xs text-emerald-300">These follow your slider settings.</p>
+        </div>
+        <ChartCard title="Break-even curve" sub="Surplus or deficit at every crowd size, with your other settings held where they are.">
+          <BreakEvenCurve inputs={inputs} />
+        </ChartCard>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ChartCard title="Where the money comes from and goes"><MoneyMix r={r} /></ChartCard>
+          <ChartCard title="Six scenarios compared"><ScenarioBars cuts={cuts} active={baseKey} onPick={loadPreset} /></ChartCard>
+        </div>
+        <ChartCard title="Crowd size table" sub="Click a column name to sort. Click a row to load that crowd into the calculator.">
+          <CrowdTable inputs={inputs} onPick={(paid) => set({ paid })} />
+        </ChartCard>
+      </section>
+
+      <details className="group rounded-xl border border-emerald-800 p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>How the numbers are worked out</span>
+            <span className="block text-xs text-emerald-300">Money in, money out, break-even, the scholarship gift and the Monte Carlo simulation, in plain words</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            <span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+          </span>
+        </summary>
+        <div className="mt-4"><HowTheNumbersWork /></div>
+      </details>
+
+      {printing && <TbarPrintReport inputs={inputs} r={r} base={baseR} baseLabel={baseLabel} adjusted={adjusted} cuts={cuts} breakEvenText={beText} />}
 
       <details className="group rounded-xl border border-emerald-800 p-4" open={committee}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
