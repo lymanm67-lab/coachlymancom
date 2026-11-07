@@ -114,21 +114,44 @@ export default function EBNStart() {
           </motion.p>
 
           {/* Quick picker */}
-          <motion.div {...fadeUp(0.4)} className="mt-8 flex flex-wrap justify-center gap-2">
-            {PATHS.map(({ id, icon: Icon, title }, i) => (
-              <button
+          <motion.p {...fadeUp(0.35)} className="mt-9 text-sm font-bold uppercase tracking-[0.25em]" style={{ color: GOLD }}>
+            I want to...
+          </motion.p>
+          <div className="mx-auto mt-4 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {PATHS.map(({ id, icon: Icon, title, hint }, i) => (
+              <motion.button
                 key={id}
                 type="button"
                 onClick={() => jumpTo(id)}
-                className="group inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold backdrop-blur transition hover:-translate-y-0.5"
-                style={{ borderColor: `${GOLD}77`, background: `${DARK}99` }}
+                initial={reduce ? false : { opacity: 0, scale: 0.85, y: 20 }}
+                animate={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.45 + i * 0.08 }}
+                whileHover={reduce ? undefined : { y: -6, scale: 1.04 }}
+                whileTap={reduce ? undefined : { scale: 0.96 }}
+                className="group relative overflow-hidden rounded-2xl border p-4 text-left shadow-lg backdrop-blur-md transition-[border-color,box-shadow] duration-300 hover:shadow-[0_12px_40px_-8px_rgba(240,193,75,0.55)]"
+                style={{ borderColor: `${GOLD}55`, background: `linear-gradient(145deg, ${CARD}ee, ${DARK}cc)` }}
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold" style={{ background: GOLD, color: DARK }}>{i + 1}</span>
-                <Icon className="h-4 w-4" style={{ color: GOLD }} />
-                <span className="group-hover:underline">{title}</span>
-              </button>
+                <span
+                  className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-70"
+                  style={{ background: GOLD }}
+                />
+                <span className="absolute right-3 top-2 text-3xl font-black opacity-20 transition-opacity group-hover:opacity-40" style={{ color: GOLD }}>
+                  {i + 1}
+                </span>
+                <span
+                  className="relative flex h-11 w-11 items-center justify-center rounded-xl shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
+                  style={{ background: GOLD, color: DARK }}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="relative mt-3 block text-sm font-extrabold leading-snug md:text-base">{title}</span>
+                <span className="relative mt-1 flex items-center gap-1 text-xs font-semibold" style={{ color: GOLD }}>
+                  {hint}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </motion.button>
             ))}
-          </motion.div>
+          </div>
 
           <motion.div
             className="mt-8 flex justify-center"
