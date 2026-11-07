@@ -8,7 +8,7 @@ const { GOLD, DARK, CARD } = EBN_THEME;
 const field = "w-full rounded-xl border border-emerald-700 bg-black/30 px-4 py-3 text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400";
 
 type Interest = "sponsor" | "volunteer";
-const LEVELS = ["Corporate sponsor ($2,028)", "Diamond sponsor ($20,280)", "Vendor booth ($202.80)", "Not sure yet"];
+const LEVELS = ["Corporate sponsor ($2,228)", "Diamond sponsor ($20,228)", "Vendor booth ($202.80)", "Not sure yet"];
 
 /** "Help make T-BAR 2028 possible": sponsor or volunteer interest, sent through the existing sign-up function. */
 export default function TbarHelpCta() {
