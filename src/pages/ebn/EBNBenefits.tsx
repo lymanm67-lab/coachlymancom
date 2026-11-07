@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import EBNShell from "@/components/ebn/EBNShell";
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { EBN_LINKS } from "@/lib/ebnLinks";
 
 const BENEFITS = [
@@ -14,6 +15,7 @@ const BENEFITS = [
 export default function EBNBenefits() {
   return (
     <EBNShell title="Member Benefits">
+      <EBNSeo page="benefits" />
       <h1 className="text-3xl font-extrabold">Member Benefits</h1>
       <p className="mt-2 max-w-2xl text-emerald-100">Everything you get as an Akron/Canton Ebony Bobcat Network member.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

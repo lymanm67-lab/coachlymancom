@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
+import EBNSeo from "@/components/ebn/EBNSeo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -39,6 +40,7 @@ export default function EBNTextReminders() {
 
   return (
     <EBNShell title="Text Reminders">
+      <EBNSeo page="textReminders" />
       <section className="mx-auto max-w-lg px-4 py-12">
         <h1 className="text-3xl font-bold">Get meeting reminders by text</h1>
         <p className="mt-2 text-muted-foreground">Add your cell number and we will text you before each monthly meeting. Your number stays private to chapter leaders.</p>
