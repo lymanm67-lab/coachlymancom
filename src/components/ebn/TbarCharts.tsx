@@ -1,7 +1,7 @@
 import { cloneElement, Fragment, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
@@ -136,14 +136,14 @@ export function MoneyMix({ r, print }: { r: TbarResult; print?: boolean }) {
 
 export function ScenarioBars({ cuts, active, onPick, print }: { cuts: ScopeCut[]; active?: PresetKey; onPick?: (k: PresetKey) => void; print?: boolean }) {
   const P = print ? PRINT : SCREEN;
-  const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": $10,000 Scholarship Goal", ": $10k gift"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })), [cuts]);
+  const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": $10,000 Scholarship Goal", ": $10k gift"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })).map((d) => ({ ...d, label: `${d.label}: ${usd(d.net)}` })), [cuts]);
   return (
     <figure aria-label={`Six scenarios: ${data.map((d) => `${d.label} ${usd(d.net)}`).join(", ")}`}>
       <Frame print={print} height={280}>
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 64, bottom: 4, left: 4 }}>
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 4 }}>
           <CartesianGrid stroke={P.grid} strokeDasharray="3 3" horizontal={false} />
           <XAxis type="number" tickFormatter={kUsd} tick={{ fill: P.text, fontSize: 11 }} />
-          <YAxis type="category" dataKey="label" width={150} tick={{ fill: P.text, fontSize: 11 }} />
+          <YAxis type="category" dataKey="label" width={170} tick={{ fill: P.text, fontSize: 11 }} />
           <ReferenceLine x={0} stroke={P.zero} />
           {!print && (
             <Tooltip cursor={{ fill: "rgba(255,255,255,0.05)" }} formatter={(v: number) => [usd(v), "Result"]}
@@ -154,7 +154,6 @@ export function ScenarioBars({ cuts, active, onPick, print }: { cuts: ScopeCut[]
             {data.map((d) => (
               <Cell key={d.key} fill={d.net >= 0 ? P.pos : P.neg} stroke={active === d.key ? P.line : undefined} strokeWidth={active === d.key ? 3 : 0} />
             ))}
-            <LabelList dataKey="net" position="right" formatter={(v: number) => usd(v)} style={{ fill: P.text, fontSize: 11, fontWeight: 700 }} />
           </Bar>
         </BarChart>
       </Frame>
