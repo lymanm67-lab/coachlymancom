@@ -108,3 +108,249 @@ const SIGNATURE = {
   body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
 };
 
+type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; summary: string };
+
+const SECTIONS: SectionDef[] = [
+  { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
+  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", summary: "Ohio University's president and EBN founding members launched our affiliate, and here is our mission." },
+  { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
+  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", summary: "Dads of Distinction, service projects, partnerships, and leadership of the T-BAR 2028 effort." },
+];
+
+function StorySection({ def, step, open, onToggle, children }: {
+  def: SectionDef; step: number; open: boolean; onToggle: () => void; children: ReactNode;
+}) {
+  const Icon = def.icon;
+  const panelId = `${def.id}-panel`;
+  return (
+    <section id={def.id} className="scroll-mt-24 overflow-hidden rounded-3xl border transition-colors"
+      style={{ backgroundColor: CARD, borderColor: open ? `${GOLD}88` : "rgb(6 95 70)" }}>
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={panelId}
+        className="group flex w-full items-center gap-4 p-5 text-left md:gap-6 md:p-7">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-extrabold md:h-14 md:w-14"
+          style={{ backgroundColor: open ? GOLD : `${GOLD}1f`, color: open ? DARK : GOLD, boxShadow: `0 0 0 2px ${GOLD}` }}>
+          {step}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em]" style={{ color: GOLD }}>
+            <Icon className="h-4 w-4" /> {def.eyebrow}
+          </span>
+          <span className="mt-1 block text-xl font-extrabold leading-tight md:text-2xl">{def.title}</span>
+          {!open && <span className="mt-1 block text-sm leading-relaxed text-emerald-100">{def.summary}</span>}
+        </span>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition group-hover:scale-110"
+          style={{ borderColor: `${GOLD}66` }}>
+          <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+          <span className="sr-only">{open ? "Close section" : "Open section"}</span>
+        </span>
+      </button>
+      <div id={panelId} role="region" aria-label={def.title}
+        className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="overflow-hidden">
+          <div className="border-t border-emerald-800 p-5 md:p-8">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OfficerBadge({ initials, size }: { initials: string; size: "lg" | "md" }) {
+  return (
+    <div className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${size === "lg" ? "mx-auto h-24 w-24 text-2xl" : "h-16 w-16 text-lg"}`}
+      style={{ backgroundColor: `${GOLD}1f`, color: GOLD, boxShadow: `0 0 0 3px ${GOLD}` }}>
+      {initials}
+    </div>
+  );
+}
+
+export default function EBNHistory() {
+  const [open, setOpen] = useState<Record<string, boolean>>({ origins: true });
+
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "");
+    if (SECTIONS.some((s) => s.id === hash)) setOpen((o) => ({ ...o, [hash]: true }));
+  }, []);
+
+  const allOpen = SECTIONS.every((s) => open[s.id]);
+  const toggle = (id: string) => setOpen((o) => ({ ...o, [id]: !o[id] }));
+  const setAll = (value: boolean) => setOpen(Object.fromEntries(SECTIONS.map((s) => [s.id, value])));
+  const jumpTo = (id: string) => {
+    setOpen((o) => ({ ...o, [id]: true }));
+    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
+
+  const body: Record<string, ReactNode> = {
+    origins: (
+      <>
+        <ol className="relative space-y-6 border-l-2 pl-8 md:pl-10" style={{ borderColor: `${GOLD}44` }}>
+          {CHAPTERS.map((m, i) => (
+            <motion.li key={m.title} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }} className="relative">
+              <span className="absolute -left-[41px] top-5 h-4 w-4 rounded-full md:-left-[49px]"
+                style={{ backgroundColor: GOLD, boxShadow: `0 0 0 4px ${CARD}` }} />
+              <div className="rounded-2xl border border-emerald-800 p-5 md:p-6" style={{ backgroundColor: `${DARK}cc` }}>
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.year}</p>
+                <h3 className="mt-2 text-lg font-bold md:text-xl">{m.title}</h3>
+                <p className="mt-2 leading-relaxed text-emerald-100">{m.body}</p>
+              </div>
+            </motion.li>
+          ))}
+        </ol>
+        <div className="mt-8 rounded-2xl p-6" style={{ backgroundColor: `${GOLD}14` }}>
+          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+            <Users className="h-5 w-5" /> Founding organizers
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {FOUNDERS.map((f) => (
+              <div key={f} className="rounded-xl p-4 font-bold" style={{ backgroundColor: `${DARK}cc` }}>{f}</div>
+            ))}
+          </div>
+          <Link to="/ebn/scholarship" className="mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+            style={{ backgroundColor: GOLD, color: DARK }}>
+            See the Urban Scholarship Endowment <span aria-hidden>→</span>
+          </Link>
+        </div>
+      </>
+    ),
+    affiliate: (
+      <div className="grid gap-6 md:grid-cols-5 md:items-center">
+        <img src={akronSkyline.url} alt="Akron, Ohio skyline" loading="lazy"
+          className="h-56 w-full rounded-2xl object-cover md:col-span-2 md:h-full md:min-h-64" />
+        <div className="md:col-span-3">
+          <p className="text-lg leading-relaxed text-emerald-50">
+            In February 2020, the president of Ohio University and founding members of EBN launched the
+            Akron/Canton affiliate.
+          </p>
+          <div className="mt-5 rounded-2xl border-l-4 p-5" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Our mission</p>
+            <p className="mt-2 leading-relaxed text-emerald-100">{ACR_MISSION}</p>
+          </div>
+        </div>
+      </div>
+    ),
+    leadership: (
+      <>
+        <h3 className="text-lg font-extrabold md:text-xl">Executive officers</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {OFFICERS.map((o) => (
+            <div key={o.name} className="rounded-2xl border border-emerald-800 p-6 text-center transition hover:-translate-y-1"
+              style={{ backgroundColor: `${DARK}cc` }}>
+              <OfficerBadge initials={o.initials} size="lg" />
+              <h4 className="mt-4 text-lg font-bold leading-snug">{o.name}</h4>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-100">{o.line}</p>
+            </div>
+          ))}
+        </div>
+        <h3 className="mt-8 text-lg font-extrabold md:text-xl">Immediate past officers</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          {PAST_OFFICERS.map((o) => (
+            <div key={o.name} className="flex items-center gap-4 rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1"
+              style={{ backgroundColor: `${DARK}cc` }}>
+              <OfficerBadge initials={o.initials} size="md" />
+              <div>
+                <h4 className="text-lg font-bold leading-snug">{o.name}</h4>
+                <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{o.role}</p>
+                <p className="mt-2 text-sm leading-relaxed text-emerald-100">{o.line}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-emerald-100">
+          Officers serve alongside the T-BAR 2028 Committee and the volunteers who keep chapter meetings,
+          service projects and events running.
+        </p>
+      </>
+    ),
+    impact: (
+      <>
+        <article className="rounded-2xl border-2 p-6 md:p-8" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ {SIGNATURE.when}</p>
+          <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">{SIGNATURE.title}</h3>
+          <p className="mt-3 max-w-3xl leading-relaxed text-emerald-100">{SIGNATURE.body}</p>
+        </article>
+        <div className="mt-6 grid gap-5 md:grid-cols-3 md:items-start">
+          {ACR_WORK.map((w, i) => (
+            <article key={w.title}
+              className={`rounded-2xl border p-6 ${w.wide ? "md:col-span-3 border-2" : "border-emerald-800"}`}
+              style={{ backgroundColor: `${DARK}cc`, ...(w.wide ? { borderColor: GOLD } : {}) }}>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+              <p className="mt-4 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{w.tag}</p>
+              <h4 className={`mt-2 font-bold leading-snug ${w.wide ? "text-2xl" : "text-lg"}`}>{w.title}</h4>
+              <p className="mt-3 max-w-3xl leading-relaxed text-emerald-100">{w.body}</p>
+              {w.wide && (
+                <Link to="/ebn/tbar" className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+                  style={{ backgroundColor: GOLD, color: DARK }}>
+                  See the T-BAR 2028 plan <span aria-hidden>→</span>
+                </Link>
+              )}
+            </article>
+          ))}
+        </div>
+      </>
+    ),
+  };
+
+  return (
+    <EBNShell title="Our Story">
+      <EBNSeo page="history" />
+      <motion.section {...fade} className="overflow-hidden rounded-3xl p-8 md:p-12" style={{ backgroundColor: GREEN }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <BookOpen className="h-5 w-5" /> Our story
+        </div>
+        <h1 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
+          The history of the Ebony Bobcat Network
+        </h1>
+        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-emerald-50">
+          It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
+          It grew into a network of Black Bobcats around the world, including our Akron/Canton affiliate.
+        </p>
+        <nav aria-label="Our story sections" className="mt-7 flex flex-wrap gap-2">
+          {SECTIONS.map((s, i) => (
+            <button key={s.id} type="button" onClick={() => jumpTo(s.id)}
+              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5"
+              style={{ borderColor: `${GOLD}88`, backgroundColor: `${DARK}66` }}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full text-xs" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+              {s.title.replace("How the Ebony Bobcat Network began", "How EBN began")}
+            </button>
+          ))}
+        </nav>
+      </motion.section>
+
+      <div className="mt-8 flex justify-end">
+        <button type="button" onClick={() => setAll(!allOpen)}
+          className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5"
+          style={{ borderColor: `${GOLD}66`, color: GOLD }}>
+          <ChevronDown className={`h-4 w-4 transition-transform ${allOpen ? "rotate-180" : ""}`} />
+          {allOpen ? "Close all sections" : "Open all sections"}
+        </button>
+      </div>
+
+      <div className="mt-4 space-y-5">
+        {SECTIONS.map((s, i) => (
+          <StorySection key={s.id} def={s} step={i + 1} open={!!open[s.id]} onToggle={() => toggle(s.id)}>
+            {body[s.id]}
+          </StorySection>
+        ))}
+      </div>
+
+      <motion.section {...fade} className="mt-10 rounded-3xl border p-8 md:p-10"
+        style={{ borderColor: `${GOLD}55`, backgroundColor: `${GOLD}14` }}>
+        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>
+          <CalendarDays className="h-5 w-5" /> Be part of the next chapter
+        </div>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed">
+          The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
+          Meetings are held virtually. Click Join on Zoom below to enter the meeting directly.
+          Please note: there will be no meetings in July or December.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href={EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+            style={{ backgroundColor: GOLD, color: DARK }}>
+            <Video className="h-4 w-4" /> Join on Zoom
+          </a>
+        </div>
+      </motion.section>
+    </EBNShell>
+  );
+}
