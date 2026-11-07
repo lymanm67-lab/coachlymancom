@@ -15,6 +15,21 @@ const EDITABLE: Record<string, string[]> = {
   ebn_tbar_updates: ["title", "body"],
 };
 
+// Same Zoom room the meeting agenda emails use.
+const ZOOM_JOIN = "https://us06web.zoom.us/j/86561495800?pwd=2y1ZHq4EJnwuJe3HdCv0ug8wzCiu17.1";
+
+/** Next 2nd Wednesday (skipping July and December), as a readable Eastern date. */
+function nextMeetingLabel(now = new Date()): string {
+  const et = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
+  for (let k = 0; k < 14; k++) {
+    const first = new Date(et.getFullYear(), et.getMonth() + k, 1);
+    if (first.getMonth() === 6 || first.getMonth() === 11) continue;
+    const d = new Date(first.getFullYear(), first.getMonth(), 1 + ((3 - first.getDay() + 7) % 7) + 7, 19, 0, 0);
+    if (d.getTime() > et.getTime()) return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  }
+  return "the 2nd Wednesday of the month";
+}
+
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -55,6 +70,52 @@ Deno.serve(async (req) => {
       const { error } = await db.from("ebn_member_roles").insert({ user_id: me.id, email: me.email.toLowerCase(), full_name: name, level: "contributor", invited_by: null });
       if (error && !String(error.message).includes("duplicate")) return json({ error: error.message }, 400);
       return json({ ok: true, joined: true });
+    }
+
+    // Personal invitations to the T-BAR Committee or to monthly meetings and events.
+    // Approvers only; each email gets each invite type once.
+    if (action === "send_invitations") {
+      if (rank < 4) return json({ error: "Only Lyman or Kateri can send invitations." }, 403);
+      const p = z.object({
+        emails: z.array(z.string().trim().toLowerCase().email().max(255)).min(1).max(50),
+        type: z.enum(["tbar", "meetings"]),
+        name: z.string().trim().max(120).optional(),
+        note: z.string().trim().max(1000).optional(),
+      }).safeParse(body);
+      if (!p.success) return json({ error: "Check the email addresses (up to 50 at a time)." }, 400);
+      const emails = [...new Set(p.data.emails)];
+      const { data: prior } = await db.from("ebn_invitations").select("email").eq("invite_type", p.data.type).in("email", emails);
+      const already = new Set((prior ?? []).map((r) => String(r.email).toLowerCase()));
+      const fresh = emails.filter((e) => !already.has(e));
+      const { data: inviter } = await db.from("ebn_member_roles").select("full_name").eq("user_id", me.id).maybeSingle();
+      const from = inviter?.full_name || (me.user_metadata as Record<string, unknown>)?.full_name || "the Akron-Canton chapter";
+      const greet = p.data.name && emails.length === 1 ? `Hi ${esc(p.data.name)},` : "Hi Bobcat,";
+      const note = p.data.note ? `<p style="border-left:3px solid #f0c14b;padding:8px 12px;background:#f7f4ea">${esc(p.data.note).replace(/\n/g, "<br>")}</p>` : "";
+      const btn = (href: string, label: string) => `<p><a href="${href}" style="display:inline-block;background:#00694e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${label}</a></p>`;
+      let subject: string, html: string;
+      if (p.data.type === "tbar") {
+        subject = "You're invited to the T-BAR 2028 Reunion Committee";
+        html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to join the <b>T-BAR 2028 Reunion Committee</b>. We're planning the Templeton-Blackburn Alumni Reunion for every decade of Bobcats, and we'd love your help.</p>${note}<p>Pick the committee that fits you, from programs and the football tailgate to sponsorship, logistics and outreach. Joining the committee is free.</p>${btn(`${HUB}/ebn/tbar-committee`, "Join the T-BAR Committee")}<p><a href="${HUB}/ebn/tbar">See the full T-BAR plan</a></p>`);
+      } else {
+        const when = nextMeetingLabel();
+        subject = "You're invited to our next Akron-Canton EBN meeting";
+        html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to the <b>Akron-Canton Ebony Bobcat Network</b> monthly meeting. You don't need to pay dues to come. Join us, meet fellow Bobcats, and see what we're about.</p>${note}<p><b>Next meeting:</b> ${when}, 7 PM Eastern on Zoom</p>${btn(ZOOM_JOIN, "Join the meeting on Zoom")}<p>We meet the 2nd Wednesday of every month (no meetings in July or December).</p><p><a href="${HUB}/ebn/events">See upcoming events</a> &middot; <a href="${HUB}/ebn/text-reminders">Get free text reminders</a></p>`);
+      }
+      const sent: string[] = [], failed: string[] = [];
+      const key = Deno.env.get("RESEND_API_KEY");
+      if (!key) return json({ error: "Email sending is not set up." }, 500);
+      for (const email of fresh) {
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: FROM, to: [email], reply_to: REPLY_TO, subject, html }),
+        }).catch(() => null);
+        if (r?.ok) {
+          sent.push(email);
+          await db.from("ebn_invitations").insert({ email, name: emails.length === 1 ? p.data.name || null : null, invite_type: p.data.type, note: p.data.note || null, invited_by: me.id });
+        } else failed.push(email);
+      }
+      return json({ ok: true, sent, skipped: emails.filter((e) => already.has(e)), failed });
     }
 
     if (action === "invite") {
