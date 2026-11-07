@@ -41,7 +41,7 @@ function NumField({ value, min, max, step, onChange, label, prefix, suffix }: {
         type="number"
         inputMode="decimal"
         aria-label={`${label} (number)`}
-        className="w-20 bg-transparent py-1 text-right text-sm font-bold tabular-nums outline-none focus-visible:ring-0"
+        className="w-20 bg-transparent py-1 text-right text-sm font-bold tabular-nums outline-none [appearance:textfield] focus-visible:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         style={{ color: GOLD }}
         value={draft}
         min={min}
