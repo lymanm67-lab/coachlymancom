@@ -40,8 +40,8 @@ async function submit(kind: string, title: string, payload: Record<string, unkno
 }
 
 /* ---------- Member forms ---------- */
-export function SubmitForms({ rank, onDone }: { rank: number; onDone: () => void }) {
-  const [tab, setTab] = useState<"photo" | "report" | "event" | "edit">("photo");
+export function SubmitForms({ rank, onDone, initialTab = "photo" }: { rank: number; onDone: () => void; initialTab?: "photo" | "report" | "event" | "edit" }) {
+  const [tab, setTab] = useState<"photo" | "report" | "event" | "edit">(initialTab);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState<Record<string, any>>({});
   const [files, setFiles] = useState<FileList | null>(null);
@@ -109,7 +109,7 @@ export function SubmitForms({ rank, onDone }: { rank: number; onDone: () => void
 
   const tabs = [["photo", "Photos"], ["report", "Report"], ["event", "Event or update"], ...(rank >= 3 ? [["edit", "Suggest an edit"]] : [])] as const;
   return (
-    <div className={card}>
+    <div id="submit" className={`${card} scroll-mt-24`}>
       <h2 className="text-xl font-bold">Send something in</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {tabs.map(([k, l]) => <Button key={k} size="sm" variant={tab === k ? "default" : "outline"} className={tab === k ? "" : "bg-white text-stone-900"} onClick={() => { setTab(k as any); setF({}); setFiles(null); }}>{l}</Button>)}

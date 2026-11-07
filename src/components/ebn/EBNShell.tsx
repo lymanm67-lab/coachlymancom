@@ -71,7 +71,7 @@ export function useEbnMedia(paths: (string | null | undefined)[]) {
 
 type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
-  { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }] },
+  { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }, { to: "/ebn/my-hub?submit=report", label: "Upload Reports & Files" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/share", label: "Share a post" }] },
   { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/tbar", label: "T-BAR" }, { to: "/ebn/tbar-committee", label: "Join T-BAR" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: "/ebn/text-reminders", label: "Text Reminders" }, { to: "/ebn/faq", label: "FAQ" }] },
 ];

@@ -1,5 +1,6 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
 import EBNShell from "@/components/ebn/EBNShell";
+import { Link } from "react-router-dom";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import bylaws from "@/assets/ebn-docs/ebn_bylaws_2026.pdf.asset.json";
 import sept9 from "@/assets/ebn-docs/ebn_agenda_sept9_2026.pdf.asset.json";
@@ -20,6 +21,8 @@ export default function EBNDocuments() {
       <EBNSeo page="documents" />
       <h1 className="text-3xl font-extrabold">Bylaws & Meeting Notes</h1>
       <p className="mt-2 text-emerald-100">Official documents of the Akron Canton EBN Affiliate.</p>
+      <Link to="/ebn/my-hub?submit=report" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: EBN_THEME.DARK }}>Submit a Report or Document</Link>
+      <p className="mt-1 text-xs text-emerald-200">Members only. You'll be asked to sign in first.</p>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Governing document</p>

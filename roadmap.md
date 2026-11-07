@@ -1,5 +1,9 @@
 # Roadmap
 
+## Done this pass
+- Dec 1 agenda PDF regenerated with Alumni Association support section, published
+- "Upload Reports & Files" link in the Meetings menu plus a submit button on the Bylaws & Notes page
+
 ## In progress
 - Join page video: narrator must clearly say "Ebony Bobcat Network" and "Bobcats". Newest clip (v4) is now on the page; needs the user's ear to confirm, and ~18.5 credits to re-render if it is still wrong.
 

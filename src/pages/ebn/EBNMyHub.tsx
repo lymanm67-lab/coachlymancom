@@ -1,6 +1,6 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import EBNShell from "@/components/ebn/EBNShell";
@@ -12,12 +12,19 @@ export default function EBNMyHub() {
   const nav = useNavigate();
   const { user, level, rank, loading } = useEbnMember();
   const [refresh, setRefresh] = useState(0);
+  const [params] = useSearchParams();
+  const wantsReport = params.get("submit") === "report";
+  const canSubmit = !loading && !!level && rank >= 2;
+
+  useEffect(() => {
+    if (wantsReport && canSubmit) document.getElementById("submit")?.scrollIntoView({ behavior: "smooth" });
+  }, [wantsReport, canSubmit]);
 
   if (loading) return <EBNShell title="My Hub"><p>Loading...</p></EBNShell>;
   if (!user) return (
     <EBNShell title="My Hub">
       <EBNSeo page="myHub" />
-      <p>Please <Link className="underline" to="/ebn/login">sign in</Link> to use the member area.</p>
+      <p>Please <Link className="underline" to={wantsReport ? "/ebn/login?next=report" : "/ebn/login"}>sign in</Link> to use the member area.</p>
     </EBNShell>
   );
   if (!level) return (
@@ -39,7 +46,7 @@ export default function EBNMyHub() {
       </div>
       <div className="mt-8 space-y-6">
         {rank >= 4 && <ApprovalQueue />}
-        {rank >= 2 && <SubmitForms rank={rank} onDone={() => setRefresh((n) => n + 1)} />}
+        {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
         {rank >= 2 && <MySubmissions refresh={refresh} />}
         <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
         <AlumniDirectory />
