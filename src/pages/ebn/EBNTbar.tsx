@@ -197,6 +197,12 @@ export default function EBNTbar() {
     supabase.from("ebn_albums").select("id,title").eq("published", true).ilike("title", "%T-BAR%").then(({ data }) => setAlbums(data ?? []));
   }, []);
   const days = Math.max(0, Math.ceil((REUNION.getTime() - Date.now()) / 86400000));
+  useEffect(() => {
+    if (window.location.hash === "#calculator") {
+      setCalcOpen(true);
+      setTimeout(() => document.getElementById("calculator")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    }
+  }, []);
 
   return (
     <EBNShell title="T-BAR 2028">
@@ -327,7 +333,7 @@ export default function EBNTbar() {
         </div>}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+      <section id="calculator" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
