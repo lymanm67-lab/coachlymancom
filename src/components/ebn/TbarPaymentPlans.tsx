@@ -79,7 +79,7 @@ export default function TbarPaymentPlans() {
             price={pr.allAccess.early}
             payments={installments(pr.allAccess.early, P.registrationMonths)}
             schedule="Six monthly payments, starting the day you register."
-            note="Start by February 2028 so the last payment lands by July 2028. After that, pay in full. The plan uses the early bird price: All Access $200.80 early, $300.80 regular, $350.80 at the door. Basic is paid in full at $20.80 early, $40.80 regular, $60.00 at the door."
+            note="Shown at the early bird price, on sale through December 31, 2027. Regular buyers can also use the plan if they start by February 2028, so the last payment lands by July 2028; after that, pay in full. All Access: $228.00 early bird (to Dec 31, 2027), $300.80 regular (Jan 1 to Jul 25, 2028), $350.80 at the door (from Jul 26, 2028). Basic is paid in full at $20.80, $40.80 and $60.00 in the same windows."
           />
           <PlanCard
             title="Corporate sponsor"

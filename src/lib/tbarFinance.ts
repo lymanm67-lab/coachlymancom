@@ -15,8 +15,14 @@ export const TBAR_CONFIG = {
   /** Ticket prices by purchase window. Sponsors, vendors and affiliates keep one price. */
   prices: {
     basic: { early: 20.8, regular: 40.8, onsite: 60 },
-    allAccess: { early: 200.8, regular: 300.8, onsite: 350.8 },
+    allAccess: { early: 228, regular: 300.8, onsite: 350.8 },
     corporate: 2028, gold: 5000, platinum: 10000, diamond: 20280, vendor: 202.8,
+  },
+  /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
+  salesWindows: {
+    early: { from: "2027-09-01", to: "2027-12-31", label: "Sep 1 to Dec 31, 2027" },
+    regular: { from: "2028-01-01", to: "2028-07-25", label: "Jan 1 to Jul 25, 2028" },
+    onsite: { from: "2028-07-26", to: "2028-08-27", label: "Jul 26, 2028 to the door" },
   },
   costs: {
     basic: 5,
@@ -153,6 +159,8 @@ export function splitWindows(total: number, earlyShare: number, onsiteShare: num
 export type PriceWindow = {
   key: "early" | "regular" | "onsite";
   label: string;
+  /** Plain-language on-sale dates, from TBAR_CONFIG.salesWindows. */
+  dates: string;
   basicPrice: number;
   allAccessPrice: number;
   basicCount: number;
@@ -233,7 +241,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     ["regular", "Regular", P.basic.regular, P.allAccess.regular, bw.regular, aw.regular],
     ["onsite", "At the door", P.basic.onsite, P.allAccess.onsite, bw.onsite, aw.onsite],
   ] as const).map(([key, label, basicPrice, allAccessPrice, basicCount, allAccessCount]) => ({
-    key, label, basicPrice, allAccessPrice, basicCount, allAccessCount,
+    key, label, dates: C.salesWindows[key].label, basicPrice, allAccessPrice, basicCount, allAccessCount,
     basicMoney: r2(basicCount * basicPrice),
     allAccessMoney: r2(allAccessCount * allAccessPrice),
     money: r2(basicCount * basicPrice + allAccessCount * allAccessPrice),

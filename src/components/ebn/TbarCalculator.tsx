@@ -199,7 +199,7 @@ function PriceLadder({ r }: { r: TbarResult }) {
           <tbody>
             {r.windows.map((w) => (
               <tr key={w.key} className="border-b border-emerald-900">
-                <td className="py-1.5 pr-2 font-semibold">{w.label}</td>
+                <td className="py-1.5 pr-2 font-semibold">{w.label}<span className="block text-[11px] font-normal text-emerald-300">{w.dates}</span></td>
                 <td className="py-1.5 text-right tabular-nums">{money(w.basicPrice, true)}</td>
                 <td className="py-1.5 text-right tabular-nums">{money(w.allAccessPrice, true)}</td>
                 <td className="py-1.5 text-right tabular-nums">{(w.basicCount + w.allAccessCount).toLocaleString()}</td>
@@ -210,7 +210,7 @@ function PriceLadder({ r }: { r: TbarResult }) {
         </table>
       </div>
       <p className="mt-2 text-xs text-emerald-300">
-        At-the-door money arrives in August 2028, after all money is due on July 26, 2028, so it cannot pay a bill that comes due earlier.
+        At-the-door pricing starts July 26, 2028, the day all money is due, so that money cannot pay a bill that comes due earlier.
       </p>
     </div>
   );
