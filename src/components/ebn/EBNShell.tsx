@@ -84,7 +84,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   return (
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className={`flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${active ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+        className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold ${active ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
         {label} <ChevronDown className="h-3 w-3" />
       </button>
       {open && (
@@ -131,34 +131,34 @@ export function EBNNav() {
   useEffect(() => setMenu(false), [pathname]);
   return (
     <nav className="sticky top-0 z-30 border-b border-emerald-900 backdrop-blur" style={{ backgroundColor: `${DARK}ee` }}>
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
-        <Link to={ebnHome()} className="text-sm font-extrabold uppercase tracking-wider" style={{ color: GOLD }}>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+        <Link to={ebnHome()} className="shrink-0 whitespace-nowrap text-sm font-extrabold uppercase tracking-wider" style={{ color: GOLD }}>
           Akron Canton EBN Affiliate
         </Link>
         <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Open menu"
-          className="rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider md:hidden"
+          className="rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider lg:hidden"
           style={{ borderColor: GOLD, color: GOLD }}>
           {menu ? "Close" : "Menu"}
         </button>
-        <div className="hidden flex-wrap items-center gap-1 text-sm text-emerald-50 md:flex">
+        <div className="hidden flex-nowrap items-center gap-0.5 whitespace-nowrap text-sm text-emerald-50 lg:flex">
           <NavLink to={ebnHome()} end
-            className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+            className={({ isActive }) => `rounded-full px-2.5 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
             Home
           </NavLink>
           <NavLink to="/ebn/start"
-            className={({ isActive }) => `rounded-full px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
+            className={({ isActive }) => `rounded-full px-2.5 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>
             Start Here
           </NavLink>
           {GROUPS.map((g) => <NavGroup key={g.label} {...g} />)}
           <NavLink to={joinTo}
-            className={({ isActive }) => `rounded-full border px-3 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
+            className={({ isActive }) => `rounded-full border px-2.5 py-1 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}
             style={{ borderColor: GOLD, color: GOLD }}>
             {joinLabel}
           </NavLink>
         </div>
       </div>
       {menu && (
-        <div className="border-t border-emerald-900 px-4 pb-4 pt-1 md:hidden" style={{ backgroundColor: DARK }}>
+        <div className="border-t border-emerald-900 px-4 pb-4 pt-1 lg:hidden" style={{ backgroundColor: DARK }}>
           <div className="flex flex-col gap-1 text-sm text-emerald-50">
             <NavLink to={ebnHome()} end
               className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold ${isActive ? "bg-emerald-800" : "hover:bg-emerald-900"}`}>

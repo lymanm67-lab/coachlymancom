@@ -22,3 +22,4 @@
 - Render one test clip and regenerate three-part viral scores
 - Plinny Phoenix full-video export
 - Optional: tighten 11 short natural pauses in the Jamie Enfield episode
+- [ ] Keep EBN top menu buttons on one line
