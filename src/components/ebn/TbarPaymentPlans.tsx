@@ -22,7 +22,7 @@ const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-
 
 const SCENARIOS: { key: PresetKey; label: string }[] = [
   { key: "baseline600", label: "600 Baseline" },
-  { key: "target800", label: "800 Target" },
+  { key: "breakEven726", label: "726 Break-even" },
   { key: "diamondLost", label: "One Diamond lost" },
 ];
 const PLAN_USE = [
