@@ -19,42 +19,42 @@ type Path = { id: string; icon: typeof Users; photo: string; tag: string; hint: 
 
 const PATHS: Path[] = [
   {
-    id: "meetings", icon: CalendarDays, photo: meetingPhoto.url, tag: "Free",
+    id: "meetings", icon: CalendarDays, photo: meetingPhoto.url, tag: "Free", hint: "Free on Zoom",
     title: "Join a monthly meeting",
     who: "Free for every Bobcat. No dues needed to try us out.",
     how: ["We meet the second Wednesday of each month at 7 PM Eastern on Zoom (no meetings in July or December).", "Open Meetings, then Agendas, to see what we will cover.", "Sign up for email or text reminders so you never miss one."],
     steps: [{ label: "Join on Zoom", href: EBN_LINKS.zoom }, { label: "See agendas", to: "/ebn/agendas" }, { label: "Text reminders", to: "/ebn/text-reminders" }],
   },
   {
-    id: "dues", icon: CreditCard, photo: membersPhoto.url, tag: "Members",
+    id: "dues", icon: CreditCard, photo: membersPhoto.url, tag: "Members", hint: "Unlock benefits",
     title: "Pay chapter dues",
     who: "Ready to commit? Dues unlock full member benefits.",
     how: ["Use the Join the Chapter button in the top menu. The Joinit form opens right on this site.", "After you pay, sign in to the Alumni Portal for the member directory and benefits."],
     steps: [{ label: "Join the Chapter", to: "/ebn/join" }, { label: "Member benefits", to: "/ebn/benefits" }],
   },
   {
-    id: "tbar", icon: Users, photo: tbarPhoto.url, tag: "2028",
+    id: "tbar", icon: Users, photo: tbarPhoto.url, tag: "2028", hint: "Shape the reunion",
     title: "Help plan T-BAR 2028",
     who: "For alumni who want to shape the reunion.",
     how: ["Read the T-BAR page for the plan and the full timeline.", "Sign up and pick the committee you want to serve on. Each one has a short description."],
     steps: [{ label: "T-BAR plan", to: "/ebn/tbar" }, { label: "Join a committee", to: "/ebn/tbar-committee" }],
   },
   {
-    id: "uploads", icon: Upload, photo: uploadPhoto.url, tag: "Chairs",
+    id: "uploads", icon: Upload, photo: uploadPhoto.url, tag: "Chairs", hint: "Send for approval",
     title: "Submit reports and files",
     who: "For committee chairs and members sharing updates.",
     how: ["Open Meetings, then Upload Reports & Files.", "Sign in, add a title and description, attach your file, and send it for approval."],
     steps: [{ label: "Upload a file", to: "/ebn/my-hub?submit=report" }, { label: "Bylaws & Notes", to: "/ebn/documents" }],
   },
   {
-    id: "events", icon: Camera, photo: eventsPhoto.url, tag: "Photos",
+    id: "events", icon: Camera, photo: eventsPhoto.url, tag: "Photos", hint: "Relive the moments",
     title: "See events and photos",
     who: "Catch up on what the chapter has been doing.",
     how: ["Open Events & Photos for upcoming events and past albums."],
     steps: [{ label: "Events", to: "/ebn/events" }, { label: "Photos", to: "/ebn/photos" }],
   },
   {
-    id: "questions", icon: HelpCircle, photo: questionsPhoto.url, tag: "About",
+    id: "questions", icon: HelpCircle, photo: questionsPhoto.url, tag: "About", hint: "Our story and FAQ",
     title: "Still have questions?",
     who: "Learn more about who we are.",
     how: ["Open About for our story, the scholarship, Bobcat Businesses and the FAQ."],
