@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
       if (!s) return json({ error: "not found" }, 404);
       const allowed = rank >= 4 || s.user_id === me.id || (s.kind === "report" && s.status === "approved" && s.share_with_members && rank >= 1);
       if (!allowed) return json({ error: "Not allowed." }, 403);
-      const bucket = s.kind === "report" ? "ebn-reports" : "ebn-media";
+      const bucket = s.kind === "report" ? "ebn-reports" : s.kind === "video" ? "ebn-videos" : "ebn-media";
       const { data } = await db.storage.from(bucket).createSignedUrls(s.file_paths ?? [], 60 * 60);
       return json({ urls: (data ?? []).map((d) => d.signedUrl).filter(Boolean) });
     }
@@ -216,6 +216,12 @@ Deno.serve(async (req) => {
             });
             if (error) return json({ error: error.message }, 400);
           }
+        } else if (s.kind === "video") {
+          const { error } = await db.from("ebn_videos").insert({
+            title, description: pl.description ?? null, video_path: s.file_paths?.[0] ?? null,
+            embed_url: pl.embed_url ?? null, event_date: pl.event_date || null, published: true, submission_id: s.id,
+          });
+          if (error) return json({ error: error.message }, 400);
         } else if (s.kind === "edit") {
           const cols = EDITABLE[pl.target];
           if (!cols || !pl.target_id) return json({ error: "Unknown item to edit." }, 400);
@@ -242,7 +248,7 @@ Deno.serve(async (req) => {
       if (ownerEmail) {
         const ok = p.data.decision === "approve";
         await sendEmail([ownerEmail], ok ? `Approved: ${title}` : `Not approved: ${title}`,
-          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "photo" || s.kind === "event" ? " and is now on the Bobcat Hub" : ""}.</p>`
+          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "photo" || s.kind === "event" || s.kind === "video" ? " and is now on the Bobcat Hub" : ""}.</p>`
                   : `<p>Your ${esc(s.kind)} <b>${esc(title)}</b> was not approved.</p>${p.data.note ? `<p>Note: ${esc(p.data.note)}</p>` : ""}`)
           + "");
       }
