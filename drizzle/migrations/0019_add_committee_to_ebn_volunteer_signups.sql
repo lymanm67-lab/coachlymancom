@@ -1,0 +1,1 @@
+ALTER TABLE public.ebn_volunteer_signups ADD COLUMN IF NOT EXISTS committee text;
