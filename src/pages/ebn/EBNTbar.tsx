@@ -401,7 +401,7 @@ export default function EBNTbar() {
           {[
             ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
             ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $28.80 early bird, $48.80 regular, $68.80 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
+            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $28.80 early bird, $48.80 regular, $68.80 at the door. All Access $228.00 early bird, $300.80 regular, $350.80 at the door: Gala, two tailgate meal and two nonalcoholic drink vouchers, step show, entertainment, breakfast and shirt."],
             ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
             ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
             ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
