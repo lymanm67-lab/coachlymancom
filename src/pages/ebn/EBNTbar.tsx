@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronDown } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
+import { TbarPublicCalculator } from "@/components/ebn/TbarCalculator";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
@@ -143,6 +144,7 @@ export default function EBNTbar() {
   const [closedSteps, setClosedSteps] = useState<Record<string, boolean>>({});
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [committeeOpen, setCommitteeOpen] = useState(false);
+  const [calcOpen, setCalcOpen] = useState(false);
   const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
@@ -338,6 +340,27 @@ export default function EBNTbar() {
         </div>
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
+            <h2 className="mt-1 text-xl font-bold">Can T-BAR pay for itself?</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCalcOpen((v) => !v)}
+            aria-expanded={calcOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {calcOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${calcOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
+        {calcOpen && <div className="mt-5"><TbarPublicCalculator /></div>}
       </section>
 
       <section className="mt-8">
