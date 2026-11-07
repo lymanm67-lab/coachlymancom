@@ -168,7 +168,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
   ]],
   ["T-BAR Committee", [
     "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Vice Chair",
-    "Negotiating tailgate party spaces, estimated at about $25,000",
+    "Negotiating tailgate party spaces, estimated at about $25,000, extra to the $55,000 shared costs",
     "Signs and manages sponsors",
   ]],
   ["Food and merchandise vendors", [

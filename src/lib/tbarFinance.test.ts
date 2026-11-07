@@ -4,21 +4,29 @@ import {
 } from "./tbarFinance";
 
 describe("T-BAR budget model (revised proposal figures)", () => {
-  it("600 Baseline: $131,176.00 revenue, $118,413.78 expenses, $12,762.22 surplus", () => {
+  it("600 Baseline: $131,176.00 revenue, $145,913.78 expenses, $14,737.78 short", () => {
     const r = computeTbar(presetInputs("baseline600"));
     expect(r.revenue.total).toBe(131176);
-    expect(r.expenses.total).toBe(118413.78);
-    expect(r.net).toBe(12762.22);
+    expect(r.expenses.total).toBe(145913.78);
+    expect(r.net).toBe(-14737.78);
   });
 
-  it("800 Target: $19,164.54 surplus at the same $55,000 cap", () => {
+  it("tailgate party spaces are extra to the $55,000 shared cost cap", () => {
+    const r = computeTbar(presetInputs("baseline600"));
+    expect(r.expenses.shared).toBe(55000);
+    expect(r.expenses.tailgateSpace).toBe(25000);
+    expect(r.expenses.tailgateSpace + r.expenses.shared).toBe(80000);
+  });
+
+  it("800 Target: $8,335.46 short at the same $55,000 cap plus $25,000 tailgate spaces", () => {
     const i = presetInputs("target800");
     expect(i.sharedCap).toBe(55000);
-    expect(computeTbar(i).net).toBe(19164.54);
+    expect(i.tailgateSpace).toBe(25000);
+    expect(computeTbar(i).net).toBe(-8335.46);
   });
 
-  it("one Diamond lost with avoidable costs removed is about a $4,137 deficit", () => {
-    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-4137.38, 0);
+  it("one Diamond lost with avoidable costs removed is about a $31,637 deficit", () => {
+    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-31637.08, 0);
   });
 
   it("keeping already committed Diamond costs makes the deficit larger", () => {
@@ -49,25 +57,24 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(big.showGuestsAdded).toBe(0);
   });
 
-  it("zero sponsors and zero underwriting lose about $44,600 at 600", () => {
+  it("zero sponsors and zero underwriting lose about $72,100 at 600", () => {
     const r = computeTbar({ ...BASELINE, corporate: 0, diamond: 0, vendors: 0, underwriting: 0 });
-    expect(r.net).toBeLessThan(-44000);
-    expect(r.net).toBeGreaterThan(-45000);
+    expect(r.net).toBeLessThan(-72000);
+    expect(r.net).toBeGreaterThan(-72500);
   });
 
-  it("break-even with full funding is just over 200 paid", () => {
+  it("break-even with full funding needs 1,074 paid registrations", () => {
     const b = breakEven(BASELINE);
     expect(b.kind).toBe("count");
     if (b.kind === "count") {
-      expect(b.paid).toBeGreaterThan(195);
-      expect(b.paid).toBeLessThanOrEqual(205);
+      expect(b.paid).toBe(1074);
     }
   });
 
-  it("break-even can fall below the 200 slider minimum", () => {
+  it("$5,000 of underwriting does not lift break-even below the 200 slider minimum", () => {
     const n = paidNeededFor({ ...BASELINE, underwriting: 5000 });
     expect(n).not.toBeNull();
-    expect(n!).toBeLessThan(TBAR_CONFIG.limits.minPaid);
+    expect(n!).toBeGreaterThan(TBAR_CONFIG.limits.minPaid);
   });
 
   it("is covered with zero paid registrations when underwriting is large", () => {
@@ -113,10 +120,16 @@ describe("T-BAR payment plans and surplus sharing", () => {
     expect(installments(TBAR_CONFIG.prices.corporate, 4)).toEqual([507, 507, 507, 507]);
     expect(installments(TBAR_CONFIG.prices.diamond, 4)).toEqual([5070, 5070, 5070, 5070]);
   });
-  it("600 Baseline surplus of $12,762.22 splits 50/50: $6,381.11 scholarship, $6,381.11 reserve", () => {
-    const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
+  it("a $12,762.22 surplus splits 50/50: $6,381.11 scholarship, $6,381.11 reserve", () => {
+    const s = surplusSplit(12762.22);
     expect(s.scholarship).toBe(6381.11);
     expect(s.reserve).toBe(6381.11);
+  });
+  it("the 600 baseline is short, so nothing goes to the scholarship", () => {
+    const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
+    expect(s.scholarship).toBe(0);
+    expect(s.reserve).toBe(0);
+    expect(s.loss).toBe(14737.78);
   });
   it("a loss sends nothing to the scholarship", () => {
     const s = surplusSplit(-4137);
@@ -137,9 +150,9 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
     expect(computeTbar(be.inputs).net).toBeGreaterThanOrEqual(0);
     expect(computeTbar({ ...be.inputs, paid: be.inputs.paid - 1 }).net).toBeLessThan(0);
   });
-  it("800 registered matches the 800 Target surplus of $19,164.54", async () => {
+  it("800 registered is $8,335.46 short with the tailgate spaces counted", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
-    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(19164.54);
+    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(-8335.46);
   });
   it("1,200 registered uses 1,200 paid and the $65,000 shared cost allowance", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");

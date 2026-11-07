@@ -4,8 +4,9 @@
  *
  * Starting values mirror the revised proposal (Oct 28, 2026): 600 paid
  * registrations, 60/40 Basic/All Access, 14 Corporate and 2 Diamond sponsors,
- * 20 vendor booths and seven $400 affiliate gifts give $131,176 receipts,
- * $118,413.78 expenses and a $12,762.22 surplus.
+ * 20 vendor booths and seven $400 affiliate gifts give $131,176 receipts.
+ * The proposal's $55,000 shared cost cap excludes the roughly $25,000 tailgate
+ * party spaces, so those are modeled as a separate line on top of the cap.
  */
 
 /** Every price, fee, cost and default lives here. */
@@ -21,6 +22,8 @@ export const TBAR_CONFIG = {
     booth: 75,
     studentVolunteer: 2500,
     contingencyRate: 0.1,
+    /** Campus tailgate party spaces, negotiated separately and extra to the shared cost cap. */
+    tailgateSpace: 25000,
   },
   show: { capacity: 1000, extraGuestCost: 3 },
   /** Fee treatment by payment method. Underwriting arrives by transfer. */
@@ -74,6 +77,7 @@ export type TbarInputs = {
   underwriting: number; // unrestricted university / OUAA cash
   inKindOffset: number; // campus space or services that replace a budgeted shared cost
   sharedCap: number;
+  tailgateSpace: number; // campus tailgate party spaces, extra to the shared cost cap
   allAccessCost: number;
   basicCost: number;
   studentVolunteer: number;
@@ -93,6 +97,7 @@ export const BASELINE: TbarInputs = {
   underwriting: 0,
   inKindOffset: 0,
   sharedCap: C.baseSharedCap,
+  tailgateSpace: C.costs.tailgateSpace,
   allAccessCost: C.costs.allAccess,
   basicCost: C.costs.basic,
   studentVolunteer: C.costs.studentVolunteer,
@@ -149,7 +154,7 @@ export type TbarResult = {
   showOverCapacity: boolean;
   revenue: { basic: number; allAccess: number; corporate: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
   expenses: {
-    shared: number; allAccessPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
+    shared: number; tailgateSpace: number; allAccessPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
     showExtras: number; studentVolunteer: number; committedLostSponsors: number; contingency: number; processing: number; total: number;
   };
   net: number;
@@ -187,6 +192,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
 
   const exp = {
     shared,
+    tailgateSpace: Math.max(0, i.tailgateSpace),
     allAccessPackages: (allAccess + sponsorPasses) * i.allAccessCost,
     basicSupplies: basic * i.basicCost,
     sponsorFulfillment: i.corporate * C.costs.corporateFulfillment + i.diamond * C.costs.diamondFulfillment,
@@ -241,7 +247,7 @@ export function attendanceScenarios(): { key: string; label: string; note: strin
   const stretchCap = suggestedCapFor(STRETCH_PAID) ?? BASELINE.sharedCap;
   return [
     { key: "breakEven", label: "What it takes to break even", note: `${bePaid} paid registrations with baseline sponsors and costs`, inputs: { ...BASELINE, paid: bePaid } },
-    { key: "paid800", label: "800 registered", note: "800 paid, same sponsors and $55,000 shared costs", inputs: { ...BASELINE, paid: 800 } },
+    { key: "paid800", label: "800 registered", note: "800 paid, same sponsors, $55,000 shared costs plus $25,000 tailgate spaces", inputs: { ...BASELINE, paid: 800 } },
     { key: "paid1200", label: "1,200 registered", note: `${STRETCH_PAID.toLocaleString()} paid, shared costs raised to ${"$" + stretchCap.toLocaleString()} for the larger crowd`, inputs: { ...BASELINE, paid: STRETCH_PAID, sharedCap: stretchCap } },
   ];
 }

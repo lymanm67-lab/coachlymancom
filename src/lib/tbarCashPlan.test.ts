@@ -44,7 +44,9 @@ describe("T-BAR cash decisions", () => {
   });
 
   it("a profitable plan can still face a deposit shortfall", () => {
-    expect(computeTbar(BASELINE).net).toBeGreaterThan(0);
+    // The 600 baseline runs short once the tailgate spaces are counted, so add underwriting to make it profitable.
+    const profitable = { ...BASELINE, underwriting: 20000 };
+    expect(computeTbar(profitable).net).toBeGreaterThan(0);
     const [p] = decisionPoints([received(3000)], [venue], DEFAULT_POLICY, "2027-04-25");
     expect(p.decision).not.toBe("Proceed");
   });
