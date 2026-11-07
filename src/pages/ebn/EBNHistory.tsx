@@ -281,7 +281,7 @@ export default function EBNHistory() {
     leadership: (
       <>
         <h3 className="text-lg font-extrabold md:text-xl">Executive officers</h3>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {OFFICERS.map((o) => (
             <div key={o.name} className="rounded-2xl border border-emerald-800 p-6 text-center transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
@@ -294,7 +294,7 @@ export default function EBNHistory() {
           ))}
         </div>
         <h3 className="mt-8 text-lg font-extrabold md:text-xl">Immediate past officers</h3>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2">
           {PAST_OFFICERS.map((o) => (
             <div key={o.name} className="flex items-center gap-4 rounded-2xl border border-emerald-800 p-5 transition hover:-translate-y-1"
               style={{ backgroundColor: `${DARK}cc` }}>
