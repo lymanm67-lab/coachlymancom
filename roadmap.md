@@ -40,3 +40,9 @@
 - [x] Our Story page: make the officer faces larger so features read clearly
 - [x] Our Story page: enlarge Joshua Cosper's and Dr. Eboni Pringle's faces more
 - [ ] Our Story page: find online bios for each of the five officers
+
+## T-BAR calculator upgrade
+- [ ] Graphs: break-even curve, income and costs, six scenarios compared
+- [ ] Interactive tables: crowd sizes (sort, click to load), full breakdown (filter, sort)
+- [ ] "How the numbers are worked out" section, including the Monte Carlo simulation
+- [ ] Printable scenario report (letter size, Save as PDF), public page and My Hub
