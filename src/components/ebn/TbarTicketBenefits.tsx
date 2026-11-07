@@ -11,6 +11,7 @@ const BENEFITS: [string, string, string][] = [
   ["Legacy and engagement", "History sessions, tours, mentoring, affiliate information and the vendor marketplace", "All Basic activities"],
   ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner"],
   ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers"],
+  ["Vendor discount", "Not included", "20% off vendor purchases (being negotiated, TBD)"],
   ["Step show", "Separate ticket", "One admission"],
   ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event"],
   ["Sunday engagement breakfast", "Separate meal ticket", "One breakfast"],
