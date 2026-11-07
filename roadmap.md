@@ -23,3 +23,8 @@
 - Plinny Phoenix full-video export
 - Optional: tighten 11 short natural pauses in the Jamie Enfield episode
 - [x] Keep EBN top menu buttons on one line
+
+## Now
+- [x] Every chapter page gets its own different photo banner (no repeats)
+- [x] Start Here: redesign the quick buttons to look more engaging
+- [ ] Start Here: short video narrated by a young recent college alum (waiting on script approval)
