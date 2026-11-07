@@ -19,7 +19,7 @@ describe("T-BAR budget model (revised proposal figures)", () => {
   });
 
   it("the calculator keeps exactly six scenarios, and no separate 800 scenario", () => {
-    expect(PRESETS.map((p) => p.key)).toEqual(["baseline600", "breakEven726", "scholarship1000", "noBigSponsors", "diamondLost", "reducedScope"]);
+    expect(PRESETS.map((p) => p.key)).toEqual(["baseline600", "breakEvenGoal", "scholarship1000", "noBigSponsors", "diamondLost", "reducedScope"]);
   });
 
   it("800 registered: $3,226.94 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
@@ -31,10 +31,10 @@ describe("T-BAR budget model (revised proposal figures)", () => {
   });
 
   it("726 Break-even Goal breaks even with everyone at early bird", () => {
-    const r = computeTbar(presetInputs("breakEven726"));
+    const r = computeTbar(presetInputs("breakEvenGoal"));
     expect(r.paid).toBe(726);
     expect(r.net).toBe(14.4);
-    expect(computeTbar({ ...presetInputs("breakEven726"), paid: 725 }).net).toBeLessThan(0);
+    expect(computeTbar({ ...presetInputs("breakEvenGoal"), paid: 725 }).net).toBeLessThan(0);
   });
 
   it("1,000 Scholarship Goal: about $26,706 surplus, $13,352.91 to the Urban Scholarship, $6,676.46 OHIO Match", () => {
