@@ -224,6 +224,21 @@ export function paidNeededFor(i: TbarInputs, target = 0): number | null {
   return null;
 }
 
+/**
+ * Attendance scenarios shown side by side: the break-even count, the 800 target and a 1,200 stretch.
+ * Funding stays at the baseline; the stretch uses the proposal's larger shared cost allowance.
+ */
+export const STRETCH_PAID = 1200;
+export function attendanceScenarios(): { key: string; label: string; note: string; inputs: TbarInputs }[] {
+  const bePaid = paidNeededFor(BASELINE, 0) ?? BASELINE.paid;
+  const stretchCap = suggestedCapFor(STRETCH_PAID) ?? BASELINE.sharedCap;
+  return [
+    { key: "breakEven", label: "What it takes to break even", note: `${bePaid} paid registrations with baseline sponsors and costs`, inputs: { ...BASELINE, paid: bePaid } },
+    { key: "paid800", label: "800 registered", note: "800 paid, same sponsors and $55,000 shared costs", inputs: { ...BASELINE, paid: 800 } },
+    { key: "paid1200", label: "1,200 registered", note: `${STRETCH_PAID.toLocaleString()} paid, shared costs raised to ${"$" + stretchCap.toLocaleString()} for the larger crowd`, inputs: { ...BASELINE, paid: STRETCH_PAID, sharedCap: stretchCap } },
+  ];
+}
+
 export type BreakEven =
   | { kind: "zero" }
   | { kind: "count"; paid: number }

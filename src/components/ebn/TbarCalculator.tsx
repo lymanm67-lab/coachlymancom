@@ -4,7 +4,7 @@ import { Slider } from "@/components/ui/slider";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
   BASELINE, HISTORY, PRESETS, REDUCED_SCOPE_CUTS, SIM_DEFAULTS, TBAR_CONFIG,
-  applyScopeCuts, breakEven, computeTbar, describeBreakEven, paidNeededFor, presetInputs, simulate, stressTests, suggestedCapFor,
+  applyScopeCuts, attendanceScenarios, breakEven, computeTbar, describeBreakEven, paidNeededFor, presetInputs, simulate, stressTests, suggestedCapFor,
   type PresetKey, type ScopeCut, type SimSettings, type TbarInputs, type TbarResult,
 } from "@/lib/tbarFinance";
 
@@ -200,6 +200,30 @@ function ScenarioCompare({ cuts }: { cuts: ScopeCut[] }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function AttendanceScenarios() {
+  const cols = attendanceScenarios().map((c) => ({ ...c, r: computeTbar(c.inputs) }));
+  return (
+    <div>
+      <H3>Break even, 800 and 1,200 registered</H3>
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        {cols.map((c) => (
+          <div key={c.key} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
+            <p className="font-bold">{c.label}</p>
+            <p className="mt-1 text-xs text-emerald-300">{c.note}</p>
+            <dl className="mt-2 space-y-1 text-sm">
+              <div className="flex justify-between"><dt className="text-emerald-300">Paid registrations</dt><dd className="tabular-nums">{c.inputs.paid.toLocaleString()}</dd></div>
+              <div className="flex justify-between"><dt className="text-emerald-300">Revenue</dt><dd className="tabular-nums">{money(c.r.revenue.total)}</dd></div>
+              <div className="flex justify-between"><dt className="text-emerald-300">Expenses</dt><dd className="tabular-nums">{money(c.r.expenses.total)}</dd></div>
+              <div className="flex justify-between font-bold"><dt>Result</dt><dd className="tabular-nums" style={{ color: tone(c.r.net) }}>{money(c.r.net)}</dd></div>
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven affiliate gifts. Sponsor amounts are fundraising goals, not secured cash.</p>
     </div>
   );
 }
@@ -446,6 +470,8 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
           Shared costs fall {money(cuts.filter((c) => c.kind === "shared").reduce((a, c) => a + c.amount, 0))}. Result at the 600 baseline: {money(computeTbar(applyScopeCuts(BASELINE, cuts)).net)}.
         </p>
       </div>
+
+      <AttendanceScenarios />
 
       <ScenarioCompare cuts={cuts} />
 
