@@ -219,6 +219,46 @@ export default function EBNTbar() {
         </div>
       </section>
 
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
+            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
+          </div>
+          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
+        </div>
+        {proposalOpen && (<>
+        <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {[
+            ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
+            ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
+            ["Registration", "Basic $20.28. All Access $200.28: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
+            ["Sponsors", "Corporate $2,028 with two All Access passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
+            ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
+            ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
+          ].map(([t, d]) => (
+            <div key={t} className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>{t}</h3>
+              <p className="mt-1 text-sm text-emerald-100">{d}</p>
+            </div>
+          ))}
+        </div>
+        <h3 className="mt-6 text-lg font-bold">Telling the story</h3>
+        <p className="mt-1 text-sm text-emerald-100">Ideas added November 2026 after Trustee Bill Kent's advice to "Tell the Story," keeping Templeton and Blackburn at the center. Proposed for the planning committee.</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          {STORY_IDEAS.map(([t, d]) => (
+            <div key={t} className="rounded-xl border border-emerald-700 p-4">
+              <h4 className="font-bold" style={{ color: GOLD }}>{t}</h4>
+              <p className="mt-1 text-sm text-emerald-100">{d}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
+        <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
+        </>)}
+      </section>
+
       <section className="mt-8">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">How we got to T-BAR</h2>
@@ -272,6 +312,79 @@ export default function EBNTbar() {
         )}
       </section>
 
+      <section className="mt-8">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
+          <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
+        {photosOpen && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+          {BAR_PHOTOS.map((p, i) => (
+            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
+              <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            </a>
+          ))}
+        </div>}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
+            <h2 className="mt-1 text-xl font-bold">Can T-BAR pay for itself?</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCalcOpen((v) => !v)}
+            aria-expanded={calcOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {calcOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${calcOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
+        {calcOpen && <div className="mt-5"><TbarPublicCalculator history={history} /></div>}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Paying for T-BAR</p>
+            <h2 className="mt-1 text-xl font-bold">Payment plans, cash plan and the Urban Scholarship</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPlansOpen((v) => !v)}
+            aria-expanded={plansOpen}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {plansOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${plansOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <p className="mt-1 text-emerald-100">How registrants and sponsors can pay over time, when the money arrives, and how any surplus supports Urban Scholars.</p>
+        {plansOpen && (
+          <div className="mt-5">
+            <div className="rounded-xl border border-emerald-700 p-4">
+              <h3 className="font-bold" style={{ color: GOLD }}>Payment milestones: all money in 30 days before T-BAR</h3>
+              <p className="mt-1 text-sm text-emerald-100">Every registration and sponsorship payment is due by <b>July 26, 2028</b>, 30 days before the reunion, so no contract is signed without the cash to cover it.</p>
+              <ol className="mt-3 space-y-2">
+                {MILESTONES.map(([d, pct, note]) => (
+                  <li key={d} className="flex gap-3 rounded-lg bg-emerald-900/30 p-3">
+                    <span className="w-28 shrink-0 text-sm font-extrabold" style={{ color: GOLD }}>{pct}</span>
+                    <span className="text-sm"><b>{d}.</b> <span className="text-emerald-100">{note}</span></span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-xs text-emerald-300">Percentages are targets of the budget. Proposed, pending committee approval.</p>
+            </div>
+            <div className="mt-5"><TbarPaymentPlans /></div>
+          </div>
+        )}
+      </section>
 
       <section className="mt-8">
         <div className="flex items-center justify-between gap-3">
@@ -356,120 +469,6 @@ export default function EBNTbar() {
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
         </div>
         </>)}
-      </section>
-
-      <section className="mt-8">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
-          <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
-        {photosOpen && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
-          {BAR_PHOTOS.map((p, i) => (
-            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
-              <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            </a>
-          ))}
-        </div>}
-      </section>
-
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
-            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
-          </div>
-          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
-        </div>
-        {proposalOpen && (<>
-        <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {[
-            ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
-            ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Basic $20.28. All Access $200.28: Gala, tailgate meal and drink voucher, step show, entertainment, breakfast and shirt."],
-            ["Sponsors", "Corporate $2,028 with two All Access passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
-            ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
-            ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-emerald-700 p-4">
-              <h3 className="font-bold" style={{ color: GOLD }}>{t}</h3>
-              <p className="mt-1 text-sm text-emerald-100">{d}</p>
-            </div>
-          ))}
-        </div>
-        <h3 className="mt-6 text-lg font-bold">Telling the story</h3>
-        <p className="mt-1 text-sm text-emerald-100">Ideas added November 2026 after Trustee Bill Kent's advice to "Tell the Story," keeping Templeton and Blackburn at the center. Proposed for the planning committee.</p>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {STORY_IDEAS.map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-emerald-700 p-4">
-              <h4 className="font-bold" style={{ color: GOLD }}>{t}</h4>
-              <p className="mt-1 text-sm text-emerald-100">{d}</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
-        <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
-        </>)}
-      </section>
-
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
-            <h2 className="mt-1 text-xl font-bold">Can T-BAR pay for itself?</h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCalcOpen((v) => !v)}
-            aria-expanded={calcOpen}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {calcOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${calcOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
-        {calcOpen && <div className="mt-5"><TbarPublicCalculator history={history} /></div>}
-      </section>
-
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Paying for T-BAR</p>
-            <h2 className="mt-1 text-xl font-bold">Payment plans, cash plan and the Urban Scholarship</h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setPlansOpen((v) => !v)}
-            aria-expanded={plansOpen}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {plansOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${plansOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-emerald-100">How registrants and sponsors can pay over time, when the money arrives, and how any surplus supports Urban Scholars.</p>
-        {plansOpen && (
-          <div className="mt-5">
-            <div className="rounded-xl border border-emerald-700 p-4">
-              <h3 className="font-bold" style={{ color: GOLD }}>Payment milestones: all money in 30 days before T-BAR</h3>
-              <p className="mt-1 text-sm text-emerald-100">Every registration and sponsorship payment is due by <b>July 26, 2028</b>, 30 days before the reunion, so no contract is signed without the cash to cover it.</p>
-              <ol className="mt-3 space-y-2">
-                {MILESTONES.map(([d, pct, note]) => (
-                  <li key={d} className="flex gap-3 rounded-lg bg-emerald-900/30 p-3">
-                    <span className="w-28 shrink-0 text-sm font-extrabold" style={{ color: GOLD }}>{pct}</span>
-                    <span className="text-sm"><b>{d}.</b> <span className="text-emerald-100">{note}</span></span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-2 text-xs text-emerald-300">Percentages are targets of the budget. Proposed, pending committee approval.</p>
-            </div>
-            <div className="mt-5"><TbarPaymentPlans /></div>
-          </div>
-        )}
       </section>
 
       <TbarHelpCta />
