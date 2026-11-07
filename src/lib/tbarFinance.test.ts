@@ -57,10 +57,10 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(big.showGuestsAdded).toBe(0);
   });
 
-  it("zero sponsors and zero underwriting lose about $71,800 at 600", () => {
+  it("zero sponsors and zero underwriting lose about $65,500 at 600", () => {
     const r = computeTbar({ ...BASELINE, corporate: 0, diamond: 0, vendors: 0, underwriting: 0 });
-    expect(r.net).toBeLessThan(-71500);
-    expect(r.net).toBeGreaterThan(-72000);
+    expect(r.net).toBeLessThan(-65000);
+    expect(r.net).toBeGreaterThan(-66000);
   });
 
   it("break-even with full funding needs 789 paid registrations", () => {
@@ -170,7 +170,7 @@ describe("No-show and missed payment plan", () => {
     expect(r.guaranteeCount).toBe(216);
     expect(r.planBuyers).toBe(120);
     expect(r.expectedDefaults).toBe(6);
-    expect(r.revenueLost).toBe(1080);
+    expect(r.revenueLost).toBe(1243.2);
     expect(r.costsAvoided).toBe(750);
     expect(r.netLoss).toBe(493.2);
   });
@@ -260,6 +260,16 @@ describe("Ticket price ladder: early bird, regular, at the door", () => {
 
   it("a missed payment plan loses the early bird upgrade, $207.20 per buyer", () => {
     const r = riskPlan(presetInputs("baseline600"), 0.5);
-    expect(r.revenueLost).toBe(6 * 207.2);
+    expect(r.revenueLost).toBe(1243.2);
+  });
+});
+
+describe("Ticket sales windows", () => {
+  it("early bird ends Dec 31, 2027; regular runs Jan 1 to Jul 25, 2028; door price starts Jul 26, 2028", () => {
+    const w = TBAR_CONFIG.salesWindows;
+    expect([w.early.to, w.regular.from, w.regular.to, w.onsite.from]).toEqual(["2027-12-31", "2028-01-01", "2028-07-25", "2028-07-26"]);
+  });
+  it("door pricing starts on the July 26, 2028 funds-due deadline", () => {
+    expect(TBAR_CONFIG.salesWindows.onsite.from).toBe(TBAR_CONFIG.riskPlan.finalDeadline);
   });
 });

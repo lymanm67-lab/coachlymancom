@@ -73,3 +73,13 @@ describe("T-BAR public cash timeline", () => {
     expect(t.monthly[9]).toBeCloseTo((14 * 2028 + 2 * 20280) / 4, 2);
   });
 });
+
+describe("Cash timeline follows the ticket sales windows", () => {
+  it("early bird money lands Sep to Dec 2027 and regular money Jan to Jul 2028", () => {
+    const i = { ...BASELINE, corporate: 0, diamond: 0, vendors: 0, affiliateGifts: 0, underwriting: 0, earlyShare: 0.5, onsiteShare: 0 };
+    const r = computeTbar(i);
+    const t = cashTimeline(i, 0);
+    expect(t.cumulative[3]).toBeCloseTo(r.windows[0].money, 2);
+    expect(t.cumulative[10] - t.cumulative[3]).toBeCloseTo(r.windows[1].money, 2);
+  });
+});
