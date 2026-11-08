@@ -131,8 +131,8 @@ const TIMELINE: TimelineStep[] = [
     summary: "Football and venue coordination, visiting HBCU and alumni participation, sponsors and event partners.",
     body: "Football and venue coordination, visiting HBCU and alumni participation, sponsors and event partners." },
   { date: "July to September 2027", title: "Contracts and sponsorship",
-    summary: "Institutional commitments, program host agreements, and financial and marketing readiness, with registration launching in September 2027.",
-    body: "Institutional commitments, program host agreements, financial and marketing readiness. T-BAR registration launches in September 2027." },
+    summary: "Institutional commitments, program host agreements, and financial and marketing readiness, with a staggered ticket launch: VIP Passes March 2027, All Access July 2027 and Basic September 2027.",
+    body: "Institutional commitments, program host agreements, financial and marketing readiness. Tickets launch in stages: VIP Passes March 1, 2027, All Access July 1, 2027 and Basic September 1, 2027." },
   { date: "October to December 2027", title: "Programming and launch",
     summary: "Detailed programming and alumni recruitment, then a public announcement and ticket sales in December 2027.",
     body: "Detailed programming, alumni recruitment, then a public announcement and ticket sales in December 2027." },
@@ -401,10 +401,10 @@ export default function EBNTbar() {
           {[
             ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
             ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Early bird through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $28.80 early bird, $48.80 regular, $68.80 at the door. All Access $218.80 early bird, $290.80 regular, $340.80 at the door (about 37.5% less than buying each item separately): Gala, two tailgate meal vouchers and two nonalcoholic drink vouchers, step show, entertainment, breakfast and shirt. VIP Pass $628, limited to 50: All Access plus a meet and greet, reserved seating, VIP check-in, a VIP tailgate area and a numbered keepsake."],
+            ["Registration", "Early bird from each ticket's opening day through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $28.80 early bird, $48.80 regular, $68.80 at the door. All Access $218.80 early bird, $290.80 regular, $340.80 at the door (about 37.5% less than buying each item separately): Gala, two tailgate meal vouchers and two nonalcoholic drink vouchers, step show, entertainment, breakfast and shirt. VIP Pass $628, limited to 50, with $100 of each going to the Urban Scholarship: All Access plus a meet and greet, reserved seating, VIP check-in, a VIP tailgate area and a numbered keepsake."],
             ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
             ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
-            ["Key dates", "Save the Date January 2027. Registration opens September 2027. Reunion August 2028."],
+            ["Key dates", "Save the Date January 2027. VIP Passes on sale March 1, 2027; All Access July 1, 2027; Basic September 1, 2027. Reunion August 2028."],
             ["Attendance goals", `Break even at ${ATTENDANCE_GOALS.breakEven} paid, even if everyone buys at early bird. Reach ${ATTENDANCE_GOALS.scholarship.toLocaleString("en-US")} paid to meet the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} Urban Scholarship goal. With 70% early bird, 20% regular and 10% at the door, the projected surplus is about ${usd0(GIFT_25K.net)}, enough for about ${usd0(GIFT_25K.scholarship)} to the Urban Scholarship, a cushion above the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} goal (about ${usd0(GIFT_25K.scholarship + GIFT_25K.ohioMatch)} with the OHIO Match). With the $5,000 tailgate option, about ${usd0(GIFT_5K.scholarship)} (about ${usd0(GIFT_5K.scholarship + GIFT_5K.ohioMatch)} with the match). Estimates assume all sponsors pay.`],
           ].map(([t, d]) => (
             <div key={t} className="rounded-xl border border-emerald-700 p-4">
