@@ -144,7 +144,7 @@ export default function TbarTicketBenefits() {
           <VipPanel title="VIP terms (proposed)">
             <ul className="space-y-2 text-sm text-emerald-100">
               <li><span className="font-bold text-emerald-50">Payment plan holds your pass.</span> Your first of {PLAN.registrationMonths} payments (about {usd(VIP.monthly)} a month) holds one of the {TBAR_CONFIG.vip.limit} passes while payments stay current. A payment more than 30 days late releases the pass to the next buyer.</li>
-              <li><span className="font-bold text-emerald-50">Sit together.</span> List your spouse or companion at checkout so your reserved seats are grouped. Each guest needs their own ticket.</li>
+              <li><span className="font-bold text-emerald-50">Sit together.</span> List your spouse or companion at checkout so your reserved seats are grouped. Your two guest passes cover the step show and entertainment; for other events, each guest needs their own ticket.</li>
               <li><span className="font-bold text-emerald-50">Recognition is your choice.</span> At signup, choose to be listed in the program as a VIP Legacy Supporter or stay anonymous.</li>
             </ul>
           </VipPanel>
