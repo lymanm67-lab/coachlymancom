@@ -81,7 +81,7 @@ export function BreakEvenCurve({ inputs, print }: { inputs: TbarInputs; print?: 
 /* ---------- graph 2: where the money comes from and goes ---------- */
 
 const incomeParts = (r: TbarResult) => [
-  { label: "Tickets", value: r.revenue.basic + r.revenue.allAccess },
+  { label: "Tickets", value: r.revenue.basic + r.revenue.allAccess + r.revenue.vip },
   { label: "Sponsors", value: r.revenue.corporate + r.revenue.gold + r.revenue.platinum + r.revenue.diamond },
   { label: "Vendor fees", value: r.revenue.vendors },
   { label: "Gifts and university cash", value: r.revenue.affiliates + r.revenue.underwriting },
@@ -89,7 +89,7 @@ const incomeParts = (r: TbarResult) => [
 const costParts = (r: TbarResult) => [
   { label: "Shared costs", value: r.expenses.shared },
   { label: "Tailgate spaces", value: r.expenses.tailgateSpace },
-  { label: "All Access packages", value: r.expenses.allAccessPackages },
+  { label: "All Access and VIP packages", value: r.expenses.allAccessPackages + r.expenses.vipPackages },
   { label: "Supplies, sponsors, booths and volunteers", value: r.expenses.basicSupplies + r.expenses.sponsorFulfillment + r.expenses.boothServices + r.expenses.showExtras + r.expenses.studentVolunteer + r.expenses.committedLostSponsors },
   { label: "Contingency and card fees", value: r.expenses.contingency + r.expenses.processing },
 ];
@@ -238,6 +238,7 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
 export const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenue" | "Expenses" }[] = [
   { group: "Revenue", label: "Basic registrations", get: (r) => r.revenue.basic },
   { group: "Revenue", label: "All Access registrations", get: (r) => r.revenue.allAccess },
+  { group: "Revenue", label: "VIP Passes", get: (r) => r.revenue.vip },
   { group: "Revenue", label: "Corporate sponsors", get: (r) => r.revenue.corporate },
   { group: "Revenue", label: "Gold sponsors", get: (r) => r.revenue.gold },
   { group: "Revenue", label: "Platinum sponsors", get: (r) => r.revenue.platinum },
@@ -248,6 +249,7 @@ export const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: 
   { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
   { group: "Expenses", label: "Tailgate party spaces (extra to shared costs)", get: (r) => r.expenses.tailgateSpace },
   { group: "Expenses", label: "All Access packages, including sponsor passes", get: (r) => r.expenses.allAccessPackages },
+  { group: "Expenses", label: "VIP packages (All Access plus VIP extras)", get: (r) => r.expenses.vipPackages },
   { group: "Expenses", label: "Basic supplies", get: (r) => r.expenses.basicSupplies },
   { group: "Expenses", label: "Sponsor fulfillment", get: (r) => r.expenses.sponsorFulfillment },
   { group: "Expenses", label: "Vendor booth services", get: (r) => r.expenses.boothServices },
@@ -366,7 +368,7 @@ export function TbarPrintReport({ inputs, r, base, baseLabel, adjusted, cuts, br
   const split = surplusSplit(r.net);
   const regularShare = Math.max(0, 1 - inputs.earlyShare - inputs.onsiteShare);
   const settings: [string, string][] = [
-    ["Paid registrations", `${inputs.paid.toLocaleString()} (${r.basic.toLocaleString()} Basic, ${r.allAccess.toLocaleString()} All Access)`],
+    ["Paid registrations", `${inputs.paid.toLocaleString()} (${r.basic.toLocaleString()} Basic, ${r.allAccess.toLocaleString()} All Access, ${r.vip.toLocaleString()} VIP)`],
     ["When people buy", `${pct(inputs.earlyShare)} early bird, ${pct(regularShare)} regular, ${pct(inputs.onsiteShare)} at the door`],
     ["Sponsors", `${inputs.corporate} Corporate, ${inputs.gold} Gold, ${inputs.platinum} Platinum, ${inputs.diamond} Diamond`],
     ["University or OUAA cash", usd(inputs.underwriting)],
