@@ -230,7 +230,7 @@ export function applyScopeCuts(i: TbarInputs, cuts: ScopeCut[]): TbarInputs {
 
 export type PresetKey = "baseline600" | "breakEvenGoal" | "scholarship1000" | "noBigSponsors" | "diamondLost" | "reducedScope";
 /** Committee attendance goals: break even at early bird prices, and the paid count aimed at the scholarship goal. */
-export const ATTENDANCE_GOALS = { breakEven: 536, scholarship: 1000, scholarshipGift: 10000 } as const;
+export const ATTENDANCE_GOALS = { breakEven: 592, scholarship: 1000, scholarshipGift: 10000 } as const;
 /** Typical buying mix used for the scholarship goal: 70% early bird, 20% regular, 10% at the door. */
 export const TYPICAL_MIX = { earlyShare: 0.7, onsiteShare: 0.1 } as const;
 export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
