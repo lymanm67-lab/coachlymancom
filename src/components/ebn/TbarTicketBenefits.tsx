@@ -1,5 +1,5 @@
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { TBAR_CONFIG, allAccessValue } from "@/lib/tbarFinance";
+import { TBAR_CONFIG, allAccessValue, vipValueBreakdown } from "@/lib/tbarFinance";
 
 const { GOLD, DARK } = EBN_THEME;
 const P = TBAR_CONFIG.prices;
@@ -8,6 +8,7 @@ const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const C = TBAR_CONFIG.costs;
 const PLAN = TBAR_CONFIG.paymentPlans;
 const VALUE = allAccessValue();
+const VIP = vipValueBreakdown();
 const WINDOW_LABEL = { early: "Early bird", regular: "Regular", onsite: "At the door" } as const;
 const SPONSORS: [string, number, number, string][] = [
   ["Corporate", P.corporate, C.corporatePasses, "Optional standard booth and recognition"],
@@ -21,15 +22,15 @@ const IN = "Included";
 const BENEFITS: [string, string, string, string][] = [
   ["Welcome and registration", "Badge, schedule and information desk", "Everything in Basic, plus priority check-in", "VIP check-in line, VIP badge and lanyard"],
   ["Legacy and engagement", "History sessions, tours, mentoring, affiliate information and the vendor marketplace", "All Basic activities", IN],
-  ["VIP meet and greet", "Not included", "Not included", "Private reception with honorees, speakers and university leaders before the Gala"],
-  ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner", "Reserved front seating"],
-  ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers", "Two meal and three drink vouchers, plus a reserved shaded VIP area"],
+  ["VIP Legacy Reception", "Not included", "Not included", "Private reception before the Gala with honorees, speakers and university leaders, centered on the Templeton and Blackburn legacy; light refreshments"],
+  ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner", "Reserved front seating, grouped with your listed companion"],
+  ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers", "Two meal and three drink vouchers, plus reserved seating in the shaded VIP tent"],
   ["Vendor discount", "Not included", "20% off vendor purchases (being negotiated, TBD)", IN],
   ["Step show", "Separate ticket", "One admission", "Reserved front seating"],
   ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event", "Reserved front seating"],
   ["Sunday engagement breakfast", "Separate meal ticket", "One breakfast", IN],
   ["Commemorative shirt", "Optional purchase", "One shirt, ordered before the size cutoff", "Shirt plus a numbered T-BAR 2028 VIP keepsake"],
-  ["Recognition and photo", "Not included", "Not included", "Listed in the program as a VIP Legacy Supporter; professional group photo by email"],
+  ["Recognition and photo", "Not included", "Not included", "Listed in the program as a VIP Legacy Supporter (or anonymous, your choice); high-resolution group portrait to download"],
   ["EBN follow-up", "Affiliate information and opt-in outreach", "Same membership support", IN],
 ];
 
@@ -79,16 +80,52 @@ export default function TbarTicketBenefits() {
         </div>
         <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm text-emerald-100 sm:grid-cols-2">
           {[
-            "Private meet and greet before the Gala",
-            "Reserved front seating at the Gala, step show and entertainment",
-            "VIP check-in line, badge and lanyard",
-            "Reserved shaded VIP area at the tailgate, plus an extra drink voucher",
+            "VIP Legacy Reception before the Gala, with honorees and the Templeton and Blackburn story",
+            "Reserved front seating at the Gala, step show and designated entertainment event",
+            "Express VIP check-in line, badge and lanyard",
+            "Reserved seats in the shaded VIP tent at the tailgate, plus an extra drink voucher",
             "Numbered T-BAR 2028 VIP keepsake",
-            "Program recognition and a professional group photo",
-            `${usd0(TBAR_CONFIG.vip.scholarshipPerPass)} of every VIP Pass goes to the Urban Scholarship`,
+            "Program recognition and a downloadable professional group portrait",
+            `${usd0(VIP.scholarship)} of every VIP Pass goes to the Urban Scholarship`,
           ].map((x) => <li key={x} className="flex gap-2"><span style={{ color: GOLD }}>★</span>{x}</li>)}
         </ul>
-        <p className="mt-2 text-[11px] text-emerald-300">VIP extras are proposed and need committee approval. Can be paid on the same 6-month plan as All Access.</p>
+
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          <div className="rounded-lg border border-emerald-800 p-3">
+            <p className="text-sm font-bold" style={{ color: GOLD }}>Where your {usd(VIP.price)} goes</p>
+            <table className="mt-2 w-full text-sm">
+              <tbody>
+                {([
+                  [usd(VIP.base), "All Access at the regular price: Gala, tailgate meals and drinks, step show, entertainment, breakfast and shirt"],
+                  [usd(VIP.scholarship), "Direct gift to the EBN Urban Scholarship Endowment (tax treatment to be confirmed by the university)"],
+                  [usd(VIP.extras), "VIP Legacy Reception refreshments, downloadable group portrait and numbered keepsake"],
+                  [usd(VIP.premium), "Reserved front seating at three events, shaded VIP tent seats at the tailgate, extra drink voucher and express check-in"],
+                ] as const).map(([amt, what]) => (
+                  <tr key={what} className="border-t border-emerald-900 align-top first:border-0">
+                    <td className="py-1.5 pr-3 font-bold tabular-nums">{amt}</td>
+                    <td className="py-1.5 text-emerald-100">{what}</td>
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-emerald-700 font-bold">
+                  <td className="py-1.5 pr-3 tabular-nums" style={{ color: GOLD }}>{usd(VIP.price)}</td>
+                  <td className="py-1.5">VIP Pass total</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="mt-2 text-[11px] text-emerald-300">
+              That is {usd(VIP.overRegular)} more than regular All Access, or {usd(VIP.overEarly)} more than early bird. A 50-pass sellout sends {usd0(VIP.selloutScholarship)} straight to the scholarship, whether or not the weekend ends with a surplus.
+            </p>
+          </div>
+          <div className="rounded-lg border border-emerald-800 p-3">
+            <p className="text-sm font-bold" style={{ color: GOLD }}>VIP terms (proposed)</p>
+            <ul className="mt-2 space-y-2 text-sm text-emerald-100">
+              <li><span className="font-bold text-emerald-50">Payment plan holds your pass.</span> Your first of {PLAN.registrationMonths} payments (about {usd(VIP.monthly)} a month) holds one of the {TBAR_CONFIG.vip.limit} passes while payments stay current. A payment more than 30 days late releases the pass to the next buyer.</li>
+              <li><span className="font-bold text-emerald-50">Sit together.</span> List your spouse or companion at checkout so your reserved seats are grouped. Each guest needs their own ticket.</li>
+              <li><span className="font-bold text-emerald-50">Recognition is your choice.</span> At signup, choose to be listed in the program as a VIP Legacy Supporter or stay anonymous.</li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-2 text-[11px] text-emerald-300">VIP extras and terms are proposed and need committee approval. The {usd(VIP.extras)} extras figure is a planning estimate until costs are confirmed.</p>
       </div>
 
       <div className="mt-4 overflow-x-auto">
