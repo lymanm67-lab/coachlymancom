@@ -16,18 +16,21 @@ const SPONSORS: [string, number, number, string][] = [
   ["Diamond", P.diamond, C.diamondPasses, "Gala table where available, premium activation, recognition and activity underwriting"],
 ];
 
-/** Attendee package benefits from the revised proposal's "Recommended attendee packages and value" table. */
-const BENEFITS: [string, string, string][] = [
-  ["Welcome and registration", "Badge, schedule and information desk", "Everything in Basic, plus priority check-in"],
-  ["Legacy and engagement", "History sessions, tours, mentoring, affiliate information and the vendor marketplace", "All Basic activities"],
-  ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner"],
-  ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers"],
-  ["Vendor discount", "Not included", "20% off vendor purchases (being negotiated, TBD)"],
-  ["Step show", "Separate ticket", "One admission"],
-  ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event"],
-  ["Sunday engagement breakfast", "Separate meal ticket", "One breakfast"],
-  ["Commemorative shirt", "Optional purchase", "One shirt, ordered before the size cutoff"],
-  ["EBN follow-up", "Affiliate information and opt-in outreach", "Same membership support"],
+/** Attendee package benefits from the revised proposal, plus the proposed VIP Pass extras (not yet approved). */
+const IN = "Included";
+const BENEFITS: [string, string, string, string][] = [
+  ["Welcome and registration", "Badge, schedule and information desk", "Everything in Basic, plus priority check-in", "VIP check-in line, VIP badge and lanyard"],
+  ["Legacy and engagement", "History sessions, tours, mentoring, affiliate information and the vendor marketplace", "All Basic activities", IN],
+  ["VIP meet and greet", "Not included", "Not included", "Private reception with honorees, speakers and university leaders before the Gala"],
+  ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner", "Reserved front seating"],
+  ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers", "Two meal and three drink vouchers, plus a reserved shaded VIP area"],
+  ["Vendor discount", "Not included", "20% off vendor purchases (being negotiated, TBD)", IN],
+  ["Step show", "Separate ticket", "One admission", "Reserved front seating"],
+  ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event", "Reserved front seating"],
+  ["Sunday engagement breakfast", "Separate meal ticket", "One breakfast", IN],
+  ["Commemorative shirt", "Optional purchase", "One shirt, ordered before the size cutoff", "Shirt plus a numbered T-BAR 2028 VIP keepsake"],
+  ["Recognition and photo", "Not included", "Not included", "Listed in the program as a VIP Legacy Supporter; professional group photo by email"],
+  ["EBN follow-up", "Affiliate information and opt-in outreach", "Same membership support", IN],
 ];
 
 const LADDER = (t: { early: number; regular: number; onsite: number }) => [
@@ -60,27 +63,55 @@ export default function TbarTicketBenefits() {
         ))}
       </div>
 
+      <div className="mt-3 rounded-xl border-2 p-4" style={{ borderColor: GOLD, backgroundColor: DARK }}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-lg font-extrabold" style={{ color: GOLD }}>VIP Pass</p>
+            <p className="mt-1 max-w-xl text-xs text-emerald-200">Everything in All Access, plus VIP extras. One ticket per person; it replaces All Access, not an added charge.</p>
+          </div>
+          <div className="rounded-lg border border-emerald-800 px-4 py-2 text-center">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">One price all year</p>
+            <p className="text-xl font-extrabold tabular-nums">{usd(P.vip)}</p>
+            <p className="text-[10px] font-bold" style={{ color: GOLD }}>Limited to {TBAR_CONFIG.vip.limit}</p>
+          </div>
+        </div>
+        <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm text-emerald-100 sm:grid-cols-2">
+          {[
+            "Private meet and greet before the Gala",
+            "Reserved front seating at the Gala, step show and entertainment",
+            "VIP check-in line, badge and lanyard",
+            "Reserved shaded VIP area at the tailgate, plus an extra drink voucher",
+            "Numbered T-BAR 2028 VIP keepsake",
+            "Program recognition and a professional group photo",
+          ].map((x) => <li key={x} className="flex gap-2"><span style={{ color: GOLD }}>★</span>{x}</li>)}
+        </ul>
+        <p className="mt-2 text-[11px] text-emerald-300">VIP extras are proposed and need committee approval. Can be paid on the same 6-month plan as All Access.</p>
+      </div>
+
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-sm">
+        <table className="w-full min-w-[44rem] text-sm">
           <thead>
             <tr className="text-left text-emerald-300">
               <th className="py-2 pr-3 font-semibold">What you get</th>
               <th className="py-2 pr-3 font-semibold">Basic</th>
-              <th className="py-2 font-semibold" style={{ color: GOLD }}>All Access</th>
+              <th className="py-2 pr-3 font-semibold" style={{ color: GOLD }}>All Access</th>
+              <th className="py-2 font-semibold" style={{ color: GOLD }}>VIP</th>
             </tr>
           </thead>
           <tbody>
-            {BENEFITS.map(([benefit, basic, all]) => (
+            {BENEFITS.map(([benefit, basic, all, vip]) => (
               <tr key={benefit} className="border-t border-emerald-900 align-top">
                 <td className="py-2 pr-3 font-semibold">{benefit}</td>
                 <td className="py-2 pr-3 text-emerald-100">{basic}</td>
-                <td className="py-2 text-emerald-100">{all}</td>
+                <td className="py-2 pr-3 text-emerald-100">{all}</td>
+                <td className="py-2" style={{ color: vip === IN ? undefined : GOLD }}>{vip === IN ? <span className="text-emerald-300">Included</span> : vip}</td>
               </tr>
             ))}
             <tr className="border-t border-emerald-900 align-top">
               <td className="py-2 pr-3 font-semibold">Not included</td>
               <td className="py-2 pr-3 text-emerald-300">Lodging, travel, parking, alcohol, dues, meals and separately ticketed events</td>
-              <td className="py-2 text-emerald-300">Lodging, travel, parking, alcohol, dues, optional excursions and unlisted events</td>
+              <td className="py-2 pr-3 text-emerald-300">Lodging, travel, parking, alcohol, dues, optional excursions and unlisted events</td>
+              <td className="py-2 text-emerald-300">Same as All Access</td>
             </tr>
           </tbody>
         </table>
