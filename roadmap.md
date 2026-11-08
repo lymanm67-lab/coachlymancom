@@ -50,6 +50,6 @@
 - [x] Show what each ticket includes (Basic and All Access) on the T-BAR page and calculator
 - [x] Break-even goal moves 726 -> 654 (follows prices)
 - [x] Balance calculator: fill empty gap under "See the full breakdown" (move graphs into the result column)
-- [ ] VIP Pass: $628, limit 50, scenarios assume 25; benefits card, VIP column, calculator slider
-- [ ] Sales start: VIP March 2027, All Access July 2027
-- [ ] $100 of every VIP Pass goes to the Urban Scholarship
+- [x] VIP Pass: $628, limit 50, scenarios assume 25; benefits card, VIP column, calculator slider
+- [x] Sales start: VIP March 2027, All Access July 2027
+- [x] $100 of every VIP Pass goes to the Urban Scholarship

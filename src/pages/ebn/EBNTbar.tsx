@@ -436,7 +436,7 @@ export default function EBNTbar() {
           </div>
           <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
         </div>
-        <p className="mt-1 text-emerald-100">Basic and All Access prices, and exactly what you get with each.</p>
+        <p className="mt-1 text-emerald-100">Basic, All Access and VIP prices, and exactly what you get with each.</p>
         {ticketsOpen && <div className="mt-5"><TbarTicketBenefits /></div>}
       </section>
 
