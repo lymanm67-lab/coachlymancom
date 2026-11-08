@@ -228,7 +228,7 @@ export const ATTENDANCE_GOALS = { breakEven: 536, scholarship: 1000, scholarship
 /** Typical buying mix used for the scholarship goal: 70% early bird, 20% regular, 10% at the door. */
 export const TYPICAL_MIX = { earlyShare: 0.7, onsiteShare: 0.1 } as const;
 export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
-  { key: "baseline600", label: "600 Baseline", note: "The planning starting point: 600 paid, 14 Corporate and 2 Diamond sponsors, $55,000 in shared costs." },
+  { key: "baseline600", label: "600 Baseline", note: "The planning starting point: 600 paid (25 of them VIP), 14 Corporate and 2 Diamond sponsors, $55,000 in shared costs." },
   { key: "breakEvenGoal", label: `${ATTENDANCE_GOALS.breakEven} Break-even Goal`, note: `The smallest crowd that pays for itself: ${ATTENDANCE_GOALS.breakEven} paid, everyone buying at early bird prices.` },
   { key: "scholarship1000", label: "1,000 Paid: $10,000 Scholarship Goal", note: "The crowd needed to give $10,000 to the Urban Scholarship: 1,000 paid, 70% early bird, 20% regular, 10% at the door." },
   { key: "noBigSponsors", label: "No Diamond or Platinum", note: "The worst-case funding: no Diamond, Platinum or Gold sponsors, only 14 Corporate, so it loads the crowd needed to break even." },
