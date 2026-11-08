@@ -28,8 +28,8 @@ const BENEFITS: [string, string, string, string][] = [
   ["Urban Scholars Gala", "Separate ticket if space allows", "One admission and seated dinner", "Reserved front seating, grouped with your listed companion"],
   ["All Decades Tailgate Party", "Buy food directly from vendors; optional meal package if offered", "Two vendor meal vouchers and two nonalcoholic drink vouchers", "Two meal and three drink vouchers, plus reserved seating in the shaded VIP tent"],
   ["Vendor discount", "Not included", "20% off vendor purchases (being negotiated, TBD)", IN],
-  ["Step show", "Separate ticket", "One admission", "Reserved front seating"],
-  ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event", "Reserved front seating"],
+  ["Step show", "Separate ticket", "One admission", "Reserved front seating, plus two guest passes"],
+  ["Weekend entertainment", "Separate ticket for the designated paid event", "One admission to the designated paid event", "Reserved front seating, plus two guest passes"],
   ["Sunday engagement breakfast", "Separate meal ticket", "One breakfast", IN],
   ["Commemorative shirt", "Optional purchase", "One shirt, ordered before the size cutoff", "Shirt plus a numbered T-BAR 2028 VIP keepsake"],
   ["Recognition and photo", "Not included", "Not included", "Listed in the program as a VIP Legacy Supporter (or anonymous, your choice); high-resolution group portrait to download"],
@@ -107,6 +107,7 @@ export default function TbarTicketBenefits() {
           {[
             "VIP Legacy Reception before the Gala, with honorees and the Templeton and Blackburn story",
             "Reserved front seating at the Gala, step show and designated entertainment event",
+            "Two guest passes to the step show and the designated entertainment event",
             "Express VIP check-in line, badge and lanyard",
             "Reserved seats in the shaded VIP tent at the tailgate, plus an extra drink voucher",
             "Numbered T-BAR 2028 VIP keepsake",
@@ -123,7 +124,7 @@ export default function TbarTicketBenefits() {
                   [usd(VIP.base), "All Access at the regular price: Gala, tailgate meals and drinks, step show, entertainment, breakfast and shirt"],
                   [usd(VIP.scholarship), "Direct gift to the EBN Urban Scholarship Endowment (tax treatment to be confirmed by the university)"],
                   [usd(VIP.extras), "VIP Legacy Reception refreshments, downloadable group portrait and numbered keepsake"],
-                  [usd(VIP.premium), "Reserved front seating at three events, shaded VIP tent seats at the tailgate, extra drink voucher and express check-in"],
+                  [usd(VIP.premium), "Reserved front seating at three events, two guest passes to the step show and entertainment, shaded VIP tent seats at the tailgate, extra drink voucher and express check-in"],
                 ] as const).map(([amt, what]) => (
                   <tr key={what} className="border-t border-emerald-900 align-top first:border-0">
                     <td className="py-1.5 pr-3 font-bold tabular-nums">{amt}</td>
