@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allAccessValue, ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  allAccessValue, resultSplit, ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
 } from "./tbarFinance";
 
 /** Ticket mechanics are checked without VIP passes; VIP has its own checks. */
@@ -395,5 +395,22 @@ describe("VIP Pass", () => {
   it("25 VIP passes add about $7,586 against selling them as All Access", () => {
     const gain = computeTbar(BASELINE).net - computeTbar(NOVIP).net;
     expect(gain).toBeCloseTo(7585.6, 1);
+  });
+});
+
+describe("VIP Pass Urban Scholarship gift and launch dates", () => {
+  it("$100 of every VIP Pass goes to the Urban Scholarship", () => {
+    const r = computeTbar(BASELINE);
+    expect(r.vipScholarship).toBe(2500);
+    expect(resultSplit(r).fromVip).toBe(2500);
+  });
+  it("the VIP gift is paid even when the reunion runs short", () => {
+    const r = computeTbar({ ...BASELINE, paid: 300 });
+    expect(r.net).toBeLessThan(0);
+    expect(resultSplit(r).scholarship).toBe(2500);
+  });
+  it("VIP goes on sale March 1, 2027, All Access July 1, 2027, Basic September 1, 2027", () => {
+    const S = TBAR_CONFIG.salesStarts;
+    expect([S.vip.from, S.allAccess.from, S.basic.from]).toEqual(["2027-03-01", "2027-07-01", "2027-09-01"]);
   });
 });
