@@ -39,8 +39,14 @@ export const TBAR_CONFIG = {
     ],
   },
   /** When each ticket price is on sale. At-the-door pricing starts the day all money is due. */
+  /** Staggered launch: VIP first, then All Access, then Basic. Early bird pricing runs from each opening day. */
+  salesStarts: {
+    vip: { from: "2027-03-01", label: "March 1, 2027" },
+    allAccess: { from: "2027-07-01", label: "July 1, 2027" },
+    basic: { from: "2027-09-01", label: "September 1, 2027" },
+  },
   salesWindows: {
-    early: { from: "2027-09-01", to: "2027-12-31", label: "Sep 1 to Dec 31, 2027" },
+    early: { from: "2027-03-01", to: "2027-12-31", label: "Opening day to Dec 31, 2027" },
     regular: { from: "2028-01-01", to: "2028-07-25", label: "Jan 1 to Jul 25, 2028" },
     onsite: { from: "2028-07-26", to: "2028-08-27", label: "Jul 26, 2028 to the door" },
   },
@@ -67,7 +73,7 @@ export const TBAR_CONFIG = {
   },
   show: { capacity: 1000, extraGuestCost: 3 },
   /** VIP passes on offer, and how many the planning scenarios assume will sell. */
-  vip: { limit: 50, planned: 25 },
+  vip: { limit: 50, planned: 25, scholarshipPerPass: 100 },
   /** Fee treatment by payment method. Underwriting arrives by transfer. */
   processing: { card: { rate: 0.03, perTransaction: 0.3 }, checkOrTransfer: { rate: 0, perTransaction: 0 } },
   affiliates: { count: 7, gift: 400 },
@@ -88,7 +94,7 @@ export const TBAR_CONFIG = {
    */
   paymentPlans: {
     registrationMonths: 6,
-    registrationOpens: "2027-09",
+    registrationOpens: "2027-07",
     lastPlanStart: "2028-02",
     sponsorDueDates: ["2027-09-01", "2027-12-01", "2028-03-01", "2028-06-01"],
     /** Optional 18-month sponsor plan: monthly Feb 2027 to Jul 2028, or quarterly Feb 2027 to May 2028. */
@@ -243,7 +249,8 @@ export function noBigSponsorInputs(): TbarInputs {
 
 /** Paid counts needed to break even and to give $5,000 and $10,000 to the scholarship (surplus split applies). */
 export function scholarshipGoalCounts(i: TbarInputs) {
-  const forGift = (gift: number) => paidNeededFor(i, gift / C.paymentPlans.scholarshipShare);
+  const vipGift = Math.min(C.vip.limit, Math.max(0, Math.round(i.vip ?? 0))) * C.vip.scholarshipPerPass;
+  const forGift = (gift: number) => paidNeededFor(i, Math.max(0, gift - vipGift) / C.paymentPlans.scholarshipShare);
   return { breakEven: paidNeededFor(i, 0), gift5k: forGift(5000), gift10k: forGift(10000) };
 }
 
@@ -266,13 +273,15 @@ export type TbarResult = {
   basic: number;
   allAccess: number;
   vip: number;
+  /** Dollars from VIP Passes set aside for the Urban Scholarship, before any surplus split. */
+  vipScholarship: number;
   sponsorPasses: number;
   showGuestsAdded: number;
   showOverCapacity: boolean;
   windows: PriceWindow[];
   revenue: { basic: number; allAccess: number; vip: number; corporate: number; gold: number; platinum: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
   expenses: {
-    shared: number; tailgateSpace: number; allAccessPackages: number; vipPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
+    shared: number; tailgateSpace: number; allAccessPackages: number; vipPackages: number; vipScholarship: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
     showExtras: number; studentVolunteer: number; committedLostSponsors: number; contingency: number; processing: number; total: number;
   };
   net: number;
@@ -359,6 +368,8 @@ export function computeTbar(i: TbarInputs): TbarResult {
     studentVolunteer: i.studentVolunteer,
     committedLostSponsors: i.committedLostSponsorCosts,
   };
+  // The VIP scholarship gift is a fixed pass-through, so it carries no contingency.
+  const vipScholarship = vip * C.vip.scholarshipPerPass;
   const nonProcessing = Object.values(exp).reduce((a, b) => a + b, 0);
   const contingency = nonProcessing * C.costs.contingencyRate;
 
@@ -371,16 +382,16 @@ export function computeTbar(i: TbarInputs): TbarResult {
     share * (feeable * card.rate + transactions * card.perTransaction) +
     (1 - share) * (feeable * other.rate + transactions * other.perTransaction);
 
-  const total = nonProcessing + contingency + processing;
+  const total = nonProcessing + vipScholarship + contingency + processing;
   const net = revenue.total - total;
   const business = revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors;
   return {
-    paid, basic, allAccess, vip, sponsorPasses,
+    paid, basic, allAccess, vip, vipScholarship, sponsorPasses,
     windows,
     showGuestsAdded,
     showOverCapacity: headcount > C.show.capacity,
     revenue: { ...revenue, total: r2(revenue.total) },
-    expenses: { ...exp, contingency, processing, total: r2(total) },
+    expenses: { ...exp, vipScholarship, contingency, processing, total: r2(total) },
     net: r2(net),
     margin: revenue.total > 0 ? net / revenue.total : 0,
     sponsorShare: revenue.total > 0 ? business / revenue.total : 0,
@@ -507,14 +518,22 @@ export function riskPlan(i: TbarInputs, planShare: number): RiskPlan {
   return { allAccessBuyers, guaranteeCount: allAccessBuyers - expectedNoShows, expectedNoShows, planBuyers, expectedDefaults, revenueLost, costsAvoided, netLoss: r2(revenueLost - costsAvoided) };
 }
 
-export type SurplusSplit = { net: number; scholarship: number; reserve: number; ohioMatch: number; loss: number };
+export type SurplusSplit = { net: number; scholarship: number; fromSurplus: number; fromVip: number; reserve: number; ohioMatch: number; loss: number };
 
-/** Half of any surplus goes to the Urban Scholarship, half to the operating reserve. A loss gives nothing. */
-export function surplusSplit(net: number): SurplusSplit {
-  if (net <= 0) return { net: r2(net), scholarship: 0, reserve: 0, ohioMatch: 0, loss: r2(-net) };
-  const scholarship = r2(net * C.paymentPlans.scholarshipShare);
-  return { net: r2(net), scholarship, reserve: r2(net - scholarship), ohioMatch: r2(scholarship * C.paymentPlans.ohioMatchRate), loss: 0 };
+/**
+ * Half of any surplus goes to the Urban Scholarship, half to the operating reserve; a loss gives nothing from surplus.
+ * `vipGift` (the VIP Pass set-aside, already counted as a cost) is added to the scholarship either way.
+ * The OHIO Match is applied only to the surplus share, a conservative assumption until the match terms are confirmed.
+ */
+export function surplusSplit(net: number, vipGift = 0): SurplusSplit {
+  const fromVip = r2(Math.max(0, vipGift));
+  if (net <= 0) return { net: r2(net), scholarship: fromVip, fromSurplus: 0, fromVip, reserve: 0, ohioMatch: 0, loss: r2(-net) };
+  const fromSurplus = r2(net * C.paymentPlans.scholarshipShare);
+  return { net: r2(net), scholarship: r2(fromSurplus + fromVip), fromSurplus, fromVip, reserve: r2(net - fromSurplus), ohioMatch: r2(fromSurplus * C.paymentPlans.ohioMatchRate), loss: 0 };
 }
+
+/** Scholarship split for a full result, including the VIP Pass set-aside. */
+export const resultSplit = (r: TbarResult) => surplusSplit(r.net, r.vipScholarship);
 
 /** Past Black Alumni Reunion summary from the OU figures (revenue less expenses). Hidden publicly until verified. */
 export const HISTORY = [
