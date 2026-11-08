@@ -16,6 +16,8 @@ export const TBAR_CONFIG = {
   prices: {
     basic: { early: 28.8, regular: 48.8, onsite: 68.8 },
     allAccess: { early: 218.8, regular: 290.8, onsite: 340.8 },
+    /** VIP Pass: All Access plus VIP extras, one price all year, limited quantity. */
+    vip: 628,
     corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280,
     /** Bobcat-owned business booth: one price all year. */
     vendor: 202.8,
@@ -45,6 +47,8 @@ export const TBAR_CONFIG = {
   costs: {
     basic: 5,
     allAccess: 130,
+    /** Planning estimate for VIP extras on top of the All Access package (keepsake, reception, seating, photo). */
+    vipExtras: 85,
     corporatePasses: 2,
     goldPasses: 4, // planning assumption until the committee sets Gold benefits
     platinumPasses: 6, // planning assumption until the committee sets Platinum benefits
@@ -62,6 +66,8 @@ export const TBAR_CONFIG = {
     tailgateAlternative: 5000,
   },
   show: { capacity: 1000, extraGuestCost: 3 },
+  /** VIP passes on offer, and how many the planning scenarios assume will sell. */
+  vip: { limit: 50, planned: 25 },
   /** Fee treatment by payment method. Underwriting arrives by transfer. */
   processing: { card: { rate: 0.03, perTransaction: 0.3 }, checkOrTransfer: { rate: 0, perTransaction: 0 } },
   affiliates: { count: 7, gift: 400 },
@@ -115,6 +121,7 @@ const C = TBAR_CONFIG;
 export type TbarInputs = {
   paid: number;
   allAccessShare: number; // 0..1
+  vip: number; // VIP passes sold, counted inside paid and taken from All Access buyers
   earlyShare: number; // share of tickets bought at early bird
   onsiteShare: number; // share bought at the door; regular is what is left
   corporate: number;
@@ -142,6 +149,7 @@ export type TbarInputs = {
 export const BASELINE: TbarInputs = {
   paid: 600,
   allAccessShare: 0.4,
+  vip: C.vip.planned,
   // The proposal priced every ticket at early bird, so that is the floor this model starts from.
   earlyShare: 1,
   onsiteShare: 0,
@@ -257,13 +265,14 @@ export type TbarResult = {
   paid: number;
   basic: number;
   allAccess: number;
+  vip: number;
   sponsorPasses: number;
   showGuestsAdded: number;
   showOverCapacity: boolean;
   windows: PriceWindow[];
-  revenue: { basic: number; allAccess: number; corporate: number; gold: number; platinum: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
+  revenue: { basic: number; allAccess: number; vip: number; corporate: number; gold: number; platinum: number; diamond: number; vendors: number; affiliates: number; underwriting: number; total: number };
   expenses: {
-    shared: number; tailgateSpace: number; allAccessPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
+    shared: number; tailgateSpace: number; allAccessPackages: number; vipPackages: number; basicSupplies: number; sponsorFulfillment: number; boothServices: number;
     showExtras: number; studentVolunteer: number; committedLostSponsors: number; contingency: number; processing: number; total: number;
   };
   net: number;
@@ -293,8 +302,11 @@ export function vendorFees(i: Pick<TbarInputs, "vendors" | "foodTrucks" | "merch
 
 export function computeTbar(i: TbarInputs): TbarResult {
   const paid = Math.max(0, Math.round(i.paid));
-  const allAccess = Math.min(paid, Math.max(0, Math.round(paid * i.allAccessShare)));
-  const basic = paid - allAccess;
+  const allAccessBuyers = Math.min(paid, Math.max(0, Math.round(paid * i.allAccessShare)));
+  // VIP buyers would otherwise have bought All Access, so they come out of that group.
+  const vip = Math.min(allAccessBuyers, C.vip.limit, Math.max(0, Math.round(i.vip ?? 0)));
+  const allAccess = allAccessBuyers - vip;
+  const basic = paid - allAccessBuyers;
   const gold = Math.max(0, Math.round(i.gold ?? 0));
   const platinum = Math.max(0, Math.round(i.platinum ?? 0));
   const sponsorPasses = i.corporate * C.costs.corporatePasses + gold * C.costs.goldPasses + platinum * C.costs.platinumPasses + i.diamond * C.costs.diamondPasses;
@@ -317,6 +329,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
   const revenue = {
     basic: bw.early * P.basic.early + bw.regular * P.basic.regular + bw.onsite * P.basic.onsite,
     allAccess: aw.early * P.allAccess.early + aw.regular * P.allAccess.regular + aw.onsite * P.allAccess.onsite,
+    vip: vip * P.vip,
     corporate: i.corporate * C.prices.corporate,
     gold: gold * C.prices.gold,
     platinum: platinum * C.prices.platinum,
@@ -326,7 +339,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     underwriting: i.underwriting,
     total: 0,
   };
-  revenue.total = revenue.basic + revenue.allAccess + revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors + revenue.affiliates + revenue.underwriting;
+  revenue.total = revenue.basic + revenue.allAccess + revenue.vip + revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors + revenue.affiliates + revenue.underwriting;
 
   // Show: each paid registrant and pass holder counted once; extra guests fill up to capacity.
   const headcount = paid + sponsorPasses;
@@ -338,6 +351,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     shared,
     tailgateSpace: Math.max(0, i.tailgateSpace),
     allAccessPackages: (allAccess + sponsorPasses) * i.allAccessCost,
+    vipPackages: vip * (i.allAccessCost + C.costs.vipExtras),
     basicSupplies: basic * i.basicCost,
     sponsorFulfillment: i.corporate * C.costs.corporateFulfillment + gold * C.costs.goldFulfillment + platinum * C.costs.platinumFulfillment + i.diamond * C.costs.diamondFulfillment,
     boothServices: vendorCount(i) * C.costs.booth,
@@ -361,7 +375,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
   const net = revenue.total - total;
   const business = revenue.corporate + revenue.gold + revenue.platinum + revenue.diamond + revenue.vendors;
   return {
-    paid, basic, allAccess, sponsorPasses,
+    paid, basic, allAccess, vip, sponsorPasses,
     windows,
     showGuestsAdded,
     showOverCapacity: headcount > C.show.capacity,
@@ -370,7 +384,7 @@ export function computeTbar(i: TbarInputs): TbarResult {
     net: r2(net),
     margin: revenue.total > 0 ? net / revenue.total : 0,
     sponsorShare: revenue.total > 0 ? business / revenue.total : 0,
-    ticketShare: revenue.total > 0 ? (revenue.basic + revenue.allAccess) / revenue.total : 0,
+    ticketShare: revenue.total > 0 ? (revenue.basic + revenue.allAccess + revenue.vip) / revenue.total : 0,
   };
 }
 

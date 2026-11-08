@@ -193,7 +193,7 @@ export type CashTimeline = {
 /**
  * Assumptions: early bird tickets sell evenly September to December 2027 and regular tickets January to
  * July 2028 (the sales windows in TBAR_CONFIG); `planShare` of All Access buyers who start by February 2028
- * pay over six months; sponsors pay on the four quarterly dates; vendors, affiliate gifts and underwriting
+ * pay over six months (VIP passes sell during early bird, on the same plan option); sponsors pay on the four quarterly dates; vendors, affiliate gifts and underwriting
  * arrive in June 2028; at-the-door pricing starts July 26, 2028, so that money is counted in August 2028.
  */
 export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
@@ -216,6 +216,16 @@ export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
     }
   };
   spread("early", TIMELINE_MONTHS.indexOf("Sep 2027"), TIMELINE_MONTHS.indexOf("Dec 2027"));
+  // VIP passes are limited, so they are assumed to sell during early bird; plan buyers pay over six months.
+  {
+    const first = TIMELINE_MONTHS.indexOf("Sep 2027"), last = TIMELINE_MONTHS.indexOf("Dec 2027");
+    const per = r.revenue.vip / (last - first + 1);
+    for (let m = first; m <= last; m++) {
+      const onPlan = per * share;
+      monthly[m] += per - onPlan;
+      for (let k2 = 0; k2 < P.registrationMonths; k2++) monthly[m + k2] += onPlan / P.registrationMonths;
+    }
+  }
   spread("regular", TIMELINE_MONTHS.indexOf("Jan 2028"), TIMELINE_MONTHS.indexOf("Jul 2028"));
   const door = win("onsite");
   monthly[months - 1] += door.basicMoney + door.allAccessMoney;
