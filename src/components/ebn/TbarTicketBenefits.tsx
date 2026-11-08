@@ -44,12 +44,13 @@ export default function TbarTicketBenefits() {
     <div>
       <div className="grid gap-3 md:grid-cols-2">
         {([
-          ["Basic", P.basic, "Affordable access to the history, engagement and community side of the weekend."],
-          ["All Access", P.allAccess, "The full weekend bundle: Gala, two tailgate meals and two drinks, step show, entertainment, breakfast and a shirt. Replaces Basic; it is not an added charge."],
-        ] as const).map(([name, prices, blurb]) => (
+          ["Basic", P.basic, TBAR_CONFIG.salesStarts.basic.label, "Affordable access to the history, engagement and community side of the weekend."],
+          ["All Access", P.allAccess, TBAR_CONFIG.salesStarts.allAccess.label, "The full weekend bundle: Gala, two tailgate meals and two drinks, step show, entertainment, breakfast and a shirt. Replaces Basic; it is not an added charge."],
+        ] as const).map(([name, prices, opens, blurb]) => (
           <div key={name} className="rounded-xl border p-4" style={{ borderColor: name === "All Access" ? GOLD : "rgb(6 95 70)", backgroundColor: DARK }}>
             <p className="text-lg font-extrabold" style={{ color: name === "All Access" ? GOLD : undefined }}>{name}</p>
             <p className="mt-1 text-xs text-emerald-200">{blurb}</p>
+            <p className="mt-1 text-[11px] font-bold" style={{ color: GOLD }}>On sale {opens}</p>
             <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
               {LADDER(prices).map(([label, when, price]) => (
                 <div key={label} className="rounded-lg border border-emerald-800 p-2">
