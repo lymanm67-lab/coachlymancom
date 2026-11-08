@@ -650,3 +650,26 @@ export function allAccessValue() {
   });
   return { windows };
 }
+
+/**
+ * What the $628 VIP Pass pays for, compared with the regular All Access price:
+ * All Access + scholarship gift + VIP extras (reception, photo, keepsake) + premium seating and tailgate tent.
+ */
+export function vipValueBreakdown() {
+  const P = TBAR_CONFIG.prices;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const scholarship = TBAR_CONFIG.vip.scholarshipPerPass;
+  const extras = TBAR_CONFIG.costs.vipExtras;
+  const base = P.allAccess.regular;
+  return {
+    price: P.vip,
+    base,
+    scholarship,
+    extras,
+    premium: r2(P.vip - base - scholarship - extras),
+    overRegular: r2(P.vip - base),
+    overEarly: r2(P.vip - P.allAccess.early),
+    selloutScholarship: TBAR_CONFIG.vip.limit * scholarship,
+    monthly: r2(P.vip / TBAR_CONFIG.paymentPlans.registrationMonths),
+  };
+}

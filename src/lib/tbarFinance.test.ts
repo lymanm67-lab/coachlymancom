@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allAccessValue, resultSplit, ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG,
+  allAccessValue, resultSplit, ATTENDANCE_GOALS, BASELINE, PRESETS, SIM_DEFAULTS, attendanceScenarios, noBigSponsorInputs, scholarshipGoalCounts, breakEven, computeTbar, installmentFees, installments, paidNeededFor, planMonths, presetInputs, riskPlan, simulate, suggestedCapFor, surplusSplit, TBAR_CONFIG, vipValueBreakdown,
 } from "./tbarFinance";
 
 /** Ticket mechanics are checked without VIP passes; VIP has its own checks. */
@@ -412,5 +412,27 @@ describe("VIP Pass Urban Scholarship gift and launch dates", () => {
   it("VIP goes on sale March 1, 2027, All Access July 1, 2027, Basic September 1, 2027", () => {
     const S = TBAR_CONFIG.salesStarts;
     expect([S.vip.from, S.allAccess.from, S.basic.from]).toEqual(["2027-03-01", "2027-07-01", "2027-09-01"]);
+  });
+});
+
+describe("VIP Pass value breakdown", () => {
+  const v = vipValueBreakdown();
+  it("adds up to the $628 VIP price from regular All Access", () => {
+    expect(v.base + v.scholarship + v.extras + v.premium).toBeCloseTo(628, 2);
+  });
+  it("sends $100 per pass, $5,000 at a 50-pass sellout, to the Urban Scholarship", () => {
+    expect(v.scholarship).toBe(100);
+    expect(v.selloutScholarship).toBe(5000);
+  });
+  it("leaves about $152 of premium seating and tailgate value over the $85 extras", () => {
+    expect(v.extras).toBe(85);
+    expect(v.premium).toBeCloseTo(152.2, 2);
+  });
+  it("costs $337.20 more than regular and $409.20 more than early bird All Access", () => {
+    expect(v.overRegular).toBeCloseTo(337.2, 2);
+    expect(v.overEarly).toBeCloseTo(409.2, 2);
+  });
+  it("is $104.67 a month on the 6-month plan", () => {
+    expect(v.monthly).toBeCloseTo(104.67, 2);
   });
 });
