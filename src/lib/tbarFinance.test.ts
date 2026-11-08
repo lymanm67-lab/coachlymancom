@@ -7,11 +7,11 @@ import {
 const NOVIP = { ...BASELINE, vip: 0 };
 
 describe("T-BAR budget model (revised proposal figures)", () => {
-  it("600 Baseline with 25 VIP passes, every ticket at early bird: $151,718.00 revenue, $148,867.54 expenses, $2,850.46 ahead", () => {
+  it("600 Baseline with 25 VIP passes, every ticket at early bird: $151,718.00 revenue, $151,367.54 expenses, $350.46 ahead", () => {
     const r = computeTbar(presetInputs("baseline600"));
     expect(r.revenue.total).toBe(151718);
-    expect(r.expenses.total).toBe(148867.54);
-    expect(r.net).toBe(2850.46);
+    expect(r.expenses.total).toBe(151367.54);
+    expect(r.net).toBe(350.46);
   });
 
   it("tailgate party spaces are extra to the $55,000 shared cost cap", () => {
@@ -25,26 +25,26 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(PRESETS.map((p) => p.key)).toEqual(["baseline600", "breakEvenGoal", "scholarship1000", "noBigSponsors", "diamondLost", "reducedScope"]);
   });
 
-  it("800 registered: $11,681.66 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
+  it("800 registered: $9,181.66 ahead at the same $55,000 cap plus $25,000 tailgate spaces", () => {
     const s = attendanceScenarios().find((x) => x.key === "paid800");
     expect(s).toBeDefined();
     expect(s?.inputs.sharedCap).toBe(55000);
     expect(s?.inputs.tailgateSpace).toBe(25000);
-    expect(computeTbar(s!.inputs).net).toBe(11681.66);
+    expect(computeTbar(s!.inputs).net).toBe(9181.66);
   });
 
-  it("536 Break-even Goal breaks even with everyone at early bird", () => {
+  it("592 Break-even Goal breaks even with everyone at early bird", () => {
     const r = computeTbar(presetInputs("breakEvenGoal"));
-    expect(r.paid).toBe(536);
-    expect(r.net).toBe(5.76);
-    expect(computeTbar({ ...presetInputs("breakEvenGoal"), paid: 535 }).net).toBeLessThan(0);
+    expect(r.paid).toBe(592);
+    expect(r.net).toBe(6.57);
+    expect(computeTbar({ ...presetInputs("breakEvenGoal"), paid: 591 }).net).toBeLessThan(0);
   });
 
-  it("1,000 Scholarship Goal: about $34,676 surplus, $17,337.77 to the Urban Scholarship, $8,668.89 OHIO Match", () => {
-    const s = surplusSplit(computeTbar(presetInputs("scholarship1000")).net);
-    expect(s.net).toBe(34675.54);
-    expect(s.scholarship).toBe(17337.77);
-    expect(s.ohioMatch).toBe(8668.89);
+  it("1,000 Scholarship Goal: about $32,176 surplus, $18,587.77 to the Urban Scholarship ($2,500 from VIP), $8,043.89 OHIO Match", () => {
+    const s = resultSplit(computeTbar(presetInputs("scholarship1000")));
+    expect(s.net).toBe(32175.54);
+    expect(s.scholarship).toBe(18587.77);
+    expect(s.ohioMatch).toBe(8043.89);
   });
 
   it("1,000 paid meets the $10,000 scholarship goal at the typical mix", () => {
@@ -52,15 +52,15 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(s.scholarship).toBeGreaterThanOrEqual(10000);
   });
 
-  it("No Diamond or Platinum: break even 984, $5,000 gift at 1,162, $10,000 gift at 1,342", () => {
+  it("No Diamond or Platinum: break even 1,027, $5,000 gift at 1,117, $10,000 gift at 1,297", () => {
     const i = noBigSponsorInputs();
     expect([i.corporate, i.gold, i.platinum, i.diamond]).toEqual([14, 0, 0, 0]);
-    expect(scholarshipGoalCounts(i)).toEqual({ breakEven: 984, gift5k: 1162, gift10k: 1342 });
-    expect(presetInputs("noBigSponsors").paid).toBe(984);
+    expect(scholarshipGoalCounts(i)).toEqual({ breakEven: 1027, gift5k: 1117, gift10k: 1297 });
+    expect(presetInputs("noBigSponsors").paid).toBe(1027);
   });
 
-  it("one Diamond lost with avoidable costs removed is about a $14,049 deficit", () => {
-    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-14048.84, 0);
+  it("one Diamond lost with avoidable costs removed is about a $16,549 deficit", () => {
+    expect(computeTbar(presetInputs("diamondLost")).net).toBeCloseTo(-16548.84, 0);
   });
 
   it("keeping already committed Diamond costs makes the deficit larger", () => {
@@ -97,11 +97,11 @@ describe("T-BAR budget model (revised proposal figures)", () => {
     expect(r.net).toBeGreaterThan(-65500);
   });
 
-  it("break-even with full funding and 25 VIP passes needs 536 paid registrations, the committee goal", () => {
+  it("break-even with full funding and 25 VIP passes needs 592 paid registrations, the committee goal", () => {
     const b = breakEven(BASELINE);
     expect(b.kind).toBe("count");
     if (b.kind === "count") {
-      expect(b.paid).toBe(536);
+      expect(b.paid).toBe(592);
       expect(b.paid).toBe(ATTENDANCE_GOALS.breakEven);
     }
   });
@@ -160,10 +160,10 @@ describe("T-BAR payment plans and surplus sharing", () => {
     expect(s.scholarship).toBe(6381.11);
     expect(s.reserve).toBe(6381.11);
   });
-  it("the 600 baseline with 25 VIP passes is ahead: $1,425.23 to the scholarship, $712.62 OHIO Match", () => {
-    const s = surplusSplit(computeTbar(presetInputs("baseline600")).net);
-    expect(s.scholarship).toBe(1425.23);
-    expect(s.ohioMatch).toBe(712.62);
+  it("the 600 baseline with 25 VIP passes is just ahead: $2,675.23 to the scholarship ($2,500 from VIP), $87.62 OHIO Match", () => {
+    const s = resultSplit(computeTbar(presetInputs("baseline600")));
+    expect(s.scholarship).toBe(2675.23);
+    expect(s.ohioMatch).toBe(87.62);
     expect(s.loss).toBe(0);
   });
   it("a loss sends nothing to the scholarship", () => {
@@ -185,9 +185,9 @@ describe("Attendance scenarios: break even, 800 and 1,200 registered", () => {
     expect(computeTbar(be.inputs).net).toBeGreaterThanOrEqual(0);
     expect(computeTbar({ ...be.inputs, paid: be.inputs.paid - 1 }).net).toBeLessThan(0);
   });
-  it("800 registered is $11,681.66 ahead with the tailgate spaces counted", async () => {
+  it("800 registered is $9,181.66 ahead with the tailgate spaces counted", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
-    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(11681.66);
+    expect(computeTbar(attendanceScenarios()[1].inputs).net).toBe(9181.66);
   });
   it("1,200 registered uses 1,200 paid and the $65,000 shared cost allowance", async () => {
     const { attendanceScenarios } = await import("./tbarFinance");
@@ -369,8 +369,8 @@ describe("All Access value (Mix B)", () => {
       expect(x.savingsPct).toBeLessThanOrEqual(0.4);
     }
   });
-  it("the break-even goal is 536 paid", () => {
-    expect(ATTENDANCE_GOALS.breakEven).toBe(536);
+  it("the break-even goal is 592 paid", () => {
+    expect(ATTENDANCE_GOALS.breakEven).toBe(592);
   });
 });
 
@@ -392,9 +392,9 @@ describe("VIP Pass", () => {
   it("each VIP pass costs the All Access package plus the VIP extras", () => {
     expect(computeTbar(BASELINE).expenses.vipPackages).toBe(25 * (130 + 85));
   });
-  it("25 VIP passes add about $7,586 against selling them as All Access", () => {
+  it("25 VIP passes add about $5,086 to the budget, after $2,500 goes to the scholarship", () => {
     const gain = computeTbar(BASELINE).net - computeTbar(NOVIP).net;
-    expect(gain).toBeCloseTo(7585.6, 1);
+    expect(gain).toBeCloseTo(5085.6, 1);
   });
 });
 
