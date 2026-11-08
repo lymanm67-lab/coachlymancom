@@ -64,7 +64,7 @@ export default function TbarPaymentPlans() {
   const [planShare, setPlanShare] = useState(0.5);
   const inputs = useMemo(() => presetInputs(scenario), [scenario]);
   const timeline = useMemo(() => cashTimeline(inputs, planShare), [inputs, planShare]);
-  const split = useMemo(() => surplusSplit(computeTbar(inputs).net - timeline.installmentFees), [inputs, timeline]);
+  const split = useMemo(() => { const r = computeTbar(inputs); return surplusSplit(r.net - timeline.installmentFees, r.vipScholarship); }, [inputs, timeline]);
   const risk = useMemo(() => riskPlan(inputs, planShare), [inputs, planShare]);
   const pr = TBAR_CONFIG.prices;
   const quarters = P.sponsorDueDates.map(fmtDate).join(", ");
@@ -179,7 +179,7 @@ export default function TbarPaymentPlans() {
           ))}
         </div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-emerald-300">
-          <li>Assumes registrations sell evenly from September 2027 to July 2028.</li>
+          <li>Staggered launch: VIP Passes go on sale March 1, 2027, All Access July 1, 2027 and Basic September 1, 2027. Each sells evenly from its opening day; regular tickets sell January to July 2028.</li>
           <li>At-the-door money arrives in August 2028, after all money is due on {fmtDate(R.finalDeadline)}, so it cannot cover a bill that comes due earlier.</li>
           <li>Sponsors pay on the four quarterly dates; vendors and affiliate gifts arrive by June 2028.</li>
           <li>Splitting payments adds about {money(timeline.installmentFees)} in card fees, included in the budget above.</li>

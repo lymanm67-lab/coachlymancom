@@ -9,12 +9,12 @@ import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import TbarTicketBenefits from "@/components/ebn/TbarTicketBenefits";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { ATTENDANCE_GOALS, computeTbar, presetInputs, surplusSplit } from "@/lib/tbarFinance";
+import { ATTENDANCE_GOALS, computeTbar, presetInputs, resultSplit } from "@/lib/tbarFinance";
 
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const goalGift = (tailgateSpace?: number) => {
   const i = presetInputs("scholarship1000");
-  return surplusSplit(computeTbar(tailgateSpace === undefined ? i : { ...i, tailgateSpace }).net);
+  return resultSplit(computeTbar(tailgateSpace === undefined ? i : { ...i, tailgateSpace }));
 };
 const GIFT_25K = goalGift();
 const GIFT_5K = goalGift(5000);

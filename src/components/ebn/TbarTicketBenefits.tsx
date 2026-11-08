@@ -73,6 +73,7 @@ export default function TbarTicketBenefits() {
             <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">One price all year</p>
             <p className="text-xl font-extrabold tabular-nums">{usd(P.vip)}</p>
             <p className="text-[10px] font-bold" style={{ color: GOLD }}>Limited to {TBAR_CONFIG.vip.limit}</p>
+            <p className="text-[10px] text-emerald-300">On sale {TBAR_CONFIG.salesStarts.vip.label}</p>
           </div>
         </div>
         <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm text-emerald-100 sm:grid-cols-2">
@@ -83,6 +84,7 @@ export default function TbarTicketBenefits() {
             "Reserved shaded VIP area at the tailgate, plus an extra drink voucher",
             "Numbered T-BAR 2028 VIP keepsake",
             "Program recognition and a professional group photo",
+            `${usd0(TBAR_CONFIG.vip.scholarshipPerPass)} of every VIP Pass goes to the Urban Scholarship`,
           ].map((x) => <li key={x} className="flex gap-2"><span style={{ color: GOLD }}>★</span>{x}</li>)}
         </ul>
         <p className="mt-2 text-[11px] text-emerald-300">VIP extras are proposed and need committee approval. Can be paid on the same 6-month plan as All Access.</p>
@@ -160,7 +162,7 @@ export default function TbarTicketBenefits() {
             <p className="text-sm font-bold" style={{ color: GOLD }}>Pay over time</p>
             <p className="mt-1 text-sm text-emerald-100">
               All Access can be paid in {PLAN.registrationMonths} monthly payments, about {usd(P.allAccess.early / PLAN.registrationMonths)} a month at the early bird price.
-              Plans open when registration opens in September 2027; the last plan starts in February 2028 so every payment is in by July 2028.
+              All Access plans open July 1, 2027 and VIP plans March 1, 2027; the last plan starts in February 2028 so every payment is in by July 2028.
             </p>
             <p className="mt-1 text-xs text-emerald-300">Basic is paid in full. Payment plans are proposed and depend on the university registration system.</p>
           </div>
