@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { cashOnHand, cashTimeline, decisionPoints, DEFAULT_POLICY, type CommitmentRow, type FundingRow } from "./tbarCashPlan";
 import { BASELINE, computeTbar } from "./tbarFinance";
 
+/** Ticket mechanics are checked without VIP passes; VIP has its own checks. */
+const NOVIP = { ...BASELINE, vip: 0 };
+
 const today = "2027-03-01";
 const venue: CommitmentRow = {
   id: "v", item: "Venue", total_amount: 10000, deposit_amount: 2500, deposit_due: "2027-03-15", balance_due: "2028-07-01",
@@ -45,7 +48,7 @@ describe("T-BAR cash decisions", () => {
 
   it("a profitable plan can still face a deposit shortfall", () => {
     // The 600 baseline runs short once the tailgate spaces are counted, so add underwriting to make it profitable.
-    const profitable = { ...BASELINE, underwriting: 20000 };
+    const profitable = { ...NOVIP, underwriting: 20000 };
     expect(computeTbar(profitable).net).toBeGreaterThan(0);
     const [p] = decisionPoints([received(3000)], [venue], DEFAULT_POLICY, "2027-04-25");
     expect(p.decision).not.toBe("Proceed");
@@ -54,20 +57,20 @@ describe("T-BAR cash decisions", () => {
 
 describe("T-BAR public cash timeline", () => {
   it("all money planned by the 600 Baseline arrives by the reunion", () => {
-    const t = cashTimeline(BASELINE, 0.5);
+    const t = cashTimeline(NOVIP, 0.5);
     expect(Math.round(t.cumulative[11] * 100) / 100).toBe(141488);
   });
   it("at-the-door money lands in August 2028, after the July 26 deadline", () => {
-    const i = { ...BASELINE, earlyShare: 0.5, onsiteShare: 0.15 };
+    const i = { ...NOVIP, earlyShare: 0.5, onsiteShare: 0.15 };
     const door = computeTbar(i).windows[2];
     expect(door.money).toBeGreaterThan(0);
     expect(cashTimeline(i, 0).monthly[11]).toBeCloseTo(door.money, 2);
   });
   it("the reunion month holds nothing when nobody buys at the door", () => {
-    expect(cashTimeline(BASELINE, 0).monthly[11]).toBe(0);
+    expect(cashTimeline(NOVIP, 0).monthly[11]).toBe(0);
   });
   it("sponsors pay a quarter each in Sep, Dec, Mar and Jun", () => {
-    const t = cashTimeline({ ...BASELINE, paid: 0, vendors: 0, affiliateGifts: 0 }, 0);
+    const t = cashTimeline({ ...NOVIP, paid: 0, vendors: 0, affiliateGifts: 0 }, 0);
     expect(t.monthly[0]).toBeCloseTo((14 * 2228 + 2 * 20280) / 4, 2);
     expect(t.monthly[1]).toBe(0);
     expect(t.monthly[9]).toBeCloseTo((14 * 2228 + 2 * 20280) / 4, 2);
@@ -76,7 +79,7 @@ describe("T-BAR public cash timeline", () => {
 
 describe("Cash timeline follows the ticket sales windows", () => {
   it("early bird money lands Sep to Dec 2027 and regular money Jan to Jul 2028", () => {
-    const i = { ...BASELINE, corporate: 0, diamond: 0, vendors: 0, affiliateGifts: 0, underwriting: 0, earlyShare: 0.5, onsiteShare: 0 };
+    const i = { ...NOVIP, corporate: 0, diamond: 0, vendors: 0, affiliateGifts: 0, underwriting: 0, earlyShare: 0.5, onsiteShare: 0 };
     const r = computeTbar(i);
     const t = cashTimeline(i, 0);
     expect(t.cumulative[3]).toBeCloseTo(r.windows[0].money, 2);
