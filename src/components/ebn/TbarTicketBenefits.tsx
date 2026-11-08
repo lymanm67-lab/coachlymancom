@@ -1,3 +1,5 @@
+import { useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { TBAR_CONFIG, allAccessValue, vipValueBreakdown } from "@/lib/tbarFinance";
 
@@ -39,6 +41,29 @@ const LADDER = (t: { early: number; regular: number; onsite: number }) => [
   ["Regular", "Jan 1 to Jul 25, 2028", t.regular],
   ["At the door", "from Jul 26, 2028", t.onsite],
 ] as const;
+
+/** VIP sub-box with a Show/Hide chevron; closed by default like the other T-BAR sections. */
+function VipPanel({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-lg border border-emerald-800 p-3">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 text-left text-sm font-bold"
+        style={{ color: GOLD }}
+      >
+        {title}
+        <span className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-2 py-0.5 text-[11px] uppercase tracking-widest">
+          {open ? "Hide" : "Show"}
+          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        </span>
+      </button>
+      {open && <div className="mt-2">{children}</div>}
+    </div>
+  );
+}
 
 export default function TbarTicketBenefits() {
   return (
@@ -90,10 +115,9 @@ export default function TbarTicketBenefits() {
           ].map((x) => <li key={x} className="flex gap-2"><span style={{ color: GOLD }}>★</span>{x}</li>)}
         </ul>
 
-        <div className="mt-4 grid gap-3 lg:grid-cols-2">
-          <div className="rounded-lg border border-emerald-800 p-3">
-            <p className="text-sm font-bold" style={{ color: GOLD }}>Where your {usd(VIP.price)} goes</p>
-            <table className="mt-2 w-full text-sm">
+        <div className="mt-4 grid items-start gap-3 lg:grid-cols-2">
+          <VipPanel title={`Where your ${usd(VIP.price)} goes`}>
+            <table className="w-full text-sm">
               <tbody>
                 {([
                   [usd(VIP.base), "All Access at the regular price: Gala, tailgate meals and drinks, step show, entertainment, breakfast and shirt"],
@@ -115,15 +139,14 @@ export default function TbarTicketBenefits() {
             <p className="mt-2 text-[11px] text-emerald-300">
               That is {usd(VIP.overRegular)} more than regular All Access, or {usd(VIP.overEarly)} more than early bird. A 50-pass sellout sends {usd0(VIP.selloutScholarship)} straight to the scholarship, whether or not the weekend ends with a surplus.
             </p>
-          </div>
-          <div className="rounded-lg border border-emerald-800 p-3">
-            <p className="text-sm font-bold" style={{ color: GOLD }}>VIP terms (proposed)</p>
-            <ul className="mt-2 space-y-2 text-sm text-emerald-100">
+          </VipPanel>
+          <VipPanel title="VIP terms (proposed)">
+            <ul className="space-y-2 text-sm text-emerald-100">
               <li><span className="font-bold text-emerald-50">Payment plan holds your pass.</span> Your first of {PLAN.registrationMonths} payments (about {usd(VIP.monthly)} a month) holds one of the {TBAR_CONFIG.vip.limit} passes while payments stay current. A payment more than 30 days late releases the pass to the next buyer.</li>
               <li><span className="font-bold text-emerald-50">Sit together.</span> List your spouse or companion at checkout so your reserved seats are grouped. Each guest needs their own ticket.</li>
               <li><span className="font-bold text-emerald-50">Recognition is your choice.</span> At signup, choose to be listed in the program as a VIP Legacy Supporter or stay anonymous.</li>
             </ul>
-          </div>
+          </VipPanel>
         </div>
         <p className="mt-2 text-[11px] text-emerald-300">VIP extras and terms are proposed and need committee approval. The {usd(VIP.extras)} extras figure is a planning estimate until costs are confirmed.</p>
       </div>
