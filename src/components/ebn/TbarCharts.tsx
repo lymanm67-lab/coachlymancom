@@ -5,7 +5,7 @@ import {
 } from "recharts";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import {
-  ATTENDANCE_GOALS, PRESETS, SIM_DEFAULTS, TBAR_CONFIG, computeTbar, presetInputs, surplusSplit, vendorCount,
+  ATTENDANCE_GOALS, PRESETS, SIM_DEFAULTS, TBAR_CONFIG, computeTbar, presetInputs, resultSplit, vendorCount,
   type PresetKey, type ScopeCut, type TbarInputs, type TbarResult,
 } from "@/lib/tbarFinance";
 
@@ -81,7 +81,7 @@ export function BreakEvenCurve({ inputs, print }: { inputs: TbarInputs; print?: 
 /* ---------- graph 2: where the money comes from and goes ---------- */
 
 const incomeParts = (r: TbarResult) => [
-  { label: "Tickets", value: r.revenue.basic + r.revenue.allAccess },
+  { label: "Tickets", value: r.revenue.basic + r.revenue.allAccess + r.revenue.vip },
   { label: "Sponsors", value: r.revenue.corporate + r.revenue.gold + r.revenue.platinum + r.revenue.diamond },
   { label: "Vendor fees", value: r.revenue.vendors },
   { label: "Gifts and university cash", value: r.revenue.affiliates + r.revenue.underwriting },
@@ -89,7 +89,7 @@ const incomeParts = (r: TbarResult) => [
 const costParts = (r: TbarResult) => [
   { label: "Shared costs", value: r.expenses.shared },
   { label: "Tailgate spaces", value: r.expenses.tailgateSpace },
-  { label: "All Access packages", value: r.expenses.allAccessPackages },
+  { label: "All Access and VIP packages", value: r.expenses.allAccessPackages + r.expenses.vipPackages },
   { label: "Supplies, sponsors, booths and volunteers", value: r.expenses.basicSupplies + r.expenses.sponsorFulfillment + r.expenses.boothServices + r.expenses.showExtras + r.expenses.studentVolunteer + r.expenses.committedLostSponsors },
   { label: "Contingency and card fees", value: r.expenses.contingency + r.expenses.processing },
 ];
@@ -179,7 +179,7 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
   const [sort, setSort] = useState<{ key: CrowdKey; dir: 1 | -1 }>({ key: "paid", dir: 1 });
   const rows = useMemo<CrowdRow[]>(() => CROWDS.filter((p) => p <= C.limits.maxPaid).map((paid) => {
     const r = computeTbar({ ...inputs, paid });
-    return { paid, income: r.revenue.total, costs: r.expenses.total, result: r.net, gift: surplusSplit(r.net).scholarship };
+    return { paid, income: r.revenue.total, costs: r.expenses.total, result: r.net, gift: resultSplit(r).scholarship };
   }), [inputs]);
   const sorted = print ? rows : [...rows].sort((a, b) => (a[sort.key] - b[sort.key]) * sort.dir);
   const clickSort = (key: CrowdKey) => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : key === "paid" ? 1 : -1 }));
@@ -238,6 +238,7 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
 export const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: "Revenue" | "Expenses" }[] = [
   { group: "Revenue", label: "Basic registrations", get: (r) => r.revenue.basic },
   { group: "Revenue", label: "All Access registrations", get: (r) => r.revenue.allAccess },
+  { group: "Revenue", label: "VIP Passes", get: (r) => r.revenue.vip },
   { group: "Revenue", label: "Corporate sponsors", get: (r) => r.revenue.corporate },
   { group: "Revenue", label: "Gold sponsors", get: (r) => r.revenue.gold },
   { group: "Revenue", label: "Platinum sponsors", get: (r) => r.revenue.platinum },
@@ -248,6 +249,8 @@ export const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: 
   { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
   { group: "Expenses", label: "Tailgate party spaces (extra to shared costs)", get: (r) => r.expenses.tailgateSpace },
   { group: "Expenses", label: "All Access packages, including sponsor passes", get: (r) => r.expenses.allAccessPackages },
+  { group: "Expenses", label: "VIP packages (All Access plus VIP extras)", get: (r) => r.expenses.vipPackages },
+  { group: "Expenses", label: "VIP Urban Scholarship gift ($100 per VIP Pass)", get: (r) => r.expenses.vipScholarship },
   { group: "Expenses", label: "Basic supplies", get: (r) => r.expenses.basicSupplies },
   { group: "Expenses", label: "Sponsor fulfillment", get: (r) => r.expenses.sponsorFulfillment },
   { group: "Expenses", label: "Vendor booth services", get: (r) => r.expenses.boothServices },
@@ -343,7 +346,7 @@ export function HowTheNumbersWork({ print }: { print?: boolean }) {
     ["Money in", <>Tickets sold in each buying window times that window's price (early bird, regular, at the door), plus sponsors, vendor fees, affiliate gifts and any university cash. Sponsors are counted at their full level price.</>],
     ["Money out", <>Shared costs and the tailgate spaces, the cost of every All Access package (sponsor passes included), Basic supplies, sponsor, booth and volunteer costs, a {pct(C.costs.contingencyRate)} contingency, and card fees of {pct(C.processing.card.rate)} plus ${C.processing.card.perTransaction.toFixed(2)} for each card payment.</>],
     ["Result and break-even", <>The result is money in minus money out. Break-even is the smallest paid crowd where money in covers every cost, with sponsors, prices and costs held where you set them.</>],
-    ["Scholarship gift", <>If there is a surplus, {pct(C.paymentPlans.scholarshipShare)} goes to the Urban Scholarship and the rest to the operating reserve. The OHIO Match adds {Math.round(C.paymentPlans.ohioMatchRate * 100)} cents for each scholarship dollar.</>],
+    ["Scholarship gift", <>If there is a surplus, {pct(C.paymentPlans.scholarshipShare)} goes to the Urban Scholarship and the rest to the operating reserve. The OHIO Match adds {Math.round(C.paymentPlans.ohioMatchRate * 100)} cents for each surplus scholarship dollar. On top of that, ${C.vip.scholarshipPerPass} of every VIP Pass goes straight to the Urban Scholarship, even if the reunion runs short.</>],
     ["Monte Carlo simulation", <>The calculator replays the reunion {sim.trials.toLocaleString()} times. Each time it picks a different crowd, from {pct(sim.demandLow)} to {pct(sim.demandHigh)} of the paid number you set, and a different share of Corporate sponsors who actually sign, from {pct(sim.corporateLow)} to {pct(sim.corporateHigh)}. It then counts how often T-BAR came out ahead, the typical (median) result, and the 1-in-10 worst case. These are odds based on your assumptions, not a promise.</>],
   ];
   return (
@@ -363,10 +366,10 @@ export function HowTheNumbersWork({ print }: { print?: boolean }) {
 export function TbarPrintReport({ inputs, r, base, baseLabel, adjusted, cuts, breakEvenText }: {
   inputs: TbarInputs; r: TbarResult; base: TbarResult; baseLabel: string; adjusted: boolean; cuts: ScopeCut[]; breakEvenText: string;
 }) {
-  const split = surplusSplit(r.net);
+  const split = resultSplit(r);
   const regularShare = Math.max(0, 1 - inputs.earlyShare - inputs.onsiteShare);
   const settings: [string, string][] = [
-    ["Paid registrations", `${inputs.paid.toLocaleString()} (${r.basic.toLocaleString()} Basic, ${r.allAccess.toLocaleString()} All Access)`],
+    ["Paid registrations", `${inputs.paid.toLocaleString()} (${r.basic.toLocaleString()} Basic, ${r.allAccess.toLocaleString()} All Access, ${r.vip.toLocaleString()} VIP)`],
     ["When people buy", `${pct(inputs.earlyShare)} early bird, ${pct(regularShare)} regular, ${pct(inputs.onsiteShare)} at the door`],
     ["Sponsors", `${inputs.corporate} Corporate, ${inputs.gold} Gold, ${inputs.platinum} Platinum, ${inputs.diamond} Diamond`],
     ["University or OUAA cash", usd(inputs.underwriting)],

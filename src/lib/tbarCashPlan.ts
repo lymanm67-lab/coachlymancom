@@ -172,14 +172,18 @@ export function sampleData(today: string): { funding: FundingRow[]; commitments:
 // ---------- Public cash timeline (money coming in under the payment plans) ----------
 
 
-/** Sept 2027 through Aug 2028, the reunion month. */
-export const TIMELINE_MONTHS = ["Sep 2027", "Oct 2027", "Nov 2027", "Dec 2027", "Jan 2028", "Feb 2028", "Mar 2028", "Apr 2028", "May 2028", "Jun 2028", "Jul 2028", "Aug 2028"];
+/** March 2027 (VIP Passes go on sale) through Aug 2028, the reunion month. */
+export const TIMELINE_MONTHS = [
+  "Mar 2027", "Apr 2027", "May 2027", "Jun 2027", "Jul 2027", "Aug 2027",
+  "Sep 2027", "Oct 2027", "Nov 2027", "Dec 2027", "Jan 2028", "Feb 2028", "Mar 2028", "Apr 2028", "May 2028", "Jun 2028", "Jul 2028", "Aug 2028",
+];
+const M = (label: string) => TIMELINE_MONTHS.indexOf(label);
 /** Checkpoints shown publicly: end of 2027, the two funding reviews, and the reunion. */
 export const TIMELINE_CHECKPOINTS = [
-  { month: 3, label: "End of 2027" },
-  { month: 6, label: "March 2028 funding review" },
-  { month: 9, label: "June 2028 funding review" },
-  { month: 11, label: "Reunion, August 2028" },
+  { month: M("Dec 2027"), label: "End of 2027" },
+  { month: M("Mar 2028"), label: "March 2028 funding review" },
+  { month: M("Jun 2028"), label: "June 2028 funding review" },
+  { month: M("Aug 2028"), label: "Reunion, August 2028" },
 ];
 
 export type CashTimeline = {
@@ -191,9 +195,9 @@ export type CashTimeline = {
 };
 
 /**
- * Assumptions: early bird tickets sell evenly September to December 2027 and regular tickets January to
- * July 2028 (the sales windows in TBAR_CONFIG); `planShare` of All Access buyers who start by February 2028
- * pay over six months; sponsors pay on the four quarterly dates; vendors, affiliate gifts and underwriting
+ * Assumptions: early bird tickets sell evenly from each ticket's opening day (VIP March, All Access July, Basic
+ * September 2027) to December 2027, and regular tickets January to July 2028; `planShare` of All Access buyers who start by February 2028
+ * pay over six months (VIP passes sell during early bird, on the same plan option); sponsors pay on the four quarterly dates; vendors, affiliate gifts and underwriting
  * arrive in June 2028; at-the-door pricing starts July 26, 2028, so that money is counted in August 2028.
  */
 export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
@@ -201,22 +205,28 @@ export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
   const P = TBAR_CONFIG.paymentPlans;
   const months = TIMELINE_MONTHS.length;
   const win = (k: "early" | "regular" | "onsite") => r.windows.find((w) => w.key === k) ?? { basicMoney: 0, allAccessMoney: 0 };
-  const lastStart = TIMELINE_MONTHS.indexOf("Feb 2028");
+  const lastStart = M("Feb 2028");
   const share = Math.min(1, Math.max(0, planShare));
   const monthly = Array(months).fill(0);
-  const spread = (k: "early" | "regular", first: number, last: number) => {
-    const w = win(k);
+  /** Spread `amount` evenly from `first` to `last`; `planned` buyers who start by February 2028 pay over six months. */
+  const spread = (amount: number, first: number, last: number, planned: boolean) => {
     const n = last - first + 1;
     for (let m = first; m <= last; m++) {
-      monthly[m] += w.basicMoney / n;
-      const aa = w.allAccessMoney / n;
-      const onPlan = m <= lastStart ? aa * share : 0;
-      monthly[m] += aa - onPlan;
+      const per = amount / n;
+      const onPlan = planned && m <= lastStart ? per * share : 0;
+      monthly[m] += per - onPlan;
       for (let k2 = 0; k2 < P.registrationMonths; k2++) monthly[m + k2] += onPlan / P.registrationMonths;
     }
   };
-  spread("early", TIMELINE_MONTHS.indexOf("Sep 2027"), TIMELINE_MONTHS.indexOf("Dec 2027"));
-  spread("regular", TIMELINE_MONTHS.indexOf("Jan 2028"), TIMELINE_MONTHS.indexOf("Jul 2028"));
+  const S = TBAR_CONFIG.salesStarts;
+  const startOf = (iso: string) => M(new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" }));
+  const early = win("early"), regular = win("regular");
+  // Staggered launch: each ticket type sells at early bird from its own opening day to December 2027.
+  spread(early.basicMoney, startOf(S.basic.from), M("Dec 2027"), false);
+  spread(early.allAccessMoney, startOf(S.allAccess.from), M("Dec 2027"), true);
+  spread(r.revenue.vip, startOf(S.vip.from), M("Dec 2027"), true);
+  spread(regular.basicMoney, M("Jan 2028"), M("Jul 2028"), false);
+  spread(regular.allAccessMoney, M("Jan 2028"), M("Jul 2028"), true);
   const door = win("onsite");
   monthly[months - 1] += door.basicMoney + door.allAccessMoney;
   const sponsors = r.revenue.corporate + r.revenue.gold + r.revenue.platinum + r.revenue.diamond;
@@ -224,7 +234,7 @@ export function cashTimeline(i: TbarInputs, planShare: number): CashTimeline {
     const label = new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
     monthly[TIMELINE_MONTHS.indexOf(label)] += sponsors / P.sponsorDueDates.length;
   });
-  monthly[9] += r.revenue.vendors + r.revenue.affiliates + r.revenue.underwriting;
+  monthly[M("Jun 2028")] += r.revenue.vendors + r.revenue.affiliates + r.revenue.underwriting;
 
   const fees = installmentFees(i, share);
   const budget = r.expenses.total + fees;
