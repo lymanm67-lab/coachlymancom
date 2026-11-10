@@ -84,6 +84,12 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Organizes volunteers, check-in, signage and day-of setup",
     "Keeps a run-of-show so every event starts and ends on time",
   ],
+  "Secretary": [
+    "Takes minutes at every T-BAR Committee meeting and shares them with members",
+    "Keeps the committee roster, contact list and sign-up records up to date",
+    "Tracks action items, decisions and deadlines between meetings",
+    "Files reports, agendas and key documents in the Hub so everyone can find them",
+  ],
 };
 
 const COMMITTEE: CommitteeMember[] = [
