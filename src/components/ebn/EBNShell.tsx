@@ -254,7 +254,7 @@ const BANNERS: Record<string, { img: string; title: string; text: string; countd
   "/ebn/businesses": { img: bizBanner.url, title: "Bobcat Businesses", text: "Shop, hire and partner with Ebony Bobcats, starting right here in Akron-Canton." },
   "/ebn/volunteer": { img: volunteerBanner.url, title: "Lend a hand", text: "Three service events a year. Pick the one you want to help with." },
   "/ebn/benefits": { img: benefitsBanner.url, title: "More than a membership", text: "Connections, mentoring and a chapter that shows up for you." },
-  "/ebn/affiliates": { img: affiliatesBanner.url, title: "One network, many cities", text: "Bobcats connecting from Cleveland to D.C. and beyond." },
+  "/ebn/affiliates": { img: affiliatesBanner.url, title: "One network, many cities", text: "Meet our fellow affiliates, from Cleveland to D.C. and beyond." },
   "/ebn/events": { img: eventsBanner.url, title: "See you there", text: "Mixers, service days and reunions with fellow Bobcats." },
   "/ebn/photos": { img: photosBanner.url, title: "Moments we share", text: "Every album tells part of our story." },
   "/ebn/history": { img: historyBanner.url, title: "Generations of Bobcats", text: "The people and moments that built Akron-Canton E-B-N." },
