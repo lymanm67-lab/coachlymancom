@@ -83,13 +83,6 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Recruits student volunteers and helps them gain leadership experience",
     "Creates chances for students to meet alumni for mentoring and careers",
   ],
-  "Chair, Entertainment": [
-    "Plans the music, DJs and performers for the weekend",
-    "Coordinates the step show and other featured entertainment",
-    "Builds the entertainment schedule with the Logistics Chair",
-    "Recommends performer agreements and costs for committee approval",
-    "Leads photo and video coverage of the weekend, with photographers, videographers and supervised student media",
-  ],
   "Chair, Logistics": [
     "Plans the weekend schedule, event spaces and how each event runs",
     "Coordinates campus spaces with the Ohio University Alumni Association",
