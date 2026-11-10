@@ -66,4 +66,4 @@
 - [x] Logistics duties include accessibility
 - [x] Lyman: Co-Chair and University Liaison with duties
 - [x] Photo and video coverage added under Entertainment
-- [ ] Fold Accommodations, Transportation and Parking into the Logistics Chair
+- [x] Fold Accommodations, Transportation and Parking into the Logistics Chair
