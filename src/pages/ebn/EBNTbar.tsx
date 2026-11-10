@@ -35,7 +35,7 @@ import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asse
 import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json";
 import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
 import danitaPhotoSrc from "@/assets/ebn-tbar/danita_cornute_white.jpg";
-import aprilPhotoSrc from "@/assets/ebn-tbar/april_hart_white.jpg";
+import aprilPhotoSrc from "@/assets/ebn-tbar/april_hart_centered.jpg";
 import lillianPhotoSrc from "@/assets/ebn-tbar/lillian_williams_white.jpg";
 import lymanPhoto from "@/assets/ebn-history/lyman-avatar.png.asset.json";
 import kateriPhoto from "@/assets/ebn-history/kateri-avatar.png.asset.json";
