@@ -156,7 +156,6 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "April Hart, Esq.", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
-  { name: "Aaron Thomas", role: "Chair, Entertainment", status: "officer", photo: aaronPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Terry Frazer", role: "Member", status: "member", photo: terryPhotoSrc },
