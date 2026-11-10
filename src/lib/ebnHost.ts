@@ -3,6 +3,7 @@
 export const EBN_HUB_HOSTS = [
   "akroncantonbobcats.com",
   "www.akroncantonbobcats.com",
+  "hub.akroncantonbobcats.com",
 ];
 
 export const isEBNHubHost = (hostname: string = window.location.hostname) =>
