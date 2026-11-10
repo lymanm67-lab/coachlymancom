@@ -73,4 +73,9 @@
 - [x] Affiliate pages open in a pop-up window on the Hub; Akron-Canton card removed
 - [x] Verified /ebn/tbar tab title shows "T-BAR 2028 Alumni Reunion | Akron-Canton Bobcats" (not Coach Lyman)
 - [ ] User asked: make the Bobcat Hub a separate website, not under coachlyman.com (answered: akroncantonbobcats.com already serves only the Hub; full split into its own project would be a big move)
-- [ ] Bobcat links shared by text/social (desktop and mobile) preview as Coach Lyman; waiting on the user to pick a fix
+- [ ] Bobcat preview card fix (separate front door):
+  - [x] Hub also opens on hub.akroncantonbobcats.com
+  - [ ] Connect hub.akroncantonbobcats.com to this project (user confirms card), then publish
+  - [ ] User creates the tiny front-door project from the provided prompt and publishes it
+  - [ ] Move akroncantonbobcats.com and www to the front-door project
+  - [ ] Confirm member sign-in emails return to the hub address

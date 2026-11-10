@@ -93,7 +93,7 @@
       // Bobcat Hub addresses must never show Coach Lyman branding, even before the app loads.
       (function () {
         var h = location.hostname.toLowerCase();
-        var hub = h === "akroncantonbobcats.com" || h === "www.akroncantonbobcats.com";
+        var hub = h === "akroncantonbobcats.com" || h === "www.akroncantonbobcats.com" || h === "hub.akroncantonbobcats.com";
         if (!hub && location.pathname.indexOf("/ebn") !== 0) return;
         var t = "Akron-Canton Bobcat Hub | Ebony Bobcat Network";
         var d = "Akron Canton EBN Affiliate of Ohio University alumni. Monthly meetings, events, photos, scholarships and the T-BAR 2028 reunion.";
