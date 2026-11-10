@@ -62,5 +62,5 @@
 - [x] Joshua also owns the Urban Scholars Gala
 - [x] T-BAR officer cards balanced to equal height
 - [x] Add five vacant chair positions (from Dec 1 agenda) to T-BAR Committee section
-- [ ] Committee sign-up team choices match the chair positions on the T-BAR page
-- [ ] Logistics duties include accessibility
+- [x] Committee sign-up team choices match the chair positions on the T-BAR page
+- [x] Logistics duties include accessibility
