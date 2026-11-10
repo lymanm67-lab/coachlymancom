@@ -67,4 +67,4 @@
 - [x] Lyman: Co-Chair and University Liaison with duties
 - [x] Photo and video coverage added under Entertainment
 - [x] Fold Accommodations, Transportation and Parking into the Logistics Chair
-- [ ] Fold Finance and Contracts into April Hart's Vendor Contracts role
+- [x] Fold Finance and Contracts into April Hart's Vendor Contracts role
