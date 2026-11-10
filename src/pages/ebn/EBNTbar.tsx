@@ -35,6 +35,9 @@ import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asse
 import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json";
 import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
 import danitaPhoto from "@/assets/ebn-tbar/danita_cornute.jpg.asset.json";
+import lymanPhoto from "@/assets/ebn-history/lyman-avatar.png.asset.json";
+import kateriPhoto from "@/assets/ebn-history/kateri-avatar.png.asset.json";
+import joshPhoto from "@/assets/ebn-history/josh-avatar.png.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
@@ -42,17 +45,17 @@ type TimelineStep = { date: string; title: string; summary: string; body: string
 type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending"; photo?: string };
 
 const COMMITTEE: CommitteeMember[] = [
-  { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer" },
+  { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhoto.url },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhoto.url },
   { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer" },
   { name: "Dr. Lillian Williams", role: "Logistics", status: "officer" },
-  { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer" },
+  { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhoto.url },
   { name: "Terry Frazer", role: "Member", status: "member" },
   { name: "Vincent Briley", role: "Member", status: "member" },
   { name: "Jillian Causey", role: "Member", status: "member" },
   { name: "Aaron Thomas", role: "Member", status: "member" },
   { name: "Kenyetta Borden", role: "Member", status: "member" },
-  { name: "Joshua Cosper", role: "Member", status: "member" },
+  { name: "Joshua Cosper", role: "Member", status: "member", photo: joshPhoto.url },
   { name: "Ty Carr", role: "Member", status: "member" },
   { name: "Dana L. Roberts", role: "Member", status: "pending" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
@@ -570,9 +573,13 @@ export default function EBNTbar() {
           {COMMITTEE.filter((m) => m.status === "member").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
+                {m.photo ? (
+                  <img src={m.photo} alt={m.name} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-2" style={{ ["--tw-ring-color" as string]: GOLD }} />
+                ) : (
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold" style={{ borderColor: GOLD, color: GOLD }}>
                   {initialsOf(m.name)}
                 </span>
+                )}
                 <span className="min-w-0 font-bold">{m.name}</span>
               </div>
             </div>
