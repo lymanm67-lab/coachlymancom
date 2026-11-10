@@ -731,6 +731,7 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        )}
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
