@@ -19,6 +19,8 @@ const COMMITTEES: Committee[] = [
   { name: "Logistics", description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, makes sure every event is accessible to all guests, and oversees accommodations, transportation and parking." },
   { name: "Communications, Marketing and Media", description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage. This chair is open." },
   { name: "Registration and Attendee Services", description: "Owns ticket types, confirmations, check-in, badges and attendee support. This chair is open." },
+  { name: "Volunteer Coordinator", description: "Recruits, schedules and trains volunteers for every T-BAR event, working with Student Engagement and Logistics. This lead role is open." },
+  { name: "Historian and Archivist", description: "Gathers photos and stories of Templeton, Blackburn and Black alumni history for the VIP Legacy Reception, under the Program & Legacy Chair. This lead role is open." },
   { name: "Student Engagement", description: "Connects current students with alumni, recruits student volunteers and works with Black student groups." },
 ];
 

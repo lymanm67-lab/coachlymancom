@@ -68,3 +68,4 @@
 - [x] Photo and video coverage added under Entertainment
 - [x] Fold Accommodations, Transportation and Parking into the Logistics Chair
 - [x] Fold Finance and Contracts into April Hart's Vendor Contracts role
+- [ ] Add Volunteer Coordinator and Historian/Archivist open positions
