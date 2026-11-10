@@ -41,8 +41,9 @@ type TimelineStep = { date: string; title: string; summary: string; body: string
 type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending" };
 
 const COMMITTEE: CommitteeMember[] = [
-  { name: "Dr. Lyman Montgomery", role: "Chair", status: "officer" },
-  { name: "Attorney April Hart", role: "Vice Chair", status: "officer" },
+  { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer" },
+  { name: "Danita Cornute", role: "Co-Chair", status: "officer" },
+  { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer" },
   { name: "Dr. Lillian Williams", role: "Logistics", status: "officer" },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer" },
   { name: "Terry Frazer", role: "Member", status: "member" },
@@ -51,10 +52,10 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Aaron Thomas", role: "Member", status: "member" },
   { name: "Kenyetta Borden", role: "Member", status: "member" },
   { name: "Joshua Cosper", role: "Member", status: "member" },
+  { name: "Ty Carr", role: "Member", status: "member" },
   { name: "Dana L. Roberts", role: "Member", status: "pending" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
-  { name: "Ty Carr", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
   { name: "Dell Robinson", role: "Member", status: "pending" },
   { name: "Ashley Ferguson", role: "Member", status: "pending" },
@@ -178,7 +179,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
     "Supplies staff",
   ]],
   ["T-BAR Committee", [
-    "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Vice Chair",
+    "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Chair of Vendor Contracts",
     "Negotiating tailgate party spaces, estimated at about $25,000, extra to the $55,000 shared costs",
     "Signs and manages sponsors",
   ]],
