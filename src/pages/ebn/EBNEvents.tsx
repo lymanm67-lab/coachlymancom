@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { useEbnMedia } from "@/components/ebn/EBNShell";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
+import EBNCalendar from "@/components/ebn/EBNCalendar";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History, HeartHandshake, FileDown, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -100,6 +101,8 @@ export default function EBNEvents() {
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Where Bobcats Gather</h1>
         <p className="mx-auto mt-3 max-w-xl text-emerald-200">Meetings, service, celebrations and reunions. Show up, give back, and reconnect.</p>
       </motion.div>
+
+      <EBNCalendar events={rows} />
 
       {next && <NextHero e={next} img={next.cover_path ? media[next.cover_path] : undefined} />}
 

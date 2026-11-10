@@ -5400,6 +5400,7 @@ export type Database = {
           created_at: string
           description: string | null
           ends_at: string | null
+          host: string
           id: string
           location: string | null
           online_url: string | null
@@ -5413,6 +5414,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           ends_at?: string | null
+          host?: string
           id?: string
           location?: string | null
           online_url?: string | null
@@ -5426,6 +5428,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           ends_at?: string | null
+          host?: string
           id?: string
           location?: string | null
           online_url?: string | null
