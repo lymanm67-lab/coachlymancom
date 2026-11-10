@@ -35,6 +35,7 @@ import b9 from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asse
 import reunion1970s from "@/assets/ebn-tbar/reunion_classes_1970s.jpg.asset.json";
 import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
 import danitaPhotoSrc from "@/assets/ebn-tbar/danita_cornute_cutout.png";
+import aprilPhoto from "@/assets/ebn-tbar/april_hart.jpg.asset.json";
 import lymanPhoto from "@/assets/ebn-history/lyman-avatar.png.asset.json";
 import kateriPhoto from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import joshPhoto from "@/assets/ebn-history/josh-avatar.png.asset.json";
@@ -47,7 +48,7 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhoto.url },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
-  { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer" },
+  { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhoto.url },
   { name: "Dr. Lillian Williams", role: "Logistics", status: "officer" },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhoto.url },
   { name: "Terry Frazer", role: "Member", status: "member" },
