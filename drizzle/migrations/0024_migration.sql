@@ -1,0 +1,1 @@
+ALTER TABLE public.ebn_events ADD COLUMN IF NOT EXISTS host text NOT NULL DEFAULT 'akron_canton' CHECK (host IN ('akron_canton','cleveland','columbus','cincinnati','other_affiliate','ebn_national','ohio_university'));
