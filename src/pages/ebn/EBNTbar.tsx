@@ -93,7 +93,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
   "Chair, Logistics": [
     "Plans the weekend schedule, event spaces and how each event runs",
     "Coordinates campus spaces with the Ohio University Alumni Association",
-    "Organizes volunteers, check-in, signage and day-of setup",
+    "Organizes check-in, signage and day-of setup, with volunteers placed by the Volunteer Coordinator",
     "Makes every event accessible: ramps and entrances, seating, restrooms, parking and requests for accommodations",
     "Oversees accommodations: visitor information, accessible rooms and hotel room blocks, working with Vendor Contracts on hotel agreements",
     "Plans transportation and parking: shuttles, pickup locations, parking and dispatch",
@@ -133,6 +133,19 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Runs check-in, badges and tracking of package benefits",
     "Handles attendee support, with refunds through Finance",
     "First task: draft registration needs, Basic vs All Access benefits and guest rules",
+  ] },
+  { role: "Lead, Volunteer Coordinator", duties: [
+    "Recruits, schedules and trains volunteers for every T-BAR event",
+    "Works with Student Engagement on student volunteers and Logistics on day-of posts",
+    "Keeps the volunteer list current and makes sure every volunteer is thanked",
+    "First task: count how many volunteers each event needs and open volunteer sign-ups",
+  ] },
+  { role: "Lead, Historian and Archivist", duties: [
+    "Works under the Program & Legacy Chair",
+    "Gathers photos, documents and stories of Templeton and Blackburn and Black alumni history",
+    "Records short alumni interviews with permission",
+    "Prepares displays and stories for the VIP Legacy Reception",
+    "First task: build a list of sources, including university archives and alumni collections",
   ] },
 ];
 
@@ -683,12 +696,12 @@ export default function EBNTbar() {
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open chair positions ({OPEN_POSITIONS.length})</h3>
+          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open positions ({OPEN_POSITIONS.length})</h3>
           <button
             type="button"
             onClick={() => setOpenPositionsOpen((v) => !v)}
             aria-expanded={openPositionsOpen}
-            aria-label={openPositionsOpen ? "Hide open chair positions" : "Show open chair positions"}
+            aria-label={openPositionsOpen ? "Hide open positions" : "Show open positions"}
             className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
@@ -707,7 +720,7 @@ export default function EBNTbar() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.role}</span>
-                  <span className="block font-bold text-emerald-100">Seeking a chair</span>
+                  <span className="block font-bold text-emerald-100">{p.role.startsWith("Lead, ") ? "Seeking a lead" : "Seeking a chair"}</span>
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2">
@@ -721,7 +734,7 @@ export default function EBNTbar() {
                   {openDuties[p.role] ? "See less" : "See more"}
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[p.role] ? "rotate-180" : ""}`} />
                 </button>
-                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^Chair, /, ""))}`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
                   I'm interested
                 </Link>
               </div>
