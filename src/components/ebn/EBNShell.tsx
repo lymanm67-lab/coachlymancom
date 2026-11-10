@@ -323,7 +323,6 @@ export function EBNFooter() {
   const links = [
     { label: "Pay dues on Joinit", url: EBN_LINKS.dues },
     { label: "National EBN", url: EBN_LINKS.nationalEbn },
-    { label: "Other EBN affiliates", url: "/ebn/affiliates" },
     { label: "Donate to the Urban Scholarship", url: EBN_LINKS.donate },
     { label: "Urban Scholarship Endowment", url: EBN_LINKS.scholarship },
     { label: "OU Bobcat Network group", url: EBN_LINKS.bobcatNetwork },
