@@ -683,7 +683,7 @@ export default function EBNTbar() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {OPEN_POSITIONS.map((p) => (
             <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
-              <div className="flex min-h-[5rem] items-center gap-3">
+              <div className="flex min-h-[5.5rem] items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-dashed text-[10px] font-extrabold uppercase tracking-wider" style={{ borderColor: GOLD, color: GOLD }}>
                   Open
                 </span>
