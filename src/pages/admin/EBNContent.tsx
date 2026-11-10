@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEbnMedia } from "@/components/ebn/EBNShell";
 import { ExternalLink, Trash2 } from "lucide-react";
 import { ApprovalQueue, MembersAdmin } from "@/components/ebn/EBNMemberPanels";
+import { EBN_HOSTS } from "@/lib/ebnCalendar";
 
 type Table = "ebn_agendas" | "ebn_events" | "ebn_albums" | "ebn_tbar_updates";
 
@@ -237,7 +238,7 @@ export default function EBNContent() {
 
         <TabsContent value="events">
           <Editor table="ebn_events" {...events} label={(r) => `${new Date(r.starts_at).toLocaleDateString()} · ${r.title}`} view={(r) => `/ebn/events/${r.id}`}
-            blank={{ title: "", starts_at: "", ends_at: "", location: "", online_url: "", description: "", cover_path: null, album_id: null, published: false }}
+            blank={{ title: "", starts_at: "", ends_at: "", location: "", online_url: "", description: "", cover_path: null, album_id: null, published: false, host: "akron_canton" }}
             fromRow={({ created_at, ...r }) => ({ ...r, starts_at: local(r.starts_at), ends_at: local(r.ends_at) })}
             toRow={(r) => ({ ...r, starts_at: r.starts_at ? new Date(r.starts_at).toISOString() : null, ends_at: r.ends_at ? new Date(r.ends_at).toISOString() : null, album_id: r.album_id || null })}
             fields={(f, set) => <>
@@ -246,6 +247,11 @@ export default function EBNContent() {
                 <F label="Starts"><Input type="datetime-local" value={f.starts_at} onChange={(e) => set("starts_at", e.target.value)} /></F>
                 <F label="Ends"><Input type="datetime-local" value={f.ends_at ?? ""} onChange={(e) => set("ends_at", e.target.value)} /></F>
               </div>
+              <F label="Who's hosting">
+                <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={f.host ?? "akron_canton"} onChange={(e) => set("host", e.target.value)}>
+                  {EBN_HOSTS.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
+                </select>
+              </F>
               <F label="Location"><Input value={f.location ?? ""} onChange={(e) => set("location", e.target.value)} /></F>
               <F label="Online link"><Input value={f.online_url ?? ""} onChange={(e) => set("online_url", e.target.value)} /></F>
               <F label="Description"><Textarea rows={5} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></F>
