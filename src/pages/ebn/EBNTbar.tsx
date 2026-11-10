@@ -607,7 +607,8 @@ export default function EBNTbar() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
-              <div className="flex items-center gap-3">
+              {/* Fixed header height (fits a 2-line title and 2-line name) keeps closed cards the same size. */}
+              <div className="flex min-h-[5rem] items-center gap-3">
                 {m.photo ? (
                   <img src={m.photo} alt={m.name} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-2" style={{ ["--tw-ring-color" as string]: GOLD }} />
                 ) : (
