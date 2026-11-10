@@ -37,6 +37,10 @@ import reunion1990s from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json
 import danitaPhotoSrc from "@/assets/ebn-tbar/danita_cornute_white.jpg";
 import aprilPhotoSrc from "@/assets/ebn-tbar/april_hart_centered.jpg";
 import lillianPhotoSrc from "@/assets/ebn-tbar/lillian_williams_white.jpg";
+import aaronPhotoSrc from "@/assets/ebn-tbar/aaron_thomas_white.jpg";
+import tyPhotoSrc from "@/assets/ebn-tbar/ty_carr_white.jpg";
+import kenyettaPhotoSrc from "@/assets/ebn-tbar/kenyetta_borden_white.jpg";
+import terryPhotoSrc from "@/assets/ebn-tbar/terry_frazer_white.jpg";
 import lymanPhoto from "@/assets/ebn-history/lyman-avatar.png.asset.json";
 import kateriPhoto from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import joshPhoto from "@/assets/ebn-history/josh-avatar.png.asset.json";
@@ -52,13 +56,13 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhoto.url },
-  { name: "Terry Frazer", role: "Member", status: "member" },
+  { name: "Terry Frazer", role: "Member", status: "member", photo: terryPhotoSrc },
   { name: "Vincent Briley", role: "Member", status: "member" },
   { name: "Jillian Causey", role: "Member", status: "member" },
-  { name: "Aaron Thomas", role: "Member", status: "member" },
-  { name: "Kenyetta Borden", role: "Member", status: "member" },
+  { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },
+  { name: "Kenyetta Borden", role: "Member", status: "member", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Member", status: "member", photo: joshPhoto.url },
-  { name: "Ty Carr", role: "Member", status: "member" },
+  { name: "Ty Carr", role: "Member", status: "member", photo: tyPhotoSrc },
   { name: "Dana L. Roberts", role: "Member", status: "pending" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
