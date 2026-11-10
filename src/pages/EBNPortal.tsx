@@ -677,10 +677,10 @@ export default function EBNPortal() {
               <p className="mt-4 leading-relaxed text-emerald-50">
                 Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
                 Formed in 2010 and endowed in perpetuity on April 18, 2019, during OHIO's first Giving Day, when EBN
-                passed its $300,000 goal.
+                passed its $300,000 goal. Today the endowment stands at more than <b className="text-white">$819,000</b>.
               </p>
               <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
-                {["2010 Fund formed", "2019 Endowed at $300,000", "2020 First Urban Scholar"].map((t) => (
+                {["2010 Fund formed", "2019 Endowed at $300,000", "2020 First Urban Scholar", "2026 Over $819,000"].map((t) => (
                   <span key={t} className="rounded-full px-4 py-2" style={{ backgroundColor: `${DARK}cc`, color: GOLD }}>{t}</span>
                 ))}
               </div>
