@@ -101,7 +101,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
 const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhotoSrc },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
-  { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
+  { name: "April Hart, Esq.", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Aaron Thomas", role: "Chair, Entertainment", status: "officer", photo: aaronPhotoSrc },
@@ -237,7 +237,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
     "Supplies staff",
   ]],
   ["T-BAR Committee", [
-    "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Chair of Vendor Contracts",
+    "Secures hotel rooms at reduced rates and room blocks, led by April Hart, Esq., Chair of Vendor Contracts",
     "Negotiating tailgate party spaces, estimated at about $25,000, extra to the $55,000 shared costs",
     "Signs and manages sponsors",
   ]],
