@@ -170,6 +170,18 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Ashley Ferguson", role: "Member", status: "pending" },
 ];
 
+// Every position in one list: filled roles (grouping shared titles) followed by open ones.
+const ALL_POSITIONS: { role: string; holder: string | null; duties: string[] }[] = [
+  ...Object.values(
+    COMMITTEE.filter((m) => m.status === "officer" && ROLE_DUTIES[m.role]).reduce<Record<string, { role: string; holder: string; duties: string[] }>>((acc, m) => {
+      if (acc[m.role]) acc[m.role].holder += ` and ${m.name}`;
+      else acc[m.role] = { role: m.role, holder: m.name, duties: ROLE_DUTIES[m.role] };
+      return acc;
+    }, {}),
+  ),
+  ...OPEN_POSITIONS.map((p) => ({ role: p.role, holder: null, duties: p.duties })),
+];
+
 const initialsOf = (name: string) =>
   name
     .replace(/^(Dr\.|Attorney)\s+/i, "")
@@ -347,6 +359,7 @@ export default function EBNTbar() {
   const [openDuties, setOpenDuties] = useState<Record<string, boolean>>({});
   const [committeeOpen, setCommitteeOpen] = useState(false);
   const [openPositionsOpen, setOpenPositionsOpen] = useState(false);
+  const [allDutiesOpen, setAllDutiesOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [serveOpen, setServeOpen] = useState(false);
@@ -746,6 +759,35 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        )}
+
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>All position descriptions ({ALL_POSITIONS.length})</h3>
+          <button
+            type="button"
+            onClick={() => setAllDutiesOpen((v) => !v)}
+            aria-expanded={allDutiesOpen}
+            aria-label={allDutiesOpen ? "Hide all position descriptions" : "Show all position descriptions"}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {allDutiesOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${allDutiesOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-emerald-100">Every committee position and its full duties in one list.</p>
+        {allDutiesOpen && (
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {ALL_POSITIONS.map((p) => (
+              <div key={p.role} className={`rounded-xl border p-4 ${p.holder ? "border-emerald-700" : "border-dashed border-emerald-600"}`} style={{ backgroundColor: CARD }}>
+                <h4 className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.role}</h4>
+                <p className="font-bold">{p.holder ?? (p.role.startsWith("Lead, ") ? "Open: seeking a lead" : "Open: seeking a chair")}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
+                  {p.duties.map((d) => <li key={d}>{d}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
         )}
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
