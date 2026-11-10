@@ -42,6 +42,7 @@ import tyPhotoSrc from "@/assets/ebn-tbar/ty_carr_white.jpg";
 import kenyettaPhotoSrc from "@/assets/ebn-tbar/kenyetta_borden_white.jpg";
 import terryPhotoSrc from "@/assets/ebn-tbar/terry_frazer_white.jpg";
 import vincentPhotoSrc from "@/assets/ebn-tbar/vincent_briley_white.jpg";
+import jillianPhotoSrc from "@/assets/ebn-tbar/jillian_causey_white.jpg";
 import lymanPhoto from "@/assets/ebn-history/lyman-avatar.png.asset.json";
 import kateriPhoto from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import joshPhoto from "@/assets/ebn-history/josh-avatar.png.asset.json";
@@ -59,7 +60,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhoto.url },
   { name: "Terry Frazer", role: "Member", status: "member", photo: terryPhotoSrc },
   { name: "Vincent Briley", role: "Member", status: "member", photo: vincentPhotoSrc },
-  { name: "Jillian Causey", role: "Member", status: "member" },
+  { name: "Jillian Causey", role: "Member", status: "member", photo: jillianPhotoSrc },
   { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },
   { name: "Kenyetta Borden", role: "Member", status: "member", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Member", status: "member", photo: joshPhoto.url },
