@@ -54,4 +54,4 @@
 - [x] Sales start: VIP March 2027, All Access July 2027
 - [x] $100 of every VIP Pass goes to the Urban Scholarship
 
-- T-BAR roster: Co-Chairs Lyman Montgomery and Danita Cornute; April Hart Chair of Vendor Contracts; move Ty Carr from pending to member
+- [x] T-BAR roster: Co-Chairs Lyman Montgomery and Danita Cornute; April Hart Chair of Vendor Contracts; move Ty Carr from pending to member
