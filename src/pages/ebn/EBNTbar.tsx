@@ -579,7 +579,7 @@ export default function EBNTbar() {
 
         {committeeOpen && (
         <>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
