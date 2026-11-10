@@ -92,6 +92,8 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Coordinates campus spaces with the Ohio University Alumni Association",
     "Organizes volunteers, check-in, signage and day-of setup",
     "Makes every event accessible: ramps and entrances, seating, restrooms, parking and requests for accommodations",
+    "Oversees accommodations: visitor information, accessible rooms and hotel room blocks, working with Vendor Contracts on hotel agreements",
+    "Plans transportation and parking: shuttles, pickup locations, parking and dispatch",
     "Keeps a run-of-show so every event starts and ends on time",
   ],
   "Chair, Program & Legacy": [
@@ -122,12 +124,6 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Coordinates affiliate launch contributions and Urban Scholars gifts",
     "Keeps pledges separate from cash received",
     "First task: build a prospect list and a plan to fund the $3,500 Stroll-Off prize pool",
-  ] },
-  { role: "Chair, Accommodations, Transportation and Parking", duties: [
-    "Coordinates hotel room blocks, group rates and accessible rooms",
-    "Plans parking, shuttles, pickup locations and visitor information",
-    "Reviews hotel guarantees and cancellation terms with Finance",
-    "First task: pursue approved room blocks before January 2027",
   ] },
   { role: "Chair, Communications, Marketing and Media", duties: [
     "Owns approved messaging, branding, outreach and the T-BAR website",
