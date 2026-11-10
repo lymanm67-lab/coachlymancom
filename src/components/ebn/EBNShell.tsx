@@ -7,6 +7,7 @@ import bizBanner from "@/assets/ebn-dads-5.jpg.asset.json";
 import volunteerBanner from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import docsBanner from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
 import benefitsBanner from "@/assets/ebn-october-IMG_6431-tight.jpg.asset.json";
+import affiliatesBanner from "@/assets/ebn-october-IMG_6424-tight.jpg.asset.json";
 import eventsBanner from "@/assets/ebn-dc-2.jpg.asset.json";
 import photosBanner from "@/assets/ebn-tbar/bar_3.jpg.asset.json";
 import historyBanner from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
@@ -81,7 +82,7 @@ export function useEbnMedia(paths: (string | null | undefined)[]) {
 
 type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
-  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/faq", label: "FAQ" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/affiliates", label: "EBN Affiliates" }, { to: "/ebn/faq", label: "FAQ" }] },
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/documents", label: "Bylaws & Notes" }, { to: "/ebn/my-hub?submit=report", label: "Upload Reports & Files" }, { to: "/ebn/text-reminders", label: "Text Reminders" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/videos", label: "Videos" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/share", label: "Share a post" }] },
   { label: "T-BAR 2028", items: [{ to: "/ebn/tbar", label: "The T-BAR Plan" }, { to: "/ebn/tbar#calculator", label: "Reunion Calculator" }, { to: "/ebn/tbar-committee", label: "Join the Committee" }] },
@@ -253,6 +254,7 @@ const BANNERS: Record<string, { img: string; title: string; text: string; countd
   "/ebn/businesses": { img: bizBanner.url, title: "Bobcat Businesses", text: "Shop, hire and partner with Ebony Bobcats, starting right here in Akron-Canton." },
   "/ebn/volunteer": { img: volunteerBanner.url, title: "Lend a hand", text: "Three service events a year. Pick the one you want to help with." },
   "/ebn/benefits": { img: benefitsBanner.url, title: "More than a membership", text: "Connections, mentoring and a chapter that shows up for you." },
+  "/ebn/affiliates": { img: affiliatesBanner.url, title: "One network, many cities", text: "Bobcats connecting from Cleveland to D.C. and beyond." },
   "/ebn/events": { img: eventsBanner.url, title: "See you there", text: "Mixers, service days and reunions with fellow Bobcats." },
   "/ebn/photos": { img: photosBanner.url, title: "Moments we share", text: "Every album tells part of our story." },
   "/ebn/history": { img: historyBanner.url, title: "Generations of Bobcats", text: "The people and moments that built Akron-Canton E-B-N." },

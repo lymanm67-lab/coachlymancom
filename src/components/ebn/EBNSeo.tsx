@@ -23,6 +23,7 @@ export const EBN_PAGES = {
   documents: { path: "/ebn/documents", title: "Bylaws & Notes | Akron-Canton Bobcat Hub", description: "Bylaws, meeting notes, reports and shared documents for the Akron-Canton Ebony Bobcat Network affiliate." },
   volunteer: { path: "/ebn/volunteer", title: "Volunteer Sign-Up | Akron-Canton Bobcat Hub", description: "Volunteer with Akron-Canton EBN for People Feeding People, Dads of Distinction and Keep Akron Beautiful." },
   benefits: { path: "/ebn/benefits", title: "Member Benefits | Akron-Canton Bobcat Hub", description: "What Akron-Canton Ebony Bobcat Network members get when they pay chapter dues: access, events, networking and more." },
+  affiliates: { path: "/ebn/affiliates", title: "EBN Affiliates | Akron-Canton Bobcat Hub", description: "Find Ebony Bobcat Network affiliates in Cleveland, Columbus, Cincinnati/Dayton, Washington D.C., Chicago and Florida, with meeting times and links." },
   textReminders: { path: "/ebn/text-reminders", title: "Meeting Text Reminders | Akron-Canton Bobcat Hub", description: "Get a free text reminder before each monthly Akron-Canton Ebony Bobcat Network meeting on Zoom." },
   video: { path: "/ebn/video", title: "Chapter Update Video | Akron-Canton Bobcats", description: "Watch the 60 second Akron-Canton Ebony Bobcat Network update covering our momentum, goals and what is ahead." },
   login: { path: "/ebn/login", title: "Member Login | Akron-Canton Bobcat Hub", description: "Member sign in for the Akron-Canton Bobcat Hub.", noindex: true },
