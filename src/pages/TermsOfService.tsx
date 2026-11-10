@@ -118,7 +118,7 @@ const TermsOfService = () => {
           <h2>13. Contact Us</h2>
           <p>
             If you have questions about these Terms of Service, please contact us at:{" "}
-            <a href="mailto:info@coachlyman.com">info@coachlyman.com</a>
+            <a href="mailto:info@focuseddriven.com">info@focuseddriven.com</a>
           </p>
         </div>
       </main>

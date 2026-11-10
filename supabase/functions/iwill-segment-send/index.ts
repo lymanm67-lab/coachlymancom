@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     if (!apiKey) return json({ error: "RESEND_API_KEY not configured" }, 500);
 
     const from = "The I WILL Letter <hello@coachlyman.com>";
-    const replyTo = "hello@coachlyman.com";
+    const replyTo = "info@focuseddriven.com";
     let sent = 0;
     let failed = 0;
 

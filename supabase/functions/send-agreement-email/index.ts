@@ -99,6 +99,7 @@ serve(async (req: Request) => {
       },
       body: JSON.stringify({
         from: "Focused Driven Compliance, LLC <info@coachlyman.com>",
+        reply_to: "info@focuseddriven.com",
         to: [client.email],
         bcc: ["info@focuseddriven.com"],
         subject: `Your Agreement: ${agreement.title}`,

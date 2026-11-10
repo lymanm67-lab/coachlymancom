@@ -112,11 +112,12 @@ serve(async (req) => {
       test_recipients,
     } = body;
     const DEFAULT_FROM = "Coach Lyman <info@coachlyman.com>";
+    const DEFAULT_REPLY_TO = "info@focuseddriven.com";
 
     // Legacy test send: single arbitrary email
     if (test && to && testSubject && testHtml) {
       const resendId = await sendEmail({
-        to, subject: testSubject, html: testHtml, from: DEFAULT_FROM, resendKey,
+        to, subject: testSubject, html: testHtml, from: DEFAULT_FROM, replyTo: DEFAULT_REPLY_TO, resendKey,
       });
       return new Response(JSON.stringify({ success: true, resend_id: resendId }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -146,7 +147,7 @@ serve(async (req) => {
         : fromEmail
           ? (fromName ? `${fromName} <${fromEmail}>` : fromEmail)
           : DEFAULT_FROM;
-      const replyTo = isEbn ? EBN_REPLY_TO : (filter.reply_to || undefined);
+      const replyTo = isEbn ? EBN_REPLY_TO : (filter.reply_to || DEFAULT_REPLY_TO);
       const campaignTagName = filter.resend_campaign_tag || "broadcast";
 
       const baseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -572,6 +573,7 @@ serve(async (req) => {
             subject: step.subject,
             html,
             from: DEFAULT_FROM,
+            replyTo: DEFAULT_REPLY_TO,
             resendKey,
           });
           await serviceClient.from("broadcast_sends").insert({

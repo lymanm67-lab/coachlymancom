@@ -96,7 +96,7 @@ const PrivacyPolicy = () => {
           <h2>10. Contact Us</h2>
           <p>
             If you have questions about this Privacy Policy, please contact us at:{" "}
-            <a href="mailto:info@coachlyman.com">info@coachlyman.com</a>
+            <a href="mailto:info@focuseddriven.com">info@focuseddriven.com</a>
           </p>
         </div>
       </main>

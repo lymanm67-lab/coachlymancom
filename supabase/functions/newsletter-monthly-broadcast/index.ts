@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
     const sender = {
       from_name: "Dr. Lyman Montgomery",
       from_email: "hello@coachlyman.com",
-      reply_to: "hello@coachlyman.com",
+      reply_to: "info@focuseddriven.com",
     };
     const rows = [
       {
