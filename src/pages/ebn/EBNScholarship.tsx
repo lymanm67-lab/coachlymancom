@@ -35,9 +35,9 @@ const MILESTONES = [
     image: urbanScholar.url,
   },
   {
-    year: "November 2026",
-    title: "Over $819,000 and growing",
-    body: "Thanks to alumni, friends and the OHIO Match, the EBN Urban Scholarship Endowment now stands at more than $819,000, helping more Urban Scholars every year.",
+    year: "November 11, 2026",
+    title: "$819,651.68 and growing",
+    body: "Thanks to alumni, friends and the OHIO Match, the EBN Urban Scholarship Endowment stands at $819,651.68 as of November 11, 2026, helping more Urban Scholars every year.",
     image: null,
   },
 ];
