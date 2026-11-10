@@ -99,6 +99,40 @@ const ROLE_DUTIES: Record<string, string[]> = {
   ],
 };
 
+// Vacant chair positions, taken from the nine chair portfolios in the December 1, 2026 agenda.
+const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
+  { role: "Chair, Finance and Contracts", duties: [
+    "Owns the budget, cash-flow forecast and financial reports",
+    "Tracks quotes, contracts, deposits and cancellation deadlines",
+    "Keeps payment approval separate from requests and reconciliation",
+    "First task: check the base budget and document who can approve spending",
+  ] },
+  { role: "Chair, Sponsorship and Fundraising", duties: [
+    "Recruits sponsors and activity underwriters and tracks sponsor benefits",
+    "Coordinates affiliate launch contributions and Urban Scholars gifts",
+    "Keeps pledges separate from cash received",
+    "First task: build a prospect list and a plan to fund the $3,500 Stroll-Off prize pool",
+  ] },
+  { role: "Chair, Accommodations, Transportation and Parking", duties: [
+    "Coordinates hotel room blocks, group rates and accessible rooms",
+    "Plans parking, shuttles, pickup locations and visitor information",
+    "Reviews hotel guarantees and cancellation terms with Finance",
+    "First task: pursue approved room blocks before January 2027",
+  ] },
+  { role: "Chair, Communications, Marketing and Media", duties: [
+    "Owns approved messaging, branding, outreach and the T-BAR website",
+    "Publishes updates, meetings, timelines and milestones",
+    "Coordinates supervised student social coverage and alumni interviews",
+    "First task: propose the website, media plan and January Save the Date",
+  ] },
+  { role: "Chair, Registration and Attendee Services", duties: [
+    "Owns ticket types, terms, capacity limits and confirmations",
+    "Runs check-in, badges and tracking of package benefits",
+    "Handles attendee support, with refunds through Finance",
+    "First task: draft registration needs, Basic vs All Access benefits and guest rules",
+  ] },
+];
+
 const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhotoSrc },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
@@ -639,6 +673,44 @@ export default function EBNTbar() {
                     </ul>
                   )}
                 </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open chair positions</h3>
+        <p className="mt-1 text-sm text-emerald-100">These roles need a leader. Interested? Tell us which one on the committee sign-up.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
+          {OPEN_POSITIONS.map((p) => (
+            <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
+              <div className="flex min-h-[5.5rem] items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-dashed text-[10px] font-extrabold uppercase tracking-wider" style={{ borderColor: GOLD, color: GOLD }}>
+                  Open
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.role}</span>
+                  <span className="block font-bold text-emerald-100">Seeking a chair</span>
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOpenDuties((s) => ({ ...s, [p.role]: !s[p.role] }))}
+                  aria-expanded={!!openDuties[p.role]}
+                  className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
+                  style={{ color: GOLD }}
+                >
+                  {openDuties[p.role] ? "See less" : "See more"}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[p.role] ? "rotate-180" : ""}`} />
+                </button>
+                <Link to="/ebn/tbar-committee" className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                  I'm interested
+                </Link>
+              </div>
+              {openDuties[p.role] && (
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
+                  {p.duties.map((d) => <li key={d}>{d}</li>)}
+                </ul>
               )}
             </div>
           ))}
