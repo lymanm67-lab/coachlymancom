@@ -2,7 +2,7 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
@@ -171,15 +171,15 @@ const COMMITTEE: CommitteeMember[] = [
 ];
 
 // Every position in one list: filled roles (grouping shared titles) followed by open ones.
-const ALL_POSITIONS: { role: string; holder: string | null; duties: string[] }[] = [
+const ALL_POSITIONS: { role: string; holders: CommitteeMember[]; duties: string[] }[] = [
   ...Object.values(
-    COMMITTEE.filter((m) => m.status === "officer" && ROLE_DUTIES[m.role]).reduce<Record<string, { role: string; holder: string; duties: string[] }>>((acc, m) => {
-      if (acc[m.role]) acc[m.role].holder += ` and ${m.name}`;
-      else acc[m.role] = { role: m.role, holder: m.name, duties: ROLE_DUTIES[m.role] };
+    COMMITTEE.filter((m) => m.status === "officer" && ROLE_DUTIES[m.role]).reduce<Record<string, { role: string; holders: CommitteeMember[]; duties: string[] }>>((acc, m) => {
+      if (acc[m.role]) acc[m.role].holders.push(m);
+      else acc[m.role] = { role: m.role, holders: [m], duties: ROLE_DUTIES[m.role] };
       return acc;
     }, {}),
   ),
-  ...OPEN_POSITIONS.map((p) => ({ role: p.role, holder: null, duties: p.duties })),
+  ...OPEN_POSITIONS.map((p) => ({ role: p.role, holders: [] as CommitteeMember[], duties: p.duties })),
 ];
 
 const initialsOf = (name: string) =>
@@ -777,17 +777,52 @@ export default function EBNTbar() {
         </div>
         <p className="mt-1 text-sm text-emerald-100">Every committee position and its full duties in one list.</p>
         {allDutiesOpen && (
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {ALL_POSITIONS.map((p) => (
-              <div key={p.role} className={`rounded-xl border p-4 ${p.holder ? "border-emerald-700" : "border-dashed border-emerald-600"}`} style={{ backgroundColor: CARD }}>
-                <h4 className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.role}</h4>
-                <p className="font-bold">{p.holder ?? (p.role.startsWith("Lead, ") ? "Open: seeking a lead" : "Open: seeking a chair")}</p>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
-                  {p.duties.map((d) => <li key={d}>{d}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <ol className="mt-3 overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
+            {ALL_POSITIONS.map((p, i) => {
+              const open = p.holders.length === 0;
+              return (
+                <li key={p.role} className={`grid gap-4 border-t border-emerald-800 p-5 first:border-t-0 md:grid-cols-[17rem_1fr] ${open ? "bg-emerald-950/30" : ""}`}>
+                  <div className="flex gap-4">
+                    <span className="text-3xl font-extrabold leading-none tabular-nums" style={{ color: GOLD }}>{String(i + 1).padStart(2, "0")}</span>
+                    <div className="min-w-0">
+                      <h4 className="font-bold leading-snug">{p.role}</h4>
+                      {open ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <span className="rounded-full border border-dashed px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
+                            {p.role.startsWith("Lead, ") ? "Seeking a lead" : "Seeking a chair"}
+                          </span>
+                          <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                            I'm interested
+                          </Link>
+                        </div>
+                      ) : (
+                        <div className="mt-2 space-y-1.5">
+                          {p.holders.map((m) => (
+                            <div key={m.name} className="flex items-center gap-2">
+                              {m.photo ? (
+                                <img src={m.photo} alt={m.name} loading="lazy" className="h-7 w-7 shrink-0 rounded-full object-cover object-top ring-1" style={{ ["--tw-ring-color" as string]: GOLD }} />
+                              ) : (
+                                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{initialsOf(m.name)}</span>
+                              )}
+                              <span className="text-sm text-emerald-100">{m.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <ul className="space-y-2 border-emerald-800 text-sm text-emerald-100 md:border-l md:pl-5">
+                    {p.duties.map((d) => (
+                      <li key={d} className="flex gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GOLD }} />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ol>
         )}
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
