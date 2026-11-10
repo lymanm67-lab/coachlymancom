@@ -61,4 +61,4 @@
 - [x] Joshua duties: legacy recognition and VIP Legacy Reception
 - [x] Joshua also owns the Urban Scholars Gala
 - [x] T-BAR officer cards balanced to equal height
-- [ ] Add five vacant chair positions (from Dec 1 agenda) to T-BAR Committee section
+- [x] Add five vacant chair positions (from Dec 1 agenda) to T-BAR Committee section
