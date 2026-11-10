@@ -88,7 +88,8 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Leads legacy recognition, honoring the history behind the Templeton-Blackburn name",
     "Selects and recognizes alumni honorees, from nominations to the moment they are honored",
     "Plans the VIP Legacy Reception: program, speakers, honorees and university guests",
-    "Works with Logistics on the reception space and with Vendor Contracts on catering and keepsakes",
+    "Plans the Urban Scholars Gala: program, dinner, seating and order of events",
+    "Works with Logistics on the reception and gala spaces and with Vendor Contracts on catering and keepsakes",
   ],
   "Secretary": [
     "Takes minutes at every T-BAR Committee meeting and shares them with members",
