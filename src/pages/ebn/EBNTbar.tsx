@@ -85,10 +85,10 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Keeps a run-of-show so every event starts and ends on time",
   ],
   "Chair, Program & Legacy": [
-    "Plans the Urban Scholars Gala: program, dinner, seating and run-of-show",
-    "Leads the awards process, from nominations and selection to honoree recognition",
-    "Works with Logistics on the venue and with Vendor Contracts on catering and decor",
-    "Coordinates the VIP Legacy Reception with honorees, speakers and university guests",
+    "Leads legacy recognition, honoring the history behind the Templeton-Blackburn name",
+    "Selects and recognizes alumni honorees, from nominations to the moment they are honored",
+    "Plans the VIP Legacy Reception: program, speakers, honorees and university guests",
+    "Works with Logistics on the reception space and with Vendor Contracts on catering and keepsakes",
   ],
   "Secretary": [
     "Takes minutes at every T-BAR Committee meeting and shares them with members",
