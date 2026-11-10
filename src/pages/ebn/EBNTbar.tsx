@@ -55,10 +55,10 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
   "Co-Chair": [
-    "Leads the T-BAR Committee and runs its planning meetings",
-    "Names committee chairs and sets priorities and deadlines",
-    "Guides the revised proposal with the Ohio University Alumni Association",
-    "Serves as the main contact for the university, sponsors and partner affiliates",
+    "Sets meeting agendas and helps lead committee meetings",
+    "Coordinates the work of the subcommittee chairs",
+    "Follows up on decisions and deadlines",
+    "Engages Ohio University alumni, students and campus partners in planning T-BAR 2028",
   ],
   "Chair, Vendor Contracts": [
     "Negotiates and reviews agreements with food, merchandise and service vendors",
@@ -84,7 +84,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Organizes volunteers, check-in, signage and day-of setup",
     "Keeps a run-of-show so every event starts and ends on time",
   ],
-  "Chair, Gala & Awards": [
+  "Chair, Program & Legacy": [
     "Plans the Urban Scholars Gala: program, dinner, seating and run-of-show",
     "Leads the awards process, from nominations and selection to honoree recognition",
     "Works with Logistics on the venue and with Vendor Contracts on catering and decor",
@@ -101,11 +101,11 @@ const ROLE_DUTIES: Record<string, string[]> = {
 const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhotoSrc },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
-  { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
+  { name: "April Hart, Esq.", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Aaron Thomas", role: "Chair, Entertainment", status: "officer", photo: aaronPhotoSrc },
-  { name: "Joshua Cosper", role: "Chair, Gala & Awards", status: "officer", photo: joshPhotoSrc },
+  { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Terry Frazer", role: "Member", status: "member", photo: terryPhotoSrc },
   { name: "Vincent Briley", role: "Member", status: "member", photo: vincentPhotoSrc },
@@ -237,7 +237,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
     "Supplies staff",
   ]],
   ["T-BAR Committee", [
-    "Secures hotel rooms at reduced rates and room blocks, led by Attorney April Hart, Chair of Vendor Contracts",
+    "Secures hotel rooms at reduced rates and room blocks, led by April Hart, Esq., Chair of Vendor Contracts",
     "Negotiating tailgate party spaces, estimated at about $25,000, extra to the $55,000 shared costs",
     "Signs and manages sponsors",
   ]],
