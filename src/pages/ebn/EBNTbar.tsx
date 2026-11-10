@@ -703,7 +703,7 @@ export default function EBNTbar() {
                   {openDuties[p.role] ? "See less" : "See more"}
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[p.role] ? "rotate-180" : ""}`} />
                 </button>
-                <Link to="/ebn/tbar-committee" className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^Chair, /, ""))}`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
                   I'm interested
                 </Link>
               </div>

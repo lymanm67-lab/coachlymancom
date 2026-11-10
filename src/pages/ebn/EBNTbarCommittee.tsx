@@ -10,19 +10,24 @@ const { GOLD, DARK, CARD } = EBN_THEME;
 
 type Committee = { name: string; description: string };
 
+// Matches the chair positions shown on the T-BAR page (EBNTbar.tsx), including open ones.
 const COMMITTEES: Committee[] = [
-  { name: "Program & Legacy", description: "Shapes the reunion program: the gala, the step show, legacy recognition, and the history behind the Templeton-Blackburn name." },
-  { name: "Football Classic & Tailgate", description: "Works the OHIO vs. HBCU Football Classic and the All Decades Tailgate: the visiting team, the marching band, vendors and campus coordination." },
-  { name: "Sponsorship & Finance", description: "Builds sponsor levels and funding, tracks the funding reviews, and looks after support for Urban Scholars." },
-  { name: "Logistics & Venue", description: "Books event space, vendors, hospitality and staffing for August 25 to 27, 2028." },
-  { name: "Communications & Alumni Outreach", description: "Gets the word out: personal invitations, roundtables, marketing, and the registration launch in September 2027." },
-  { name: "Membership & Volunteer Coordination", description: "Recruits and welcomes new alumni volunteers, keeps the committee roster current, and runs committee meetings." },
+  { name: "Finance and Contracts", description: "Owns the budget, cash-flow forecast, contract tracking, deposits and financial reports. This chair is open." },
+  { name: "Sponsorship and Fundraising", description: "Recruits sponsors, tracks sponsor benefits and pledges, and coordinates Urban Scholars gifts. This chair is open." },
+  { name: "Vendor Contracts", description: "Works with food, merchandise and service vendors on applications, fees and agreements, and helps secure hotel room blocks." },
+  { name: "Accommodations, Transportation and Parking", description: "Coordinates hotel room blocks, group rates, parking, shuttles and visitor information. This chair is open." },
+  { name: "Entertainment", description: "Plans music, DJs and performers, and coordinates the step show and the weekend entertainment schedule." },
+  { name: "Program & Legacy", description: "Leads legacy recognition and alumni honorees, the VIP Legacy Reception and the Urban Scholars Gala." },
+  { name: "Logistics", description: "Plans the weekend schedule, event spaces, setup, safety and accessibility with campus partners." },
+  { name: "Communications, Marketing and Media", description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage. This chair is open." },
+  { name: "Registration and Attendee Services", description: "Owns ticket types, confirmations, check-in, badges and attendee support. This chair is open." },
+  { name: "Student Engagement", description: "Connects current students with alumni, recruits student volunteers and works with Black student groups." },
 ];
 
 export default function EBNTbarCommittee() {
   const [qs] = useSearchParams();
   const invited = qs.get("invite") === "1";
-  const [f, setF] = useState({ name: qs.get("name") ?? "", email: qs.get("email") ?? "", phone: "", committee: "", notes: "" });
+  const [f, setF] = useState({ name: qs.get("name") ?? "", email: qs.get("email") ?? "", phone: "", committee: COMMITTEES.some((c) => c.name === qs.get("committee")) ? qs.get("committee")! : "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
