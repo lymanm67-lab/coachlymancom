@@ -331,6 +331,7 @@ export default function EBNTbar() {
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [openDuties, setOpenDuties] = useState<Record<string, boolean>>({});
   const [committeeOpen, setCommitteeOpen] = useState(false);
+  const [openPositionsOpen, setOpenPositionsOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [serveOpen, setServeOpen] = useState(false);
@@ -679,8 +680,22 @@ export default function EBNTbar() {
           ))}
         </div>
 
-        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open chair positions</h3>
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open chair positions ({OPEN_POSITIONS.length})</h3>
+          <button
+            type="button"
+            onClick={() => setOpenPositionsOpen((v) => !v)}
+            aria-expanded={openPositionsOpen}
+            aria-label={openPositionsOpen ? "Hide open chair positions" : "Show open chair positions"}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            style={{ color: GOLD }}
+          >
+            {openPositionsOpen ? "Hide" : "Show"}
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${openPositionsOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
         <p className="mt-1 text-sm text-emerald-100">These roles need a leader. Interested? Tell us which one on the committee sign-up.</p>
+        {openPositionsOpen && (
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {OPEN_POSITIONS.map((p) => (
             <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
