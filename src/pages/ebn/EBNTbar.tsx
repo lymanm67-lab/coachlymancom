@@ -127,6 +127,14 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Handles attendee support, with refunds through Finance",
     "First task: draft registration needs, Basic vs All Access benefits and guest rules",
   ] },
+  { role: "Chair, Entertainment", duties: [
+    "Plans the music, DJs and performers for the weekend",
+    "Coordinates the step show and other featured entertainment",
+    "Builds the entertainment schedule with the Logistics Chair",
+    "Recommends performer agreements and costs for committee approval",
+    "Leads photo and video coverage of the weekend, with photographers, videographers and supervised student media",
+    "First task: list the performers, DJs and step show groups to approach and what each would cost",
+  ] },
   { role: "Lead, Volunteer Coordinator", duties: [
     "Recruits, schedules and trains volunteers for every T-BAR event",
     "Works with Student Engagement on student volunteers and Logistics on day-of posts",
