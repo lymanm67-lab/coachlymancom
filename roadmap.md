@@ -59,3 +59,4 @@
 - [x] Joshua Cosper title: Chair, Program & Legacy (matches agenda)
 - [x] Rename April Hart to "April Hart, Esq." on T-BAR committee
 - [x] Joshua duties: legacy recognition and VIP Legacy Reception
+- [x] Joshua also owns the Urban Scholars Gala
