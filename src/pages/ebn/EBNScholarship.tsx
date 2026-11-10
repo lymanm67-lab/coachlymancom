@@ -34,6 +34,12 @@ const MILESTONES = [
     body: "EBN and the Office for Multicultural Student Access and Retention (OMSAR), in the Division of Diversity and Inclusion, announced the inaugural Ebony Bobcat Network Urban Scholar: Te'aylis Jackson of Englewood, Ohio.",
     image: urbanScholar.url,
   },
+  {
+    year: "November 2026",
+    title: "Over $819,000 and growing",
+    body: "Thanks to alumni, friends and the OHIO Match, the EBN Urban Scholarship Endowment now stands at more than $819,000, helping more Urban Scholars every year.",
+    image: null,
+  },
 ];
 
 export default function EBNScholarship() {
