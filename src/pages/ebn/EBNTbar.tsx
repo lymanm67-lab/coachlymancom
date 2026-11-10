@@ -52,6 +52,28 @@ type TimelineStep = { date: string; title: string; summary: string; body: string
 
 type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending"; photo?: string };
 
+// Draft role descriptions, pending committee approval.
+const ROLE_DUTIES: Record<string, string[]> = {
+  "Co-Chair": [
+    "Leads the T-BAR Committee and runs its planning meetings",
+    "Names committee chairs and sets priorities and deadlines",
+    "Guides the revised proposal with the Ohio University Alumni Association",
+    "Serves as the main contact for the university, sponsors and partner affiliates",
+  ],
+  "Chair, Vendor Contracts": [
+    "Negotiates and reviews agreements with food, merchandise and service vendors",
+    "Secures hotel room blocks at reduced rates at preferred hotels",
+    "Recommends vendor registration fees and terms for committee approval",
+    "Works with the university, which signs contracts and pays the bills",
+  ],
+  "Chair, Logistics": [
+    "Plans the weekend schedule, event spaces and how each event runs",
+    "Coordinates campus spaces with the Ohio University Alumni Association",
+    "Organizes volunteers, check-in, signage and day-of setup",
+    "Keeps a run-of-show so every event starts and ends on time",
+  ],
+};
+
 const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhoto.url },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
@@ -247,6 +269,7 @@ export default function EBNTbar() {
   const [albums, setAlbums] = useState<any[]>([]);
   const [closedSteps, setClosedSteps] = useState<Record<string, boolean>>({});
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [openDuties, setOpenDuties] = useState<Record<string, boolean>>({});
   const [committeeOpen, setCommitteeOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
@@ -556,7 +579,7 @@ export default function EBNTbar() {
 
         {committeeOpen && (
         <>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
@@ -572,6 +595,25 @@ export default function EBNTbar() {
                   <span className="block font-bold">{m.name}</span>
                 </span>
               </div>
+              {ROLE_DUTIES[m.role] && (
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDuties((s) => ({ ...s, [m.name]: !s[m.name] }))}
+                    aria-expanded={!!openDuties[m.name]}
+                    className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
+                    style={{ color: GOLD }}
+                  >
+                    {openDuties[m.name] ? "See less" : "See more"}
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[m.name] ? "rotate-180" : ""}`} />
+                  </button>
+                  {openDuties[m.name] && (
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
+                      {ROLE_DUTIES[m.role].map((d) => <li key={d}>{d}</li>)}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
