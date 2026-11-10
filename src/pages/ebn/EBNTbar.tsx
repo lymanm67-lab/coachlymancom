@@ -84,7 +84,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Organizes volunteers, check-in, signage and day-of setup",
     "Keeps a run-of-show so every event starts and ends on time",
   ],
-  "Chair, Gala & Awards": [
+  "Chair, Program & Legacy": [
     "Plans the Urban Scholars Gala: program, dinner, seating and run-of-show",
     "Leads the awards process, from nominations and selection to honoree recognition",
     "Works with Logistics on the venue and with Vendor Contracts on catering and decor",
@@ -105,7 +105,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Aaron Thomas", role: "Chair, Entertainment", status: "officer", photo: aaronPhotoSrc },
-  { name: "Joshua Cosper", role: "Chair, Gala & Awards", status: "officer", photo: joshPhotoSrc },
+  { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Terry Frazer", role: "Member", status: "member", photo: terryPhotoSrc },
   { name: "Vincent Briley", role: "Member", status: "member", photo: vincentPhotoSrc },

@@ -55,3 +55,5 @@
 - [x] $100 of every VIP Pass goes to the Urban Scholarship
 
 - [x] T-BAR roster: Co-Chairs Lyman Montgomery and Danita Cornute; April Hart Chair of Vendor Contracts; move Ty Carr from pending to member
+- [x] Co-Chair duties use the April Hart motion wording
+- [x] Joshua Cosper title: Chair, Program & Legacy (matches agenda)
