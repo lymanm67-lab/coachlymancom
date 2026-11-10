@@ -37,7 +37,7 @@ const LeadMagnet = () => {
       console.error("Subscription error:", err);
       toast({
         title: "Something went wrong",
-        description: "Please try again or email us at info@coachlyman.com",
+        description: "Please try again or email us at info@focuseddriven.com",
         variant: "destructive",
       });
     } finally {

@@ -53,7 +53,7 @@ const socialLinks = [
   { href: "https://x.com/Lymanmontgomery", label: "X", customIcon: true },
   { href: "https://www.youtube.com/@coachlyman", icon: Youtube, label: "YouTube" },
   { href: "https://sacredgreeks.jellypod.com", icon: Podcast, label: "Podcast" },
-  { href: "mailto:info@coachlyman.com", icon: Mail, label: "Email" },
+  { href: "mailto:info@focuseddriven.com", icon: Mail, label: "Email" },
 ];
 
 const Footer = () => {

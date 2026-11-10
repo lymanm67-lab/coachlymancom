@@ -72,7 +72,7 @@ const ContactForm = () => {
 
             <motion.div variants={staggerContainer(0.08)} className="space-y-4">
               {[
-                { icon: Mail, content: <a href="mailto:info@coachlyman.com" className="text-muted-foreground hover:text-accent transition-colors font-body">info@coachlyman.com</a> },
+                { icon: Mail, content: <a href="mailto:info@focuseddriven.com" className="text-muted-foreground hover:text-accent transition-colors font-body">info@focuseddriven.com</a> },
                 { icon: Phone, content: <a href="tel:330-305-2639" className="text-muted-foreground hover:text-accent transition-colors font-body">330-305-2639</a> },
               ].map((item, i) => (
                 <motion.div key={i} variants={fadeUp} className="flex items-center gap-3">
