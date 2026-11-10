@@ -43,9 +43,9 @@ import kenyettaPhotoSrc from "@/assets/ebn-tbar/kenyetta_borden_white.jpg";
 import terryPhotoSrc from "@/assets/ebn-tbar/terry_frazer_white.jpg";
 import vincentPhotoSrc from "@/assets/ebn-tbar/vincent_briley_white.jpg";
 import jillianPhotoSrc from "@/assets/ebn-tbar/jillian_causey_white.jpg";
-import lymanPhoto from "@/assets/ebn-history/lyman-avatar.png.asset.json";
-import kateriPhoto from "@/assets/ebn-history/kateri-avatar.png.asset.json";
-import joshPhoto from "@/assets/ebn-history/josh-avatar.png.asset.json";
+import lymanPhotoSrc from "@/assets/ebn-tbar/lyman_montgomery_white.jpg";
+import kateriPhotoSrc from "@/assets/ebn-tbar/kateri_hargrove_white.jpg";
+import joshPhotoSrc from "@/assets/ebn-tbar/joshua_cosper_white.jpg";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
@@ -93,17 +93,17 @@ const ROLE_DUTIES: Record<string, string[]> = {
 };
 
 const COMMITTEE: CommitteeMember[] = [
-  { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhoto.url },
+  { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhotoSrc },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
   { name: "Attorney April Hart", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Aaron Thomas", role: "Chair, Entertainment", status: "officer", photo: aaronPhotoSrc },
-  { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhoto.url },
+  { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Terry Frazer", role: "Member", status: "member", photo: terryPhotoSrc },
   { name: "Vincent Briley", role: "Member", status: "member", photo: vincentPhotoSrc },
   { name: "Jillian Causey", role: "Member", status: "member", photo: jillianPhotoSrc },
-  { name: "Joshua Cosper", role: "Member", status: "member", photo: joshPhoto.url },
+  { name: "Joshua Cosper", role: "Member", status: "member", photo: joshPhotoSrc },
   { name: "Ty Carr", role: "Member", status: "member", photo: tyPhotoSrc },
   { name: "Dana L. Roberts", role: "Member", status: "pending" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
