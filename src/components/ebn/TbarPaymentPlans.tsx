@@ -238,7 +238,7 @@ export default function TbarPaymentPlans() {
               <li>Payment plans run on automatic card payments. A failed payment is retried after 3 and 7 days, with an email each time.</li>
               <li>After two missed payments, a committee member calls.</li>
               <li>Anyone not paid in full by {fmtDate(R.finalDeadline)} drops to Basic, before final meal and shirt orders, so T-BAR does not buy a package nobody paid for.</li>
-              <li>Sponsors are signed. Their passes and logo placements are delivered once paid in full; a quarter 30 days late gets a call from the Chair.</li>
+              <li>Sponsors are signed. Their passes and logo placements are delivered once paid in full; a quarter 30 days late gets a call from a Co-Chair.</li>
             </ul>
           </div>
         </div>
