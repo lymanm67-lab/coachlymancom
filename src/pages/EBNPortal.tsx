@@ -679,6 +679,16 @@ export default function EBNPortal() {
                 Formed in 2010 and endowed in perpetuity on April 18, 2019, during OHIO's first Giving Day, when EBN
                 passed its $300,000 goal. As of November 11, 2026, the endowment stands at <b className="text-white">$819,651.68</b>.
               </p>
+              <div className="mt-5 max-w-md">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest">
+                  <span className="text-emerald-50">About 82% raised</span>
+                  <span style={{ color: GOLD }}>Goal $1,000,000</span>
+                </div>
+                <div className="mt-2 h-3 overflow-hidden rounded-full" style={{ backgroundColor: `${DARK}aa` }} role="progressbar" aria-valuenow={82} aria-valuemin={0} aria-valuemax={100} aria-label="Endowment progress toward $1,000,000">
+                  <div className="h-full rounded-full" style={{ width: "82%", backgroundColor: GOLD }} />
+                </div>
+                <p className="mt-2 text-sm text-emerald-100">$180,348.32 to go.</p>
+              </div>
               <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
                 {["2010 Fund formed", "2019 Endowed at $300,000", "2020 First Urban Scholar", "2026 $819,651.68"].map((t) => (
                   <span key={t} className="rounded-full px-4 py-2" style={{ backgroundColor: `${DARK}cc`, color: GOLD }}>{t}</span>

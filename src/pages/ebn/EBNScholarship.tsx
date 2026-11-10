@@ -58,6 +58,16 @@ export default function EBNScholarship() {
           Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
           One endowed fund keeps helping Bobcat students, year after year, forever.
         </p>
+        <div className="mt-6 max-w-xl">
+          <div className="flex items-baseline justify-between text-sm font-bold">
+            <span className="text-emerald-50">$819,651.68 raised as of Nov. 11, 2026</span>
+            <span style={{ color: GOLD }}>Goal $1,000,000</span>
+          </div>
+          <div className="mt-2 h-3 overflow-hidden rounded-full" style={{ backgroundColor: `${DARK}aa` }} role="progressbar" aria-valuenow={82} aria-valuemin={0} aria-valuemax={100} aria-label="Endowment progress toward $1,000,000">
+            <div className="h-full rounded-full" style={{ width: "82%", backgroundColor: GOLD }} />
+          </div>
+          <p className="mt-2 text-sm text-emerald-100">About 82% of the way there. $180,348.32 to go.</p>
+        </div>
         <div className="mt-8 flex flex-wrap gap-4">
           <a
             href={EBN_LINKS.donate}
