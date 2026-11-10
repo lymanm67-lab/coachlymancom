@@ -12,9 +12,8 @@ type Committee = { name: string; description: string };
 
 // Matches the chair positions shown on the T-BAR page (EBNTbar.tsx), including open ones.
 const COMMITTEES: Committee[] = [
-  { name: "Finance and Contracts", description: "Owns the budget, cash-flow forecast, contract tracking, deposits and financial reports. This chair is open." },
   { name: "Sponsorship and Fundraising", description: "Recruits sponsors, tracks sponsor benefits and pledges, and coordinates Urban Scholars gifts. This chair is open." },
-  { name: "Vendor Contracts", description: "Works with food, merchandise and service vendors on applications, fees and agreements, and helps secure hotel room blocks." },
+  { name: "Vendor Contracts", description: "Works with food, merchandise and service vendors on applications, fees and agreements, helps secure hotel room blocks, and owns the budget, contract tracking and financial reports." },
   { name: "Entertainment", description: "Plans music, DJs and performers, and coordinates the step show and the weekend entertainment schedule, and leads photo and video coverage of the weekend." },
   { name: "Program & Legacy", description: "Leads legacy recognition and alumni honorees, the VIP Legacy Reception and the Urban Scholars Gala." },
   { name: "Logistics", description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, makes sure every event is accessible to all guests, and oversees accommodations, transportation and parking." },

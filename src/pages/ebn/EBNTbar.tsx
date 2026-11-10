@@ -73,6 +73,9 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Secures hotel room blocks at reduced rates at preferred hotels",
     "Recommends vendor registration fees and terms for committee approval",
     "Works with the university, which signs contracts and pays the bills",
+    "Owns the T-BAR budget, cash-flow forecast and financial reports to the committee",
+    "Tracks quotes, contracts, deposits and cancellation deadlines",
+    "Keeps payment approval separate from requests and reconciliation",
   ],
   "Chair, Student Engagement": [
     "Connects current Ohio University students with T-BAR events and alumni",
@@ -113,12 +116,6 @@ const ROLE_DUTIES: Record<string, string[]> = {
 
 // Vacant chair positions, taken from the nine chair portfolios in the December 1, 2026 agenda.
 const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
-  { role: "Chair, Finance and Contracts", duties: [
-    "Owns the budget, cash-flow forecast and financial reports",
-    "Tracks quotes, contracts, deposits and cancellation deadlines",
-    "Keeps payment approval separate from requests and reconciliation",
-    "First task: check the base budget and document who can approve spending",
-  ] },
   { role: "Chair, Sponsorship and Fundraising", duties: [
     "Recruits sponsors and activity underwriters and tracks sponsor benefits",
     "Coordinates affiliate launch contributions and Urban Scholars gifts",
