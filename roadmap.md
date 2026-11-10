@@ -60,3 +60,4 @@
 - [x] Rename April Hart to "April Hart, Esq." on T-BAR committee
 - [x] Joshua duties: legacy recognition and VIP Legacy Reception
 - [x] Joshua also owns the Urban Scholars Gala
+- [x] T-BAR officer cards balanced to equal height
