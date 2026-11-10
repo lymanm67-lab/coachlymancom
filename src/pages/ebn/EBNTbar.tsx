@@ -60,6 +60,14 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Follows up on decisions and deadlines",
     "Engages Ohio University alumni, students and campus partners in planning T-BAR 2028",
   ],
+  "Co-Chair and University Liaison": [
+    "Sets meeting agendas and helps lead committee meetings",
+    "Coordinates the work of the subcommittee chairs",
+    "Follows up on decisions and deadlines",
+    "Engages Ohio University alumni, students and campus partners in planning T-BAR 2028",
+    "Serves as the main contact with the Ohio University Alumni Association and campus offices",
+    "Brings committee requests to the university and reports back on approvals, funds and support",
+  ],
   "Chair, Vendor Contracts": [
     "Negotiates and reviews agreements with food, merchandise and service vendors",
     "Secures hotel room blocks at reduced rates at preferred hotels",
@@ -77,6 +85,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Coordinates the step show and other featured entertainment",
     "Builds the entertainment schedule with the Logistics Chair",
     "Recommends performer agreements and costs for committee approval",
+    "Leads photo and video coverage of the weekend, with photographers, videographers and supervised student media",
   ],
   "Chair, Logistics": [
     "Plans the weekend schedule, event spaces and how each event runs",
@@ -135,7 +144,7 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
 ];
 
 const COMMITTEE: CommitteeMember[] = [
-  { name: "Dr. Lyman Montgomery", role: "Co-Chair", status: "officer", photo: lymanPhotoSrc },
+  { name: "Dr. Lyman Montgomery", role: "Co-Chair and University Liaison", status: "officer", photo: lymanPhotoSrc },
   { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
   { name: "April Hart, Esq.", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },

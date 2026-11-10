@@ -64,3 +64,5 @@
 - [x] Add five vacant chair positions (from Dec 1 agenda) to T-BAR Committee section
 - [x] Committee sign-up team choices match the chair positions on the T-BAR page
 - [x] Logistics duties include accessibility
+- [x] Lyman: Co-Chair and University Liaison with duties
+- [x] Photo and video coverage added under Entertainment
