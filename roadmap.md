@@ -70,3 +70,4 @@
 - [x] Fold Finance and Contracts into April Hart's Vendor Contracts role
 - [x] Add Volunteer Coordinator and Historian/Archivist open positions
 - [x] EBN Affiliates page listing every affiliate, linked to each affiliate's page on the national EBN website
+- [x] Affiliate pages open in a pop-up window on the Hub; Akron-Canton card removed
