@@ -75,7 +75,8 @@
 - [ ] User asked: make the Bobcat Hub a separate website, not under coachlyman.com (answered: akroncantonbobcats.com already serves only the Hub; full split into its own project would be a big move)
 - [ ] Bobcat preview card fix (separate front door):
   - [x] Hub also opens on hub.akroncantonbobcats.com
-  - [ ] Connect hub.akroncantonbobcats.com to this project (user confirms card), then publish
+  - [x] Connect hub.akroncantonbobcats.com to this project (records written, setting up)
+  - [ ] Publish this project once hub address is active
   - [ ] User creates the tiny front-door project from the provided prompt and publishes it
   - [ ] Move akroncantonbobcats.com and www to the front-door project
   - [ ] Confirm member sign-in emails return to the hub address
