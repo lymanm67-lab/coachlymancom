@@ -130,7 +130,7 @@ serve(async (req) => {
           subject: c.subject ?? s.subject ?? "",
           html: c.html_body ?? "",
           from: fromEmail ? (fromName ? `${fromName} <${fromEmail}>` : fromEmail) : DEFAULT_FROM,
-          replyTo: filter.reply_to || undefined,
+          replyTo: filter.reply_to || (String(fromEmail || "").toLowerCase().includes("ebn@") ? "ebnakroncanton@gmail.com" : "info@focuseddriven.com"),
         };
         campaignCache.set(s.campaign_id, camp);
       }
