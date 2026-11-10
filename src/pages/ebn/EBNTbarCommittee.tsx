@@ -18,7 +18,7 @@ const COMMITTEES: Committee[] = [
   { name: "Accommodations, Transportation and Parking", description: "Coordinates hotel room blocks, group rates, parking, shuttles and visitor information. This chair is open." },
   { name: "Entertainment", description: "Plans music, DJs and performers, and coordinates the step show and the weekend entertainment schedule." },
   { name: "Program & Legacy", description: "Leads legacy recognition and alumni honorees, the VIP Legacy Reception and the Urban Scholars Gala." },
-  { name: "Logistics", description: "Plans the weekend schedule, event spaces, setup, safety and accessibility with campus partners." },
+  { name: "Logistics", description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, and makes sure every event is accessible to all guests." },
   { name: "Communications, Marketing and Media", description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage. This chair is open." },
   { name: "Registration and Attendee Services", description: "Owns ticket types, confirmations, check-in, badges and attendee support. This chair is open." },
   { name: "Student Engagement", description: "Connects current students with alumni, recruits student volunteers and works with Black student groups." },

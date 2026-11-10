@@ -82,6 +82,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Plans the weekend schedule, event spaces and how each event runs",
     "Coordinates campus spaces with the Ohio University Alumni Association",
     "Organizes volunteers, check-in, signage and day-of setup",
+    "Makes every event accessible: ramps and entrances, seating, restrooms, parking and requests for accommodations",
     "Keeps a run-of-show so every event starts and ends on time",
   ],
   "Chair, Program & Legacy": [
