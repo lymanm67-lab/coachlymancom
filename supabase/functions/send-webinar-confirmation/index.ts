@@ -37,6 +37,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         from: "Coach Lyman <info@coachlyman.com>",
+        reply_to: "info@focuseddriven.com",
         to: [email],
         subject: "You're In: By Invitation Only — The $1M Agency Blueprint That Turns State Reviews Into a Competitive Advantage",
         html: `
@@ -122,7 +123,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         from: "Coach Lyman System <info@coachlyman.com>",
-        to: ["info@coachlyman.com"],
+        to: ["info@focuseddriven.com"],
         subject: `New Webinar Registration: ${displayName} — ${agency_name}`,
         html: `
 <!DOCTYPE html>

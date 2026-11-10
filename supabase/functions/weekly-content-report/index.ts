@@ -154,7 +154,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           from: "Coach Lyman Reports <reports@coachlyman.com>",
-          to: ["info@coachlyman.com"],
+          to: ["info@focuseddriven.com"],
           subject: `📊 Weekly Content Report: ${startDate} to ${endDate}`,
           html: emailHtml,
         }),

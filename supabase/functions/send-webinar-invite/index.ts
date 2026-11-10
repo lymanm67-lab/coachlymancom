@@ -173,6 +173,7 @@ serve(async (req) => {
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: "Dr. Marcus Lyman <info@coachlyman.com>",
+        reply_to: "info@focuseddriven.com",
         to: Array.isArray(email) ? email : [email],
         subject: "You're Invited: Free DODD Compliance Training That's Helping Agencies Hit $1M+",
         html,

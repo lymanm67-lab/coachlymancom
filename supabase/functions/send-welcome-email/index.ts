@@ -35,6 +35,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         from: "Coach Lyman <info@coachlyman.com>",
+        reply_to: "info@focuseddriven.com",
         to: [email],
         subject: "Welcome to the Coach Lyman Leadership Network!",
         html: `
