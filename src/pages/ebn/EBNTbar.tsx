@@ -55,10 +55,10 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
   "Co-Chair": [
-    "Leads the T-BAR Committee and runs its planning meetings",
-    "Names committee chairs and sets priorities and deadlines",
-    "Guides the revised proposal with the Ohio University Alumni Association",
-    "Serves as the main contact for the university, sponsors and partner affiliates",
+    "Sets meeting agendas and helps lead committee meetings",
+    "Coordinates the work of the subcommittee chairs",
+    "Follows up on decisions and deadlines",
+    "Engages Ohio University alumni, students and campus partners in planning T-BAR 2028",
   ],
   "Chair, Vendor Contracts": [
     "Negotiates and reviews agreements with food, merchandise and service vendors",
