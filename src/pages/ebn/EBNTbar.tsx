@@ -714,7 +714,7 @@ export default function EBNTbar() {
                     type="button"
                     onClick={() => setOpenDuties((s) => ({ ...s, [m.name]: !s[m.name] }))}
                     aria-expanded={!!openDuties[m.name]}
-                    className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
+                    className="ebn-no-print flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
                     style={{ color: GOLD }}
                   >
                     {openDuties[m.name] ? "See less" : "See more"}
@@ -764,7 +764,7 @@ export default function EBNTbar() {
                   type="button"
                   onClick={() => setOpenDuties((s) => ({ ...s, [p.role]: !s[p.role] }))}
                   aria-expanded={!!openDuties[p.role]}
-                  className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
+                  className="ebn-no-print flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
                   style={{ color: GOLD }}
                 >
                   {openDuties[p.role] ? "See less" : "See more"}
