@@ -4,8 +4,13 @@ import { MAX_MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, contactProblem, tally
 const base = { email: "", phone: "", volunteer: false, sponsor: false };
 
 describe("T-BAR survey rules", () => {
-  it("has 10 questions: 7 single choice, memorable picks, pricing and contact", () => {
-    expect(Object.keys(SINGLE_QUESTIONS).length + 1 + 1 + 1).toBe(10);
+  it("has 11 questions: 8 single choice, memorable picks, pricing and contact", () => {
+    expect(Object.keys(SINGLE_QUESTIONS).length + 1 + 1 + 1).toBe(11);
+  });
+
+  it("asks about a John Newton Templeton recognition program", () => {
+    expect(SINGLE_QUESTIONS.recognition.q).toContain("John Newton Templeton recognition program");
+    expect(SINGLE_QUESTIONS.recognition.options).toHaveLength(4);
   });
 
   it("allows at most 2 memorable picks", () => {

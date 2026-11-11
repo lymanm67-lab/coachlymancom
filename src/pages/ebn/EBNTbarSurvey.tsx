@@ -23,6 +23,7 @@ const STEPS: Step[] = [
   { kind: "single", key: "attended" },
   { kind: "memorable" },
   { kind: "single", key: "daytime" },
+  { kind: "single", key: "recognition" },
   { kind: "single", key: "greek" },
   { kind: "single", key: "party" },
   { kind: "single", key: "lodging" },
@@ -146,7 +147,7 @@ export default function EBNTbarSurvey() {
     const { error: err } = await supabase.from("ebn_tbar_surveys").insert({
       connection: a.connection!, attended: a.attended!, memorable: a.memorable, change_note: t(a.change_note),
       daytime: a.daytime!, greek: a.greek!, party: a.party!, lodging: a.lodging!,
-      basic_view: a.basic_view!, all_access_view: a.all_access_view!, vip_view: a.vip_view!, payment_plan: a.payment_plan!,
+      basic_view: a.basic_view!, all_access_view: a.all_access_view!, vip_view: a.vip_view!, payment_plan: a.payment_plan!, recognition: a.recognition!,
       name: t(a.name), email: t(a.email), phone: t(a.phone), volunteer: a.volunteer, sponsor: a.sponsor,
     });
     setBusy(false);
@@ -164,7 +165,7 @@ export default function EBNTbarSurvey() {
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion Interest Survey</p>
         <h1 className="mt-2 text-center text-3xl font-extrabold md:text-4xl">Help shape the reunion</h1>
         <p className="mt-2 text-center text-emerald-200">2028 marks 200 years since John Newton Templeton graduated from Ohio University in 1828, the University's first Black graduate. The reunion also honors Martha Jane Hunley Blackburn, the first Black woman to graduate from Ohio University in 1916. They are the Templeton and the Blackburn in the reunion's name.</p>
-        <p className="mt-2 text-center text-emerald-200">10 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR).</p>
+        <p className="mt-2 text-center text-emerald-200">11 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR).</p>
 
         <div className="mt-6 rounded-3xl p-6 shadow-xl" style={{ backgroundColor: CARD }}>
           {done ? (
