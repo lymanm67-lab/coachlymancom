@@ -21,6 +21,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
 import { isEBNHubHost } from "@/lib/ebnHost";
+import EBNPrintButton from "@/components/ebn/EBNPrintButton";
 
 const { DARK, GOLD } = EBN_THEME;
 
@@ -350,12 +351,15 @@ export function EBNFooter() {
   );
 }
 
+/** Pages that show a "Print this page" button. Every hub page still prints cleanly with Ctrl+P. */
+const PRINTABLE = new Set(["/ebn/history", "/ebn/start", "/ebn/benefits", "/ebn/tbar"]);
+
 export default function EBNShell({ title, children }: { title: string; children: ReactNode }) {
   const path = useLocation().pathname.replace(/\/$/, "");
   const banner = BANNERS[path];
   const guided = !!NEXT[path];
   return (
-    <div className="min-h-screen text-emerald-50" style={{ backgroundColor: DARK }}>
+    <div className="ebn-shell min-h-screen text-emerald-50" style={{ backgroundColor: DARK }}>
       <EBNNav />
       {banner && (
         <header className="relative overflow-hidden">
@@ -368,7 +372,14 @@ export default function EBNShell({ title, children }: { title: string; children:
           </div>
         </header>
       )}
-      <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-10">
+        <div className="ebn-print-only ebn-print-header">
+          <strong>Akron/Canton Ebony Bobcat Network</strong> · {title}
+          <span> · hub.akroncantonbobcats.com{path} · Printed {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
+        </div>
+        {PRINTABLE.has(path) && <div className="-mt-4 mb-4 flex justify-end"><EBNPrintButton /></div>}
+        {children}
+      </main>
       {guided && <NextSteps path={path} />}
       {guided && <JoinStrip />}
       <EBNFooter />
