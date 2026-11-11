@@ -50,6 +50,7 @@ import joshPhotoSrc from "@/assets/ebn-tbar/joshua_cosper_white.jpg";
 import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
 import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
 import lawannaPhotoSrc from "@/assets/ebn-tbar/lawanna_white_portrait.jpg";
+import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
@@ -165,6 +166,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
+  { name: "Kelly Davidson", role: "OUAA Representative to the Committee", status: "officer", photo: kellyPhotoSrc },
   { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },
   { name: "Terry Frazier", role: "Member", status: "member", photo: terryPhotoSrc },
   { name: "Vincent Briley", role: "Member", status: "member", photo: vincentPhotoSrc },
