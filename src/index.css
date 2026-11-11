@@ -530,7 +530,7 @@
   }
   .ebn-shell main .grid-rows-\[0fr\] { grid-template-rows: 1fr !important; }
   .ebn-shell main .overflow-x-auto { overflow: visible !important; flex-wrap: wrap !important; }
-  .ebn-shell main img { max-height: 3.2in; width: auto; max-width: 100%; }
+  .ebn-shell main img { max-height: 3.2in; max-width: 100%; }
   .ebn-shell main img, .ebn-shell main article, .ebn-shell main figure, .ebn-shell main li { break-inside: avoid; page-break-inside: avoid; }
   .ebn-shell main h1, .ebn-shell main h2, .ebn-shell main h3 { break-after: avoid; page-break-after: avoid; }
   .ebn-shell .ebn-print-only { display: block !important; }
