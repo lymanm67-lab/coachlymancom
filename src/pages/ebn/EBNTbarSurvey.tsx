@@ -205,12 +205,12 @@ export default function EBNTbarSurvey() {
             <p className="mt-3 text-emerald-100" style={{ textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>
               Help shape the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR). Your answers guide pricing, lodging and the weekend plan.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
               {[["1828", "Templeton graduates"], ["1916", "Blackburn graduates"], ["2028", "T-BAR returns"]].map(([y, t], i) => (
                 <motion.div key={y} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.15 }}
-                  className="rounded-2xl border px-4 py-2 backdrop-blur" style={{ borderColor: `${GOLD}88`, backgroundColor: "rgba(4,35,27,.6)" }}>
+                  className="rounded-2xl border px-3 py-2 backdrop-blur sm:px-4" style={{ borderColor: `${GOLD}88`, backgroundColor: "rgba(4,35,27,.6)" }}>
                   <p className="text-xl font-extrabold leading-none" style={{ color: GOLD }}>{y}</p>
-                  <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">{t}</p>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200 sm:text-[11px]">{t}</p>
                 </motion.div>
               ))}
             </div>
