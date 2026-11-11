@@ -1,6 +1,10 @@
 import { useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CheckCircle2, Copy, Facebook, Mail, MessageSquare, Table2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, Clock, Copy, Facebook, GraduationCap, ListChecks, Mail, MessageSquare, Table2, UserX } from "lucide-react";
+import heroAsset from "@/assets/ebn-meeting-cover-cutler-hall.jpg.asset.json";
+import videoAsset from "@/assets/ebn-survey/tbar_survey_story.mp4.asset.json";
+import posterAsset from "@/assets/ebn-survey/tbar_survey_story_poster.jpg.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
 import EBNSeo from "@/components/ebn/EBNSeo";
@@ -39,8 +43,11 @@ const SAVE_PCT = Math.round(allAccessValue().windows[0].savingsPct * 1000) / 10;
 function Choice({ label, picked, onClick }: { label: string; picked: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={picked}
-      className={`w-full rounded-xl border px-4 py-3 text-left font-semibold transition-colors ${picked ? "" : "border-emerald-700 hover:border-emerald-400 hover:bg-emerald-900/40"}`}
-      style={picked ? { backgroundColor: GOLD, color: DARK, borderColor: GOLD } : undefined}>
+      className={`group flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left font-semibold transition-all duration-200 hover:-translate-y-0.5 ${picked ? "shadow-lg" : "border-emerald-800 bg-black/20 hover:border-emerald-400 hover:bg-emerald-900/40"}`}
+      style={picked ? { backgroundColor: GOLD, color: DARK, borderColor: GOLD, boxShadow: `0 10px 30px -12px ${GOLD}` } : undefined}>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${picked ? "border-current" : "border-emerald-600 group-hover:border-emerald-300"}`}>
+        {picked && <span className="h-2.5 w-2.5 rounded-full bg-current" />}
+      </span>
       {label}
     </button>
   );
@@ -122,6 +129,28 @@ function ShareButtons() {
   );
 }
 
+const CHEERS = ["Let's start with you", "Great start", "Nice", "Keep going", "You're flying", "Halfway there", "Almost there", "Just a few more", "So close", "Last stretch", "Final step"];
+const cheer = (i: number) => CHEERS[Math.min(i, CHEERS.length - 1)];
+
+function Celebrate() {
+  const bits = Array.from({ length: 24 }, (_, i) => i);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
+      {bits.map((i) => {
+        const angle = (i / bits.length) * Math.PI * 2;
+        const dist = 90 + (i % 4) * 30;
+        return (
+          <motion.span key={i} className="absolute h-2.5 w-2.5 rounded-sm"
+            style={{ backgroundColor: i % 3 === 0 ? "#ffffff" : i % 3 === 1 ? GOLD : "#34d399" }}
+            initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
+            animate={{ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist + 40, opacity: 0, rotate: 360 }}
+            transition={{ duration: 1.6, ease: "easeOut", delay: 0.1 }} />
+        );
+      })}
+    </div>
+  );
+}
+
 export default function EBNTbarSurvey() {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<SurveyAnswers>(emptyAnswers);
@@ -133,7 +162,7 @@ export default function EBNTbarSurvey() {
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
   const canNext = s.kind === "single" ? !!a[s.key] : s.kind === "pricing" ? PRICE_KEYS.every((k) => a[k]) : true;
-  const go = (d: number) => { setError(null); setStep((n) => Math.min(STEPS.length - 1, Math.max(0, n + d))); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const go = (d: number) => { setError(null); setStep((n) => Math.min(STEPS.length - 1, Math.max(0, n + d))); document.getElementById("survey")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const pickSingle = (key: SingleKey, v: string) => {
     setA((x) => ({ ...x, [key]: v }));
     if (!last) setTimeout(() => go(1), 250);
@@ -161,17 +190,84 @@ export default function EBNTbarSurvey() {
   return (
     <EBNShell title="Templeton-Blackburn Alumni Reunion Interest Survey">
       <EBNSeo page="tbarSurvey" />
-      <div className="mx-auto max-w-xl">
-        <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion Interest Survey</p>
-        <h1 className="mt-2 text-center text-3xl font-extrabold md:text-4xl">Help shape the reunion</h1>
-        <p className="mt-2 text-center text-emerald-200">2028 marks 200 years since John Newton Templeton graduated from Ohio University in 1828, the University's first Black graduate. The reunion also honors Martha Jane Hunley Blackburn, the first Black woman to graduate from Ohio University in 1916. They are the Templeton and the Blackburn in the reunion's name.</p>
-        <p className="mt-2 text-center text-emerald-200">11 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR).</p>
 
-        <div className="mt-6 rounded-3xl p-6 shadow-xl" style={{ backgroundColor: CARD }}>
+      {/* Hero */}
+      <section className="relative -mt-4 overflow-hidden rounded-3xl border border-emerald-800 shadow-2xl">
+        <img src={heroAsset.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/75 to-black/40" />
+        <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 85% 15%, ${GOLD}33, transparent 45%)` }} />
+        <div className="relative grid items-center gap-8 p-6 md:grid-cols-[1.05fr_1fr] md:p-10">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion Interest Survey</p>
+            <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-5xl" style={{ textShadow: "0 3px 14px rgba(0,0,0,.7)" }}>
+              200 years. One reunion. <span style={{ color: GOLD }}>Your voice.</span>
+            </h1>
+            <p className="mt-3 text-emerald-100" style={{ textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>
+              Help shape the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR). Your answers guide pricing, lodging and the weekend plan.
+            </p>
+            <div className="mt-5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+              {[["1828", "Templeton graduates"], ["1916", "Blackburn graduates"], ["2028", "T-BAR returns"]].map(([y, t], i) => (
+                <motion.div key={y} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.15 }}
+                  className="rounded-2xl border px-3 py-2 backdrop-blur sm:px-4" style={{ borderColor: `${GOLD}88`, backgroundColor: "rgba(4,35,27,.6)" }}>
+                  <p className="text-xl font-extrabold leading-none" style={{ color: GOLD }}>{y}</p>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200 sm:text-[11px]">{t}</p>
+                </motion.div>
+              ))}
+            </div>
+            <a href="#survey" className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition-transform hover:scale-105"
+              style={{ backgroundColor: GOLD, color: DARK, boxShadow: `0 12px 34px -10px ${GOLD}` }}>
+              {done ? "See your thank you" : "Start the survey"} <ArrowDown className="h-5 w-5" />
+            </a>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }}
+            className="overflow-hidden rounded-2xl border-2 shadow-2xl" style={{ borderColor: `${GOLD}aa` }}>
+            <video src={videoAsset.url} poster={posterAsset.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black"
+              aria-label="Short video about the Templeton-Blackburn Alumni Reunion Interest Survey" />
+          </motion.div>
+        </div>
+        <div className="relative grid grid-cols-3 border-t border-emerald-800/80 text-center" style={{ backgroundColor: "rgba(4,35,27,.85)" }}>
+          {[[ListChecks, "11 questions"], [Clock, "About 2 minutes"], [UserX, "No sign up"]].map(([Icon, t]) => {
+            const I = Icon as typeof Clock;
+            return (
+              <div key={t as string} className="flex items-center justify-center gap-2 px-2 py-3 text-sm font-bold">
+                <I className="h-4 w-4" style={{ color: GOLD }} /> {t as string}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Honorees */}
+      <section className="mt-8 grid gap-4 md:grid-cols-2">
+        {[
+          { y: "Class of 1828", n: "John Newton Templeton", t: "Ohio University's first Black graduate. 2028 marks 200 years since he graduated." },
+          { y: "Class of 1916", n: "Martha Jane Hunley Blackburn", t: "The first Black woman to graduate from Ohio University." },
+        ].map((h, i) => (
+          <motion.div key={h.n} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+            className="relative overflow-hidden rounded-2xl border border-emerald-800 p-5" style={{ backgroundColor: CARD }}>
+            <div className="absolute inset-y-0 left-0 w-1.5" style={{ backgroundColor: GOLD }} />
+            <div className="flex items-start gap-3">
+              <GraduationCap className="mt-1 h-7 w-7 shrink-0" style={{ color: GOLD }} />
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-widest" style={{ color: GOLD }}>{h.y}</p>
+                <p className="text-lg font-extrabold">{h.n}</p>
+                <p className="mt-1 text-sm text-emerald-200">{h.t}</p>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </section>
+      <p className="mt-3 text-center text-sm text-emerald-300">They are the Templeton and the Blackburn in the reunion's name.</p>
+
+      <div id="survey" className="mx-auto mt-10 max-w-2xl scroll-mt-24">
+        <div className="relative rounded-3xl border border-emerald-700 p-6 shadow-2xl md:p-8" style={{ backgroundColor: CARD, boxShadow: `0 30px 60px -30px ${GOLD}55` }}>
           {done ? (
-            <div className="py-4 text-center">
-              <CheckCircle2 className="mx-auto h-14 w-14" style={{ color: GOLD }} />
-              <h2 className="mt-3 text-2xl font-extrabold">Thank you, Bobcat!</h2>
+            <div className="relative py-4 text-center">
+              <Celebrate />
+              <motion.div initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 220, damping: 14 }}>
+                <CheckCircle2 className="mx-auto h-16 w-16" style={{ color: GOLD }} />
+              </motion.div>
+              <h2 className="mt-3 text-3xl font-extrabold">Thank you, Bobcat!</h2>
               <p className="mt-2 text-emerald-200">Your answers are in. Help us hear from every decade by sharing the survey.</p>
               <ShareButtons />
               <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm font-bold">
@@ -185,17 +281,21 @@ export default function EBNTbarSurvey() {
           ) : (
             <>
               <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
-                <span>Question {step + 1} of {STEPS.length}</span>
-                <span>About {Math.max(1, Math.ceil((STEPS.length - step) * 0.2))} min left</span>
+                <span className="rounded-full px-3 py-1" style={{ backgroundColor: `${GOLD}22`, color: GOLD }}>Question {step + 1} of {STEPS.length}</span>
+                <span>{cheer(step)}</span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/30" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-                <div className="h-full rounded-full transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%`, backgroundColor: GOLD }} />
+              <div className="mt-3 flex gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+                {STEPS.map((_, i) => (
+                  <div key={i} className="h-2 flex-1 overflow-hidden rounded-full bg-black/40">
+                    <motion.div className="h-full rounded-full" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.35 }} style={{ backgroundColor: GOLD }} />
+                  </div>
+                ))}
               </div>
 
-              <div className="mt-6">
+              <motion.div key={step} initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
                 {s.kind === "single" && (
                   <>
-                    <h2 className="text-xl font-extrabold">{SINGLE_QUESTIONS[s.key].q}</h2>
+                    <h2 className="mt-6 text-2xl font-extrabold leading-snug">{SINGLE_QUESTIONS[s.key].q}</h2>
                     <div className={`mt-4 grid gap-2 ${s.key === "greek" ? "sm:grid-cols-2" : ""}`}>
                       {SINGLE_QUESTIONS[s.key].options.map((o) => (
                         <Choice key={o} label={o} picked={a[s.key] === o} onClick={() => pickSingle(s.key, o)} />
@@ -206,7 +306,7 @@ export default function EBNTbarSurvey() {
 
                 {s.kind === "memorable" && (
                   <>
-                    <h2 className="text-xl font-extrabold">{MEMORABLE.q}</h2>
+                    <h2 className="mt-6 text-2xl font-extrabold leading-snug">{MEMORABLE.q}</h2>
                     <p className="mt-1 text-sm text-emerald-300">First reunion? Pick what you are most excited about, or skip.</p>
                     <div className="mt-4 grid gap-2 sm:grid-cols-2">
                       {MEMORABLE.options.map((o) => (
@@ -221,7 +321,7 @@ export default function EBNTbarSurvey() {
 
                 {s.kind === "pricing" && (
                   <>
-                    <h2 className="text-xl font-extrabold">How do you feel about the proposed ticket prices?</h2>
+                    <h2 className="mt-6 text-2xl font-extrabold leading-snug">How do you feel about the proposed ticket prices?</h2>
                     <button type="button" onClick={() => setCompareOpen(true)}
                       className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 py-3 font-extrabold"
                       style={{ borderColor: GOLD, color: GOLD }}>
@@ -252,7 +352,7 @@ export default function EBNTbarSurvey() {
 
                 {s.kind === "contact" && (
                   <>
-                    <h2 className="text-xl font-extrabold">Get early bird ticket news (optional)</h2>
+                    <h2 className="mt-6 text-2xl font-extrabold leading-snug">Get early bird ticket news (optional)</h2>
                     <p className="mt-1 text-sm text-emerald-300">Leave this blank to stay anonymous.</p>
                     <div className="mt-4 space-y-3">
                       <input className={field} placeholder="Your name" aria-label="Name" maxLength={100} value={a.name} onChange={(e) => setA((x) => ({ ...x, name: e.target.value }))} />
@@ -269,7 +369,7 @@ export default function EBNTbarSurvey() {
                     </div>
                   </>
                 )}
-              </div>
+              </motion.div>
 
               {error && <p className="mt-4 text-sm font-semibold text-red-300">{error}</p>}
 
