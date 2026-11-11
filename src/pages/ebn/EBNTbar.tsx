@@ -438,6 +438,14 @@ export default function EBNTbar() {
         </div>
       </section>
 
+      <Link to="/ebn/tbar/survey" className="ebn-no-print mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 transition-colors hover:bg-emerald-900/40" style={{ borderColor: GOLD, backgroundColor: CARD }}>
+        <span>
+          <span className="block text-lg font-extrabold">Take the T-BAR 2028 survey</span>
+          <span className="block text-sm text-emerald-200">10 quick questions on tickets, lodging and the weekend. About 2 minutes.</span>
+        </span>
+        <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
+      </Link>
+
       <section aria-label="T-BAR at a glance" className="mt-6">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>At a glance</p>
         <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4">
