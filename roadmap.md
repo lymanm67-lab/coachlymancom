@@ -87,5 +87,5 @@
 - [x] Other pages keep "Black Alumni Reunion" for pre-2028 history (T-BAR timeline, Our Story, calculator heading, newsletter template) - user confirmed that was its name before 2028
 
 ## Survey page redesign (Nov 11, 2026)
-- [ ] Redesign /ebn/tbar/survey with a more engaging, wow-factor look (plan needs user "go")
-- [ ] Short video about the survey (script must be approved before generating)
+- [x] Redesign /ebn/tbar/survey (banner, honoree cards, livelier question box, thank-you celebration)
+- [x] Short survey video (alumni reunion scenes, approved script) on the survey page
