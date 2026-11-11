@@ -2,9 +2,10 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Award, BookOpen, CalendarDays, ChevronDown, Landmark, MapPin, Sparkles, Users, Video, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, CalendarDays, ChevronDown, HandHeart, Landmark, Mail, MapPin, Sparkles, UserCheck, Users, Video, type LucideIcon } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
-import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
+import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 
 import akronSkyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
 import lymanAvatar from "@/assets/ebn-history/lyman-avatar.png.asset.json";
@@ -12,6 +13,23 @@ import joshAvatar from "@/assets/ebn-history/josh-avatar.png.asset.json";
 import kateriAvatar from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import tracyAvatar from "@/assets/ebn-history/tracy-avatar.png.asset.json";
 import eboniAvatar from "@/assets/ebn-history/eboni-avatar.png.asset.json";
+import toxicFlyer from "@/assets/ebn-story/toxic_film_flyer.jpg.asset.json";
+import sojournerFlyer from "@/assets/ebn-story/sojourner_truth_flyer.jpg.asset.json";
+import bluJazz from "@/assets/ebn-story/urban_jazz_blu_jazz.jpg.asset.json";
+import brunchFlyer from "@/assets/ebn-story/fathers_day_brunch_flyer.jpg.asset.json";
+import conferenceGroup from "@/assets/ebn-story/annual_conference_2023_group.jpg.asset.json";
+import conferenceSign from "@/assets/ebn-story/annual_conference_2023_welcome.jpg.asset.json";
+import hallOfFame from "@/assets/ebn-story/hall_of_fame_welcome.jpg.asset.json";
+import basketballFlyer from "@/assets/ebn-story/basketball_watch_party_flyer.jpg.asset.json";
+import dads2026Flyer from "@/assets/ebn-story/dads_of_distinction_2026_flyer.jpg.asset.json";
+import dadsLuncheonFlyer from "@/assets/ebn-story/dads_of_distinction_luncheon_flyer.jpg.asset.json";
+import hopeTeam from "@/assets/ebn-story/hope_healing_team.jpg.asset.json";
+import hopePlanting1 from "@/assets/ebn-story/hope_healing_planting_1.jpg.asset.json";
+import hopePlanting2 from "@/assets/ebn-story/hope_healing_planting_2.jpg.asset.json";
+import cleanup1 from "@/assets/ebn-story/ward9_cleanup_1.jpg.asset.json";
+import cleanup2 from "@/assets/ebn-story/ward9_cleanup_2.jpg.asset.json";
+import thanksgivingCollage from "@/assets/ebn-story/thanksgiving_service_collage.jpg.asset.json";
+import membersTogether from "@/assets/ebn-story/members_together.jpg.asset.json";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -55,6 +73,13 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
+const NATIONAL_MISSION = [
+  "Encourage and support full participation in Ohio University alumni activities.",
+  "Raise financial support for the Ohio University EBN Urban Scholarship Endowment and involve alumni in EBN programs.",
+  "Support the University in increasing the recruitment, enrollment, retention and graduation of African American students.",
+  "Honor the heritage and contributions of preceding and present generations of persons of color who attended or are attending Ohio University.",
+];
+
 type Officer = { initials: string; name: string; role: string; line: string; bio: string; img: { url: string } };
 
 const OFFICERS: Officer[] = [
@@ -71,8 +96,8 @@ const OFFICERS: Officer[] = [
     img: joshAvatar,
   },
   {
-    initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary",
-    line: "Keeps chapter records and reviews member submissions.",
+    initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Corresponding Secretary",
+    line: "Handles chapter correspondence and reviews member submissions.",
     bio: "Born and raised in Akron, she graduated from Ohio University with a degree in Sociology and Criminology and joined Zeta Phi Beta Sorority, Incorporated. She has spent her career advocating for people with intellectual and developmental disabilities, and serves as a Licensure Compliance Specialist and Lead Reviewer for the Ohio Department of Developmental Disabilities. She is the 2025 Woman of the Year recipient.",
     img: kateriAvatar,
   },
@@ -125,6 +150,21 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
     body: "A Thanksgiving service event supporting neighbors facing food insecurity in our community.",
   },
   {
+    tag: "Live music",
+    title: "Urban Jazz Coalition at Blu Jazz",
+    body: "An evening of live music with the Urban Jazz Coalition at Blu Jazz, bringing alumni, families and friends together.",
+  },
+  {
+    tag: "Family celebration, June 2023",
+    title: "Father's Day Brunch",
+    body: "A home cooked meal and a conversation among men who father, mentor and coach others, featuring Leon Harris, Dru Joyce and Greg Hill at the Akron Urban League.",
+  },
+  {
+    tag: "Host affiliate, 2023",
+    title: "EBN Annual Meeting and National Conference",
+    body: "Akron/Canton hosted the 2023 Ebony Bobcat Network Annual Meeting and National Conference, welcoming Bobcats from across the country, including a welcome on the marquee at the Pro Football Hall of Fame in Canton.",
+  },
+  {
     tag: "Committee leadership, 2026",
     title: "Leadership of the T-BAR Committee",
     body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, with Danita Cornute as Chair, Events, overseeing all T-BAR events and reporting to the EBN Events Committee. The Co-Chairs convene the planning committee, name its chairs and guide the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
@@ -135,23 +175,83 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
 const SIGNATURE = {
   title: "Dads of Distinction",
   when: "Our signature event of the year · June 2026",
-  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
+  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. An earlier June 7 luncheon at LaPlace Events in Akron honored Marlon Primes '86, Joshua Cosper '11, Devon Collins '97 and Scott Washington '93, with Dr. Lyman Montgomery '91 as keynote speaker. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
 };
+
+type Photo = { img: { url: string }; caption: string };
+
+const PROGRAM_PHOTOS: Photo[] = [
+  { img: conferenceGroup, caption: "Bobcats at the 2023 EBN Annual Conference in Akron" },
+  { img: hallOfFame, caption: "Our welcome at the Pro Football Hall of Fame" },
+  { img: conferenceSign, caption: "Akron/Canton hosted the 2023 Annual Conference" },
+  { img: bluJazz, caption: "Urban Jazz Coalition at Blu Jazz" },
+  { img: brunchFlyer, caption: "Father's Day Brunch, June 18, 2023" },
+  { img: toxicFlyer, caption: "Toxic: A Black Woman's Story film screening" },
+  { img: sojournerFlyer, caption: "The Life and Legacy of Sojourner Truth, May 20, 2021" },
+  { img: basketballFlyer, caption: "Alumni basketball watch party, February 22, 2025" },
+];
+
+const DADS_FLYERS: Photo[] = [
+  { img: dads2026Flyer, caption: "OUr Dads of Distinction, June 6, 2026" },
+  { img: dadsLuncheonFlyer, caption: "OUr Dads of Distinction luncheon, June 7" },
+];
+
+const FOOD_DRIVES = ["Good Samaritan Hunger Center", "Habitat for Humanity", "Harmony House"];
+const BEAUTIFICATION = ["Hope and Healing Survivor Resource Center", "Access Shelter", "Akron Children's Museum", "Keep Akron Beautiful (Ward 9)"];
+
+const SERVICE_PHOTOS: Photo[] = [
+  { img: hopeTeam, caption: "Members at Hope and Healing Survivor Resource Center" },
+  { img: hopePlanting1, caption: "Planting day at Hope and Healing" },
+  { img: hopePlanting2, caption: "Beautification work at Hope and Healing" },
+  { img: cleanup2, caption: "Members ready for a neighborhood cleanup" },
+  { img: cleanup1, caption: "Cleaning up an Akron neighborhood" },
+  { img: thanksgivingCollage, caption: "Our Thanksgiving hunger service project" },
+];
+
+const MEMBER_ASKS = [
+  "Uphold our values and code of conduct.",
+  "Take part in meetings and events when you can.",
+  "Support our work through volunteering or advocacy.",
+  "Give your time and treasure to support current and future Bobcats and their parents.",
+];
+
+const GET_INVOLVED: { label: string; to: string }[] = [
+  { label: "Volunteer for a program or event", to: "/ebn/volunteer" },
+  { label: "Join an affiliate or national committee, like the T-BAR Committee", to: "/ebn/tbar-committee" },
+  { label: "Help with fundraising or advocacy for the Urban Scholarship", to: "/ebn/scholarship" },
+];
+
+function PhotoGrid({ photos, cols = "sm:grid-cols-2 lg:grid-cols-4" }: { photos: Photo[]; cols?: string }) {
+  return (
+    <div className={`grid grid-cols-2 gap-4 ${cols}`}>
+      {photos.map((p) => (
+        <figure key={p.caption} className="overflow-hidden rounded-2xl border border-emerald-800" style={{ backgroundColor: `${DARK}cc` }}>
+          <img src={p.img.url} alt={p.caption} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+          <figcaption className="p-3 text-xs leading-snug text-emerald-100">{p.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
 
 type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; short: string; summary: string };
 
 const SECTIONS: SectionDef[] = [
   { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
-  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Ohio University's president and EBN founding members launched our affiliate, and here is our mission." },
+  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
-  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, service projects, partnerships, and leadership of the T-BAR 2028 effort." },
+  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, national recognition, signature programs in pictures, and leadership of the T-BAR 2028 effort." },
+  { id: "service", icon: HandHeart, eyebrow: "Giving back", title: "Service in our community", short: "Service", summary: "Food drives and beautification projects across Akron, with photos from the work." },
+  { id: "membership", icon: UserCheck, eyebrow: "For members", title: "Being an Akron/Canton member", short: "Membership", summary: "How meetings work, what we ask of members, ways to get involved, and how to stay connected." },
 ];
 
-function StorySection({ def, step, open, onToggle, children }: {
+function StorySection({ def, step, open: openProp, onToggle, children }: {
   def: SectionDef; step: number; open: boolean; onToggle: () => void; children: ReactNode;
 }) {
   const Icon = def.icon;
   const panelId = `${def.id}-panel`;
+  const printing = useEbnPrintMode();
+  const open = openProp || printing;
   return (
     <section id={def.id} className="scroll-mt-24 overflow-hidden rounded-3xl border transition-colors"
       style={{ backgroundColor: CARD, borderColor: open ? `${GOLD}88` : "rgb(6 95 70)" }}>
@@ -194,7 +294,9 @@ function OfficerBadge({ o, size }: { o: Officer; size: "lg" | "md" }) {
 }
 
 function OfficerBio({ bio }: { bio: string }) {
-  const [show, setShow] = useState(false);
+  const [showState, setShow] = useState(false);
+  const printing = useEbnPrintMode();
+  const show = showState || printing;
   return (
     <div className="mt-3">
       <button type="button" onClick={() => setShow((s) => !s)} aria-expanded={show}
@@ -269,12 +371,23 @@ export default function EBNHistory() {
         <div className="md:col-span-3">
           <p className="text-lg leading-relaxed text-emerald-50">
             In February 2020, the president of Ohio University and founding members of EBN launched the
-            Akron/Canton affiliate.
+            Akron/Canton affiliate. Tracy Carter and Dr. Eboni Pringle co-founded it.
           </p>
           <div className="mt-5 rounded-2xl border-l-4 p-5" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Our mission</p>
             <p className="mt-2 leading-relaxed text-emerald-100">{ACR_MISSION}</p>
           </div>
+        </div>
+        <div className="md:col-span-5">
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>The four goals of the EBN mission</p>
+          <ol className="mt-3 grid gap-3 sm:grid-cols-2">
+            {NATIONAL_MISSION.map((m, i) => (
+              <li key={m} className="flex gap-3 rounded-2xl border border-emerald-800 p-4" style={{ backgroundColor: `${DARK}cc` }}>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+                <span className="leading-relaxed text-emerald-100">{m}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     ),
@@ -320,6 +433,22 @@ export default function EBNHistory() {
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ {SIGNATURE.when}</p>
           <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">{SIGNATURE.title}</h3>
           <p className="mt-3 max-w-3xl leading-relaxed text-emerald-100">{SIGNATURE.body}</p>
+          <div className="mt-5"><PhotoGrid photos={DADS_FLYERS} cols="sm:grid-cols-2" /></div>
+        </article>
+        <article className="mt-6 flex flex-col items-center gap-5 rounded-2xl border p-6 text-center sm:flex-row sm:text-left"
+          style={{ borderColor: `${GOLD}88`, backgroundColor: `${GOLD}14` }}>
+          <img src={eboniAvatar.url} alt="Dr. Eboni Pringle" loading="lazy" className="h-24 w-24 shrink-0 rounded-full object-cover"
+            style={{ boxShadow: `0 0 0 3px ${GOLD}` }} />
+          <div>
+            <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] sm:justify-start" style={{ color: GOLD }}>
+              <Award className="h-4 w-4" /> National recognition
+            </p>
+            <h3 className="mt-2 text-xl font-extrabold">Most Successful Membership Campaign</h3>
+            <p className="mt-2 leading-relaxed text-emerald-100">
+              The National Ebony Bobcat Network Board recognized our affiliate for the most successful membership
+              campaign in the network, led by Dr. Eboni Pringle.
+            </p>
+          </div>
         </article>
         <div className="mt-6 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
@@ -339,6 +468,87 @@ export default function EBNHistory() {
             </article>
           ))}
         </div>
+        <h3 className="mt-8 text-lg font-extrabold md:text-xl">Our programs in pictures</h3>
+        <div className="mt-4"><PhotoGrid photos={PROGRAM_PHOTOS} /></div>
+      </>
+    ),
+    service: (
+      <>
+        <p className="max-w-3xl text-lg leading-relaxed text-emerald-50">
+          Service is how we live the EBN mission close to home. Members collect food, plant, paint and clean up
+          alongside partners across Akron.
+        </p>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          {([["Food drives", FOOD_DRIVES], ["Beautification projects", BEAUTIFICATION]] as const).map(([title, list]) => (
+            <article key={title} className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: `${DARK}cc` }}>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{title}</p>
+              <ul className="mt-3 space-y-2">
+                {list.map((x) => (
+                  <li key={x} className="flex gap-2 leading-relaxed text-emerald-100">
+                    <HandHeart className="mt-1 h-4 w-4 shrink-0" style={{ color: GOLD }} /> {x}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div className="mt-6"><PhotoGrid photos={SERVICE_PHOTOS} cols="sm:grid-cols-3" /></div>
+        <Link to="/ebn/volunteer" className="mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+          style={{ backgroundColor: GOLD, color: DARK }}>
+          Volunteer at the next project <span aria-hidden>→</span>
+        </Link>
+      </>
+    ),
+    membership: (
+      <>
+        <div className="grid gap-6 md:grid-cols-5 md:items-center">
+          <img src={membersTogether.url} alt="Akron/Canton members together at a chapter gathering" loading="lazy"
+            className="h-56 w-full rounded-2xl object-cover md:col-span-2 md:h-full md:min-h-64" />
+          <div className="rounded-2xl border-l-4 p-5 md:col-span-3" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>How meetings work</p>
+            <p className="mt-2 leading-relaxed text-emerald-100">
+              We meet the second Wednesday of each month at 7:00 PM Eastern. Most meetings are virtual, and we
+              typically meet in person at least twice a year. There are no meetings in July or December.
+              We know you are busy, so meetings run one hour or less.
+            </p>
+          </div>
+        </div>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <article className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>What we ask of members</p>
+            <ul className="mt-3 space-y-2">
+              {MEMBER_ASKS.map((x) => (
+                <li key={x} className="flex gap-2 leading-relaxed text-emerald-100">
+                  <UserCheck className="mt-1 h-4 w-4 shrink-0" style={{ color: GOLD }} /> {x}
+                </li>
+              ))}
+            </ul>
+          </article>
+          <article className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Ways to get involved</p>
+            <ul className="mt-3 space-y-2">
+              {GET_INVOLVED.map((x) => (
+                <li key={x.label}>
+                  <Link to={x.to} className="flex gap-2 leading-relaxed text-emerald-100 underline-offset-4 hover:underline">
+                    <span style={{ color: GOLD }} aria-hidden>→</span> {x.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+        <div className="mt-6 rounded-2xl p-6" style={{ backgroundColor: `${GOLD}14` }}>
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            <Mail className="h-4 w-4" /> Get connected, stay connected
+          </p>
+          <ul className="mt-3 space-y-2 leading-relaxed text-emerald-100">
+            <li>Email: <a href="mailto:ebnakroncanton@gmail.com" className="font-bold underline">ebnakroncanton@gmail.com</a></li>
+            <li>National website: <a href={EBN_LINKS.nationalEbn} target="_blank" rel="noopener noreferrer" className="font-bold underline">ebonybobcatnetwork.org</a></li>
+            {EBN_SOCIALS.map((x) => (
+              <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">{x.label}</a></li>
+            ))}
+          </ul>
+        </div>
       </>
     ),
   };
@@ -357,7 +567,7 @@ export default function EBNHistory() {
           It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
           It grew into a network of Black Bobcats around the world, including our Akron/Canton affiliate.
         </p>
-        <nav aria-label="Our story sections" className="mt-7 flex snap-x gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible md:pb-0">
+        <nav aria-label="Our story sections" className="mt-7 flex snap-x gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-6 md:gap-3 md:overflow-visible md:pb-0">
           {SECTIONS.map((s, i) => {
             const Icon = s.icon;
             const on = !!open[s.id];
@@ -385,7 +595,7 @@ export default function EBNHistory() {
         </nav>
       </motion.section>
 
-      <div className="mt-8 flex justify-end">
+      <div className="ebn-no-print mt-8 flex justify-end">
         <button type="button" onClick={() => setAll(!allOpen)}
           className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5"
           style={{ borderColor: `${GOLD}66`, color: GOLD }}>

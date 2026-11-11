@@ -512,3 +512,27 @@
     min-height: auto !important;
   }
 }
+
+/* Bobcat Hub pages: ink-friendly printing (white paper, dark text, no menus) */
+@media screen {
+  .ebn-print-only { display: none !important; }
+}
+@media print {
+  .ebn-shell { background: #fff !important; color: #111 !important; min-height: 0 !important; }
+  .ebn-shell > nav, .ebn-shell > header, .ebn-shell > section, .ebn-shell > footer,
+  .ebn-shell .ebn-no-print, .ebn-shell main nav, .ebn-shell main form, .ebn-shell main iframe,
+  .ebn-shell main .absolute.inset-0, .ebn-shell main svg.lucide-chevron-down { display: none !important; }
+  .ebn-shell main { max-width: none !important; padding: 0 !important; }
+  .ebn-shell main * {
+    color: #111 !important; background-color: transparent !important; background-image: none !important;
+    box-shadow: none !important; text-shadow: none !important; border-color: #c8c8c8 !important;
+    opacity: 1 !important; transform: none !important; backdrop-filter: none !important;
+  }
+  .ebn-shell main .grid-rows-\[0fr\] { grid-template-rows: 1fr !important; }
+  .ebn-shell main .overflow-x-auto { overflow: visible !important; flex-wrap: wrap !important; }
+  .ebn-shell main img { max-height: 3.2in; max-width: 100%; }
+  .ebn-shell main img, .ebn-shell main article, .ebn-shell main figure, .ebn-shell main li { break-inside: avoid; page-break-inside: avoid; }
+  .ebn-shell main h1, .ebn-shell main h2, .ebn-shell main h3 { break-after: avoid; page-break-after: avoid; }
+  .ebn-shell .ebn-print-only { display: block !important; }
+  .ebn-shell .ebn-print-header { margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #999; font-size: 10pt; }
+}

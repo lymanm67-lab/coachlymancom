@@ -9,6 +9,7 @@ import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import TbarTicketBenefits from "@/components/ebn/TbarTicketBenefits";
 import { EBN_THEME } from "@/lib/ebnLinks";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 import { ATTENDANCE_GOALS, computeTbar, presetInputs, resultSplit } from "@/lib/tbarFinance";
 
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
@@ -334,7 +335,7 @@ function Toggle({ open, onClick }: { open: boolean; onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+      className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
       style={{ color: GOLD }}
     >
       {open ? "Hide" : "Show"}
@@ -388,6 +389,8 @@ export default function EBNTbar() {
   const [whoOpen, setWhoOpen] = useState(false);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
+  // Printing opens every section so the paper copy is complete.
+  const P = useEbnPrintMode();
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
@@ -468,7 +471,7 @@ export default function EBNTbar() {
             type="button"
             onClick={() => setTimelineOpen((v) => !v)}
             aria-expanded={timelineOpen}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
             {timelineOpen ? "Hide" : "Show"}
@@ -476,10 +479,10 @@ export default function EBNTbar() {
           </button>
         </div>
         <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to fold its details away.</p>
-        {timelineOpen && (
+        {(timelineOpen || P) && (
         <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map((step) => {
-            const isOpen = !closedSteps[step.title];
+            const isOpen = P || !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
             return (
               <li key={step.title} className="relative">
@@ -520,7 +523,7 @@ export default function EBNTbar() {
           <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
         </div>
         <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
-        {photosOpen && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+        {(photosOpen || P) && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
           {BAR_PHOTOS.map((p, i) => (
             <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
               <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -539,7 +542,7 @@ export default function EBNTbar() {
           </div>
           <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
         </div>
-        {proposalOpen && (<>
+        {(proposalOpen || P) && (<>
         <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {[
@@ -581,7 +584,7 @@ export default function EBNTbar() {
           <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
         </div>
         <p className="mt-1 text-emerald-100">Basic, All Access and VIP prices, and exactly what you get with each.</p>
-        {ticketsOpen && <div className="mt-5"><TbarTicketBenefits /></div>}
+        {(ticketsOpen || P) && <div className="mt-5"><TbarTicketBenefits /></div>}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
@@ -592,7 +595,7 @@ export default function EBNTbar() {
           </div>
           <Toggle open={whoOpen} onClick={() => setWhoOpen((v) => !v)} />
         </div>
-        {whoOpen && (
+        {(whoOpen || P) && (
         <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {WHO_HANDLES_WHAT.map(([who, items]) => (
             <div key={who} className="rounded-xl border border-emerald-700 p-4">
@@ -618,7 +621,7 @@ export default function EBNTbar() {
             type="button"
             onClick={() => setCalcOpen((v) => !v)}
             aria-expanded={calcOpen}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
             {calcOpen ? "Hide" : "Show"}
@@ -627,6 +630,7 @@ export default function EBNTbar() {
         </div>
         <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
         {calcOpen && <div className="mt-5"><TbarPublicCalculator history={history} /></div>}
+        <p className="ebn-print-only mt-2 text-sm">For the full numbers, open the Reunion Calculator on the website and use "Print scenario report."</p>
       </section>
 
       <section id="paying" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
@@ -639,7 +643,7 @@ export default function EBNTbar() {
             type="button"
             onClick={() => setPlansOpen((v) => !v)}
             aria-expanded={plansOpen}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
             {plansOpen ? "Hide" : "Show"}
@@ -647,7 +651,7 @@ export default function EBNTbar() {
           </button>
         </div>
         <p className="mt-1 text-emerald-100">How registrants and sponsors can pay over time, when the money arrives, and how any surplus supports Urban Scholars.</p>
-        {plansOpen && (
+        {(plansOpen || P) && (
           <div className="mt-5">
             <div className="rounded-xl border border-emerald-700 p-4">
               <h3 className="font-bold" style={{ color: GOLD }}>Payment milestones: all money in 30 days before T-BAR</h3>
@@ -676,7 +680,7 @@ export default function EBNTbar() {
             type="button"
             onClick={() => setCommitteeOpen((v) => !v)}
             aria-expanded={committeeOpen}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
             {committeeOpen ? "Hide" : "Show"}
@@ -685,7 +689,7 @@ export default function EBNTbar() {
         </div>
         <p className="mt-1 text-emerald-100">The people planning the reunion, and those who have been invited to join.</p>
 
-        {committeeOpen && (
+        {(committeeOpen || P) && (
         <>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
@@ -710,13 +714,13 @@ export default function EBNTbar() {
                     type="button"
                     onClick={() => setOpenDuties((s) => ({ ...s, [m.name]: !s[m.name] }))}
                     aria-expanded={!!openDuties[m.name]}
-                    className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
+                    className="ebn-no-print flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
                     style={{ color: GOLD }}
                   >
                     {openDuties[m.name] ? "See less" : "See more"}
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[m.name] ? "rotate-180" : ""}`} />
                   </button>
-                  {openDuties[m.name] && (
+                  {(openDuties[m.name] || P) && (
                     <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
                       {ROLE_DUTIES[m.role].map((d) => <li key={d}>{d}</li>)}
                     </ul>
@@ -734,7 +738,7 @@ export default function EBNTbar() {
             onClick={() => setOpenPositionsOpen((v) => !v)}
             aria-expanded={openPositionsOpen}
             aria-label={openPositionsOpen ? "Hide open positions" : "Show open positions"}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
             {openPositionsOpen ? "Hide" : "Show"}
@@ -742,7 +746,7 @@ export default function EBNTbar() {
           </button>
         </div>
         <p className="mt-1 text-sm text-emerald-100">These roles need a leader. Interested? Tell us which one on the committee sign-up.</p>
-        {openPositionsOpen && (
+        {(openPositionsOpen || P) && (
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {OPEN_POSITIONS.map((p) => (
             <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
@@ -760,7 +764,7 @@ export default function EBNTbar() {
                   type="button"
                   onClick={() => setOpenDuties((s) => ({ ...s, [p.role]: !s[p.role] }))}
                   aria-expanded={!!openDuties[p.role]}
-                  className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
+                  className="ebn-no-print flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:underline"
                   style={{ color: GOLD }}
                 >
                   {openDuties[p.role] ? "See less" : "See more"}
@@ -770,7 +774,7 @@ export default function EBNTbar() {
                   I'm interested
                 </Link>
               </div>
-              {openDuties[p.role] && (
+              {(openDuties[p.role] || P) && (
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
                   {p.duties.map((d) => <li key={d}>{d}</li>)}
                 </ul>
@@ -787,7 +791,7 @@ export default function EBNTbar() {
             onClick={() => setAllDutiesOpen((v) => !v)}
             aria-expanded={allDutiesOpen}
             aria-label={allDutiesOpen ? "Hide all position descriptions" : "Show all position descriptions"}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
+            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
             style={{ color: GOLD }}
           >
             {allDutiesOpen ? "Hide" : "Show"}
@@ -795,7 +799,7 @@ export default function EBNTbar() {
           </button>
         </div>
         <p className="mt-1 text-sm text-emerald-100">Every committee position and its full duties in one list.</p>
-        {allDutiesOpen && (
+        {(allDutiesOpen || P) && (
           <ol className="mt-3 overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
             {ALL_POSITIONS.map((p, i) => {
               const open = p.holders.length === 0;
@@ -887,7 +891,7 @@ export default function EBNTbar() {
           <h2 className="text-xl font-bold">Serve on the committee</h2>
           <Toggle open={serveOpen} onClick={() => setServeOpen((v) => !v)} />
         </div>
-        {serveOpen && (<>
+        {(serveOpen || P) && (<>
         <p className="mt-1 text-emerald-100">Next committee meeting: <b>Tuesday, December 1 at 7 PM</b>. Want to help plan T-BAR? Let us know.</p>
         <Link to="/ebn/tbar-committee" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           Join the T-BAR Committee
@@ -906,8 +910,8 @@ export default function EBNTbar() {
           <h2 className="text-xl font-bold">Progress updates</h2>
           <Toggle open={updatesOpen} onClick={() => setUpdatesOpen((v) => !v)} />
         </div>
-        {updatesOpen && updates.length === 0 && <p className="mt-2 text-emerald-300">Updates coming soon.</p>}
-        {updatesOpen && <div className="mt-3 space-y-3">
+        {(updatesOpen || P) && updates.length === 0 && <p className="mt-2 text-emerald-300">Updates coming soon.</p>}
+        {(updatesOpen || P) && <div className="mt-3 space-y-3">
           {updates.map((u) => (
             <article key={u.id} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <p className="text-xs font-bold" style={{ color: GOLD }}>{new Date(u.posted_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
@@ -924,7 +928,7 @@ export default function EBNTbar() {
             <h2 className="text-xl font-bold">T-BAR photos</h2>
             <Toggle open={albumsOpen} onClick={() => setAlbumsOpen((v) => !v)} />
           </div>
-          {albumsOpen && (
+          {(albumsOpen || P) && (
           <div className="mt-3 flex flex-wrap gap-2">
             {albums.map((a) => <Link key={a.id} to={`/ebn/photos/${a.id}`} className="rounded-full border border-emerald-500 px-3 py-1 text-sm">{a.title}</Link>)}
           </div>
