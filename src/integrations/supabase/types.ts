@@ -5799,6 +5799,7 @@ export type Database = {
           party: string
           payment_plan: string
           phone: string | null
+          recognition: string | null
           sponsor: boolean
           vip_view: string
           volunteer: boolean
@@ -5820,6 +5821,7 @@ export type Database = {
           party: string
           payment_plan: string
           phone?: string | null
+          recognition?: string | null
           sponsor?: boolean
           vip_view: string
           volunteer?: boolean
@@ -5841,6 +5843,7 @@ export type Database = {
           party?: string
           payment_plan?: string
           phone?: string | null
+          recognition?: string | null
           sponsor?: boolean
           vip_view?: string
           volunteer?: boolean
