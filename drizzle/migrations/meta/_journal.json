@@ -176,6 +176,13 @@
       "when": 1794272343688,
       "tag": "0024_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794421409086,
+      "tag": "0025_add_invited_by_name_to_ebn_invitations",
+      "breakpoints": true
     }
   ]
 }

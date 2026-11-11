@@ -6,6 +6,8 @@ import { sendViaGmail } from "../_shared/gmailSend.ts";
 // Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
 const REPLY_TO = "ebnakroncanton@gmail.com";
 const OWNER_EMAIL = "lymanm67@gmail.com";
+// Shown only on the Hub's invite tracking list; never used in email copy.
+const OWNER_NAME = "Dr. Lyman Montgomery";
 const HUB = "https://www.akroncantonbobcats.com";
 const ORIGIN_OK = /^https:\/\/([a-z0-9-]+\.)*(akroncantonbobcats\.com|coachlyman\.com|lovable\.app|lovableproject\.com)$|^http:\/\/localhost(:\d+)?$/;
 const LEVELS = ["viewer", "contributor", "editor", "approver", "webmaster"] as const;
@@ -88,6 +90,8 @@ Deno.serve(async (req) => {
       const fresh = emails.filter((e) => !already.has(e));
       const { data: inviter } = await db.from("ebn_member_roles").select("full_name").eq("user_id", me.id).maybeSingle();
       const from = inviter?.full_name || (me.user_metadata as Record<string, unknown>)?.full_name || "the Akron-Canton chapter";
+      const senderName = inviter?.full_name || (me.user_metadata as Record<string, unknown>)?.full_name
+        || (me.email?.toLowerCase() === OWNER_EMAIL ? OWNER_NAME : "") || "the Akron-Canton chapter";
       const greet = p.data.name && emails.length === 1 ? `Hi ${esc(p.data.name)},` : "Hi Bobcat,";
       const note = p.data.note ? `<p style="border-left:3px solid #f0c14b;padding:8px 12px;background:#f7f4ea">${esc(p.data.note).replace(/\n/g, "<br>")}</p>` : "";
       const btn = (href: string, label: string) => `<p><a href="${href}" style="display:inline-block;background:#00694e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${label}</a></p>`;
@@ -118,7 +122,7 @@ ${btn(link, "Count me in")}
         const r = await sendViaGmail({ to: email, subject, html }).then(() => true).catch((e) => { console.error("invite failed", email, e); return false; });
         if (r) {
           sent.push(email);
-          await db.from("ebn_invitations").insert({ email, name: emails.length === 1 ? p.data.name || null : null, invite_type: p.data.type, note: p.data.note || null, invited_by: me.id });
+          await db.from("ebn_invitations").insert({ email, name: emails.length === 1 ? p.data.name || null : null, invite_type: p.data.type, note: p.data.note || null, invited_by: me.id, invited_by_name: senderName });
         } else failed.push(email);
       }
       return json({ ok: true, sent, skipped: emails.filter((e) => already.has(e)), failed });

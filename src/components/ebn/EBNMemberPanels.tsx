@@ -442,7 +442,10 @@ export function InvitationsPanel() {
         <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto text-sm">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap justify-between gap-2 rounded-lg border border-emerald-800/60 px-3 py-2">
-              <span><b>{r.name || r.email}</b>{r.name && <span className="opacity-70"> · {r.email}</span>}</span>
+              <span>
+                <b>{r.name || r.email}</b>{r.name && <span className="opacity-70"> · {r.email}</span>}
+                <span className="block text-xs opacity-70">Sent by {r.invited_by_name || "the Akron-Canton chapter"}</span>
+              </span>
               <span className="opacity-80">{INVITE_LABEL[r.invite_type]} · {new Date(r.created_at).toLocaleDateString()}</span>
             </li>
           ))}
