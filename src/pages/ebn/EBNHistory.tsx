@@ -188,7 +188,7 @@ const PROGRAM_PHOTOS: Photo[] = [
   { img: brunchFlyer, caption: "Father's Day Brunch, June 18, 2023" },
   { img: toxicFlyer, caption: "Toxic: A Black Woman's Story film screening" },
   { img: sojournerFlyer, caption: "The Life and Legacy of Sojourner Truth, May 20, 2021" },
-  { img: basketballFlyer, caption: "Alumni basketball watch party, February 22, 2025" },
+  { img: basketballFlyer, caption: "Bobcat basketball watch party, OU vs. Akron, February 22, 2025" },
 ];
 
 const DADS_FLYERS: Photo[] = [
@@ -507,7 +507,7 @@ export default function EBNHistory() {
           <div className="rounded-2xl border-l-4 p-5 md:col-span-3" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>How meetings work</p>
             <p className="mt-2 leading-relaxed text-emerald-100">
-              We meet the second Wednesday of each month at 7:00 PM Eastern. Most meetings are virtual, and we
+              We meet the second Wednesday of each month at 7:00 PM Eastern. Most meetings are on Zoom, and we
               typically meet in person at least twice a year. There are no meetings in July or December.
               We know you are busy, so meetings run one hour or less.
             </p>
@@ -619,7 +619,7 @@ export default function EBNHistory() {
         </div>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed">
           The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
-          Meetings are held virtually. Click Join on Zoom below to enter the meeting directly.
+          Meetings are held on Zoom. Click Join on Zoom below to enter the meeting directly.
           Please note: there will be no meetings in July or December.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
