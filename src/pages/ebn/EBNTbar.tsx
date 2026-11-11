@@ -50,6 +50,7 @@ import joshPhotoSrc from "@/assets/ebn-tbar/joshua_cosper_white.jpg";
 import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
 import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
 import lawannaPhotoSrc from "@/assets/ebn-tbar/lawanna_white_portrait.jpg";
+import georgePhotoSrc from "@/assets/ebn-tbar/george_wilson_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
@@ -176,7 +177,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Dana L. Roberts", role: "Member", status: "member", photo: danaPhotoSrc },
   { name: "Armana Milbry", role: "Member", status: "member", photo: armanaPhotoSrc },
   { name: "LaWanna White", role: "Member", status: "member", photo: lawannaPhotoSrc },
-  { name: "George Wilson", role: "Member", status: "member" },
+  { name: "George Wilson", role: "Member", status: "member", photo: georgePhotoSrc },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
