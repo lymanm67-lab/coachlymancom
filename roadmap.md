@@ -26,7 +26,7 @@
 - [x] Keep EBN top menu buttons on one line
 
 ## Now
-- [ ] Tonight's agenda (Nov 11): put Lyman's award photo on the President's Report
+- [x] Tonight's agenda (Nov 11): put Lyman's award photo on the President's Report
 - [ ] Survey video: bring real reunion photos to life (green and white, no made-up letters), keep current narration
 - [x] T-BAR reunion calculator: simple version on the T-BAR page, full stress test and Monte Carlo in My Hub
 - [x] T-BAR simulator upgrade from the brief: presets, number fields, break-even and reserve, 1,000-trial simulation, committee cash plan with Proceed/Hold/Reduce scope, late-payment test, sponsor and volunteer sign-up
