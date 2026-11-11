@@ -17,6 +17,7 @@ type Affiliate = {
   page?: string;
   facebook?: string;
   email?: string;
+  note?: string;
 };
 
 // Facts and links come from the national EBN website (ebonybobcatnetwork.org).
@@ -25,7 +26,7 @@ const AFFILIATES: Affiliate[] = [
   { name: "Columbus", since: "Since 2014", about: "Hosts a college and career fair, Building Wealth in the Black Community, game nights and campus bus trips for high school students.", meets: "Third Tuesday of each month", page: `${NATIONAL}/ebncolumbus`, facebook: "https://www.facebook.com/groups/ebncolumbus" },
   { name: "Cincinnati/Dayton", since: "Since 2015", about: "Started EBN Connects to link students, prospective students and parents with Ebony Bobcat alumni.", meets: "First Thursday, 8 PM Eastern, virtual (all are welcome)", page: `${NATIONAL}/ebncincinnatidayton`, facebook: "https://www.facebook.com/ebncincinnatidayton", email: "EBNCincyDayton@gmail.com" },
   { name: "Washington, D.C.", since: "Since 2018", about: "Serves alumni and friends across D.C., Maryland and Virginia, with virtual programs like a Black Inventors panel.", meets: "Third Wednesday, 6 PM, virtual", page: `${NATIONAL}/ebnwashingtondc`, email: "EBNWashingtonDC@gmail.com" },
-  { name: "Florida", since: "Statewide", about: "Holiday dinner outreach in Jacksonville and the Tampa Bay area, plus statewide member meetups.", page: `${NATIONAL}/ebnchicago` },
+  { name: "Florida", since: "Statewide", about: "Holiday dinner outreach in Jacksonville and the Tampa Bay area, plus statewide member meetups.", note: "The national EBN site has no Florida page yet. Write the national board to be put in touch with Florida Bobcats." },
 ];
 
 function LinkChip({ href, icon: Icon, label }: { href: string; icon: typeof ExternalLink; label: string }) {
@@ -60,6 +61,9 @@ export default function EBNAffiliates() {
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GOLD }} aria-hidden="true" />
                 <span>{a.meets}</span>
               </p>
+            )}
+            {a.note && (
+              <p className="mt-3 text-xs italic text-emerald-300">{a.note}</p>
             )}
             <div className="mt-4 flex flex-wrap gap-2">
               {a.page && (
