@@ -56,7 +56,7 @@ const TIERS = [
     items: ["Everything in Basic, plus priority check-in", "Urban Scholars Gala admission and seated dinner", "Step show and the designated entertainment event", "Two tailgate meal and two drink vouchers", "Sunday engagement breakfast and a commemorative shirt", "20% vendor discount (being negotiated)"],
   },
   {
-    name: "VIP Legacy Pass", price: `$${P.vip}, only ${TBAR_CONFIG.vip.limit} passes, on sale ${TBAR_CONFIG.sales?.vip?.label ?? "March 2027"}`,
+    name: "VIP Legacy Pass", price: `$${P.vip}, only ${TBAR_CONFIG.vip.limit} passes, on sale ${TBAR_CONFIG.salesStarts.vip.label}`,
     tag: `$${TBAR_CONFIG.vip.scholarshipPerPass} of each pass goes to the Urban Scholars`,
     items: ["Everything in All Access", "Private VIP Legacy Reception before the Gala", "First access to the hotel room block (hotels TBD)", "Reserved front seating, plus two guest passes to the shows", "Shaded VIP tent at the tailgate, extra drink voucher", "Numbered keepsake and a listing in the program"],
   },

@@ -7,6 +7,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { AlumniDirectory, MyDirectoryProfile } from "@/components/ebn/EBNDirectoryPanels";
 import { useEbnMember } from "@/hooks/useEbnMember";
 import TbarCommitteePlanner from "@/components/ebn/TbarCommitteePlanner";
+import TbarSurveyResults from "@/components/ebn/TbarSurveyResults";
 import { ApprovalQueue, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
 export default function EBNMyHub() {
@@ -67,6 +68,7 @@ export default function EBNMyHub() {
         {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsVideo ? "video" : wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
         {rank >= 2 && <MySubmissions refresh={refresh} />}
         {rank >= 3 && <TbarCommitteePlanner />}
+        {rank >= 3 && <TbarSurveyResults />}
         <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
         <AlumniDirectory />
         <SharedReports />
