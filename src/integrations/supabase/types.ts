@@ -5781,6 +5781,72 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_surveys: {
+        Row: {
+          all_access_view: string
+          attended: string
+          basic_view: string
+          change_note: string | null
+          connection: string
+          created_at: string
+          daytime: string
+          email: string | null
+          greek: string
+          id: string
+          lodging: string
+          memorable: string[]
+          name: string | null
+          party: string
+          payment_plan: string
+          phone: string | null
+          sponsor: boolean
+          vip_view: string
+          volunteer: boolean
+        }
+        Insert: {
+          all_access_view: string
+          attended: string
+          basic_view: string
+          change_note?: string | null
+          connection: string
+          created_at?: string
+          daytime: string
+          email?: string | null
+          greek: string
+          id?: string
+          lodging: string
+          memorable?: string[]
+          name?: string | null
+          party: string
+          payment_plan: string
+          phone?: string | null
+          sponsor?: boolean
+          vip_view: string
+          volunteer?: boolean
+        }
+        Update: {
+          all_access_view?: string
+          attended?: string
+          basic_view?: string
+          change_note?: string | null
+          connection?: string
+          created_at?: string
+          daytime?: string
+          email?: string | null
+          greek?: string
+          id?: string
+          lodging?: string
+          memorable?: string[]
+          name?: string | null
+          party?: string
+          payment_plan?: string
+          phone?: string | null
+          sponsor?: boolean
+          vip_view?: string
+          volunteer?: boolean
+        }
+        Relationships: []
+      }
       ebn_tbar_updates: {
         Row: {
           body: string | null
