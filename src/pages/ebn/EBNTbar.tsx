@@ -54,13 +54,14 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
-  "Co-Chair": [
-    "Sets meeting agendas and helps lead committee meetings",
-    "Coordinates the work of the subcommittee chairs",
-    "Follows up on decisions and deadlines",
-    "Engages Ohio University alumni, students and campus partners in planning T-BAR 2028",
+  "Chair, Events": [
+    "Owns the T-BAR event calendar: the VIP Legacy Reception, Urban Scholars Gala, Stroll-Off, Gospel Showcase and campus events",
+    "Confirms event dates, venues and running order with Logistics and the university",
+    "Works with the Entertainment, Program & Legacy and Sponsorship chairs on each event",
+    "Reports T-BAR planning progress to the EBN Events Committee",
+    "Checks every event from setup to close, including accessibility",
   ],
-  "Co-Chair and University Liaison": [
+  "Planning Co-Chair and University Liaison": [
     "Sets meeting agendas and helps lead committee meetings",
     "Coordinates the work of the subcommittee chairs",
     "Follows up on decisions and deadlines",
@@ -68,7 +69,9 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Serves as the main contact with the Ohio University Alumni Association and campus offices",
     "Brings committee requests to the university and reports back on approvals, funds and support",
   ],
-  "Chair, Vendor Contracts": [
+  "Planning Co-Chair and Vendor Contracts": [
+    "Sets meeting agendas and helps lead committee meetings as Planning Co-Chair",
+    "Coordinates the work of the subcommittee chairs and follows up on decisions and deadlines",
     "Negotiates and reviews agreements with food, merchandise and service vendors",
     "Secures hotel room blocks at reduced rates at preferred hotels",
     "Recommends vendor registration fees and terms for committee approval",
@@ -151,9 +154,9 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
 ];
 
 const COMMITTEE: CommitteeMember[] = [
-  { name: "Dr. Lyman Montgomery", role: "Co-Chair and University Liaison", status: "officer", photo: lymanPhotoSrc },
-  { name: "Danita Cornute", role: "Co-Chair", status: "officer", photo: danitaPhotoSrc },
-  { name: "April Hart, Esq.", role: "Chair, Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
+  { name: "Dr. Lyman Montgomery", role: "Planning Co-Chair and University Liaison", status: "officer", photo: lymanPhotoSrc },
+  { name: "April Hart, Esq.", role: "Planning Co-Chair and Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
+  { name: "Danita Cornute", role: "Chair, Events", status: "officer", photo: danitaPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
@@ -305,7 +308,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
     "Supplies staff",
   ]],
   ["T-BAR Committee", [
-    "Secures hotel rooms at reduced rates and room blocks, led by April Hart, Esq., Chair of Vendor Contracts",
+    "Secures hotel rooms at reduced rates and room blocks, led by April Hart, Esq., Planning Co-Chair and Vendor Contracts",
     "Negotiating tailgate party spaces, estimated at about $25,000, extra to the $55,000 shared costs",
     "Signs and manages sponsors",
   ]],

@@ -126,8 +126,8 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
   },
   {
     tag: "Committee leadership, 2026",
-    title: "Co-Chair of the T-BAR Committee",
-    body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery serves as Co-Chair of the T-BAR Committee with Danita Cornute, convening the planning committee, naming its chairs and guiding the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
+    title: "Leadership of the T-BAR Committee",
+    body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Planning Co-Chairs of the T-BAR Committee, with Danita Cornute as Chair, Events, convening the planning committee, naming its chairs and guiding the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
     wide: true,
   },
 ];
