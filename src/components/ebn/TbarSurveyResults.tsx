@@ -51,7 +51,7 @@ export default function TbarSurveyResults() {
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
         <div>
           <h2 className="text-xl font-extrabold">T-BAR 2028 survey results</h2>
-          <p className="text-sm text-emerald-300">{rows === null ? "Loading..." : `${rows.length} responses · ${leads.length} want to volunteer or sponsor`}</p>
+          <p className="text-sm text-emerald-300">{rows === null ? "Loading..." : `${rows.length} ${rows.length === 1 ? "response" : "responses"} · ${leads.length} want to volunteer or sponsor`}</p>
         </div>
         <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} style={{ color: GOLD }} />
       </button>

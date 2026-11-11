@@ -169,7 +169,7 @@ export default function EBNTbarSurvey() {
             <>
               <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
                 <span>Question {step + 1} of {STEPS.length}</span>
-                <span>{Math.round((step / STEPS.length) * 100)}%</span>
+                <span>About {Math.max(1, Math.ceil((STEPS.length - step) * 0.2))} min left</span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/30" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
                 <div className="h-full rounded-full transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%`, backgroundColor: GOLD }} />
