@@ -16,12 +16,24 @@ function b64url(s: string): string {
 // Non-ASCII text in a header must be RFC 2047 encoded or it arrives as mojibake.
 const header = (v: string) => (/^[\x00-\x7F]*$/.test(v) ? v : `=?UTF-8?B?${b64url(v)}?=`);
 
+function body(html: string, atts?: { filename: string; content: string; type?: string }[]): string[] {
+  if (!atts?.length) return ['Content-Type: text/html; charset="UTF-8"', "", html];
+  const b = "ebn_" + crypto.randomUUID();
+  const out = [`Content-Type: multipart/mixed; boundary="${b}"`, "", `--${b}`, 'Content-Type: text/html; charset="UTF-8"', "", html];
+  for (const a of atts) {
+    out.push(`--${b}`, `Content-Type: ${a.type ?? "application/pdf"}; name="${a.filename}"`, `Content-Disposition: attachment; filename="${a.filename}"`, "Content-Transfer-Encoding: base64", "", (a.content.match(/.{1,76}/g) ?? []).join("\r\n"));
+  }
+  out.push(`--${b}--`);
+  return out;
+}
+
 export async function sendViaGmail(opts: {
   to: string;
   cc?: string;
   subject: string;
   html: string;
   from?: string;
+  attachments?: { filename: string; content: string; type?: string }[];
 }) {
   const connKey = Deno.env.get("GOOGLE_MAIL_API_KEY");
   const lovableKey = Deno.env.get("LOVABLE_API_KEY");
@@ -34,9 +46,7 @@ export async function sendViaGmail(opts: {
       ...(opts.cc ? [`Cc: ${opts.cc}`] : []),
       `Subject: ${header(opts.subject)}`,
       "MIME-Version: 1.0",
-      'Content-Type: text/html; charset="UTF-8"',
-      "",
-      opts.html,
+      ...body(opts.html, opts.attachments),
     ].join("\r\n"),
   );
 

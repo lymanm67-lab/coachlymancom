@@ -1,6 +1,7 @@
 // Sends the September 9 2026 EBN Akron/Canton virtual meeting agenda (formal PDF + large-print
 // graphic PDF) to both EBN segments, with the host copied. Runs on demand or from pg_cron.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { sendViaGmail } from "../_shared/gmailSend.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,7 +17,6 @@ const GRAPHIC_PNG = "EBN-Agenda-Graphic-Sept-9-2026.png";
 
 const TAGS = ["ebn-akron-canton", "ebn-out-of-state"];
 const HOST_EMAIL = "lymanm67@gmail.com";
-const FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
 const REPLY_TO = "ebnakroncanton@gmail.com";
 
 const ZOOM_JOIN =
@@ -136,8 +136,6 @@ Deno.serve(async (req) => {
       Deno.env.get("BROADCAST_CRON_TOKEN") || "",
       Deno.env.get("PODCAST_CRON_TOKEN") || "",
     ].filter(Boolean);
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    if (!resendKey) return json({ error: "RESEND_API_KEY not configured" }, 500);
 
     const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
 
@@ -218,29 +216,17 @@ Deno.serve(async (req) => {
 
     for (const r of recipients) {
       try {
-        const resp = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from: FROM,
-            to: [r.email],
-            reply_to: REPLY_TO,
-            subject,
-            html: buildHtml(stage, firstNameOf(r.name, r.email), graphicUrl, r.email),
-            attachments: files,
-          }),
+        const data = await sendViaGmail({
+          to: r.email,
+          subject,
+          html: buildHtml(stage, firstNameOf(r.name, r.email), graphicUrl, r.email),
+          attachments: files,
         });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          console.error("resend failed", r.email, resp.status, JSON.stringify(data));
-          results.push({ to: r.email, error: data?.message || `Resend ${resp.status}` });
-        } else {
-          results.push({ to: r.email, id: data?.id });
-        }
+        results.push({ to: r.email, id: data?.id });
       } catch (e) {
         results.push({ to: r.email, error: String((e as Error).message || e) });
       }
-      await new Promise((res) => setTimeout(res, 600)); // stay under Resend rate limits
+      await new Promise((res) => setTimeout(res, 600)); // pace Gmail sends
     }
 
     const sent = results.filter((r) => r.id).length;

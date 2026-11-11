@@ -4,7 +4,6 @@ import { z } from "npm:zod@3";
 import { sendViaGmail } from "../_shared/gmailSend.ts";
 
 // Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
-const FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
 const REPLY_TO = "ebnakroncanton@gmail.com";
 const OWNER_EMAIL = "lymanm67@gmail.com";
 const HUB = "https://www.akroncantonbobcats.com";
@@ -36,13 +35,12 @@ const json = (b: unknown, status = 200) =>
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function sendEmail(to: string[], subject: string, html: string) {
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key || !to.length) return;
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to, reply_to: REPLY_TO, subject, html }),
-  }).catch(() => {});
+  if (!to.length) return false;
+  let ok = true;
+  for (const addr of to) {
+    try { await sendViaGmail({ to: addr, subject, html }); } catch (e) { console.error("gmail send failed", addr, e); ok = false; }
+  }
+  return ok;
 }
 const wrap = (body: string) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667">Akron-Canton Bobcat Hub &middot; ${HUB}</p></div>`;
@@ -116,15 +114,9 @@ ${btn(link, "Count me in")}
         html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to the <b>Akron-Canton Ebony Bobcat Network</b> monthly meeting. You don't need to pay dues to come. Join us, meet fellow Bobcats, and see what we're about.</p>${note}<p><b>Next meeting:</b> ${when}, 7 PM Eastern on Zoom</p>${btn(ZOOM_JOIN, "Join the meeting on Zoom")}<p>We meet the 2nd Wednesday of every month (no meetings in July or December).</p><p><a href="${HUB}/ebn/events">See upcoming events</a> &middot; <a href="${HUB}/ebn/text-reminders">Get free text reminders</a></p>`);
       }
       const sent: string[] = [], failed: string[] = [];
-      const key = Deno.env.get("RESEND_API_KEY");
-      if (!key) return json({ error: "Email sending is not set up." }, 500);
       for (const email of fresh) {
-        const r = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: FROM, to: [email], reply_to: REPLY_TO, subject, html }),
-        }).catch(() => null);
-        if (r?.ok) {
+        const r = await sendViaGmail({ to: email, subject, html }).then(() => true).catch((e) => { console.error("invite failed", email, e); return false; });
+        if (r) {
           sent.push(email);
           await db.from("ebn_invitations").insert({ email, name: emails.length === 1 ? p.data.name || null : null, invite_type: p.data.type, note: p.data.note || null, invited_by: me.id });
         } else failed.push(email);
