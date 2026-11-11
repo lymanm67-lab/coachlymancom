@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
+import { sendViaGmail } from "../_shared/gmailSend.ts";
 
 // Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
 const FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
@@ -129,6 +130,39 @@ ${btn(link, "Count me in")}
         } else failed.push(email);
       }
       return json({ ok: true, sent, skipped: emails.filter((e) => already.has(e)), failed });
+    }
+
+    // Committee notices (welcome, reminders) sent from the EBN Gmail mailbox.
+    // Approvers only. Each recipient gets their own copy with a personal greeting.
+    if (action === "send_notice") {
+      if (rank < 4) return json({ error: "Only Lyman or Kateri can send these emails." }, 403);
+      const p = z.object({
+        recipients: z.array(z.object({
+          email: z.string().trim().toLowerCase().email().max(255),
+          name: z.string().trim().max(120).optional(),
+        })).min(1).max(60),
+        subject: z.string().trim().min(1).max(200),
+        html: z.string().min(1).max(60000),
+        cc: z.string().trim().toLowerCase().email().max(255).optional(),
+      }).safeParse(body);
+      if (!p.success) return json({ error: "Check the recipient list (up to 60 at a time)." }, 400);
+      const sent: string[] = [];
+      const failed: { email: string; reason: string }[] = [];
+      for (const person of p.data.recipients) {
+        const first = (person.name ?? "").split(" ")[0] || "Bobcat";
+        try {
+          await sendViaGmail({
+            to: person.email,
+            cc: p.data.cc,
+            subject: p.data.subject,
+            html: p.data.html.replace(/\{\{name\}\}/g, esc(first)),
+          });
+          sent.push(person.email);
+        } catch (e) {
+          failed.push({ email: person.email, reason: String(e).slice(0, 200) });
+        }
+      }
+      return json({ ok: true, sent, failed });
     }
 
     // T-BAR committee responses for approvers, shown in My Hub.
