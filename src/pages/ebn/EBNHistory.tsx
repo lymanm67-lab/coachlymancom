@@ -245,13 +245,13 @@ const SECTIONS: SectionDef[] = [
   { id: "membership", icon: UserCheck, eyebrow: "For members", title: "Being an Akron/Canton member", short: "Membership", summary: "How meetings work, what we ask of members, ways to get involved, and how to stay connected." },
 ];
 
-function StorySection({ def, step, open, onToggle, children }: {
+function StorySection({ def, step, open: openProp, onToggle, children }: {
   def: SectionDef; step: number; open: boolean; onToggle: () => void; children: ReactNode;
 }) {
   const Icon = def.icon;
   const panelId = `${def.id}-panel`;
   const printing = useEbnPrintMode();
-  open = open || printing;
+  const open = openProp || printing;
   return (
     <section id={def.id} className="scroll-mt-24 overflow-hidden rounded-3xl border transition-colors"
       style={{ backgroundColor: CARD, borderColor: open ? `${GOLD}88` : "rgb(6 95 70)" }}>
@@ -295,7 +295,8 @@ function OfficerBadge({ o, size }: { o: Officer; size: "lg" | "md" }) {
 
 function OfficerBio({ bio }: { bio: string }) {
   const [showState, setShow] = useState(false);
-  const show = showState || useEbnPrintModeSafe();
+  const printing = useEbnPrintMode();
+  const show = showState || printing;
   return (
     <div className="mt-3">
       <button type="button" onClick={() => setShow((s) => !s)} aria-expanded={show}
