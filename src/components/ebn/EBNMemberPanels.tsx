@@ -383,10 +383,19 @@ const INVITE_LABEL: Record<string, string> = { tbar: "T-BAR Committee", meetings
 
 export function InvitationsPanel() {
   const [rows, setRows] = useState<any[]>([]);
+  const [names, setNames] = useState<Record<string, string>>({});
   const [f, setF] = useState({ emails: "", name: "", note: "", type: "meetings" as "meetings" | "tbar" });
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
-    supabase.from("ebn_invitations").select("*").order("created_at", { ascending: false }).limit(200).then(({ data }) => setRows(data ?? []));
+    Promise.all([
+      supabase.from("ebn_invitations").select("*").order("created_at", { ascending: false }).limit(200),
+      supabase.from("ebn_member_roles").select("user_id, full_name, email"),
+    ]).then(([inv, roles]) => {
+      setRows(inv.data ?? []);
+      const map: Record<string, string> = {};
+      for (const r of roles.data ?? []) map[String(r.user_id)] = r.full_name || r.email || "";
+      setNames(map);
+    });
   }, []);
   useEffect(() => { load(); }, [load]);
 
