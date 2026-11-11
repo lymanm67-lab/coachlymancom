@@ -94,9 +94,24 @@ function ShareButtons() {
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
   const btn = "flex items-center justify-center gap-2 rounded-full border border-emerald-600 px-4 py-2 text-sm font-bold hover:bg-emerald-900/40";
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${enc(SHARE_URL)}`;
+  // Facebook refuses to load inside another page, so always open it on its own:
+  // phones get the share sheet (pick the Facebook app), computers get a separate window.
+  const shareToFacebook = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    const isPhone = window.matchMedia("(pointer: coarse)").matches;
+    if (isPhone && navigator.share) {
+      try { await navigator.share({ title: "T-BAR 2028 survey", text: SHARE_TEXT, url: SHARE_URL }); return; }
+      catch (err) { if ((err as Error)?.name === "AbortError") return; }
+    }
+    const w = window.open(fbUrl, "_blank", "width=640,height=600");
+    if (w) { w.opener = null; return; }
+    await navigator.clipboard?.writeText(SHARE_URL);
+    setCopied(true);
+  };
   return (
     <div className="mt-4 grid grid-cols-2 gap-2">
-      <a className={btn} href={`https://www.facebook.com/sharer/sharer.php?u=${enc(SHARE_URL)}`} target="_blank" rel="noopener noreferrer"><Facebook className="h-4 w-4" /> Facebook</a>
+      <a className={btn} href={fbUrl} target="_blank" rel="noopener noreferrer" onClick={shareToFacebook}><Facebook className="h-4 w-4" /> Facebook</a>
       <a className={btn} href={`sms:?&body=${enc(`${SHARE_TEXT} ${SHARE_URL}`)}`}><MessageSquare className="h-4 w-4" /> Text a friend</a>
       <a className={btn} href={`mailto:?subject=${enc("Help shape T-BAR 2028")}&body=${enc(`${SHARE_TEXT} ${SHARE_URL}`)}`}><Mail className="h-4 w-4" /> Email</a>
       <button type="button" className={btn} onClick={async () => { await navigator.clipboard?.writeText(SHARE_URL); setCopied(true); }}>
