@@ -371,12 +371,23 @@ export default function EBNHistory() {
         <div className="md:col-span-3">
           <p className="text-lg leading-relaxed text-emerald-50">
             In February 2020, the president of Ohio University and founding members of EBN launched the
-            Akron/Canton affiliate.
+            Akron/Canton affiliate. Tracy Carter and Dr. Eboni Pringle co-founded it.
           </p>
           <div className="mt-5 rounded-2xl border-l-4 p-5" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Our mission</p>
             <p className="mt-2 leading-relaxed text-emerald-100">{ACR_MISSION}</p>
           </div>
+        </div>
+        <div className="md:col-span-5">
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>The four goals of the EBN mission</p>
+          <ol className="mt-3 grid gap-3 sm:grid-cols-2">
+            {NATIONAL_MISSION.map((m, i) => (
+              <li key={m} className="flex gap-3 rounded-2xl border border-emerald-800 p-4" style={{ backgroundColor: `${DARK}cc` }}>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
+                <span className="leading-relaxed text-emerald-100">{m}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     ),
@@ -422,6 +433,22 @@ export default function EBNHistory() {
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ {SIGNATURE.when}</p>
           <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">{SIGNATURE.title}</h3>
           <p className="mt-3 max-w-3xl leading-relaxed text-emerald-100">{SIGNATURE.body}</p>
+          <div className="mt-5"><PhotoGrid photos={DADS_FLYERS} cols="sm:grid-cols-2" /></div>
+        </article>
+        <article className="mt-6 flex flex-col items-center gap-5 rounded-2xl border p-6 text-center sm:flex-row sm:text-left"
+          style={{ borderColor: `${GOLD}88`, backgroundColor: `${GOLD}14` }}>
+          <img src={eboniAvatar.url} alt="Dr. Eboni Pringle" loading="lazy" className="h-24 w-24 shrink-0 rounded-full object-cover"
+            style={{ boxShadow: `0 0 0 3px ${GOLD}` }} />
+          <div>
+            <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.25em] sm:justify-start" style={{ color: GOLD }}>
+              <Award className="h-4 w-4" /> National recognition
+            </p>
+            <h3 className="mt-2 text-xl font-extrabold">Most Successful Membership Campaign</h3>
+            <p className="mt-2 leading-relaxed text-emerald-100">
+              The National Ebony Bobcat Network Board recognized our affiliate for the most successful membership
+              campaign in the network, led by Dr. Eboni Pringle.
+            </p>
+          </div>
         </article>
         <div className="mt-6 grid gap-5 md:grid-cols-3 md:items-start">
           {ACR_WORK.map((w, i) => (
@@ -441,6 +468,87 @@ export default function EBNHistory() {
             </article>
           ))}
         </div>
+        <h3 className="mt-8 text-lg font-extrabold md:text-xl">Our programs in pictures</h3>
+        <div className="mt-4"><PhotoGrid photos={PROGRAM_PHOTOS} /></div>
+      </>
+    ),
+    service: (
+      <>
+        <p className="max-w-3xl text-lg leading-relaxed text-emerald-50">
+          Service is how we live the EBN mission close to home. Members collect food, plant, paint and clean up
+          alongside partners across Akron.
+        </p>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          {([["Food drives", FOOD_DRIVES], ["Beautification projects", BEAUTIFICATION]] as const).map(([title, list]) => (
+            <article key={title} className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: `${DARK}cc` }}>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{title}</p>
+              <ul className="mt-3 space-y-2">
+                {list.map((x) => (
+                  <li key={x} className="flex gap-2 leading-relaxed text-emerald-100">
+                    <HandHeart className="mt-1 h-4 w-4 shrink-0" style={{ color: GOLD }} /> {x}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div className="mt-6"><PhotoGrid photos={SERVICE_PHOTOS} cols="sm:grid-cols-3" /></div>
+        <Link to="/ebn/volunteer" className="mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+          style={{ backgroundColor: GOLD, color: DARK }}>
+          Volunteer at the next project <span aria-hidden>→</span>
+        </Link>
+      </>
+    ),
+    membership: (
+      <>
+        <div className="grid gap-6 md:grid-cols-5 md:items-center">
+          <img src={membersTogether.url} alt="Akron/Canton members together at a chapter gathering" loading="lazy"
+            className="h-56 w-full rounded-2xl object-cover md:col-span-2 md:h-full md:min-h-64" />
+          <div className="rounded-2xl border-l-4 p-5 md:col-span-3" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>How meetings work</p>
+            <p className="mt-2 leading-relaxed text-emerald-100">
+              We meet the second Wednesday of each month at 7:00 PM Eastern. Most meetings are virtual, and we
+              typically meet in person at least twice a year. There are no meetings in July or December.
+              We know you are busy, so meetings run one hour or less.
+            </p>
+          </div>
+        </div>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <article className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>What we ask of members</p>
+            <ul className="mt-3 space-y-2">
+              {MEMBER_ASKS.map((x) => (
+                <li key={x} className="flex gap-2 leading-relaxed text-emerald-100">
+                  <UserCheck className="mt-1 h-4 w-4 shrink-0" style={{ color: GOLD }} /> {x}
+                </li>
+              ))}
+            </ul>
+          </article>
+          <article className="rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: `${DARK}cc` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Ways to get involved</p>
+            <ul className="mt-3 space-y-2">
+              {GET_INVOLVED.map((x) => (
+                <li key={x.label}>
+                  <Link to={x.to} className="flex gap-2 leading-relaxed text-emerald-100 underline-offset-4 hover:underline">
+                    <span style={{ color: GOLD }} aria-hidden>→</span> {x.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+        <div className="mt-6 rounded-2xl p-6" style={{ backgroundColor: `${GOLD}14` }}>
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            <Mail className="h-4 w-4" /> Get connected, stay connected
+          </p>
+          <ul className="mt-3 space-y-2 leading-relaxed text-emerald-100">
+            <li>Email: <a href="mailto:ebnakroncanton@gmail.com" className="font-bold underline">ebnakroncanton@gmail.com</a></li>
+            <li>National website: <a href={EBN_LINKS.nationalEbn} target="_blank" rel="noopener noreferrer" className="font-bold underline">ebonybobcatnetwork.org</a></li>
+            {EBN_SOCIALS.map((x) => (
+              <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">{x.label}</a></li>
+            ))}
+          </ul>
+        </div>
       </>
     ),
   };
@@ -459,7 +567,7 @@ export default function EBNHistory() {
           It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
           It grew into a network of Black Bobcats around the world, including our Akron/Canton affiliate.
         </p>
-        <nav aria-label="Our story sections" className="mt-7 flex snap-x gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible md:pb-0">
+        <nav aria-label="Our story sections" className="mt-7 flex snap-x gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-6 md:gap-3 md:overflow-visible md:pb-0">
           {SECTIONS.map((s, i) => {
             const Icon = s.icon;
             const on = !!open[s.id];
@@ -487,7 +595,7 @@ export default function EBNHistory() {
         </nav>
       </motion.section>
 
-      <div className="mt-8 flex justify-end">
+      <div className="ebn-no-print mt-8 flex justify-end">
         <button type="button" onClick={() => setAll(!allOpen)}
           className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5"
           style={{ borderColor: `${GOLD}66`, color: GOLD }}>
