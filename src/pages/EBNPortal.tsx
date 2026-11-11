@@ -1,5 +1,5 @@
 import { EBN_LINKS } from "@/lib/ebnLinks";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { shouldShowFrontDoor, hasEbnVisited, markEbnVisited } from "@/lib/ebnFrontDoor";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight, ClipboardList } from "lucide-react";
 import ebnLogoHd from "@/assets/ebn-logo-hd.png";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
@@ -595,6 +595,20 @@ export default function EBNPortal() {
       <div className="py-5 text-center text-sm font-bold uppercase tracking-[0.25em]" style={{ backgroundColor: GOLD, color: DARK }}>
         Every 2nd Wednesday · 7 PM Eastern · On Zoom · All Bobcats Welcome
       </div>
+
+      {/* T-BAR 2028 survey CTA */}
+      <section aria-label="Take the T-BAR 2028 survey" className="border-y-4" style={{ borderColor: GOLD, backgroundColor: DARK }}>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-6 py-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>T-BAR 2028 · Your voice</p>
+            <h2 className="mt-2 text-2xl font-extrabold text-white md:text-3xl">Take the T-BAR 2028 survey</h2>
+            <p className="mt-1 text-sm text-emerald-100">10 quick questions on tickets, lodging and the weekend plan. About 2 minutes.</p>
+          </div>
+          <Button asChild size="lg" className="h-14 shrink-0 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
+            <Link to="/ebn/tbar/survey"><ClipboardList className="mr-2 h-5 w-5" />Start the survey</Link>
+          </Button>
+        </div>
+      </section>
 
       <main className="mx-auto max-w-5xl space-y-32 px-6 py-28">
 
