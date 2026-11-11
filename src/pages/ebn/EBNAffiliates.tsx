@@ -62,6 +62,9 @@ export default function EBNAffiliates() {
                 <span>{a.meets}</span>
               </p>
             )}
+            {a.note && (
+              <p className="mt-3 text-xs italic text-emerald-300">{a.note}</p>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               {a.page && (
                 <button type="button" onClick={() => setOpen(a)}
