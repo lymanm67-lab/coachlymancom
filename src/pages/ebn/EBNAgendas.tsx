@@ -29,7 +29,7 @@ import urbanScholar from "@/assets/ebn-urban-scholar-teaylis-jackson.jpg.asset.j
 import foodDrive from "@/assets/ebn-people-feeding-people.jpg";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
-type Item = { time?: string; title?: string; body?: string; url?: string; urlLabel?: string };
+type Item = { time?: string; title?: string; body?: string; url?: string; urlLabel?: string; image?: string };
 
 const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
@@ -337,6 +337,7 @@ const RULES: [RegExp, string][] = [
 ];
 const FALLBACK = [mixer2.url, oct2.url, mixer3.url, hubA.url, hubB.url];
 function imgFor(it: Item, i: number) {
+  if (it.image) return it.image;
   const t = `${it.title} ${it.body}`;
   return RULES.find(([r]) => r.test(t))?.[1] ?? FALLBACK[i % FALLBACK.length];
 }
@@ -404,7 +405,7 @@ function AgendaDetail({ a }: { a: any }) {
           <motion.li id={`item-${i}`} key={i} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6 }}
             className={`group grid scroll-mt-24 overflow-hidden rounded-3xl border border-emerald-800 md:grid-cols-5 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`} style={{ backgroundColor: CARD }}>
             <div className="relative h-56 overflow-hidden md:col-span-2 md:h-auto">
-              <img src={imgFor(it, i)} alt={it.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
+              <img src={imgFor(it, i)} alt={it.title} loading="lazy" className={`h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110 ${it.image ? "object-[50%_20%]" : ""}`} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
               <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-lg font-extrabold shadow-lg" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
             </div>
