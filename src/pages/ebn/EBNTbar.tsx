@@ -154,9 +154,9 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
 ];
 
 const COMMITTEE: CommitteeMember[] = [
+  { name: "Danita Cornute", role: "Chair, Events", status: "officer", photo: danitaPhotoSrc },
   { name: "Dr. Lyman Montgomery", role: "Planning Co-Chair and University Liaison", status: "officer", photo: lymanPhotoSrc },
   { name: "April Hart, Esq.", role: "Planning Co-Chair and Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
-  { name: "Danita Cornute", role: "Chair, Events", status: "officer", photo: danitaPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
