@@ -162,7 +162,7 @@ export default function EBNTbarSurvey() {
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
   const canNext = s.kind === "single" ? !!a[s.key] : s.kind === "pricing" ? PRICE_KEYS.every((k) => a[k]) : true;
-  const go = (d: number) => { setError(null); setStep((n) => Math.min(STEPS.length - 1, Math.max(0, n + d))); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const go = (d: number) => { setError(null); setStep((n) => Math.min(STEPS.length - 1, Math.max(0, n + d))); document.getElementById("survey")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const pickSingle = (key: SingleKey, v: string) => {
     setA((x) => ({ ...x, [key]: v }));
     if (!last) setTimeout(() => go(1), 250);
