@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Copy, Facebook, Mail, MessageSquare, Table2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -97,7 +97,7 @@ function ShareButtons() {
   const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${enc(SHARE_URL)}`;
   // Facebook refuses to load inside another page, so always open it on its own:
   // phones get the share sheet (pick the Facebook app), computers get a separate window.
-  const shareToFacebook = async (e: React.MouseEvent) => {
+  const shareToFacebook = async (e: MouseEvent) => {
     e.preventDefault();
     const isPhone = window.matchMedia("(pointer: coarse)").matches;
     if (isPhone && navigator.share) {
