@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { MAX_MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, contactProblem, tally, toggleMemorable } from "./tbarSurvey";
+
+const base = { email: "", phone: "", volunteer: false, sponsor: false };
+
+describe("T-BAR survey rules", () => {
+  it("has 10 questions: 7 single choice, memorable picks, pricing and contact", () => {
+    expect(Object.keys(SINGLE_QUESTIONS).length + 1 + 1 + 1).toBe(10);
+  });
+
+  it("allows at most 2 memorable picks", () => {
+    expect(MAX_MEMORABLE).toBe(2);
+    let picks = toggleMemorable([], "Saturday Alumni Picnic");
+    picks = toggleMemorable(picks, "Sunday worship");
+    picks = toggleMemorable(picks, "Evening gala and awards");
+    expect(picks).toEqual(["Saturday Alumni Picnic", "Sunday worship"]);
+    expect(toggleMemorable(picks, "Sunday worship")).toEqual(["Saturday Alumni Picnic"]);
+  });
+
+  it("lets people skip contact details unless they offer to volunteer or sponsor", () => {
+    expect(contactProblem(base)).toBeNull();
+    expect(contactProblem({ ...base, volunteer: true })).not.toBeNull();
+    expect(contactProblem({ ...base, sponsor: true })).not.toBeNull();
+    expect(contactProblem({ ...base, sponsor: true, email: "a@b.co" })).toBeNull();
+  });
+
+  it("asks about the approved ticket prices", () => {
+    expect(PRICE_QUESTIONS.basic_view.price).toBe("$28.80 to $68.80");
+    expect(PRICE_QUESTIONS.all_access_view.price).toBe("$218.80 early bird, $290.80 regular");
+    expect(PRICE_QUESTIONS.vip_view.price).toBe("$628, limited to 50 passes");
+  });
+
+  it("tallies shares of responses, counting multi picks per person", () => {
+    const t = tally([["A", "B"], ["A"], null, "B"], ["A", "B", "C"]);
+    expect(t).toEqual([
+      { option: "A", count: 2, pct: 2 / 3 },
+      { option: "B", count: 2, pct: 2 / 3 },
+      { option: "C", count: 0, pct: 0 },
+    ]);
+  });
+});

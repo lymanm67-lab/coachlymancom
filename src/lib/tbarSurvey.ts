@@ -39,7 +39,7 @@ export const MEMORABLE = {
 export const PRICE_QUESTIONS: Record<PriceKey, { label: string; price: string; options: string[] }> = {
   basic_view: { label: "Basic event pass", price: `${money(P.basic.early)} to ${money(P.basic.onsite)}`, options: ["Good value", "Fair", "Too high"] },
   all_access_view: { label: "All Access pass", price: `${money(P.allAccess.early)} early bird, ${money(P.allAccess.regular)} regular`, options: ["Definitely", "Likely", "Maybe", "Unlikely"] },
-  vip_view: { label: "VIP Legacy Pass", price: `$${P.vip}, limited to 50 passes`, options: ["Interested", "Maybe", "Pass"] },
+  vip_view: { label: "VIP Legacy Pass", price: `$${P.vip}, limited to ${TBAR_CONFIG.vip.limit} passes`, options: ["Interested", "Maybe", "Pass"] },
 };
 
 export type SurveyAnswers = Partial<Record<SingleKey | PriceKey, string>> & {
