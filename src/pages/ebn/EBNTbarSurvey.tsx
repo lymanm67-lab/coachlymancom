@@ -163,7 +163,7 @@ export default function EBNTbarSurvey() {
       <div className="mx-auto max-w-xl">
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion Interest Survey</p>
         <h1 className="mt-2 text-center text-3xl font-extrabold md:text-4xl">Help shape the reunion</h1>
-        <p className="mt-2 text-center text-emerald-200">10 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion.</p>
+        <p className="mt-2 text-center text-emerald-200">10 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR).</p>
 
         <div className="mt-6 rounded-3xl p-6 shadow-xl" style={{ backgroundColor: CARD }}>
           {done ? (
