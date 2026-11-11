@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { EBN_THEME } from "@/lib/ebnLinks";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 import { TBAR_CONFIG, allAccessValue, vipValueBreakdown } from "@/lib/tbarFinance";
 
 const { GOLD, DARK } = EBN_THEME;
@@ -45,7 +46,8 @@ const LADDER = (t: { early: number; regular: number; onsite: number }) => [
 
 /** VIP sub-box with a Show/Hide chevron; closed by default like the other T-BAR sections. */
 function VipPanel({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
+  const open = openState || useEbnPrintMode();
   return (
     <div className="rounded-lg border border-emerald-800 p-3">
       <button
