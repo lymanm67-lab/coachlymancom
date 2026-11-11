@@ -47,7 +47,8 @@ const LADDER = (t: { early: number; regular: number; onsite: number }) => [
 /** VIP sub-box with a Show/Hide chevron; closed by default like the other T-BAR sections. */
 function VipPanel({ title, children }: { title: string; children: ReactNode }) {
   const [openState, setOpen] = useState(false);
-  const open = openState || useEbnPrintMode();
+  const printing = useEbnPrintMode();
+  const open = openState || printing;
   return (
     <div className="rounded-lg border border-emerald-800 p-3">
       <button
