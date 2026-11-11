@@ -114,15 +114,9 @@ ${btn(link, "Count me in")}
         html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to the <b>Akron-Canton Ebony Bobcat Network</b> monthly meeting. You don't need to pay dues to come. Join us, meet fellow Bobcats, and see what we're about.</p>${note}<p><b>Next meeting:</b> ${when}, 7 PM Eastern on Zoom</p>${btn(ZOOM_JOIN, "Join the meeting on Zoom")}<p>We meet the 2nd Wednesday of every month (no meetings in July or December).</p><p><a href="${HUB}/ebn/events">See upcoming events</a> &middot; <a href="${HUB}/ebn/text-reminders">Get free text reminders</a></p>`);
       }
       const sent: string[] = [], failed: string[] = [];
-      const key = Deno.env.get("RESEND_API_KEY");
-      if (!key) return json({ error: "Email sending is not set up." }, 500);
       for (const email of fresh) {
-        const r = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: FROM, to: [email], reply_to: REPLY_TO, subject, html }),
-        }).catch(() => null);
-        if (r?.ok) {
+        const r = await sendViaGmail({ to: email, subject, html }).then(() => true).catch((e) => { console.error("invite failed", email, e); return false; });
+        if (r) {
           sent.push(email);
           await db.from("ebn_invitations").insert({ email, name: emails.length === 1 ? p.data.name || null : null, invite_type: p.data.type, note: p.data.note || null, invited_by: me.id });
         } else failed.push(email);
