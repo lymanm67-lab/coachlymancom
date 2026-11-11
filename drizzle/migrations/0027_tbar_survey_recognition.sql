@@ -1,0 +1,2 @@
+ALTER TABLE public.ebn_tbar_surveys ADD COLUMN recognition text;
+ALTER TABLE public.ebn_tbar_surveys ADD CONSTRAINT ebn_tbar_surveys_recognition_len CHECK (recognition IS NULL OR char_length(recognition) <= 120);

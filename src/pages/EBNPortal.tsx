@@ -602,7 +602,7 @@ export default function EBNPortal() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>T-BAR 2028 · Your voice</p>
             <h2 className="mt-2 text-2xl font-extrabold text-white md:text-3xl">Take the T-BAR 2028 survey</h2>
-            <p className="mt-1 text-sm text-emerald-100">10 quick questions on tickets, lodging and the weekend plan. About 2 minutes.</p>
+            <p className="mt-1 text-sm text-emerald-100">11 quick questions on tickets, lodging and the weekend plan. About 2 minutes.</p>
           </div>
           <Button asChild size="lg" className="h-14 shrink-0 rounded-full px-8 text-base shadow-xl transition hover:-translate-y-1" style={{ backgroundColor: GOLD, color: DARK }}>
             <Link to="/ebn/tbar/survey"><ClipboardList className="mr-2 h-5 w-5" />Start the survey</Link>

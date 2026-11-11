@@ -6,7 +6,7 @@ import { MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, tally, type PriceKey, typ
 
 const { GOLD, CARD } = EBN_THEME;
 type Row = Record<string, any>;
-const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "name", "email", "phone", "volunteer", "sponsor"];
+const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "recognition", "name", "email", "phone", "volunteer", "sponsor"];
 
 function Bars({ title, values, options }: { title: string; values: (string | string[] | null)[]; options: string[] }) {
   const t = tally(values, options);

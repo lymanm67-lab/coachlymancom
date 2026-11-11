@@ -1,5 +1,5 @@
 /**
- * T-BAR 2028 community survey: the 10 questions, answer rules and result tallies.
+ * T-BAR 2028 community survey: the 11 questions, answer rules and result tallies.
  * The public survey page and the committee results panel both read this file.
  */
 import { TBAR_CONFIG } from "@/lib/tbarFinance";
@@ -7,7 +7,7 @@ import { TBAR_CONFIG } from "@/lib/tbarFinance";
 const P = TBAR_CONFIG.prices;
 const money = (n: number) => `$${n.toFixed(2)}`;
 
-export type SingleKey = "connection" | "attended" | "daytime" | "greek" | "party" | "lodging" | "payment_plan";
+export type SingleKey = "connection" | "attended" | "daytime" | "greek" | "party" | "lodging" | "payment_plan" | "recognition";
 export type PriceKey = "basic_view" | "all_access_view" | "vip_view";
 
 export const MAX_MEMORABLE = 2;
@@ -27,6 +27,10 @@ export const SINGLE_QUESTIONS: Record<SingleKey, { q: string; options: string[] 
   lodging: {
     q: "Where would you stay?",
     options: ["A room in the official Athens hotel block", "A nearby town hotel, with a shuttle", "A campus residence hall, if offered", "A rental, or with friends", "I live nearby, no room needed"],
+  },
+  recognition: {
+    q: "2028 marks 200 years since John Newton Templeton graduated from Ohio University. Would you like a John Newton Templeton recognition program at T-BAR 2028?",
+    options: ["Yes, make it a highlight of the weekend", "Yes, a short tribute is enough", "Not sure", "No, keep the focus elsewhere"],
   },
   payment_plan: { q: "Would you use a monthly payment plan to lock in your ticket?", options: ["Yes, definitely", "Maybe, it depends on the plan", "No, I would pay in full"] },
 };
