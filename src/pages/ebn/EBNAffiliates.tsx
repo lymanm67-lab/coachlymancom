@@ -17,6 +17,7 @@ type Affiliate = {
   page?: string;
   facebook?: string;
   email?: string;
+  note?: string;
 };
 
 // Facts and links come from the national EBN website (ebonybobcatnetwork.org).
