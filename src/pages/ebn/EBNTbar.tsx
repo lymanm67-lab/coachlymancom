@@ -58,10 +58,10 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Owns the T-BAR event calendar: the VIP Legacy Reception, Urban Scholars Gala, Stroll-Off, Gospel Showcase and campus events",
     "Confirms event dates, venues and running order with Logistics and the university",
     "Works with the Entertainment, Program & Legacy and Sponsorship chairs on each event",
-    "Reports T-BAR planning progress to the EBN Events Committee",
+    "Oversees all T-BAR events and reports to the EBN Events Committee",
     "Checks every event from setup to close, including accessibility",
   ],
-  "Planning Co-Chair and University Liaison": [
+  "Co-Chair, Planning Committee and University Liaison": [
     "Sets meeting agendas and helps lead committee meetings",
     "Coordinates the work of the subcommittee chairs",
     "Follows up on decisions and deadlines",
@@ -69,8 +69,8 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Serves as the main contact with the Ohio University Alumni Association and campus offices",
     "Brings committee requests to the university and reports back on approvals, funds and support",
   ],
-  "Planning Co-Chair and Vendor Contracts": [
-    "Sets meeting agendas and helps lead committee meetings as Planning Co-Chair",
+  "Co-Chair, Planning Committee and Vendor Contracts": [
+    "Sets meeting agendas and helps lead committee meetings as Co-Chair of the Planning Committee",
     "Coordinates the work of the subcommittee chairs and follows up on decisions and deadlines",
     "Negotiates and reviews agreements with food, merchandise and service vendors",
     "Secures hotel room blocks at reduced rates at preferred hotels",
@@ -154,8 +154,8 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
 ];
 
 const COMMITTEE: CommitteeMember[] = [
-  { name: "Dr. Lyman Montgomery", role: "Planning Co-Chair and University Liaison", status: "officer", photo: lymanPhotoSrc },
-  { name: "April Hart, Esq.", role: "Planning Co-Chair and Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
+  { name: "Dr. Lyman Montgomery", role: "Co-Chair, Planning Committee and University Liaison", status: "officer", photo: lymanPhotoSrc },
+  { name: "April Hart, Esq.", role: "Co-Chair, Planning Committee and Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Danita Cornute", role: "Chair, Events", status: "officer", photo: danitaPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
@@ -251,6 +251,9 @@ const TIMELINE: TimelineStep[] = [
   { date: "November 10, 2026", title: "Lyman asks the Alumni Association for clarity",
     summary: "In an email to Executive Director Jennifer Bowie, Lyman asked four questions before the December 1 meeting: what authorization the committee already holds, whether a Memorandum of Understanding is needed, whether the reunion name and the August 2028 game date require University approval, and which work the committee may begin now.",
     body: "Lyman wrote to Jennifer Bowie thanking her for outlining Ohio University Alumni Association support and for sharing the alumni contacts, and asked for clarification on four points before December 1. Authorization and partnership: the EBN National Board voted to establish a planning committee for T-BAR 2028; does that action allow EBN to proceed with planning with OUAA serving as a partner, or is separate authorization from Ohio University required, and would a Memorandum of Understanding be needed to formalize the partnership and clarify roles, responsibilities, financial arrangements and decision-making authority? Reunion name: does the proposed name, Templeton-Blackburn Alumni Reunion, require University approval, or does the committee have the authority to adopt it? Event date: has the August 2028 date for the OU vs. HBCU football game been confirmed, and would holding the reunion that weekend require additional approvals? Next steps: while these questions are resolved, which activities can the committee begin, specifically recruiting chairs, contacting potential partners, exploring hotel blocks and developing sponsorship packages, and who should be the point of contact for any required approvals. The email closed by saying the committee wants clear expectations early so it can move forward confidently and accurately communicate EBN's role and OUAA's involvement." },
+  { date: "November 10, 2026", title: "Committee structure set",
+    summary: "Dr. Lyman Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee. Danita Cornute, Chair, Events, oversees all T-BAR events and reports to the EBN Events Committee.",
+    body: "The committee's working structure was set. Dr. Lyman Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, leading planning and the committee's chairs. Danita Cornute, Chair, Events, oversees all T-BAR events and reports to the EBN Events Committee, the national body under which the committee sits." },
   { date: "December 1, 2026", title: "Committee meeting",
     summary: "The T-BAR planning committee meets at 7 PM, inviting past chairs and new alumni volunteers to help lead the way.",
     body: "The T-BAR planning committee meets at 7 PM, inviting past chairs and new alumni volunteers to help lead the way." },
@@ -311,7 +314,7 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
     "Supplies staff",
   ]],
   ["T-BAR Committee", [
-    "Secures hotel rooms at reduced rates and room blocks, led by April Hart, Esq., Planning Co-Chair and Vendor Contracts",
+    "Secures hotel rooms at reduced rates and room blocks, led by April Hart, Esq., Co-Chair, Planning Committee and Vendor Contracts",
     "Negotiating tailgate party spaces, estimated at about $25,000, extra to the $55,000 shared costs",
     "Signs and manages sponsors",
   ]],
