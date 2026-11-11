@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, CreditCard, Users, Upload, Camera, HelpCircle, ArrowRight, Sparkles } from "lucide-react";
 import EBNSeo from "@/components/ebn/EBNSeo";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import headerPhotoSrc from "@/assets/ebn-start-header-excited.jpg";
@@ -80,6 +81,9 @@ export default function EBNStart() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(PATHS[0].id);
   const current = PATHS.find((p) => p.id === active) ?? PATHS[0];
+  // Printing shows all six paths instead of only the one picked on screen.
+  const printing = useEbnPrintMode();
+  const shown = printing ? PATHS : [current];
 
   const fadeUp = (delay = 0) => reduce ? {} : {
     initial: { opacity: 0, y: 24 },
@@ -127,7 +131,7 @@ export default function EBNStart() {
       </section>
 
       {/* Six small buttons, one row */}
-      <div className="relative z-10 mx-auto mt-6 max-w-6xl px-1">
+      <div className="ebn-no-print relative z-10 mx-auto mt-6 max-w-6xl px-1">
         <motion.p {...fadeUp(0.35)} className="text-center text-sm font-bold uppercase tracking-[0.25em]" style={{ color: GOLD }}>
           I want to...
         </motion.p>
@@ -164,6 +168,7 @@ export default function EBNStart() {
       </div>
 
       {/* Detail panel for the picked path */}
+      {shown.map((current) => (
       <motion.section
         key={current.id}
         initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -215,6 +220,7 @@ export default function EBNStart() {
           </div>
         </div>
       </motion.section>
+      ))}
 
       {/* Closing call */}
       <motion.section
