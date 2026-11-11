@@ -5453,6 +5453,7 @@ export type Database = {
           id: string
           invite_type: string
           invited_by: string | null
+          invited_by_name: string | null
           name: string | null
           note: string | null
         }
@@ -5462,6 +5463,7 @@ export type Database = {
           id?: string
           invite_type: string
           invited_by?: string | null
+          invited_by_name?: string | null
           name?: string | null
           note?: string | null
         }
@@ -5471,6 +5473,7 @@ export type Database = {
           id?: string
           invite_type?: string
           invited_by?: string | null
+          invited_by_name?: string | null
           name?: string | null
           note?: string | null
         }
