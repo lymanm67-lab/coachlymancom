@@ -2,9 +2,10 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Award, BookOpen, CalendarDays, ChevronDown, Landmark, MapPin, Sparkles, Users, Video, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, CalendarDays, ChevronDown, HandHeart, Landmark, Mail, MapPin, Sparkles, UserCheck, Users, Video, type LucideIcon } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
-import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
+import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 
 import akronSkyline from "@/assets/ebn-tbar/akron_skyline.avif.asset.json";
 import lymanAvatar from "@/assets/ebn-history/lyman-avatar.png.asset.json";
@@ -12,6 +13,23 @@ import joshAvatar from "@/assets/ebn-history/josh-avatar.png.asset.json";
 import kateriAvatar from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import tracyAvatar from "@/assets/ebn-history/tracy-avatar.png.asset.json";
 import eboniAvatar from "@/assets/ebn-history/eboni-avatar.png.asset.json";
+import toxicFlyer from "@/assets/ebn-story/toxic_film_flyer.jpg.asset.json";
+import sojournerFlyer from "@/assets/ebn-story/sojourner_truth_flyer.jpg.asset.json";
+import bluJazz from "@/assets/ebn-story/urban_jazz_blu_jazz.jpg.asset.json";
+import brunchFlyer from "@/assets/ebn-story/fathers_day_brunch_flyer.jpg.asset.json";
+import conferenceGroup from "@/assets/ebn-story/annual_conference_2023_group.jpg.asset.json";
+import conferenceSign from "@/assets/ebn-story/annual_conference_2023_welcome.jpg.asset.json";
+import hallOfFame from "@/assets/ebn-story/hall_of_fame_welcome.jpg.asset.json";
+import basketballFlyer from "@/assets/ebn-story/basketball_watch_party_flyer.jpg.asset.json";
+import dads2026Flyer from "@/assets/ebn-story/dads_of_distinction_2026_flyer.jpg.asset.json";
+import dadsLuncheonFlyer from "@/assets/ebn-story/dads_of_distinction_luncheon_flyer.jpg.asset.json";
+import hopeTeam from "@/assets/ebn-story/hope_healing_team.jpg.asset.json";
+import hopePlanting1 from "@/assets/ebn-story/hope_healing_planting_1.jpg.asset.json";
+import hopePlanting2 from "@/assets/ebn-story/hope_healing_planting_2.jpg.asset.json";
+import cleanup1 from "@/assets/ebn-story/ward9_cleanup_1.jpg.asset.json";
+import cleanup2 from "@/assets/ebn-story/ward9_cleanup_2.jpg.asset.json";
+import thanksgivingCollage from "@/assets/ebn-story/thanksgiving_service_collage.jpg.asset.json";
+import membersTogether from "@/assets/ebn-story/members_together.jpg.asset.json";
 
 const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 
@@ -55,6 +73,13 @@ const FOUNDERS = [
 const ACR_MISSION =
   "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
+const NATIONAL_MISSION = [
+  "Encourage and support full participation in Ohio University alumni activities.",
+  "Raise financial support for the Ohio University EBN Urban Scholarship Endowment and involve alumni in EBN programs.",
+  "Support the University in increasing the recruitment, enrollment, retention and graduation of African American students.",
+  "Honor the heritage and contributions of preceding and present generations of persons of color who attended or are attending Ohio University.",
+];
+
 type Officer = { initials: string; name: string; role: string; line: string; bio: string; img: { url: string } };
 
 const OFFICERS: Officer[] = [
@@ -71,8 +96,8 @@ const OFFICERS: Officer[] = [
     img: joshAvatar,
   },
   {
-    initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Recording Secretary",
-    line: "Keeps chapter records and reviews member submissions.",
+    initials: "KH", name: "Kateri Hargrove-Montgomery", role: "Corresponding Secretary",
+    line: "Handles chapter correspondence and reviews member submissions.",
     bio: "Born and raised in Akron, she graduated from Ohio University with a degree in Sociology and Criminology and joined Zeta Phi Beta Sorority, Incorporated. She has spent her career advocating for people with intellectual and developmental disabilities, and serves as a Licensure Compliance Specialist and Lead Reviewer for the Ohio Department of Developmental Disabilities. She is the 2025 Woman of the Year recipient.",
     img: kateriAvatar,
   },
@@ -125,6 +150,21 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
     body: "A Thanksgiving service event supporting neighbors facing food insecurity in our community.",
   },
   {
+    tag: "Live music",
+    title: "Urban Jazz Coalition at Blu Jazz",
+    body: "An evening of live music with the Urban Jazz Coalition at Blu Jazz, bringing alumni, families and friends together.",
+  },
+  {
+    tag: "Family celebration, June 2023",
+    title: "Father's Day Brunch",
+    body: "A home cooked meal and a conversation among men who father, mentor and coach others, featuring Leon Harris, Dru Joyce and Greg Hill at the Akron Urban League.",
+  },
+  {
+    tag: "Host affiliate, 2023",
+    title: "EBN Annual Meeting and National Conference",
+    body: "Akron/Canton hosted the 2023 Ebony Bobcat Network Annual Meeting and National Conference, welcoming Bobcats from across the country, including a welcome on the marquee at the Pro Football Hall of Fame in Canton.",
+  },
+  {
     tag: "Committee leadership, 2026",
     title: "Leadership of the T-BAR Committee",
     body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, with Danita Cornute as Chair, Events, overseeing all T-BAR events and reporting to the EBN Events Committee. The Co-Chairs convene the planning committee, name its chairs and guide the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
@@ -135,16 +175,74 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
 const SIGNATURE = {
   title: "Dads of Distinction",
   when: "Our signature event of the year · June 2026",
-  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
+  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. An earlier June 7 luncheon at LaPlace Events in Akron honored Marlon Primes '86, Joshua Cosper '11, Devon Collins '97 and Scott Washington '93, with Dr. Lyman Montgomery '91 as keynote speaker. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
 };
+
+type Photo = { img: { url: string }; caption: string };
+
+const PROGRAM_PHOTOS: Photo[] = [
+  { img: conferenceGroup, caption: "Bobcats at the 2023 EBN Annual Conference in Akron" },
+  { img: hallOfFame, caption: "Our welcome at the Pro Football Hall of Fame" },
+  { img: conferenceSign, caption: "Akron/Canton hosted the 2023 Annual Conference" },
+  { img: bluJazz, caption: "Urban Jazz Coalition at Blu Jazz" },
+  { img: brunchFlyer, caption: "Father's Day Brunch, June 18, 2023" },
+  { img: toxicFlyer, caption: "Toxic: A Black Woman's Story film screening" },
+  { img: sojournerFlyer, caption: "The Life and Legacy of Sojourner Truth, May 20, 2021" },
+  { img: basketballFlyer, caption: "Alumni basketball watch party, February 22, 2025" },
+];
+
+const DADS_FLYERS: Photo[] = [
+  { img: dads2026Flyer, caption: "OUr Dads of Distinction, June 6, 2026" },
+  { img: dadsLuncheonFlyer, caption: "OUr Dads of Distinction luncheon, June 7" },
+];
+
+const FOOD_DRIVES = ["Good Samaritan Hunger Center", "Habitat for Humanity", "Harmony House"];
+const BEAUTIFICATION = ["Hope and Healing Survivor Resource Center", "Access Shelter", "Akron Children's Museum", "Keep Akron Beautiful (Ward 9)"];
+
+const SERVICE_PHOTOS: Photo[] = [
+  { img: hopeTeam, caption: "Members at Hope and Healing Survivor Resource Center" },
+  { img: hopePlanting1, caption: "Planting day at Hope and Healing" },
+  { img: hopePlanting2, caption: "Beautification work at Hope and Healing" },
+  { img: cleanup2, caption: "Members ready for a neighborhood cleanup" },
+  { img: cleanup1, caption: "Cleaning up an Akron neighborhood" },
+  { img: thanksgivingCollage, caption: "Our Thanksgiving hunger service project" },
+];
+
+const MEMBER_ASKS = [
+  "Uphold our values and code of conduct.",
+  "Take part in meetings and events when you can.",
+  "Support our work through volunteering or advocacy.",
+  "Give your time and treasure to support current and future Bobcats and their parents.",
+];
+
+const GET_INVOLVED: { label: string; to: string }[] = [
+  { label: "Volunteer for a program or event", to: "/ebn/volunteer" },
+  { label: "Join an affiliate or national committee, like the T-BAR Committee", to: "/ebn/tbar-committee" },
+  { label: "Help with fundraising or advocacy for the Urban Scholarship", to: "/ebn/scholarship" },
+];
+
+function PhotoGrid({ photos, cols = "sm:grid-cols-2 lg:grid-cols-4" }: { photos: Photo[]; cols?: string }) {
+  return (
+    <div className={`grid grid-cols-2 gap-4 ${cols}`}>
+      {photos.map((p) => (
+        <figure key={p.caption} className="overflow-hidden rounded-2xl border border-emerald-800" style={{ backgroundColor: `${DARK}cc` }}>
+          <img src={p.img.url} alt={p.caption} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+          <figcaption className="p-3 text-xs leading-snug text-emerald-100">{p.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
 
 type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; short: string; summary: string };
 
 const SECTIONS: SectionDef[] = [
   { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
-  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Ohio University's president and EBN founding members launched our affiliate, and here is our mission." },
+  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
-  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, service projects, partnerships, and leadership of the T-BAR 2028 effort." },
+  { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, national recognition, signature programs in pictures, and leadership of the T-BAR 2028 effort." },
+  { id: "service", icon: HandHeart, eyebrow: "Giving back", title: "Service in our community", short: "Service", summary: "Food drives and beautification projects across Akron, with photos from the work." },
+  { id: "membership", icon: UserCheck, eyebrow: "For members", title: "Being an Akron/Canton member", short: "Membership", summary: "How meetings work, what we ask of members, ways to get involved, and how to stay connected." },
 ];
 
 function StorySection({ def, step, open, onToggle, children }: {
@@ -152,6 +250,8 @@ function StorySection({ def, step, open, onToggle, children }: {
 }) {
   const Icon = def.icon;
   const panelId = `${def.id}-panel`;
+  const printing = useEbnPrintMode();
+  open = open || printing;
   return (
     <section id={def.id} className="scroll-mt-24 overflow-hidden rounded-3xl border transition-colors"
       style={{ backgroundColor: CARD, borderColor: open ? `${GOLD}88` : "rgb(6 95 70)" }}>
@@ -194,7 +294,8 @@ function OfficerBadge({ o, size }: { o: Officer; size: "lg" | "md" }) {
 }
 
 function OfficerBio({ bio }: { bio: string }) {
-  const [show, setShow] = useState(false);
+  const [showState, setShow] = useState(false);
+  const show = showState || useEbnPrintModeSafe();
   return (
     <div className="mt-3">
       <button type="button" onClick={() => setShow((s) => !s)} aria-expanded={show}
