@@ -4,7 +4,6 @@ import { z } from "npm:zod@3";
 import { sendViaGmail } from "../_shared/gmailSend.ts";
 
 // Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
-const FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
 const REPLY_TO = "ebnakroncanton@gmail.com";
 const OWNER_EMAIL = "lymanm67@gmail.com";
 const HUB = "https://www.akroncantonbobcats.com";
@@ -36,13 +35,12 @@ const json = (b: unknown, status = 200) =>
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function sendEmail(to: string[], subject: string, html: string) {
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key || !to.length) return;
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to, reply_to: REPLY_TO, subject, html }),
-  }).catch(() => {});
+  if (!to.length) return false;
+  let ok = true;
+  for (const addr of to) {
+    try { await sendViaGmail({ to: addr, subject, html }); } catch (e) { console.error("gmail send failed", addr, e); ok = false; }
+  }
+  return ok;
 }
 const wrap = (body: string) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667">Akron-Canton Bobcat Hub &middot; ${HUB}</p></div>`;
