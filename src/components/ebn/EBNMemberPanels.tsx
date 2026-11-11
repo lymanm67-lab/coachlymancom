@@ -383,19 +383,10 @@ const INVITE_LABEL: Record<string, string> = { tbar: "T-BAR Committee", meetings
 
 export function InvitationsPanel() {
   const [rows, setRows] = useState<any[]>([]);
-  const [names, setNames] = useState<Record<string, string>>({});
   const [f, setF] = useState({ emails: "", name: "", note: "", type: "meetings" as "meetings" | "tbar" });
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
-    Promise.all([
-      supabase.from("ebn_invitations").select("*").order("created_at", { ascending: false }).limit(200),
-      supabase.from("ebn_member_roles").select("user_id, full_name, email"),
-    ]).then(([inv, roles]) => {
-      setRows(inv.data ?? []);
-      const map: Record<string, string> = {};
-      for (const r of roles.data ?? []) map[String(r.user_id)] = r.full_name || r.email || "";
-      setNames(map);
-    });
+    supabase.from("ebn_invitations").select("*").order("created_at", { ascending: false }).limit(200).then(({ data }) => setRows(data ?? []));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -453,7 +444,7 @@ export function InvitationsPanel() {
             <li key={r.id} className="flex flex-wrap justify-between gap-2 rounded-lg border border-emerald-800/60 px-3 py-2">
               <span>
                 <b>{r.name || r.email}</b>{r.name && <span className="opacity-70"> · {r.email}</span>}
-                <span className="block text-xs opacity-70">Sent by {names[String(r.invited_by)] || "the Akron-Canton chapter"}</span>
+                <span className="block text-xs opacity-70">Sent by {r.invited_by_name || "the Akron-Canton chapter"}</span>
               </span>
               <span className="opacity-80">{INVITE_LABEL[r.invite_type]} · {new Date(r.created_at).toLocaleDateString()}</span>
             </li>
