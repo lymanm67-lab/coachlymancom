@@ -46,6 +46,9 @@ import jillianPhotoSrc from "@/assets/ebn-tbar/jillian_causey_white.jpg";
 import lymanPhotoSrc from "@/assets/ebn-tbar/lyman_montgomery_white.jpg";
 import kateriPhotoSrc from "@/assets/ebn-tbar/kateri_hargrove_white.jpg";
 import joshPhotoSrc from "@/assets/ebn-tbar/joshua_cosper_white.jpg";
+import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
+import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
+import lawannaPhotoSrc from "@/assets/ebn-tbar/lawanna_white_portrait.jpg";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
@@ -167,8 +170,9 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Jillian Causey", role: "Member", status: "member", photo: jillianPhotoSrc },
   { name: "Ty Carr", role: "Member", status: "member", photo: tyPhotoSrc },
   { name: "Valari Biggs-Hill", role: "Member", status: "member" },
-  { name: "Dana L. Roberts", role: "Member", status: "member" },
-  { name: "Armana Milbry", role: "Member", status: "member" },
+  { name: "Dana L. Roberts", role: "Member", status: "member", photo: danaPhotoSrc },
+  { name: "Armana Milbry", role: "Member", status: "member", photo: armanaPhotoSrc },
+  { name: "LaWanna White", role: "Member", status: "member", photo: lawannaPhotoSrc },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
