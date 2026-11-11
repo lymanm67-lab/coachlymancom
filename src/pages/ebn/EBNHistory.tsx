@@ -175,7 +175,7 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
 const SIGNATURE = {
   title: "Dads of Distinction",
   when: "Our signature event of the year · June 2026",
-  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. An earlier June 7 luncheon at LaPlace Events in Akron honored Marlon Primes '86, Joshua Cosper '11, Devon Collins '97 and Scott Washington '93, with Dr. Lyman Montgomery '91 as keynote speaker. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
+  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. The June 7, 2025 luncheon at LaPlace Events in Akron honored Marlon Primes '86, Joshua Cosper '11, Devon Collins '97 and Scott Washington '93, with Dr. Lyman Montgomery '91 as keynote speaker. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
 };
 
 type Photo = { img: { url: string }; caption: string };
@@ -193,7 +193,7 @@ const PROGRAM_PHOTOS: Photo[] = [
 
 const DADS_FLYERS: Photo[] = [
   { img: dads2026Flyer, caption: "OUr Dads of Distinction, June 6, 2026" },
-  { img: dadsLuncheonFlyer, caption: "OUr Dads of Distinction luncheon, June 7" },
+  { img: dadsLuncheonFlyer, caption: "OUr Dads of Distinction luncheon, June 7, 2025" },
 ];
 
 const FOOD_DRIVES = ["Good Samaritan Hunger Center", "Habitat for Humanity", "Harmony House"];
