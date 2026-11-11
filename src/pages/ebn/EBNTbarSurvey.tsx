@@ -14,7 +14,7 @@ import {
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 const SHARE_URL = "https://akroncantonbobcats.com/ebn/tbar/survey";
-const SHARE_TEXT = "Help shape T-BAR 2028, the Templeton-Blackburn Alumni Reunion at Ohio University, marking 200 years since John Newton Templeton graduated in 1828. Take the 2 minute survey:";
+const SHARE_TEXT = "Help shape T-BAR 2028, the Templeton-Blackburn Alumni Reunion at Ohio University, marking 200 years since John Newton Templeton graduated in 1828 and honoring Martha Jane Hunley Blackburn, the first Black woman to graduate in 1916. Take the 2 minute survey:";
 const DONE_KEY = "ebn-tbar-survey-done";
 
 type Step = { kind: "single"; key: SingleKey } | { kind: "memorable" } | { kind: "pricing" } | { kind: "contact" };
@@ -163,7 +163,7 @@ export default function EBNTbarSurvey() {
       <div className="mx-auto max-w-xl">
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion Interest Survey</p>
         <h1 className="mt-2 text-center text-3xl font-extrabold md:text-4xl">Help shape the reunion</h1>
-        <p className="mt-2 text-center text-emerald-200">2028 marks 200 years since John Newton Templeton graduated from Ohio University in 1828, the University's first Black graduate and the fourth Black graduate of any college in the United States. T-BAR 2028 is being planned around that anniversary.</p>
+        <p className="mt-2 text-center text-emerald-200">2028 marks 200 years since John Newton Templeton graduated from Ohio University in 1828, the University's first Black graduate. The reunion also honors Martha Jane Hunley Blackburn, the first Black woman to graduate from Ohio University in 1916. They are the Templeton and the Blackburn in the reunion's name.</p>
         <p className="mt-2 text-center text-emerald-200">10 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR).</p>
 
         <div className="mt-6 rounded-3xl p-6 shadow-xl" style={{ backgroundColor: CARD }}>
