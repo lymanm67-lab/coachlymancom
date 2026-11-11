@@ -80,3 +80,8 @@
   - [ ] User creates the tiny front-door project from the provided prompt and publishes it
   - [ ] Move akroncantonbobcats.com and www to the front-door project
   - [ ] Confirm member sign-in emails return to the hub address
+
+## Survey naming (Nov 11, 2026)
+- [x] Survey questions: "Black Alumni Reunion (BAR)" replaced with "Templeton-Blackburn Alumni Reunion (T-BAR)"
+- [x] Survey titled "Templeton-Blackburn Alumni Reunion Interest Survey" in page heading, browser tab, search listing and T-BAR menu; no Hub branding on that page
+- [ ] Other pages still say "Black Alumni Reunion" (T-BAR timeline, Our Story, calculator heading, newsletter template) - waiting on the user's call

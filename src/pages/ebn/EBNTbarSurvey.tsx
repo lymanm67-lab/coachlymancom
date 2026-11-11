@@ -101,7 +101,7 @@ function ShareButtons() {
     e.preventDefault();
     const isPhone = window.matchMedia("(pointer: coarse)").matches;
     if (isPhone && navigator.share) {
-      try { await navigator.share({ title: "T-BAR 2028 survey", text: SHARE_TEXT, url: SHARE_URL }); return; }
+      try { await navigator.share({ title: "Templeton-Blackburn Alumni Reunion Interest Survey", text: SHARE_TEXT, url: SHARE_URL }); return; }
       catch (err) { if ((err as Error)?.name === "AbortError") return; }
     }
     const w = window.open(fbUrl, "_blank", "width=640,height=600");
@@ -158,12 +158,12 @@ export default function EBNTbarSurvey() {
   const field = "w-full rounded-xl border border-emerald-700 bg-black/30 px-4 py-3 text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400";
 
   return (
-    <EBNShell title="T-BAR 2028 Survey">
+    <EBNShell title="Templeton-Blackburn Alumni Reunion Interest Survey">
       <EBNSeo page="tbarSurvey" />
       <div className="mx-auto max-w-xl">
-        <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>T-BAR 2028 Survey</p>
+        <p className="text-center text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion Interest Survey</p>
         <h1 className="mt-2 text-center text-3xl font-extrabold md:text-4xl">Help shape the reunion</h1>
-        <p className="mt-2 text-center text-emerald-200">10 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan.</p>
+        <p className="mt-2 text-center text-emerald-200">10 quick questions, about 2 minutes. Your answers guide pricing, lodging and the weekend plan for the Templeton-Blackburn Alumni Reunion.</p>
 
         <div className="mt-6 rounded-3xl p-6 shadow-xl" style={{ backgroundColor: CARD }}>
           {done ? (
