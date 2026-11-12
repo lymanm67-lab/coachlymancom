@@ -1,0 +1,2 @@
+ALTER TABLE public.iwill_application_emails DROP CONSTRAINT IF EXISTS iwill_application_emails_kind_check;
+ALTER TABLE public.iwill_application_emails ADD CONSTRAINT iwill_application_emails_kind_check CHECK (kind = ANY (ARRAY['received','approved','declined','scheduled','reminder','cancelled']));
