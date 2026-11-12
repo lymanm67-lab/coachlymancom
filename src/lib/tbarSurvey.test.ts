@@ -8,6 +8,14 @@ describe("T-BAR survey rules", () => {
     expect(Object.keys(SINGLE_QUESTIONS).length + 1 + 1 + 1).toBe(11);
   });
 
+  it("lists every graduation decade from the 1940s through the 2020s", () => {
+    const decades = SINGLE_QUESTIONS.connection.options;
+    for (const d of ["1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"]) {
+      expect(decades.some((o) => o.startsWith(d))).toBe(true);
+    }
+    expect(decades).toContain("Friend, family or supporter");
+  });
+
   it("asks about a John Newton Templeton recognition program", () => {
     expect(SINGLE_QUESTIONS.recognition.q).toContain("John Newton Templeton recognition program");
     expect(SINGLE_QUESTIONS.recognition.options).toHaveLength(4);
