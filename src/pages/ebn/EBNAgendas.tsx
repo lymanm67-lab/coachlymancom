@@ -147,9 +147,11 @@ function RecordingPlayer({ a }: { a: any }) {
 function Recordings({ rows }: { rows: any[] }) {
   const recs = rows.filter((a) => a.recording_url).sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
   const a = recs[0];
-  // Menu link "Replay Room" lands here once meetings have loaded.
+  // Menu links and quick buttons ("Replay Room", "Meeting notes") land here once meetings have loaded.
   useEffect(() => {
-    if (window.location.hash === "#replay-room" && rows.length) setTimeout(() => document.getElementById("replay-room")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    const id = window.location.hash.slice(1);
+    if (["replay-room", "meeting-notes", "recording-library"].includes(id) && rows.length)
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
   }, [rows.length]);
 
   return (
@@ -199,6 +201,21 @@ function Recordings({ rows }: { rows: any[] }) {
               </Link>
             </div>
           )}
+          {hasSummary(a) && (
+            <section id="meeting-notes" className="mt-8 scroll-mt-24">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-xl font-extrabold">Meeting notes</h3>
+                <button type="button" onClick={() => downloadEbnSummaryPdf(a)}
+                  className="inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-bold transition hover:scale-105" style={{ borderColor: GOLD, color: GOLD }}>
+                  <Download className="mr-1.5 h-4 w-4" />Download notes (PDF)
+                </button>
+              </div>
+              <div className="mt-3 rounded-2xl border border-emerald-800 p-5 md:p-6" style={{ backgroundColor: CARD }}>
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{fmt(a.meeting_date)}</p>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-emerald-100">{a.notes}</p>
+              </div>
+            </section>
+          )}
           <h3 id="recording-library" className="mt-8 text-xl font-extrabold">Meeting recording library</h3>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
@@ -245,6 +262,11 @@ function AgendaList({ rows }: { rows: any[] }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const t0 = today();
+  const jump = (to: string) => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // "Meeting notes" only gets a button when a recording actually has notes posted.
+  const latestRec = rows.filter((r) => r.recording_url).sort((x, y) => y.meeting_date.localeCompare(x.meeting_date))[0];
+  const jumps: [string, string][] = [["Replay Room", "replay-room"], ["Upcoming meetings", "agenda-list"]];
+  if (hasSummary(latestRec)) jumps.splice(1, 0, ["Meeting notes", "meeting-notes"]);
   const upcoming = [...rows].filter((a) => dateOf(a.meeting_date) >= t0).sort((a, b) => a.meeting_date.localeCompare(b.meeting_date));
   const next = upcoming[0] || null;
   const shown = rows.filter((a) => {
@@ -285,7 +307,16 @@ function AgendaList({ rows }: { rows: any[] }) {
         ) : <p className="relative mt-4 text-emerald-100">The next agenda will be posted soon.</p>}
       </motion.section>
 
-      <div className="mt-10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <nav aria-label="Jump to a part of this page" className="mt-4 flex flex-wrap gap-2">
+        {jumps.map(([label, to]) => (
+          <button key={to} type="button" onClick={() => jump(to)}
+            className="rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-semibold transition-colors hover:bg-emerald-900/40">
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <div id="agenda-list" className="mt-10 flex scroll-mt-24 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex gap-2">
           {(["all", "upcoming", "past"] as const).map((f) => (
             <button key={f} onClick={() => setFilter(f)}
