@@ -10,7 +10,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import EBNSeo from "@/components/ebn/EBNSeo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { TBAR_CONFIG, allAccessValue } from "@/lib/tbarFinance";
+import { SURVEY_PRICES } from "@/lib/tbarSurvey";
 import {
   MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, contactProblem, emptyAnswers, toggleMemorable,
   type PriceKey, type SingleKey, type SurveyAnswers,
@@ -36,9 +36,9 @@ const STEPS: Step[] = [
   { kind: "contact" },
 ];
 const PRICE_KEYS = Object.keys(PRICE_QUESTIONS) as PriceKey[];
-const P = TBAR_CONFIG.prices;
+const P = SURVEY_PRICES;
 const money = (n: number) => `$${n.toFixed(2)}`;
-const SAVE_PCT = Math.round(allAccessValue().windows[0].savingsPct * 1000) / 10;
+const SAVE_PCT = SURVEY_PRICES.allAccessSavingsPct;
 
 function Choice({ label, picked, onClick }: { label: string; picked: boolean; onClick: () => void }) {
   return (
@@ -64,8 +64,8 @@ const TIERS = [
     items: ["Everything in Basic, plus priority check-in", "Urban Scholars Gala admission and seated dinner", "Step show and the designated entertainment event", "Two tailgate meal and two drink vouchers", "Sunday engagement breakfast and a commemorative shirt", "20% vendor discount (being negotiated)"],
   },
   {
-    name: "VIP Legacy Pass", price: `$${P.vip}, only ${TBAR_CONFIG.vip.limit} passes, on sale ${TBAR_CONFIG.salesStarts.vip.label}`,
-    tag: `$${TBAR_CONFIG.vip.scholarshipPerPass} of each pass goes to the Urban Scholars`,
+    name: "VIP Legacy Pass", price: `$${P.vip}, only ${P.vipLimit} passes, on sale ${P.vipOnSale}`,
+    tag: `$${P.vipScholarship} of each pass goes to the Urban Scholars`,
     items: ["Everything in All Access", "Private VIP Legacy Reception before the Gala", "First access to the hotel room block (hotels TBD)", "Reserved front seating, plus two guest passes to the shows", "Shaded VIP tent at the tailgate, extra drink voucher", "Numbered keepsake and a listing in the program"],
   },
 ];
