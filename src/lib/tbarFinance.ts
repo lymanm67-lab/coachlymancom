@@ -97,7 +97,7 @@ export const TBAR_CONFIG = {
   paymentPlans: {
     registrationMonths: 6,
     registrationOpens: "2027-07",
-    lastPlanStart: "2028-02",
+    lastPlanStart: "2028-01",
     sponsorDueDates: ["2027-09-01", "2027-12-01", "2028-03-01", "2028-06-01"],
     /** Optional 18-month sponsor plan: monthly Feb 2027 to Jul 2028, or quarterly Feb 2027 to May 2028. */
     longPlan: {

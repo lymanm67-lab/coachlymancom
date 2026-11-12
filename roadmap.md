@@ -97,3 +97,11 @@
 ## Now (Nov 12)
 - [x] Hub printing: keep cards, tables and photos whole on each printed page
 - [x] Committee calculator: recalculate missed-payment money cards using the June 30, 2028 forfeit rule
+
+## T-BAR price consistency (Nov 12 2026)
+- [x] Hub FAQ: add T-BAR price, registration date, payment plan and sponsor answers; fix member login line
+- [x] T-BAR FAQ: registration dates pulled from the price list, add Jun 30 2028 deadline and plan start cutoffs
+- [x] Help form sponsor levels use the 4 new tiers
+- [x] Committee calculator hint uses current prices
+- [x] Nov 11 meeting notes: add "Updated Nov 12" price line
+- [x] Survey page: note that its prices were the first draft

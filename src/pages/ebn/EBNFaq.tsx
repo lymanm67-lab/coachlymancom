@@ -6,6 +6,7 @@ import { BadgeCheck, CalendarDays, ChevronDown, Landmark, Mail, PartyPopper, Sea
 import EBNShell from "@/components/ebn/EBNShell";
 import EBNVideoCard from "@/components/ebn/EBNVideoCard";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
+import { SPONSOR_TIERS, TICKETS } from "@/lib/tbar2028";
 import faqClip from "@/assets/ebn-faq-answers-v5.mp4.asset.json";
 import faqClipCover from "@/assets/ou-faq-presenter-cover.png.asset.json";
 import strip1 from "@/assets/ebn-mixer-1.jpg.asset.json";
@@ -17,6 +18,8 @@ const { GREEN, DARK, GOLD, CARD } = EBN_THEME;
 const LINK = "#7ee0b8";
 const HEAD = "#f2fbf6";
 const BODY = "#cfe8db";
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 type Faq = { topic: string; q: string; a: React.ReactNode; text: string };
 
@@ -40,10 +43,15 @@ const FAQS: Faq[] = [
   { topic: "Events", q: "What events does the affiliate host?", text: "events dads of distinction tailgate cleanup thanksgiving", a: <>Our signature event is Dads of Distinction. We also host tailgates, community cleanups with Keep Akron Beautiful, and People Feeding People at Thanksgiving. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/events">Events &amp; Photos</Link>.</> },
   { topic: "Events", q: "Where are the photos?", text: "photos albums gallery", a: <>Each event has its own album. Browse them all on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/photos">Photos</Link> page.</> },
   { topic: "T-BAR", q: "What is T-BAR and when is it?", text: "tbar templeton blackburn alumni reunion august 2028", a: <>T-BAR is the Templeton-Blackburn Alumni Reunion. It is proposed for August 25 to 27, 2028. Details on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar">T-BAR page</Link>.</> },
+  { topic: "T-BAR", q: "What do T-BAR tickets cost?", text: "tbar ticket prices cost vip all access general student proposed", a: <>Proposed prices through June 30, 2028: VIP Legacy {usd(TICKETS.vip.early)} (only {TICKETS.vip.inventory} passes), All Access {usd(TICKETS.allAccess.early)}, General {usd(TICKETS.general.early)} and Student {usd(TICKETS.student.early)}. From July 1, 2028, All Access is {usd(TICKETS.allAccess.late)}, General {usd(TICKETS.general.late)} and Student {usd(TICKETS.student.late)}; VIP Legacy stays {usd(TICKETS.vip.late)}. These are proposed, not final. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar#tickets">T-BAR tickets</Link>.</> },
+  { topic: "T-BAR", q: "When does T-BAR registration open?", text: "tbar registration open dates register deadline when buy tickets", a: <>Registration is not open yet. Proposed opening days: VIP Legacy {TICKETS.vip.salesOpenLabel}, All Access {TICKETS.allAccess.salesOpenLabel}, and General and Student {TICKETS.general.salesOpenLabel}. Register by June 30, 2028. Prices increase July 1.</> },
+  { topic: "T-BAR", q: "Can I pay for T-BAR in installments?", text: "tbar payment plan installments monthly grace fee interest", a: <>Proposed: VIP Legacy and All Access can be paid in 3 or 6 payments with no fee and no interest. Every plan must finish by June 30, 2028, so 6 payments must start by January 2028 and 3 payments by April 2028. Miss a payment and you have a 10 day grace period, then the money paid moves to a lower ticket. General and Student are paid in full. Full terms are on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar#faq">T-BAR page</Link>.</> },
+  { topic: "T-BAR", q: "How can my company sponsor T-BAR?", text: "tbar sponsor sponsorship corporate gold platinum diamond", a: <>Proposed sponsor levels: {SPONSOR_TIERS.map((t) => `${t.name} ${usd(t.price)}`).join(", ")}. Sponsors may pay in full or in four quarterly payments. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar#sponsors">Become a Sponsor</Link>.</> },
+  { topic: "T-BAR", q: "Where is the T-BAR survey?", text: "tbar survey interest feedback", a: <>Share what you want from T-BAR 2028 in the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar/survey">Templeton-Blackburn Alumni Reunion Interest Survey</Link>. It takes about 2 minutes.</> },
   { topic: "T-BAR", q: "How can I serve on the T-BAR committee?", text: "committee volunteer serve", a: <>Fill out the 30-second <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar-committee">T-BAR Committee interest form</Link>. Just your name, email and mobile.</> },
   { topic: "Member Hub", q: "How do I send in photos or news?", text: "submit photos reports updates my hub approve", a: <>Signed-in members can send photos, reports and calendar updates from <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/my-hub">My Hub</Link>. Our leaders review and approve them before they go live.</> },
   { topic: "Member Hub", q: "How do I get featured in the Member Spotlight?", text: "spotlight feature achievement", a: <>Send your photo and achievement from <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/my-hub">My Hub</Link>, or use the <a className="font-semibold underline" style={{ color: LINK }} href="/ebn#member-spotlight">Spotlight box on the home page</a>.</> },
-  { topic: "Member Hub", q: "How do I get a member login?", text: "login invite account", a: <>Member logins are by invitation. Already invited? <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/login">Sign in here</Link>. Need one? Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Member%20login">ebnakroncanton@gmail.com</a> to request one.</> },
+  { topic: "Member Hub", q: "How do I get a member login?", text: "login invite account sign up create", a: <>Anyone can create a free member login. <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/login">Sign up or sign in here</Link>, then confirm your email. Trouble? Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Member%20login">ebnakroncanton@gmail.com</a> to request one.</> },
 ];
 
 const TOPICS = ["All", "Meetings", "Membership & Dues", "Events", "T-BAR", "Member Hub"];
