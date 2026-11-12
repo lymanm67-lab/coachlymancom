@@ -142,14 +142,19 @@ function RecordingPlayer({ a }: { a: any }) {
 function Recordings({ rows }: { rows: any[] }) {
   const recs = rows.filter((a) => a.recording_url).sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
   const a = recs[0];
+  // Menu link "Replay Room" lands here once meetings have loaded.
+  useEffect(() => {
+    if (window.location.hash === "#replay-room" && rows.length) setTimeout(() => document.getElementById("replay-room")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+  }, [rows.length]);
 
   return (
-    <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6 }} className="mt-12">
+    <motion.section id="replay-room" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.6 }} className="mt-12 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Missed one? Catch up</p>
-          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Watch previous meetings</h2>
+          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Replay Room</h2>
+          <p className="mt-1 text-emerald-200">Past meeting recordings and minutes, newest first.</p>
         </div>
         {recs.length > 0 && <span className="rounded-full border border-emerald-800 px-3 py-1 text-xs font-bold text-emerald-200">{recs.length} recorded</span>}
       </div>
