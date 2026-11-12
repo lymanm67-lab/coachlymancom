@@ -188,10 +188,16 @@ function Recordings({ rows }: { rows: any[] }) {
         <>
           <h3 className="mb-4 mt-6 text-xl font-extrabold">Latest meeting</h3>
           <RecordingPlayer a={a} />
-          {a.notes && (
-            <Link to={`/ebn/agendas/${agendaSlug(a)}`} className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
-              Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
-            </Link>
+          {hasSummary(a) && (
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <button type="button" onClick={() => downloadEbnSummaryPdf(a)}
+                className="inline-flex items-center rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>
+                <Download className="mr-2 h-5 w-5" />Download meeting summary (PDF)
+              </button>
+              <Link to={`/ebn/agendas/${agendaSlug(a)}`} className="inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
+                Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           )}
           <h3 id="recording-library" className="mt-8 text-xl font-extrabold">Meeting recording library</h3>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
