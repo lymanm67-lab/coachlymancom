@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { ATTENDANCE_GOALS, computeTbar, installments, planMonths, presetInputs, riskPlan, surplusSplit, TBAR_CONFIG, type PresetKey } from "@/lib/tbarFinance";
 import { cashTimeline } from "@/lib/tbarCashPlan";
+import { PLAN_TERMS } from "@/lib/tbar2028";
 import { money } from "@/components/ebn/TbarCalculator";
 
 const { GOLD, DARK } = EBN_THEME;
@@ -238,7 +239,8 @@ export default function TbarPaymentPlans() {
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
               <li>Payment plans run on automatic card payments. A failed payment is retried after 3 and 7 days, with an email each time.</li>
               <li>After two missed payments, a committee member calls.</li>
-              <li>Anyone not paid in full by {fmtDate(R.finalDeadline)} drops to Basic, before final meal and shirt orders, so T-BAR does not buy a package nobody paid for.</li>
+              <li>A missed payment gets a {PLAN_TERMS.graceDays}-day grace period to catch up, with no plan fee and no interest.</li>
+              <li>Any pass not paid in full by {fmtDate(PLAN_TERMS.forfeitDeadline)} is released, and the payments already made are kept as a donation to the Urban Scholarship Endowment.</li>
               <li>Sponsors are signed. Their passes and logo placements are delivered once paid in full; a quarter 30 days late gets a call from a Co-Chair.</li>
             </ul>
           </div>
