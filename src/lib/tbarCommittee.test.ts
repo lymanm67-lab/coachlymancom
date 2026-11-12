@@ -33,6 +33,12 @@ describe("approved T-BAR sign-ups", () => {
     expect(out).toHaveLength(4);
   });
 
+  it("treats a middle initial with a period as the same person", () => {
+    const withChair = [...roster, { name: "Vincent Briley", role: "Chair, Historian and Archivist", status: "officer" as const }];
+    const merged = mergeApprovedSignups(withChair, [{ name: "Vincent L. Briley", committee: "Historian and Archivist" }]);
+    expect(merged.filter((m) => m.name.toLowerCase().includes("briley"))).toHaveLength(1);
+  });
+
   it("never changes an officer's role", () => {
     const out = mergeApprovedSignups(roster, [{ name: "Tracy Carter", committee: "Logistics" }]);
     expect(out[0]).toEqual(roster[0]);
