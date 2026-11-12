@@ -196,7 +196,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Dana L. Roberts", role: "Member", status: "member", photo: danaPhotoSrc },
   { name: "Armana Milbry", role: "Member", status: "member", photo: armanaPhotoSrc },
   { name: "LaWanna White", role: "Member", status: "member", photo: lawannaPhotoSrc },
-  { name: "George Wilson", role: "Member", status: "member", photo: georgePhotoSrc },
+  { name: "George H Wilson", role: "Member", status: "member", photo: georgePhotoSrc },
   { name: "Natalie M. James", role: "Member", status: "member", committee: "Program & Legacy" },
   { name: "Dr. Jannie Wimbush-White", role: "Member", status: "member", committee: "Student Engagement" },
   { name: "Dr. Vernon Sykes", role: "Member", status: "member", committee: "Legislative Affairs", photo: veronPhotoSrc },

@@ -2,9 +2,17 @@ export type CommitteeStatus = "officer" | "member" | "pending";
 export type CommitteeMember = { name: string; role: string; status: CommitteeStatus; photo?: string; committee?: string };
 export type ApprovedSignup = { name: string; committee: string | null };
 
-/** Compares names loosely so "Dr. Jane Doe" and "jane doe" are the same person. */
+/** Compares names loosely so "Dr. Jane Doe", "jane doe" and "Jane H Doe" are the same person. */
 export const nameKey = (name: string) =>
-  name.toLowerCase().replace(/\b(dr|esq|mr|mrs|ms)\b\.?/g, "").replace(/[^a-z\s-]/g, "").replace(/[\s-]+/g, " ").trim();
+  name
+    .toLowerCase()
+    .replace(/\b(dr|esq|mr|mrs|ms)\b\.?/g, "")
+    .replace(/[^a-z\s-]/g, "")
+    .replace(/[\s-]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter((part, i, parts) => part.length > 1 || i === 0 || i === parts.length - 1)
+    .join(" ");
 
 /**
  * Adds approved committee sign-ups to the hand-kept roster.
