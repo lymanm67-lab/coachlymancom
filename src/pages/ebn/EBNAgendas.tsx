@@ -126,7 +126,7 @@ function RecordingPlayer({ a }: { a: any }) {
     {passcode && (
       <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3" style={{ borderColor: GOLD, backgroundColor: CARD }}>
         <span className="text-sm font-bold" style={{ color: GOLD }}>Recording passcode</span>
-        <code className="rounded-md bg-black/30 px-3 py-1 font-mono text-lg font-extrabold tracking-wider text-foreground">{passcode}</code>
+        <code className="rounded-md bg-black/30 px-3 py-1 font-mono text-lg font-extrabold tracking-wider text-emerald-50">{passcode}</code>
         <button type="button" className="ebn-no-print rounded-full border border-emerald-600 px-3 py-1 text-xs font-bold text-emerald-100 hover:bg-emerald-900/40"
           onClick={() => navigator.clipboard?.writeText(passcode).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>
           {copied ? "Copied" : "Copy passcode"}
