@@ -21,7 +21,7 @@ export type PriceKey = "basic_view" | "all_access_view" | "vip_view";
 export const MAX_MEMORABLE = 2;
 
 export const SINGLE_QUESTIONS: Record<SingleKey, { q: string; options: string[] }> = {
-  connection: { q: "What is your Ohio University connection?", options: ["1970s to 1980s alum", "1990s alum", "2000s alum", "2010s to today alum or current student", "Friend, family or supporter"] },
+  connection: { q: "What is your Ohio University connection?", options: ["1940s alum", "1950s alum", "1960s alum", "1970s alum", "1980s alum", "1990s alum", "2000s alum", "2010s alum", "2020s alum or current student", "Friend, family or supporter"] },
   attended: { q: "Have you been to an Ohio University Black Alumni Reunion (BAR) before?", options: ["Yes, more than once", "Yes, once", "Not yet, T-BAR would be my first"] },
   daytime: {
     q: "Past Black Alumni Reunions (BAR) had the Saturday Alumni Picnic. T-BAR 2028 is paired with the HBCU football game. Which daytime setup do you prefer?",

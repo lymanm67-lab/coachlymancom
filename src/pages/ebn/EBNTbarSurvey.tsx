@@ -36,6 +36,7 @@ const STEPS: Step[] = [
   { kind: "contact" },
 ];
 const PRICE_KEYS = Object.keys(PRICE_QUESTIONS) as PriceKey[];
+const TWO_COL: SingleKey[] = ["connection", "greek"];
 const P = SURVEY_PRICES;
 const money = (n: number) => `$${n.toFixed(2)}`;
 const SAVE_PCT = SURVEY_PRICES.allAccessSavingsPct;
@@ -297,7 +298,7 @@ export default function EBNTbarSurvey() {
                 {s.kind === "single" && (
                   <>
                     <h2 className="mt-6 text-2xl font-extrabold leading-snug">{SINGLE_QUESTIONS[s.key].q}</h2>
-                    <div className={`mt-4 grid gap-2 ${s.key === "greek" ? "sm:grid-cols-2" : ""}`}>
+                    <div className={`mt-4 grid gap-2 ${TWO_COL.includes(s.key) ? "sm:grid-cols-2" : ""}`}>
                       {SINGLE_QUESTIONS[s.key].options.map((o) => (
                         <Choice key={o} label={o} picked={a[s.key] === o} onClick={() => pickSingle(s.key, o)} />
                       ))}
