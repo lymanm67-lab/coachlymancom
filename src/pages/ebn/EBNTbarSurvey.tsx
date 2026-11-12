@@ -215,7 +215,7 @@ export default function EBNTbarSurvey() {
                 </motion.div>
               ))}
             </div>
-            <a href="#survey" onClick={restart} className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition-transform hover:scale-105"
+            <a href="#survey" onClick={done ? restart : undefined} className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition-transform hover:scale-105"
               style={{ backgroundColor: GOLD, color: DARK, boxShadow: `0 12px 34px -10px ${GOLD}` }}>
               Take the survey <ArrowDown className="h-5 w-5" />
             </a>
