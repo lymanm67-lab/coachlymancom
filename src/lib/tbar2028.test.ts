@@ -124,3 +124,22 @@ describe("starting budget", () => {
     expect(gala.warnings.some((w) => w.includes("Gala seats (548)"))).toBe(true);
   });
 });
+
+import { PLAN_TERMS, planStatus } from "./tbar2028";
+describe("payment plan terms", () => {
+  it("charges no plan fee and no interest", () => {
+    expect(PLAN_TERMS.planFee).toBe(0);
+    expect(PLAN_TERMS.interestRate).toBe(0);
+  });
+  it("gives a 10-day grace period, then moves to a lower ticket", () => {
+    const base = { balance: 100, earliestUnpaidDue: "2027-09-01" };
+    expect(planStatus({ ...base, today: "2027-09-01" })).toBe("current");
+    expect(planStatus({ ...base, today: "2027-09-11" })).toBe("grace");
+    expect(planStatus({ ...base, today: "2027-09-12" })).toBe("downgrade");
+  });
+  it("forfeits any unpaid balance after June 30, 2028", () => {
+    expect(planStatus({ balance: 50, earliestUnpaidDue: null, today: "2028-06-30" })).toBe("current");
+    expect(planStatus({ balance: 50, earliestUnpaidDue: null, today: "2028-07-01" })).toBe("forfeit");
+    expect(planStatus({ balance: 0, earliestUnpaidDue: null, today: "2028-07-01" })).toBe("paid");
+  });
+});

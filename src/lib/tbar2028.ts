@@ -304,3 +304,20 @@ export function computeBudget(a: BudgetAssumptions) {
 /** Sponsor inquiry pipeline stages; a form submission is only an inquiry. */
 export const SPONSOR_STAGES = ["inquiry", "committed", "paid", "declined"] as const;
 export type SponsorStage = (typeof SPONSOR_STAGES)[number];
+
+// ---------- Payment plan terms (set Nov 12, 2026) ----------
+/** No plan fee and no interest; a missed installment gets a grace period, then a lower ticket; unpaid by the deadline forfeits. */
+export const PLAN_TERMS = { planFee: 0, interestRate: 0, graceDays: 10, forfeitDeadline: COLLECTION_DEADLINE } as const;
+
+export type PlanStatus = "current" | "grace" | "downgrade" | "forfeit" | "paid";
+
+/** Status of a plan on a given New York date ("YYYY-MM-DD"), from its earliest unpaid due date. */
+export function planStatus(opts: { balance: number; earliestUnpaidDue: string | null; today: string }): PlanStatus {
+  const { balance, earliestUnpaidDue, today } = opts;
+  if (balance <= 0) return "paid";
+  if (today > PLAN_TERMS.forfeitDeadline) return "forfeit";
+  if (!earliestUnpaidDue || today <= earliestUnpaidDue) return "current";
+  const d = new Date(`${earliestUnpaidDue}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + PLAN_TERMS.graceDays);
+  return today <= d.toISOString().slice(0, 10) ? "grace" : "downgrade";
+}
