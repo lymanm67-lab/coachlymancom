@@ -6,7 +6,8 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import { Video, CalendarPlus, ArrowRight, Search, ChevronDown, Clapperboard, Play } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Clock, ExternalLink, Printer } from "lucide-react";
+import { Clock, ExternalLink, Printer, Download } from "lucide-react";
+import { downloadEbnSummaryPdf, hasSummary } from "@/lib/ebnSummaryPdf";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
 import ebnLogo from "@/assets/ebn-logo-hd.png";
@@ -158,7 +159,7 @@ function Recordings({ rows }: { rows: any[] }) {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Missed one? Catch up</p>
           <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Replay Room</h2>
-          <p className="mt-1 text-emerald-200">Past meeting recordings and minutes, newest first.</p>
+          <p className="mt-1 text-emerald-200">Past meeting recordings and minutes, newest first. Download any meeting summary as a PDF.</p>
         </div>
         {recs.length > 0 && <span className="rounded-full border border-emerald-800 px-3 py-1 text-xs font-bold text-emerald-200">{recs.length} recorded</span>}
       </div>
@@ -187,10 +188,16 @@ function Recordings({ rows }: { rows: any[] }) {
         <>
           <h3 className="mb-4 mt-6 text-xl font-extrabold">Latest meeting</h3>
           <RecordingPlayer a={a} />
-          {a.notes && (
-            <Link to={`/ebn/agendas/${agendaSlug(a)}`} className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
-              Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
-            </Link>
+          {hasSummary(a) && (
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <button type="button" onClick={() => downloadEbnSummaryPdf(a)}
+                className="inline-flex items-center rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>
+                <Download className="mr-2 h-5 w-5" />Download meeting summary (PDF)
+              </button>
+              <Link to={`/ebn/agendas/${agendaSlug(a)}`} className="inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4">
+                Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           )}
           <h3 id="recording-library" className="mt-8 text-xl font-extrabold">Meeting recording library</h3>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -199,21 +206,29 @@ function Recordings({ rows }: { rows: any[] }) {
               const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCoverAsset.url;
               const on = i === 0;
               return (
-                <Link key={r.id} to={`/ebn/agendas/${agendaSlug(r)}`}
-                  className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
+                <div key={r.id}
+                  className={`group rounded-2xl border p-3 transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
                   style={{ borderColor: on ? GOLD : "rgba(6,110,82,.65)", backgroundColor: CARD }}>
-                  <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
-                    <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/35">
-                      <Play className="h-5 w-5 text-white transition group-hover:scale-125" />
+                  <Link to={`/ebn/agendas/${agendaSlug(r)}`} className="flex items-center gap-3 text-left">
+                    <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
+                      <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                        <Play className="h-5 w-5 text-white transition group-hover:scale-125" />
+                      </span>
                     </span>
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
-                    <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
-                    <span className="mt-1 block text-xs font-bold">{on ? "Latest recording" : "Archived recording"}</span>
-                  </span>
-                </Link>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
+                      <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
+                      <span className="mt-1 block text-xs font-bold">{on ? "Latest recording" : "Archived recording"}</span>
+                    </span>
+                  </Link>
+                  {hasSummary(r) && (
+                    <button type="button" onClick={() => downloadEbnSummaryPdf(r)}
+                      className="mt-3 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold transition hover:scale-105" style={{ borderColor: GOLD, color: GOLD }}>
+                      <Download className="mr-1.5 h-3.5 w-3.5" />Summary (PDF)
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
