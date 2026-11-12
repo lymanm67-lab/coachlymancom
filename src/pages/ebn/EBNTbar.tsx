@@ -51,6 +51,8 @@ import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
 import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
 import lawannaPhotoSrc from "@/assets/ebn-tbar/lawanna_white_portrait.jpg";
 import georgePhotoSrc from "@/assets/ebn-tbar/george_wilson_white.jpg";
+import veronPhotoSrc from "@/assets/ebn-tbar/veron_sykes_white.jpg";
+import tracyPhotoSrc from "@/assets/ebn-tbar/tracy_carter_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
@@ -166,7 +168,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
-  { name: "Tracy Carter", role: "Chair, Legislative Affairs", status: "officer" },
+  { name: "Tracy Carter", role: "Chair, Legislative Affairs", status: "officer", photo: tracyPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Kelly Davidson", role: "OUAA Representative to the Committee", status: "officer", photo: kellyPhotoSrc },
   { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },
@@ -181,7 +183,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "George Wilson", role: "Member", status: "member", photo: georgePhotoSrc },
   { name: "Natalie M. James", role: "Member", status: "member", committee: "Program & Legacy" },
   { name: "Dr. Jannie Wimbush-White", role: "Member", status: "member", committee: "Student Engagement" },
-  { name: "Veron Sykes", role: "Member", status: "member", committee: "Legislative Affairs" },
+  { name: "Veron Sykes", role: "Member", status: "member", committee: "Legislative Affairs", photo: veronPhotoSrc },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
