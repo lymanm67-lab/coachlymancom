@@ -191,7 +191,7 @@ export default function TbarPaymentPlans() {
       <div>
         <h3 className="text-lg font-bold">3. Urban Scholarship plan: where a surplus goes</h3>
         <p className="mt-1 text-sm text-emerald-100">
-          Any surplus is split in half: 50% to the EBN Urban Scholarship Endowment and 50% to an operating reserve for the next reunion.
+          Any surplus first provides up to $20,000 in scholarship support (the VIP set-aside counts toward it), then reserves up to $10,000 to help launch the next T-BAR.
         </p>
         {split.loss > 0 ? (
           <div className="mt-3 rounded-xl border border-red-400/60 p-4" style={{ backgroundColor: DARK }}>
@@ -203,7 +203,8 @@ export default function TbarPaymentPlans() {
             {[
               { label: "Surplus", value: split.net, note: "After all costs and card fees" },
               { label: "To the Urban Scholarship", value: split.scholarship, note: `OHIO Match could add ${money(split.ohioMatch)} more` },
-              { label: "To the operating reserve", value: split.reserve, note: "Seed money so the next reunion starts ahead" },
+              { label: "Next T-BAR reserve", value: split.reserve, note: "Up to $10,000 so the next reunion starts ahead" },
+              { label: "Remaining balance", value: split.remaining, note: "Left after both goals" },
             ].map((b) => (
               <div key={b.label} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
                 <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">{b.label}</p>

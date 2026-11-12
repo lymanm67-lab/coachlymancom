@@ -368,8 +368,8 @@ function NoBigSponsorGoals() {
   const fmt = (n: number | null) => (n === null ? "Not reachable" : `${n.toLocaleString("en-US")} paid`);
   const rows: [string, number | null][] = [
     ["Break even", goals.breakEven],
-    ["$5,000 scholarship gift", goals.gift5k],
-    ["$10,000 scholarship gift", goals.gift10k],
+    ["$20,000 scholarship goal", goals.scholarshipGoal],
+    ["Scholarship goal plus $10,000 next T-BAR reserve", goals.bothGoals],
   ];
   return (
     <div className="mt-3 rounded-xl border p-4" style={{ borderColor: GOLD, backgroundColor: DARK }} aria-label="Goals without Diamond or Platinum sponsors">

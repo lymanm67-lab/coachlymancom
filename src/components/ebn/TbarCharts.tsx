@@ -136,7 +136,7 @@ export function MoneyMix({ r, print }: { r: TbarResult; print?: boolean }) {
 
 export function ScenarioBars({ cuts, active, onPick, print }: { cuts: ScopeCut[]; active?: PresetKey; onPick?: (k: PresetKey) => void; print?: boolean }) {
   const P = print ? PRINT : SCREEN;
-  const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": $10,000 Scholarship Goal", ": $10k gift"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })).map((d) => ({ ...d, label: `${d.label}: ${usd(d.net)}` })), [cuts]);
+  const data = useMemo(() => PRESETS.map((p) => ({ key: p.key, label: p.label.replace(": Starting Scenario", ": start"), net: Math.round(computeTbar(presetInputs(p.key, cuts)).net) })).map((d) => ({ ...d, label: `${d.label}: ${usd(d.net)}` })), [cuts]);
   return (
     <figure aria-label={`Six scenarios: ${data.map((d) => d.label).join(", ")}`}>
       <Frame print={print} height={280}>
@@ -227,7 +227,7 @@ export function CrowdTable({ inputs, onPick, print }: { inputs: TbarInputs; onPi
         </tbody>
       </table>
       <p className="mt-2 text-xs" style={{ color: P.text }}>
-        Uses your current sponsors, costs and ticket mix; only the crowd changes. Half of any surplus goes to the Urban Scholarship, before the OHIO Match.
+        Uses your current sponsors, costs and ticket mix; only the crowd changes. Any surplus first funds the $20,000 scholarship goal (VIP set-aside included), then $10,000 for the next T-BAR.
       </p>
     </div>
   );
@@ -346,7 +346,7 @@ export function HowTheNumbersWork({ print }: { print?: boolean }) {
     ["Money in", <>Tickets sold in each buying window times that window's price (early bird, regular, at the door), plus sponsors, vendor fees, affiliate gifts and any university cash. Sponsors are counted at their full level price.</>],
     ["Money out", <>Shared costs and the tailgate spaces, the cost of every All Access package (sponsor passes included), Basic supplies, sponsor, booth and volunteer costs, a {pct(C.costs.contingencyRate)} contingency, and card fees of {pct(C.processing.card.rate)} plus ${C.processing.card.perTransaction.toFixed(2)} for each card payment.</>],
     ["Result and break-even", <>The result is money in minus money out. Break-even is the smallest paid crowd where money in covers every cost, with sponsors, prices and costs held where you set them.</>],
-    ["Scholarship gift", <>If there is a surplus, {pct(C.paymentPlans.scholarshipShare)} goes to the Urban Scholarship and the rest to the operating reserve. The OHIO Match adds {Math.round(C.paymentPlans.ohioMatchRate * 100)} cents for each surplus scholarship dollar. On top of that, ${C.vip.scholarshipPerPass} of every VIP Pass goes straight to the Urban Scholarship, even if the reunion runs short.</>],
+    ["Scholarship gift", <>${C.vip.scholarshipPerPass} of every VIP Pass goes to the scholarship, even if the reunion runs short, and counts toward the ${"$"}{C.paymentPlans.scholarshipGoal.toLocaleString("en-US")} goal. Any surplus tops the scholarship up to that goal, then funds up to ${"$"}{C.paymentPlans.nextReserve.toLocaleString("en-US")} for the next T-BAR. The OHIO Match adds {Math.round(C.paymentPlans.ohioMatchRate * 100)} cents for each surplus scholarship dollar.</>],
     ["Monte Carlo simulation", <>The calculator replays the reunion {sim.trials.toLocaleString()} times. Each time it picks a different crowd, from {pct(sim.demandLow)} to {pct(sim.demandHigh)} of the paid number you set, and a different share of Corporate sponsors who actually sign, from {pct(sim.corporateLow)} to {pct(sim.corporateHigh)}. It then counts how often T-BAR came out ahead, the typical (median) result, and the 1-in-10 worst case. These are odds based on your assumptions, not a promise.</>],
   ];
   return (
