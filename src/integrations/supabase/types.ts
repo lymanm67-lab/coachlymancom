@@ -15704,6 +15704,24 @@ export type Database = {
       get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
       get_proposal_by_token: { Args: { _token: string }; Returns: Json }
       get_public_deck: { Args: { _slug: string }; Returns: Json }
+      get_public_podcast_settings: {
+        Args: never
+        Returns: {
+          apple_show_url: string
+          author: string
+          cover_url: string
+          default_riverside_studio_url: string
+          description: string
+          recording_day_of_week: number
+          recording_end_time: string
+          recording_start_time: string
+          recording_timezone: string
+          site_url: string
+          spotify_show_url: string
+          title: string
+          youtube_channel_url: string
+        }[]
+      }
       get_quick_send_video_by_slug: {
         Args: { _slug: string }
         Returns: {

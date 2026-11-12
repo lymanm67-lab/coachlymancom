@@ -61,7 +61,7 @@ export default function IWillEpisodeLibrary() {
           )
           .in("status", ["published", "scheduled"])
           .order("recorded_at", { ascending: false, nullsFirst: false }),
-        (supabase as any).from("podcast_settings").select("default_riverside_studio_url").eq("id", 1).maybeSingle(),
+        (supabase as any).rpc("get_public_podcast_settings").maybeSingle(),
       ]);
       setEpisodes(eps.data ?? []);
       setZoomUrl(settings.data?.default_riverside_studio_url ?? null);
