@@ -147,9 +147,11 @@ function RecordingPlayer({ a }: { a: any }) {
 function Recordings({ rows }: { rows: any[] }) {
   const recs = rows.filter((a) => a.recording_url).sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
   const a = recs[0];
-  // Menu link "Replay Room" lands here once meetings have loaded.
+  // Menu links and quick buttons ("Replay Room", "Meeting notes") land here once meetings have loaded.
   useEffect(() => {
-    if (window.location.hash === "#replay-room" && rows.length) setTimeout(() => document.getElementById("replay-room")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    const id = window.location.hash.slice(1);
+    if (["replay-room", "meeting-notes", "recording-library"].includes(id) && rows.length)
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
   }, [rows.length]);
 
   return (
@@ -198,6 +200,21 @@ function Recordings({ rows }: { rows: any[] }) {
                 Read meeting summary, highlights and key takeaways <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
+          )}
+          {hasSummary(a) && (
+            <section id="meeting-notes" className="mt-8 scroll-mt-24">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-xl font-extrabold">Meeting notes</h3>
+                <button type="button" onClick={() => downloadEbnSummaryPdf(a)}
+                  className="inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-bold transition hover:scale-105" style={{ borderColor: GOLD, color: GOLD }}>
+                  <Download className="mr-1.5 h-4 w-4" />Download notes (PDF)
+                </button>
+              </div>
+              <div className="mt-3 rounded-2xl border border-emerald-800 p-5 md:p-6" style={{ backgroundColor: CARD }}>
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{fmt(a.meeting_date)}</p>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-emerald-100">{a.notes}</p>
+              </div>
+            </section>
           )}
           <h3 id="recording-library" className="mt-8 text-xl font-extrabold">Meeting recording library</h3>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
