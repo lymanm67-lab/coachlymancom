@@ -1,6 +1,6 @@
 # Architecture rules
 
-- Meeting recordings use the shared RecordingPlayer for list and detail views; Zoom recording URLs embed the Zoom player without copying credentials, so owner-controlled sharing remains authoritative.
+- Meeting recordings use the shared RecordingPlayer for list and detail views; Zoom recording URLs embed the Zoom player, and a passcode is shown only when the owner stores one in ebn_agendas.recording_passcode, so sharing stays an explicit owner choice.
 
 - Public recurring scheduling blocks must be limited to active hosts with a published slug using a private-schema boolean helper; keep OAuth host records private while preserving anonymous booking links.
 - Promotion reads require an explicit assigned user ID or server-verified admin role; only admins maintain assignments to prevent self-granted access.
