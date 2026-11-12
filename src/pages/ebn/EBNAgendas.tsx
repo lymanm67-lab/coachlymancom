@@ -262,6 +262,11 @@ function AgendaList({ rows }: { rows: any[] }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const t0 = today();
+  const jump = (to: string) => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // "Meeting notes" only gets a button when a recording actually has notes posted.
+  const latestRec = rows.filter((r) => r.recording_url).sort((x, y) => y.meeting_date.localeCompare(x.meeting_date))[0];
+  const jumps: [string, string][] = [["Replay Room", "replay-room"], ["Upcoming meetings", "agenda-list"]];
+  if (hasSummary(latestRec)) jumps.splice(1, 0, ["Meeting notes", "meeting-notes"]);
   const upcoming = [...rows].filter((a) => dateOf(a.meeting_date) >= t0).sort((a, b) => a.meeting_date.localeCompare(b.meeting_date));
   const next = upcoming[0] || null;
   const shown = rows.filter((a) => {
@@ -302,7 +307,16 @@ function AgendaList({ rows }: { rows: any[] }) {
         ) : <p className="relative mt-4 text-emerald-100">The next agenda will be posted soon.</p>}
       </motion.section>
 
-      <div className="mt-10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <nav aria-label="Jump to a part of this page" className="mt-4 flex flex-wrap gap-2">
+        {jumps.map(([label, to]) => (
+          <button key={to} type="button" onClick={() => jump(to)}
+            className="rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-semibold transition-colors hover:bg-emerald-900/40">
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <div id="agenda-list" className="mt-10 flex scroll-mt-24 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex gap-2">
           {(["all", "upcoming", "past"] as const).map((f) => (
             <button key={f} onClick={() => setFilter(f)}
