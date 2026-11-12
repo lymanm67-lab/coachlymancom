@@ -5923,6 +5923,9 @@ export type Database = {
           name: string
           notes: string | null
           phone: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           text_reminders: boolean
           user_id: string | null
         }
@@ -5938,6 +5941,9 @@ export type Database = {
           name: string
           notes?: string | null
           phone?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           text_reminders?: boolean
           user_id?: string | null
         }
@@ -5953,6 +5959,9 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           text_reminders?: boolean
           user_id?: string | null
         }
@@ -15607,6 +15616,13 @@ export type Database = {
       }
       ebn_level_rank: { Args: { _uid: string }; Returns: number }
       ebn_my_level: { Args: never; Returns: string }
+      ebn_tbar_approved_members: {
+        Args: never
+        Returns: {
+          committee: string
+          name: string
+        }[]
+      }
       ebn_tbar_public_history: { Args: never; Returns: Json }
       get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
