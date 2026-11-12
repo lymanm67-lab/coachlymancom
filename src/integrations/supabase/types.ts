@@ -5784,6 +5784,90 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_sponsor_inquiries: {
+        Row: {
+          agreement_ack: boolean
+          agreement_signed_at: string | null
+          amount_collected: number
+          amount_committed: number | null
+          artwork_due: string | null
+          artwork_received: boolean
+          booth_interest: string
+          contact_name: string
+          created_at: string
+          email: string
+          fulfillment_notes: string | null
+          guest_names: string | null
+          guests_assigned: number
+          guests_later: boolean
+          id: string
+          level: string
+          notes: string | null
+          organization: string
+          phone: string | null
+          private_needs_followup: boolean
+          program_placement: string | null
+          recognition_items: string | null
+          stage: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          agreement_ack: boolean
+          agreement_signed_at?: string | null
+          amount_collected?: number
+          amount_committed?: number | null
+          artwork_due?: string | null
+          artwork_received?: boolean
+          booth_interest?: string
+          contact_name: string
+          created_at?: string
+          email: string
+          fulfillment_notes?: string | null
+          guest_names?: string | null
+          guests_assigned?: number
+          guests_later?: boolean
+          id?: string
+          level: string
+          notes?: string | null
+          organization: string
+          phone?: string | null
+          private_needs_followup?: boolean
+          program_placement?: string | null
+          recognition_items?: string | null
+          stage?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          agreement_ack?: boolean
+          agreement_signed_at?: string | null
+          amount_collected?: number
+          amount_committed?: number | null
+          artwork_due?: string | null
+          artwork_received?: boolean
+          booth_interest?: string
+          contact_name?: string
+          created_at?: string
+          email?: string
+          fulfillment_notes?: string | null
+          guest_names?: string | null
+          guests_assigned?: number
+          guests_later?: boolean
+          id?: string
+          level?: string
+          notes?: string | null
+          organization?: string
+          phone?: string | null
+          private_needs_followup?: boolean
+          program_placement?: string | null
+          recognition_items?: string | null
+          stage?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       ebn_tbar_surveys: {
         Row: {
           all_access_view: string
