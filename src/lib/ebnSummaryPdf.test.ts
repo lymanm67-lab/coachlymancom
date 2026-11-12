@@ -61,5 +61,8 @@ describe("meeting summary downloads", () => {
     const bytes = new Uint8Array(await blob!.arrayBuffer());
     expect(String.fromCharCode(...bytes.slice(0, 5))).toBe("%PDF-");
     expect(bytes.length).toBeGreaterThan(2000);
+    const text = new TextDecoder("latin1").decode(bytes);
+    expect(text).toContain("MEETING SUMMARY");
+    expect(text).toContain("December 1 at 7 PM");
   });
 });
