@@ -78,6 +78,18 @@ describe("sponsorship", () => {
 
 describe("starting budget", () => {
   const b = computeBudget(START_BUDGET);
+  it("proposes Gala admission at $125", () => {
+    expect(START_BUDGET.galaPrice).toBe(125);
+  });
+  it("proposes step show admission at $25", () => {
+    expect(START_BUDGET.stepShowPrice).toBe(25);
+  });
+  it("proposes entertainment admission at $20", () => {
+    expect(START_BUDGET.entertainmentPrice).toBe(20);
+  });
+  it("proposes Sunday breakfast at $25", () => {
+    expect(START_BUDGET.breakfastPrice).toBe(25);
+  });
   it("matches the starting revenue lines", () => {
     expect(b.revenue.map((r) => r.amount)).toEqual([31400, 68400, 23136, 3360, 68324, 30250, 4056]);
     expect(b.totalRevenue).toBe(228926);

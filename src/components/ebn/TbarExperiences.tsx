@@ -4,7 +4,7 @@ import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 import {
   DEADLINE_MESSAGE, GOALS, HOTEL_DISCLAIMER, HOTEL_GROUP_LABEL, HOTEL_OFFSET_DAYS, HOTEL_SETTINGS, PLAN_AMOUNTS,
-  PUBLIC_GOAL_LINE, TICKETS, hotelOpenings, scholarshipParts, type HotelGroup,
+  PUBLIC_GOAL_LINE, START_BUDGET, TICKETS, hotelOpenings, scholarshipParts, type HotelGroup,
 } from "@/lib/tbar2028";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
@@ -115,6 +115,19 @@ export function TbarExperiences() {
             ))}
           </dl>
           <p className="mt-3 text-sm text-emerald-100">Registration and designated history, engagement and community activities. Add the Gala, meals, shirts and ticketed events separately.</p>
+          <dl className="mt-3 space-y-2 text-sm">
+            {[
+              ["Gala", START_BUDGET.galaPrice],
+              ["Step show", START_BUDGET.stepShowPrice],
+              ["Entertainment", START_BUDGET.entertainmentPrice],
+              ["Sunday breakfast", START_BUDGET.breakfastPrice],
+            ].map(([label, price]) => (
+              <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border pb-2">
+                <dt>{label}</dt>
+                <dd className="font-semibold">{usd(Number(price))} <span className="text-xs font-normal">(proposed)</span></dd>
+              </div>
+            ))}
+          </dl>
           <p className="mt-auto pt-4 text-xs text-emerald-300">Proposed sales open {gen.salesOpenLabel}</p>
         </article>
       </div>
