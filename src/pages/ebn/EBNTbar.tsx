@@ -100,7 +100,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Secures hotel room blocks at reduced rates at preferred hotels",
     "Recommends vendor registration fees and terms for committee approval",
     "Works with the university, which signs contracts and pays the bills",
-    "Owns the T-BAR budget, cash-flow forecast and financial reports to the committee",
+    "Owns the T-BAR budget, with financial reports coming from the Ohio University Alumni Association",
     "Tracks quotes, contracts, deposits and cancellation deadlines",
     "Keeps payment approval separate from requests and reconciliation",
   ],
