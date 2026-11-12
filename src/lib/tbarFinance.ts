@@ -116,6 +116,7 @@ export const TBAR_CONFIG = {
   riskPlan: {
     noShowRate: 0.1, // meal and venue guarantees are set at 90% of All Access registrations
     defaultRate: 0.05, // share of payment plan buyers expected to stop paying
+    avgPaidShareAtDefault: 0.5, // a buyer who stops paying has, on average, paid half the ticket
     finalDeadline: "2028-07-26", // all money due 30 days before T-BAR
     transferDeadline: "2028-08-11", // registrations can be transferred until two weeks before
   },
@@ -508,12 +509,14 @@ export function installmentFees(i: TbarInputs, planShare: number): number {
 }
 
 /**
- * No-show and missed payment exposure. A buyer who stops paying before the final deadline drops to Basic,
- * so T-BAR loses the All Access upgrade price but also avoids the All Access package cost.
+ * No-show and missed payment exposure under the forfeit rule (src/lib/tbar2028.ts PLAN_TERMS):
+ * a pass not paid in full by the deadline is released and payments already made go to the scholarship.
+ * T-BAR loses the unpaid balance, the payments diverted to the scholarship, and the All Access package already bought.
  */
 export type RiskPlan = {
   allAccessBuyers: number; guaranteeCount: number; expectedNoShows: number;
-  planBuyers: number; expectedDefaults: number; revenueLost: number; costsAvoided: number; netLoss: number;
+  planBuyers: number; expectedDefaults: number;
+  unpaidBalance: number; paidKept: number; packagesBought: number; netLoss: number;
 };
 export function riskPlan(i: TbarInputs, planShare: number): RiskPlan {
   const R = C.riskPlan;
@@ -521,9 +524,14 @@ export function riskPlan(i: TbarInputs, planShare: number): RiskPlan {
   const expectedNoShows = Math.round(allAccessBuyers * R.noShowRate);
   const planBuyers = Math.round(allAccessBuyers * planShare);
   const expectedDefaults = Math.round(planBuyers * R.defaultRate);
-  const revenueLost = r2(expectedDefaults * (C.prices.allAccess.early - C.prices.basic.early));
-  const costsAvoided = r2(expectedDefaults * (i.allAccessCost - i.basicCost));
-  return { allAccessBuyers, guaranteeCount: allAccessBuyers - expectedNoShows, expectedNoShows, planBuyers, expectedDefaults, revenueLost, costsAvoided, netLoss: r2(revenueLost - costsAvoided) };
+  const price = C.prices.allAccess.early;
+  const paidKept = r2(expectedDefaults * price * R.avgPaidShareAtDefault);
+  const unpaidBalance = r2(expectedDefaults * price - paidKept);
+  const packagesBought = r2(expectedDefaults * i.allAccessCost);
+  return {
+    allAccessBuyers, guaranteeCount: allAccessBuyers - expectedNoShows, expectedNoShows, planBuyers, expectedDefaults,
+    unpaidBalance, paidKept, packagesBought, netLoss: r2(unpaidBalance + packagesBought),
+  };
 }
 
 export type SurplusSplit = { net: number; scholarship: number; fromSurplus: number; fromVip: number; reserve: number; remaining: number; ohioMatch: number; loss: number };

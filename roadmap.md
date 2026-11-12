@@ -93,3 +93,7 @@
 - [x] Short survey video (alumni reunion scenes, approved script) on the survey page
 
 - [x] Send officer duties emails (7) and unassigned-member role-choice emails (9)
+
+## Now (Nov 12)
+- [x] Hub printing: keep cards, tables and photos whole on each printed page
+- [x] Committee calculator: recalculate missed-payment money cards using the June 30, 2028 forfeit rule

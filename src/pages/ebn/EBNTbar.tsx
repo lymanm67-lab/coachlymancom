@@ -369,7 +369,7 @@ function Toggle({ open, onClick }: { open: boolean; onClick: () => void }) {
 }
 function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   return (
-    <div className="mt-12 flex items-center gap-3">
+    <div className="ebn-keep-with-next mt-12 flex items-center gap-3">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{n}</span>
       <div className="min-w-0 sm:shrink-0">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{title}</p>
