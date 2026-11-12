@@ -80,6 +80,7 @@ export function TbarExperiences() {
   return (
     <div>
       <p className="text-emerald-100">Choose your T-BAR 2028 experience, from a full weekend pass to a weekend you build yourself. Register by June 30 before prices increase July 1.</p>
+      <p className="mt-3 inline-block rounded-md border border-emerald-600 bg-emerald-900/40 px-3 py-1.5 text-sm font-semibold text-amber-200">These are proposed price structures. The committee may change them before registration opens.</p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <article className="flex flex-col rounded-2xl border border-emerald-700 p-5" style={{ backgroundColor: CARD }}>

@@ -89,6 +89,7 @@ export default function TbarSponsorship() {
   return (
     <div>
       <p className="text-emerald-100">Put your organization beside the Templeton-Blackburn legacy and help fund future scholars. Every package includes All Access passes for your guests.</p>
+      <p className="mt-3 inline-block rounded-md border border-emerald-600 bg-emerald-900/40 px-3 py-1.5 text-sm font-semibold text-amber-200">These are proposed price structures. The committee may change them before sponsorships open.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SPONSOR_TIERS.map((t) => (
           <article key={t.key} className="flex flex-col rounded-2xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
