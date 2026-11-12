@@ -159,7 +159,7 @@ function Recordings({ rows }: { rows: any[] }) {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Missed one? Catch up</p>
           <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Replay Room</h2>
-          <p className="mt-1 text-emerald-200">Past meeting recordings and minutes, newest first.</p>
+          <p className="mt-1 text-emerald-200">Past meeting recordings and minutes, newest first. Download any meeting summary as a PDF.</p>
         </div>
         {recs.length > 0 && <span className="rounded-full border border-emerald-800 px-3 py-1 text-xs font-bold text-emerald-200">{recs.length} recorded</span>}
       </div>
