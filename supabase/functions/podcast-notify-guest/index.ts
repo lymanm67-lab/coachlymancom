@@ -7,9 +7,9 @@ const corsHeaders = {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 
-type Kind = "received" | "approved" | "declined" | "scheduled" | "reminder";
+type Kind = "received" | "approved" | "declined" | "scheduled" | "reminder" | "cancelled";
 
-function shell(inner: string, headline: string) {
+function shell(inner: string, headline: string, signoff = "Looking forward,") {
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     <div style="background:#0a1733;padding:30px;text-align:center;">
@@ -18,7 +18,7 @@ function shell(inner: string, headline: string) {
     </div>
     <div style="padding:30px;color:#111827;line-height:1.6;font-size:15px;">
       ${inner}
-      <p style="margin-top:28px;">Looking forward,<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I CANT to I WILL Podcast</p>
+      <p style="margin-top:28px;">${signoff}<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I CANT to I WILL Podcast</p>
     </div>
     <div style="background:#f3f4f6;padding:16px;text-align:center;color:#6b7280;font-size:12px;">
       coachlyman.com
@@ -108,6 +108,17 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
     };
   }
 
+  if (kind === "cancelled") {
+    return {
+      subject: "Today's podcast recording is cancelled",
+      html: shell(`
+        <p>Hi ${name},</p>
+        <p>I'm sorry, but I need to cancel our recording for the <strong>From I CANT to I WILL Podcast</strong>${when ? ` scheduled for <strong>${when}</strong>` : " scheduled for today"}. Please don't join the recording studio tonight.</p>
+        <p>I apologize for the short notice, and I truly appreciate your time and flexibility. If you'd like to find a new date, just reply to this email.</p>
+      `, "Today's recording is cancelled", "With appreciation,"),
+    };
+  }
+
   if (kind === "scheduled") {
     return {
       subject: "You're on the show — recording details inside",
@@ -166,7 +177,7 @@ Deno.serve(async (req) => {
     const kind: Kind = body.kind || "scheduled";
     const application_id: string | undefined = body.application_id;
     if (!application_id) return json({ error: "application_id required" }, 400);
-    if (!["received", "approved", "declined", "scheduled", "reminder"].includes(kind)) {
+    if (!["received", "approved", "declined", "scheduled", "reminder", "cancelled"].includes(kind)) {
       return json({ error: "invalid kind" }, 400);
     }
 
@@ -263,6 +274,7 @@ Deno.serve(async (req) => {
         to: [app.email],
         cc: ADMIN_CC,
         bcc: ADMIN_BCC,
+        ...(kind === "cancelled" ? { reply_to: "info@focuseddriven.com" } : {}),
         subject,
         html: html + trackingPixel,
       }),
