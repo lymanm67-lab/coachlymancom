@@ -8,6 +8,7 @@ import { Video, CalendarPlus, ArrowRight, Search, ChevronDown, Clapperboard, Pla
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Clock, ExternalLink, Printer, Download } from "lucide-react";
 import { downloadEbnSummaryPdf, hasSummary } from "@/lib/ebnSummaryPdf";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
 import ebnLogo from "@/assets/ebn-logo-hd.png";
@@ -143,6 +144,46 @@ function RecordingPlayer({ a }: { a: any }) {
   );
 }
 
+/** Meeting notes: every recorded meeting that also has summary notes, newest first and open. */
+function MeetingNotes({ recs }: { recs: any[] }) {
+  const notes = recs.filter(hasSummary);
+  const printing = useEbnPrintMode();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  if (!notes.length) return null;
+  return (
+    <section id="meeting-notes" className="mt-8 scroll-mt-24">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h3 className="text-xl font-extrabold">Meeting notes</h3>
+        <span className="text-xs font-bold text-emerald-200">{notes.length} {notes.length === 1 ? "meeting" : "meetings"} with notes</span>
+      </div>
+      <div className="mt-3 space-y-3">
+        {notes.map((n, i) => {
+          const isOpen = printing || (open[n.id] ?? i === 0);
+          return (
+            <div key={n.id} className="rounded-2xl border p-4 md:p-5" style={{ borderColor: i === 0 ? GOLD : "rgba(6,110,82,.65)", backgroundColor: CARD }}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onClick={() => setOpen((o) => ({ ...o, [n.id]: !isOpen }))} aria-expanded={isOpen}
+                  className="flex min-w-0 items-center gap-2 text-left">
+                  <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{fmt(n.meeting_date)}</span>
+                    <span className="block font-extrabold">{n.recording_title || n.title}</span>
+                  </span>
+                </button>
+                <button type="button" onClick={() => downloadEbnSummaryPdf(n)}
+                  className="ebn-no-print inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-bold transition hover:scale-105" style={{ borderColor: GOLD, color: GOLD }}>
+                  <Download className="mr-1.5 h-4 w-4" />Download notes (PDF)
+                </button>
+              </div>
+              {isOpen && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-emerald-100">{n.notes}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 /** "Watch previous meetings" library shown on the Agendas page. */
 function Recordings({ rows }: { rows: any[] }) {
   const recs = rows.filter((a) => a.recording_url).sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
@@ -201,21 +242,7 @@ function Recordings({ rows }: { rows: any[] }) {
               </Link>
             </div>
           )}
-          {hasSummary(a) && (
-            <section id="meeting-notes" className="mt-8 scroll-mt-24">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-xl font-extrabold">Meeting notes</h3>
-                <button type="button" onClick={() => downloadEbnSummaryPdf(a)}
-                  className="inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-bold transition hover:scale-105" style={{ borderColor: GOLD, color: GOLD }}>
-                  <Download className="mr-1.5 h-4 w-4" />Download notes (PDF)
-                </button>
-              </div>
-              <div className="mt-3 rounded-2xl border border-emerald-800 p-5 md:p-6" style={{ backgroundColor: CARD }}>
-                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{fmt(a.meeting_date)}</p>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-emerald-100">{a.notes}</p>
-              </div>
-            </section>
-          )}
+          <MeetingNotes recs={recs} />
           <h3 id="recording-library" className="mt-8 text-xl font-extrabold">Meeting recording library</h3>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recs.map((r, i) => {
