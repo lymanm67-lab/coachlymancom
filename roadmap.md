@@ -91,3 +91,5 @@
 ## Survey page redesign (Nov 11, 2026)
 - [x] Redesign /ebn/tbar/survey (banner, honoree cards, livelier question box, thank-you celebration)
 - [x] Short survey video (alumni reunion scenes, approved script) on the survey page
+
+- [x] Send officer duties emails (7) and unassigned-member role-choice emails (9)
