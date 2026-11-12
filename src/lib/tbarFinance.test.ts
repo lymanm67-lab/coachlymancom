@@ -436,3 +436,35 @@ describe("VIP Pass value breakdown", () => {
     expect(v.monthly).toBeCloseTo(104.67, 2);
   });
 });
+
+describe("Nov 12, 2026 prices and goals in the scenario calculator", () => {
+  it("uses General $48 / $68 and All Access $228 / $298, rising July 1, 2028", () => {
+    expect(TBAR_CONFIG.prices.basic).toEqual({ early: 48, regular: 68, onsite: 68 });
+    expect(TBAR_CONFIG.prices.allAccess).toEqual({ early: 228, regular: 298, onsite: 298 });
+    expect(TBAR_CONFIG.salesWindows.regular.from).toBe("2028-07-01");
+  });
+  it("uses sponsor prices Corporate $2,028, Gold $5,828, Platinum $10,280, Diamond $20,280", () => {
+    const p = TBAR_CONFIG.prices;
+    expect([p.corporate, p.gold, p.platinum, p.diamond]).toEqual([2028, 5828, 10280, 20280]);
+  });
+  it("funds the $20,000 scholarship first (VIP set-aside included), then $10,000 for the next T-BAR", () => {
+    const s = surplusSplit(48926, 5000);
+    expect(s.fromSurplus).toBe(15000);
+    expect(s.scholarship).toBe(20000);
+    expect(s.reserve).toBe(10000);
+    expect(s.remaining).toBe(23926);
+  });
+  it("a small surplus goes to the scholarship before the reserve", () => {
+    const s = surplusSplit(8000, 2500);
+    expect(s.scholarship).toBe(10500);
+    expect(s.reserve).toBe(0);
+  });
+  it("the third preset is the 1,000-guest starting scenario", () => {
+    expect(PRESETS[2].label).toBe("1,000 Guests: Starting Scenario");
+    const i = presetInputs("scholarship1000");
+    expect([i.vip, i.corporate, i.gold, i.platinum, i.diamond]).toEqual([50, 10, 3, 1, 1]);
+  });
+  it("the break-even goal follows the model at the new prices", () => {
+    expect(breakEven({ ...BASELINE })).toEqual({ kind: "count", paid: ATTENDANCE_GOALS.breakEven });
+  });
+});
