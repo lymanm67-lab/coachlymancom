@@ -92,4 +92,4 @@
 - [x] Redesign /ebn/tbar/survey (banner, honoree cards, livelier question box, thank-you celebration)
 - [x] Short survey video (alumni reunion scenes, approved script) on the survey page
 
-- [ ] Send officer duties emails (7) and unassigned-member role-choice emails (9)
+- [x] Send officer duties emails (7) and unassigned-member role-choice emails (9)
