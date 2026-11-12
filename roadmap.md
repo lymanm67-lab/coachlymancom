@@ -105,3 +105,4 @@
 - [x] Committee calculator hint uses current prices
 - [x] Nov 11 meeting notes: add "Updated Nov 12" price line
 - [x] Survey page: note that its prices were the first draft
+- [ ] Send link to the 'Help make T-BAR possible' section
