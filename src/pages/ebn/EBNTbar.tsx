@@ -126,6 +126,13 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Plans the Urban Scholars Gala: program, dinner, seating and order of events",
     "Works with Logistics on the reception and gala spaces and with Vendor Contracts on catering and keepsakes",
   ],
+  "Chair, Historian and Archivist": [
+    "Gathers photos, documents and stories of Templeton and Blackburn and Black alumni history",
+    "Records short alumni interviews with permission",
+    "Prepares displays and stories for the VIP Legacy Reception",
+    "Works with the Program & Legacy Chair on legacy recognition",
+    "First task: build a list of sources, including university archives and alumni collections",
+  ],
   "Secretary": [
     "Takes minutes at every T-BAR Committee meeting and shares them with members",
     "Keeps the committee roster, contact list and sign-up records up to date",
