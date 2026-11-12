@@ -403,7 +403,6 @@ export default function EBNTbar() {
   const [openPositionsOpen, setOpenPositionsOpen] = useState(false);
   const [allDutiesOpen, setAllDutiesOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
-  const [plansOpen, setPlansOpen] = useState(false);
   const [scholarOpen, setScholarOpen] = useState(false);
   const [sponsorsOpen, setSponsorsOpen] = useState(false);
   const [hotelsOpen, setHotelsOpen] = useState(false);
