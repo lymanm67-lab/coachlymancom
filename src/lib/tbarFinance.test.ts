@@ -177,11 +177,7 @@ describe("Ticket price ladder: early bird, regular, at the door", () => {
 
 });
 
-describe("Ticket sales windows", () => {
-});
 
-describe("Sponsor prices", () => {
-});
 
 describe("19-month sponsor plan", () => {
   const X = TBAR_CONFIG.paymentPlans.extendedPlan;
@@ -216,9 +212,6 @@ describe("tailgate switch and vendor fees", () => {
   });
 });
 
-describe("All Access value (Mix B)", () => {
-  const w = (k: "early" | "regular" | "onsite") => allAccessValue().windows.find((x) => x.window === k)!;
-});
 
 describe("VIP Pass", () => {
   it("costs $628, is limited to 50, and scenarios assume 25 sell", () => {
