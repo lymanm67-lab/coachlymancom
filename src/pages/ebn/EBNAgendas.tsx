@@ -96,7 +96,11 @@ function RecordingPlayer({ a }: { a: any }) {
             <div className="flex flex-col items-center gap-3 p-5 md:p-6">
             <p className="text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
             <p className="text-sm text-foreground">{fmt(a.meeting_date)}</p>
-            <Button onClick={() => setPlaying(true)} className="gap-2" aria-label={`Play ${title}`}>
+            <Button onClick={() => {
+              // Zoom's passcode screen fails inside an embedded frame (browsers block its sign-in cookie), so open Zoom in its own tab.
+              if (zoomRecording && passcode) { navigator.clipboard?.writeText(passcode).catch(() => {}); window.open(u, "_blank", "noopener,noreferrer"); }
+              else setPlaying(true);
+            }} className="gap-2" aria-label={`Play ${title}`}>
               <Play className="h-5 w-5" />Play meeting
             </Button>
             </div>
@@ -131,7 +135,7 @@ function RecordingPlayer({ a }: { a: any }) {
           onClick={() => navigator.clipboard?.writeText(passcode).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>
           {copied ? "Copied" : "Copy passcode"}
         </button>
-        <span className="text-xs text-emerald-200">Zoom asks for this when you press Play.</span>
+        <span className="text-xs text-emerald-200">Press Play and Zoom opens in a new tab. Paste this passcode there; it is copied for you.</span>
       </div>
     )}
     </div>
