@@ -122,6 +122,15 @@ describe("No-show and missed payment plan", () => {
   it("all money is due July 26, 2028, 30 days before T-BAR", () => {
     expect(TBAR_CONFIG.riskPlan.finalDeadline).toBe("2028-07-26");
   });
+  it("forfeit rule: a missed plan costs T-BAR the unpaid balance plus the package already bought", () => {
+    const i = { ...BASELINE, paid: 1000, allAccessShare: 0.4, allAccessCost: 130 };
+    const r = riskPlan(i, 0.3); // 400 All Access, 120 on plans, 6 expected to stop paying
+    expect(r.expectedDefaults).toBe(6);
+    expect(r.paidKept).toBe(684); // half of $228 each, kept for the scholarship
+    expect(r.unpaidBalance).toBe(684);
+    expect(r.packagesBought).toBe(780);
+    expect(r.netLoss).toBe(1464);
+  });
 });
 
 describe("Gold and Platinum sponsor tiers", () => {
