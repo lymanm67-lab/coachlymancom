@@ -13,11 +13,11 @@ export const EBN_EMAIL = "ebnakroncanton@gmail.com";
 const mail = (subject: string) => `mailto:${EBN_EMAIL}?subject=${encodeURIComponent(subject)}`;
 const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-function Fold({ label, children, defaultOpen = false }: { label: string; children: ReactNode; defaultOpen?: boolean }) {
+export function Fold({ label, children, defaultOpen = false, tight = false }: { label: string; children: ReactNode; defaultOpen?: boolean; tight?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const P = useEbnPrintMode();
   return (
-    <div className="mt-4 rounded-xl border border-emerald-700">
+    <div className={`${tight ? "" : "mt-4 "}rounded-xl border border-emerald-700`}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-bold hover:bg-emerald-900/40">
         <span>{label}</span>
@@ -251,7 +251,7 @@ const FAQ: [string, string][] = [
 export function TbarFaq() {
   return (
     <div className="space-y-2">
-      {FAQ.map(([q, a]) => <Fold key={q} label={q}><p>{a}</p></Fold>)}
+      {FAQ.map(([q, a]) => <Fold key={q} label={q} tight><p>{a}</p></Fold>)}
     </div>
   );
 }
