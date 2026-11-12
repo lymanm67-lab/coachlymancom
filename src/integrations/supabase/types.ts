@@ -5261,6 +5261,7 @@ export type Database = {
           meeting_date: string
           notes: string | null
           published: boolean
+          recording_passcode: string | null
           recording_title: string | null
           recording_url: string | null
           start_time: string
@@ -5277,6 +5278,7 @@ export type Database = {
           meeting_date: string
           notes?: string | null
           published?: boolean
+          recording_passcode?: string | null
           recording_title?: string | null
           recording_url?: string | null
           start_time?: string
@@ -5293,6 +5295,7 @@ export type Database = {
           meeting_date?: string
           notes?: string | null
           published?: boolean
+          recording_passcode?: string | null
           recording_title?: string | null
           recording_url?: string | null
           start_time?: string
