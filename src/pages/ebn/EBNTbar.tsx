@@ -62,6 +62,13 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
+  "Chair, Legislative Affairs": [
+    "Tracks state and federal bills that affect Ohio University, Black alumni and student scholarships",
+    "Builds relationships with Ohio lawmakers and invites them to T-BAR",
+    "Works with the University Liaison on official recognition of the Templeton bicentennial, such as a resolution or proclamation",
+    "Reviews any public statements or advocacy before they go out",
+    "First task: list the lawmakers to invite and draft a request for a bicentennial resolution",
+  ],
   "OUAA Representative to the Committee": [
     "Serves as the main link between the committee and the Ohio University Alumni Association (OUAA)",
     "Coordinates university money handling: OU holds T-BAR funds, collects payments and pays approved bills",
