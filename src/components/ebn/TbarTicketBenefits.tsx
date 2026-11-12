@@ -72,6 +72,9 @@ function VipPanel({ title, children }: { title: string; children: ReactNode }) {
 export default function TbarTicketBenefits() {
   return (
     <div>
+      <p className="mb-3 rounded-lg border px-4 py-2 text-sm font-semibold text-emerald-50" style={{ borderColor: GOLD }}>
+        <span style={{ color: GOLD }}>Tentative pricing:</span> All ticket prices shown are proposed and may change before tickets go on sale.
+      </p>
       <div className="grid gap-3 md:grid-cols-2">
         {([
           ["Basic", P.basic, TBAR_CONFIG.salesStarts.basic.label, "Affordable access to the history, engagement and community side of the weekend."],
