@@ -248,8 +248,8 @@ export default function TbarPaymentPlans() {
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {[
             { label: "Expected missed plans", value: `${risk.expectedDefaults} of ${risk.planBuyers}`, note: `${Math.round(R.defaultRate * 100)}% of payment plan buyers` },
-            { label: "Upgrade money lost", value: money(risk.revenueLost), note: `Less ${money(risk.costsAvoided)} in packages not bought` },
-            { label: "Net cost to T-BAR", value: money(risk.netLoss), note: "Covered by the 10% contingency" },
+            { label: "Unpaid balance lost", value: money(risk.unpaidBalance), note: `Plus ${money(risk.packagesBought)} in packages already bought. ${money(risk.paidKept)} already paid goes to the scholarship` },
+            { label: "Net cost to T-BAR", value: money(risk.netLoss), note: "Unpaid balance plus packages bought, covered by the 10% contingency" },
           ].map((b) => (
             <div key={b.label} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">{b.label}</p>
