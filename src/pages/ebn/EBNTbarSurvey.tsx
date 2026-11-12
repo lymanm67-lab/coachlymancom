@@ -323,6 +323,7 @@ export default function EBNTbarSurvey() {
                 {s.kind === "pricing" && (
                   <>
                     <h2 className="mt-6 text-2xl font-extrabold leading-snug">How do you feel about the proposed ticket prices?</h2>
+                    <p className="mt-2 text-sm text-emerald-200">Prices in this survey were the first draft. See the <Link to="/ebn/tbar" className="font-semibold underline" style={{ color: GOLD }}>T-BAR page</Link> for current proposed prices.</p>
                     <button type="button" onClick={() => setCompareOpen(true)}
                       className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 py-3 font-extrabold"
                       style={{ borderColor: GOLD, color: GOLD }}>

@@ -494,7 +494,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             hint="The revised proposal priced every ticket at early bird, so the model starts there. Lower it to see what a normal sales curve adds." />
           <Control label="Bought at the door" value={Math.round(inputs.onsiteShare * 100)} min={0} max={100} step={5} suffix="%"
             onChange={(v) => set({ onsiteShare: v / 100, earlyShare: Math.min(inputs.earlyShare, 1 - v / 100) })}
-            hint="Basic $68.80, All Access $340.80. Whatever is left between the two buys at regular price: Basic $48.80, All Access $290.80." />
+            hint={`General ${money(C.prices.basic.onsite)}, All Access ${money(C.prices.allAccess.onsite)} (same as the July 1, 2028 price). Whatever is left between the two buys at that price too.`} />
             <Control label="VIP Passes sold" value={inputs.vip} min={0} max={C.vip.limit} step={1} onChange={(v) => set({ vip: v })}
               hint={`${money(C.prices.vip)} each, limited to ${C.vip.limit}. All Access plus VIP extras; VIP buyers come out of the All Access group. Start: ${C.vip.planned} (half sell).`} />
           <GroupHead title="Sponsors and support" sub="Sponsor levels and any cash from the university" />

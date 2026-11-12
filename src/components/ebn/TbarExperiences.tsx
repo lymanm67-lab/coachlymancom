@@ -4,11 +4,12 @@ import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 import {
   DEADLINE_MESSAGE, GOALS, HOTEL_DISCLAIMER, HOTEL_GROUP_LABEL, HOTEL_OFFSET_DAYS, HOTEL_SETTINGS, PLAN_AMOUNTS,
-  PLAN_TERMS, PUBLIC_GOAL_LINE, START_BUDGET, TICKETS, hotelOpenings, scholarshipParts, type HotelGroup,
+  LAST_START_MONTH, PLAN_TERMS, PUBLIC_GOAL_LINE, START_BUDGET, TICKETS, hotelOpenings, scholarshipParts, type HotelGroup,
 } from "@/lib/tbar2028";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 const usd = (n: number) => (Number.isInteger(n) ? `$${n.toLocaleString("en-US")}` : `$${n.toFixed(2)}`);
+const monthLabel = (ym: string) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 export const EBN_EMAIL = "ebnakroncanton@gmail.com";
 const mail = (subject: string) => `mailto:${EBN_EMAIL}?subject=${encodeURIComponent(subject)}`;
 const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -262,8 +263,12 @@ export function TbarHotelPriority() {
 
 const FAQ: [string, string][] = [
   ["Are these prices final?", "No. Prices, July 1 prices, sales dates and inclusions are proposed until the committee and the Ohio University Alumni Association approve them."],
-  ["When can I register?", "Registration is not open yet. Proposed openings: VIP Legacy March 1, 2027; All Access July 1, 2027; General and Student September 1, 2027."],
-  ["What happens on July 1, 2028?", "All Access, General and Student prices increase. VIP Legacy stays $628 while its 50 passes last."],
+  ["When can I register?", `Registration is not open yet. Proposed opening days: ${TICKETS.vip.name} ${TICKETS.vip.salesOpenLabel}; ${TICKETS.allAccess.name} ${TICKETS.allAccess.salesOpenLabel}; General and Student ${TICKETS.general.salesOpenLabel}. ${DEADLINE_MESSAGE}`],
+  ["What are the proposed ticket prices?", `Through June 30, 2028: ${TICKETS.vip.name} ${usd(TICKETS.vip.early)} (only ${TICKETS.vip.inventory} passes), ${TICKETS.allAccess.name} ${usd(TICKETS.allAccess.early)}, General ${usd(TICKETS.general.early)}, Student ${usd(TICKETS.student.early)}. From July 1, 2028: All Access ${usd(TICKETS.allAccess.late)}, General ${usd(TICKETS.general.late)}, Student ${usd(TICKETS.student.late)}. VIP Legacy stays ${usd(TICKETS.vip.late)}.`],
+  ["What happens on July 1, 2028?", `All Access, General and Student prices increase. VIP Legacy stays ${usd(TICKETS.vip.late)} while its ${TICKETS.vip.inventory} passes last.`],
+  ["When must a payment plan start?", `VIP Legacy and All Access can be paid in 3 or 6 payments, with no fee and no interest. Every plan must finish by June 30, 2028, so a 6 payment plan must start by ${monthLabel(LAST_START_MONTH.six)} and a 3 payment plan by ${monthLabel(LAST_START_MONTH.three)}. After that, tickets are paid in full. General and Student are always paid in full.`],
+  ["What if I miss a payment?", `You have a ${PLAN_TERMS.graceDays} day grace period. After that, the money you paid becomes credit toward a lower ticket level. A balance not paid in full by June 30, 2028 releases the pass, and payments are kept as a donation to the scholarship fund.`],
+  ["How do sponsors pay?", "Sponsors may pay in full or in four quarterly payments: September 1, 2027, December 1, 2027, March 1, 2028 and June 1, 2028. Sponsors who sign later pay any missed quarters at signing."],
   ["Do I need a registration and a VIP ticket?", "No. VIP Legacy includes All Access and registration. Buy one ticket per person."],
   ["What do VIP guest admissions cover?", "Two guest admissions to the step show and two to the designated entertainment event. They are not full weekend registrations."],
   ["Is my hotel included?", "No. Hotel rooms are purchased separately. Priority access does not guarantee a room, hotel or room type."],
