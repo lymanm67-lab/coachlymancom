@@ -168,13 +168,6 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Keeps the volunteer list current and makes sure every volunteer is thanked",
     "First task: count how many volunteers each event needs and open volunteer sign-ups",
   ] },
-  { role: "Lead, Historian and Archivist", duties: [
-    "Works under the Program & Legacy Chair",
-    "Gathers photos, documents and stories of Templeton and Blackburn and Black alumni history",
-    "Records short alumni interviews with permission",
-    "Prepares displays and stories for the VIP Legacy Reception",
-    "First task: build a list of sources, including university archives and alumni collections",
-  ] },
 ];
 
 const COMMITTEE: CommitteeMember[] = [
@@ -189,7 +182,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Kelly Davidson", role: "OUAA Representative to the Committee", status: "officer", photo: kellyPhotoSrc },
   { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },
   { name: "Terry Frazier", role: "Member", status: "member", photo: terryPhotoSrc },
-  { name: "Vincent Briley", role: "Member", status: "member", photo: vincentPhotoSrc },
+  { name: "Vincent Briley", role: "Chair, Historian and Archivist", status: "officer", photo: vincentPhotoSrc },
   { name: "Jillian Causey", role: "Member", status: "member", photo: jillianPhotoSrc },
   { name: "Ty Carr", role: "Member", status: "member", photo: tyPhotoSrc },
   { name: "Valari Biggs-Hill", role: "Member", status: "member" },
