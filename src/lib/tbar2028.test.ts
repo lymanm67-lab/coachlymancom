@@ -108,5 +108,7 @@ describe("starting budget", () => {
   it("flags sales beyond approved limits", () => {
     const over = computeBudget({ ...START_BUDGET, vip: 51 });
     expect(over.warnings.some((w) => w.includes("VIP is limited to 50"))).toBe(true);
+    const gala = computeBudget({ ...START_BUDGET, capacity: { guests: null, gala: 500, reception: null } });
+    expect(gala.warnings.some((w) => w.includes("Gala seats (548)"))).toBe(true);
   });
 });

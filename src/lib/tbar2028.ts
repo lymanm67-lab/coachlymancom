@@ -224,7 +224,8 @@ export type BudgetAssumptions = {
   breakfastTickets: number; breakfastPrice: number;
   boothsSold: number; boothPrice: number;
   expenses: { label: string; amount: number }[];
-  capacity: { guests: number; gala: number; reception: number };
+  /** Approved limits; null until the venue or committee confirms one. */
+  capacity: { guests: number | null; gala: number | null; reception: number | null };
 };
 
 export const START_BUDGET: BudgetAssumptions = {
@@ -249,8 +250,8 @@ export const START_BUDGET: BudgetAssumptions = {
     { label: "Transportation and accessibility", amount: 5000 },
     { label: "Contingency", amount: 17750 },
   ],
-  // Placeholders until venues confirm real limits; edit in the dashboard.
-  capacity: { guests: 1000, gala: 600, reception: 150 },
+  // No limits are confirmed yet; the committee enters them in the dashboard.
+  capacity: { guests: null, gala: null, reception: null },
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -284,9 +285,9 @@ export function computeBudget(a: BudgetAssumptions) {
   if (a.vip > TICKETS.vip.inventory!) warnings.push(`VIP is limited to ${TICKETS.vip.inventory} passes.`);
   if (a.allAccess > TICKETS.allAccess.inventory!) warnings.push(`Individually purchased All Access is limited to ${TICKETS.allAccess.inventory} passes.`);
   for (const t of SPONSOR_TIERS) if (a.sponsors[t.key] > t.max) warnings.push(`${t.name} is limited to ${t.max} packages.`);
-  if (guests > a.capacity.guests) warnings.push(`Registered guests (${guests}) exceed the approved capacity of ${a.capacity.guests}.`);
-  if (galaBundled + a.galaTickets > a.capacity.gala) warnings.push(`Gala seats (${galaBundled + a.galaTickets}) exceed the Gala capacity of ${a.capacity.gala}.`);
-  if (receptionGuests > a.capacity.reception) warnings.push(`VIP Reception guests (${receptionGuests}) exceed the reception capacity of ${a.capacity.reception}.`);
+  if (a.capacity.guests !== null && guests > a.capacity.guests) warnings.push(`Registered guests (${guests}) exceed the approved capacity of ${a.capacity.guests}.`);
+  if (a.capacity.gala !== null && galaBundled + a.galaTickets > a.capacity.gala) warnings.push(`Gala seats (${galaBundled + a.galaTickets}) exceed the Gala capacity of ${a.capacity.gala}.`);
+  if (a.capacity.reception !== null && receptionGuests > a.capacity.reception) warnings.push(`VIP Reception guests (${receptionGuests}) exceed the reception capacity of ${a.capacity.reception}.`);
   return {
     revenue, totalRevenue, totalExpenses, net,
     scholarship, reserve, remaining,
