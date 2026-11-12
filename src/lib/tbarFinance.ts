@@ -14,11 +14,13 @@
 export const TBAR_CONFIG = {
   /** Ticket prices by purchase window. Sponsors, vendors and affiliates keep one price. */
   prices: {
-    basic: { early: 28.8, regular: 48.8, onsite: 68.8 },
-    allAccess: { early: 218.8, regular: 290.8, onsite: 340.8 },
+    // Nov 12, 2026 prices (src/lib/tbar2028.ts): one price through June 30, 2028, the higher price from July 1.
+    // "basic" is General Admission; this model has no separate Student ticket.
+    basic: { early: 48, regular: 68, onsite: 68 },
+    allAccess: { early: 228, regular: 298, onsite: 298 },
     /** VIP Pass: All Access plus VIP extras, one price all year, limited quantity. */
     vip: 628,
-    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280,
+    corporate: 2028, gold: 5828, platinum: 10280, diamond: 20280,
     /** Bobcat-owned business booth: one price all year. */
     vendor: 202.8,
     /** Suggested vendor fees (planning proposal): early bird through Dec 31, 2027, regular after. */
@@ -43,12 +45,12 @@ export const TBAR_CONFIG = {
   salesStarts: {
     vip: { from: "2027-03-01", label: "March 1, 2027" },
     allAccess: { from: "2027-07-01", label: "July 1, 2027" },
-    basic: { from: "2027-09-01", label: "September 1, 2027" },
+    basic: { from: "2027-09-01", label: "September 1, 2027" }, // General and Student
   },
   salesWindows: {
-    early: { from: "2027-03-01", to: "2027-12-31", label: "Opening day to Dec 31, 2027" },
-    regular: { from: "2028-01-01", to: "2028-07-25", label: "Jan 1 to Jul 25, 2028" },
-    onsite: { from: "2028-07-26", to: "2028-08-27", label: "Jul 26, 2028 to the door" },
+    early: { from: "2027-03-01", to: "2028-06-30", label: "Opening day to Jun 30, 2028" },
+    regular: { from: "2028-07-01", to: "2028-08-27", label: "Jul 1, 2028 on" },
+    onsite: { from: "2028-07-01", to: "2028-08-27", label: "At the door (same as Jul 1 price)" },
   },
   costs: {
     basic: 5,
