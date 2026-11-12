@@ -96,4 +96,4 @@
 
 ## Now (Nov 12)
 - [x] Hub printing: keep cards, tables and photos whole on each printed page
-- [ ] Committee calculator: recalculate missed-payment money cards using the June 30, 2028 forfeit rule
+- [x] Committee calculator: recalculate missed-payment money cards using the June 30, 2028 forfeit rule
