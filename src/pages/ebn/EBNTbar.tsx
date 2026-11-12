@@ -12,6 +12,7 @@ import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import { TbarExperiences, TbarFaq, TbarHotelPriority, TbarScholarshipGoal } from "@/components/ebn/TbarExperiences";
 import TbarSponsorship from "@/components/ebn/TbarSponsorship";
 import TbarBudgetDashboard from "@/components/ebn/TbarBudgetDashboard";
+import TbarPastReunions from "@/components/ebn/TbarPastReunions";
 import { useEbnMember } from "@/hooks/useEbnMember";
 import { DEADLINE_MESSAGE, GOALS, SPONSOR_TIERS, TICKETS } from "@/lib/tbar2028";
 import { EBN_THEME } from "@/lib/ebnLinks";
@@ -408,6 +409,7 @@ export default function EBNTbar() {
   const [hotelsOpen, setHotelsOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [pastOpen, setPastOpen] = useState(false);
   // Budget detail is committee only (Hub editors and above).
   const { rank } = useEbnMember();
   const isCommittee = rank >= 3;
@@ -720,6 +722,18 @@ export default function EBNTbar() {
         </div>
         <p className="mt-1 text-emerald-100">Only signed-in Hub editors and above see this section.</p>
         {budgetOpen && <div className="mt-5"><TbarBudgetDashboard /></div>}
+      </section>
+
+      <section id="past-reunions" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
+            <h2 className="mt-1 text-xl font-bold">Past reunion pricing comparison</h2>
+          </div>
+          <Toggle open={pastOpen || P} onClick={() => setPastOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">How the proposed 2028 prices compare with past Black Alumni Reunion budgets.</p>
+        {(pastOpen || P) && <div className="mt-5"><TbarPastReunions /></div>}
       </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
