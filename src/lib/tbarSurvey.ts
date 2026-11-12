@@ -2,9 +2,17 @@
  * T-BAR 2028 community survey: the 11 questions, answer rules and result tallies.
  * The public survey page and the committee results panel both read this file.
  */
-import { TBAR_CONFIG } from "@/lib/tbarFinance";
 
-const P = TBAR_CONFIG.prices;
+/**
+ * Prices shown when the survey launched (Nov 2026). Frozen so every answer rates the same offer;
+ * the current T-BAR prices live in src/lib/tbar2028.ts.
+ */
+export const SURVEY_PRICES = {
+  basic: { early: 28.8, regular: 48.8, onsite: 68.8 },
+  allAccess: { early: 218.8, regular: 290.8, onsite: 340.8 },
+  vip: 628, vipLimit: 50, vipScholarship: 100, vipOnSale: "March 1, 2027", allAccessSavingsPct: 37.5,
+} as const;
+const P = SURVEY_PRICES;
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 export type SingleKey = "connection" | "attended" | "daytime" | "greek" | "party" | "lodging" | "payment_plan" | "recognition";
@@ -43,7 +51,7 @@ export const MEMORABLE = {
 export const PRICE_QUESTIONS: Record<PriceKey, { label: string; price: string; options: string[] }> = {
   basic_view: { label: "Basic event pass", price: `${money(P.basic.early)} to ${money(P.basic.onsite)}`, options: ["Good value", "Fair", "Too high"] },
   all_access_view: { label: "All Access pass", price: `${money(P.allAccess.early)} early bird, ${money(P.allAccess.regular)} regular`, options: ["Definitely", "Likely", "Maybe", "Unlikely"] },
-  vip_view: { label: "VIP Legacy Pass", price: `$${P.vip}, limited to ${TBAR_CONFIG.vip.limit} passes`, options: ["Interested", "Maybe", "Pass"] },
+  vip_view: { label: "VIP Legacy Pass", price: `$${P.vip}, limited to ${P.vipLimit} passes`, options: ["Interested", "Maybe", "Pass"] },
 };
 
 export type SurveyAnswers = Partial<Record<SingleKey | PriceKey, string>> & {

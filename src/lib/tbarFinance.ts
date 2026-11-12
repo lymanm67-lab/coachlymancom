@@ -14,11 +14,13 @@
 export const TBAR_CONFIG = {
   /** Ticket prices by purchase window. Sponsors, vendors and affiliates keep one price. */
   prices: {
-    basic: { early: 28.8, regular: 48.8, onsite: 68.8 },
-    allAccess: { early: 218.8, regular: 290.8, onsite: 340.8 },
+    // Nov 12, 2026 prices (src/lib/tbar2028.ts): one price through June 30, 2028, the higher price from July 1.
+    // "basic" is General Admission; this model has no separate Student ticket.
+    basic: { early: 48, regular: 68, onsite: 68 },
+    allAccess: { early: 228, regular: 298, onsite: 298 },
     /** VIP Pass: All Access plus VIP extras, one price all year, limited quantity. */
     vip: 628,
-    corporate: 2228, gold: 5228, platinum: 10228, diamond: 20280,
+    corporate: 2028, gold: 5828, platinum: 10280, diamond: 20280,
     /** Bobcat-owned business booth: one price all year. */
     vendor: 202.8,
     /** Suggested vendor fees (planning proposal): early bird through Dec 31, 2027, regular after. */
@@ -43,12 +45,12 @@ export const TBAR_CONFIG = {
   salesStarts: {
     vip: { from: "2027-03-01", label: "March 1, 2027" },
     allAccess: { from: "2027-07-01", label: "July 1, 2027" },
-    basic: { from: "2027-09-01", label: "September 1, 2027" },
+    basic: { from: "2027-09-01", label: "September 1, 2027" }, // General and Student
   },
   salesWindows: {
-    early: { from: "2027-03-01", to: "2027-12-31", label: "Opening day to Dec 31, 2027" },
-    regular: { from: "2028-01-01", to: "2028-07-25", label: "Jan 1 to Jul 25, 2028" },
-    onsite: { from: "2028-07-26", to: "2028-08-27", label: "Jul 26, 2028 to the door" },
+    early: { from: "2027-03-01", to: "2028-06-30", label: "Opening day to Jun 30, 2028" },
+    regular: { from: "2028-07-01", to: "2028-08-27", label: "Jul 1, 2028 on" },
+    onsite: { from: "2028-07-01", to: "2028-08-27", label: "At the door (same as Jul 1 price)" },
   },
   costs: {
     basic: 5,
@@ -105,7 +107,9 @@ export const TBAR_CONFIG = {
     },
     /** Longest sponsor plan that still finishes before all money is due: monthly Jan 2027 to Jul 2028, starting with the January Save the Date. */
     extendedPlan: { months: 19, firstMonth: "2027-01" },
-    scholarshipShare: 0.5, // rest goes to the operating reserve
+    /** Fixed goals (Nov 12, 2026): $20,000 scholarship support (VIP set-aside included) first, then $10,000 for the next T-BAR. */
+    scholarshipGoal: 20000,
+    nextReserve: 10000,
     ohioMatchRate: 0.5, // OHIO Match adds 50 cents per eligible scholarship dollar
   },
   /** Proposed no-show and missed payment plan (planning assumptions until the committee approves). */
@@ -230,13 +234,13 @@ export function applyScopeCuts(i: TbarInputs, cuts: ScopeCut[]): TbarInputs {
 
 export type PresetKey = "baseline600" | "breakEvenGoal" | "scholarship1000" | "noBigSponsors" | "diamondLost" | "reducedScope";
 /** Committee attendance goals: break even at early bird prices, and the paid count aimed at the scholarship goal. */
-export const ATTENDANCE_GOALS = { breakEven: 592, scholarship: 1000, scholarshipGift: 10000 } as const;
+export const ATTENDANCE_GOALS = { breakEven: 494, scholarship: 1000, scholarshipGift: 20000 } as const;
 /** Typical buying mix used for the scholarship goal: 70% early bird, 20% regular, 10% at the door. */
 export const TYPICAL_MIX = { earlyShare: 0.7, onsiteShare: 0.1 } as const;
 export const PRESETS: { key: PresetKey; label: string; note: string }[] = [
   { key: "baseline600", label: "600 Baseline", note: "The planning starting point: 600 paid (25 of them VIP), 14 Corporate and 2 Diamond sponsors, $55,000 in shared costs." },
   { key: "breakEvenGoal", label: `${ATTENDANCE_GOALS.breakEven} Break-even Goal`, note: `The smallest crowd that pays for itself: ${ATTENDANCE_GOALS.breakEven} paid, everyone buying at early bird prices.` },
-  { key: "scholarship1000", label: "1,000 Paid: $10,000 Scholarship Goal", note: "The crowd needed to give $10,000 to the Urban Scholarship: 1,000 paid, 70% early bird, 20% regular, 10% at the door." },
+  { key: "scholarship1000", label: "1,000 Guests: Starting Scenario", note: "The Nov 12, 2026 starting scenario: 50 VIP, 300 All Access, 602 General and Student, plus 48 sponsor passes from 10 Corporate, 3 Gold, 1 Platinum and 1 Diamond. Students are priced as General here; the budget dashboard has the exact starting budget." },
   { key: "noBigSponsors", label: "No Diamond or Platinum", note: "The worst-case funding: no Diamond, Platinum or Gold sponsors, only 14 Corporate, so it loads the crowd needed to break even." },
   { key: "diamondLost", label: "One Diamond Sponsor Lost", note: "The risk case: one Diamond sponsor drops out, and the costs that go away with it are removed." },
   { key: "reducedScope", label: "Reduced Scope", note: "The cheaper version: $8,000 cut from talent and the step show, staging, setup and transport, plus a simpler All Access package." },
@@ -247,18 +251,22 @@ export function noBigSponsorInputs(): TbarInputs {
   return { ...BASELINE, diamond: 0, platinum: 0, gold: 0, ...TYPICAL_MIX };
 }
 
-/** Paid counts needed to break even and to give $5,000 and $10,000 to the scholarship (surplus split applies). */
+/** Paid counts needed to break even, to fund the $20,000 scholarship goal, and to fund it plus the $10,000 next-T-BAR reserve. */
 export function scholarshipGoalCounts(i: TbarInputs) {
   const vipGift = Math.min(C.vip.limit, Math.max(0, Math.round(i.vip ?? 0))) * C.vip.scholarshipPerPass;
-  const forGift = (gift: number) => paidNeededFor(i, Math.max(0, gift - vipGift) / C.paymentPlans.scholarshipShare);
-  return { breakEven: paidNeededFor(i, 0), gift5k: forGift(5000), gift10k: forGift(10000) };
+  const fromSurplus = Math.max(0, C.paymentPlans.scholarshipGoal - vipGift);
+  return {
+    breakEven: paidNeededFor(i, 0),
+    scholarshipGoal: paidNeededFor(i, fromSurplus),
+    bothGoals: paidNeededFor(i, fromSurplus + C.paymentPlans.nextReserve),
+  };
 }
 
 export function presetInputs(key: PresetKey, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS): TbarInputs {
   switch (key) {
     case "baseline600": return { ...BASELINE };
     case "breakEvenGoal": return { ...BASELINE, paid: ATTENDANCE_GOALS.breakEven };
-    case "scholarship1000": return { ...BASELINE, paid: ATTENDANCE_GOALS.scholarship, ...TYPICAL_MIX };
+    case "scholarship1000": return { ...BASELINE, paid: 952, allAccessShare: 350 / 952, vip: 50, earlyShare: 1, onsiteShare: 0, corporate: 10, gold: 3, platinum: 1, diamond: 1, vendors: 20 };
     case "noBigSponsors": {
       const i = noBigSponsorInputs();
       return { ...i, paid: paidNeededFor(i, 0) ?? i.paid };
@@ -518,18 +526,20 @@ export function riskPlan(i: TbarInputs, planShare: number): RiskPlan {
   return { allAccessBuyers, guaranteeCount: allAccessBuyers - expectedNoShows, expectedNoShows, planBuyers, expectedDefaults, revenueLost, costsAvoided, netLoss: r2(revenueLost - costsAvoided) };
 }
 
-export type SurplusSplit = { net: number; scholarship: number; fromSurplus: number; fromVip: number; reserve: number; ohioMatch: number; loss: number };
+export type SurplusSplit = { net: number; scholarship: number; fromSurplus: number; fromVip: number; reserve: number; remaining: number; ohioMatch: number; loss: number };
 
 /**
- * Half of any surplus goes to the Urban Scholarship, half to the operating reserve; a loss gives nothing from surplus.
- * `vipGift` (the VIP Pass set-aside, already counted as a cost) is added to the scholarship either way.
+ * Fixed goals: the surplus first tops the scholarship up to $20,000 (the VIP set-aside, already counted
+ * as a cost, is part of that $20,000, never added on top), then funds up to $10,000 for the next T-BAR;
+ * anything left is the remaining balance. A loss gives nothing from surplus.
  * The OHIO Match is applied only to the surplus share, a conservative assumption until the match terms are confirmed.
  */
 export function surplusSplit(net: number, vipGift = 0): SurplusSplit {
   const fromVip = r2(Math.max(0, vipGift));
-  if (net <= 0) return { net: r2(net), scholarship: fromVip, fromSurplus: 0, fromVip, reserve: 0, ohioMatch: 0, loss: r2(-net) };
-  const fromSurplus = r2(net * C.paymentPlans.scholarshipShare);
-  return { net: r2(net), scholarship: r2(fromSurplus + fromVip), fromSurplus, fromVip, reserve: r2(net - fromSurplus), ohioMatch: r2(fromSurplus * C.paymentPlans.ohioMatchRate), loss: 0 };
+  if (net <= 0) return { net: r2(net), scholarship: fromVip, fromSurplus: 0, fromVip, reserve: 0, remaining: 0, ohioMatch: 0, loss: r2(-net) };
+  const fromSurplus = r2(Math.min(net, Math.max(0, C.paymentPlans.scholarshipGoal - fromVip)));
+  const reserve = r2(Math.min(net - fromSurplus, C.paymentPlans.nextReserve));
+  return { net: r2(net), scholarship: r2(fromSurplus + fromVip), fromSurplus, fromVip, reserve, remaining: r2(net - fromSurplus - reserve), ohioMatch: r2(fromSurplus * C.paymentPlans.ohioMatchRate), loss: 0 };
 }
 
 /** Scholarship split for a full result, including the VIP Pass set-aside. */

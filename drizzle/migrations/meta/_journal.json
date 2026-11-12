@@ -218,6 +218,13 @@
       "when": 1794494391376,
       "tag": "0030_tighten_open_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794498709499,
+      "tag": "0031_tbar_sponsor_inquiries",
+      "breakpoints": true
     }
   ]
 }

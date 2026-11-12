@@ -81,7 +81,7 @@ export default function TbarPaymentPlans() {
             price={pr.allAccess.early}
             payments={installments(pr.allAccess.early, P.registrationMonths)}
             schedule="Six monthly payments, starting the day you register."
-            note="Shown at the early bird price, on sale through December 31, 2027. Regular buyers can also use the plan if they start by February 2028, so the last payment lands by July 2028; after that, pay in full. All Access: $218.80 early bird (to Dec 31, 2027), $290.80 regular (Jan 1 to Jul 25, 2028), $340.80 at the door (from Jul 26, 2028). Basic is paid in full at $28.80, $48.80 and $68.80 in the same windows."
+            note="All Access is $228 through June 30, 2028 and $298 from July 1 (proposed). Six-payment plans must start by January 2028 and three-payment plans by April 2028 so every plan finishes by June 30, 2028. General ($48 / $68) and Student ($28 / $38) are paid in full."
           />
           <PlanCard
             title="Corporate sponsor"
@@ -179,7 +179,7 @@ export default function TbarPaymentPlans() {
           ))}
         </div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-emerald-300">
-          <li>Staggered launch: VIP Passes go on sale March 1, 2027, All Access July 1, 2027 and Basic September 1, 2027. Each sells evenly from its opening day; regular tickets sell January to July 2028.</li>
+          <li>Staggered launch: VIP Legacy goes on sale March 1, 2027, All Access July 1, 2027, and General and Student September 1, 2027 (proposed). Each sells evenly from its opening day.</li>
           <li>At-the-door money arrives in August 2028, after all money is due on {fmtDate(R.finalDeadline)}, so it cannot cover a bill that comes due earlier.</li>
           <li>Sponsors pay on the four quarterly dates; vendors and affiliate gifts arrive by June 2028.</li>
           <li>Splitting payments adds about {money(timeline.installmentFees)} in card fees, included in the budget above.</li>
@@ -191,7 +191,7 @@ export default function TbarPaymentPlans() {
       <div>
         <h3 className="text-lg font-bold">3. Urban Scholarship plan: where a surplus goes</h3>
         <p className="mt-1 text-sm text-emerald-100">
-          Any surplus is split in half: 50% to the EBN Urban Scholarship Endowment and 50% to an operating reserve for the next reunion.
+          Any surplus first provides up to $20,000 in scholarship support (the VIP set-aside counts toward it), then reserves up to $10,000 to help launch the next T-BAR.
         </p>
         {split.loss > 0 ? (
           <div className="mt-3 rounded-xl border border-red-400/60 p-4" style={{ backgroundColor: DARK }}>
@@ -203,7 +203,8 @@ export default function TbarPaymentPlans() {
             {[
               { label: "Surplus", value: split.net, note: "After all costs and card fees" },
               { label: "To the Urban Scholarship", value: split.scholarship, note: `OHIO Match could add ${money(split.ohioMatch)} more` },
-              { label: "To the operating reserve", value: split.reserve, note: "Seed money so the next reunion starts ahead" },
+              { label: "Next T-BAR reserve", value: split.reserve, note: "Up to $10,000 so the next reunion starts ahead" },
+              { label: "Remaining balance", value: split.remaining, note: "Left after both goals" },
             ].map((b) => (
               <div key={b.label} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: DARK }}>
                 <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">{b.label}</p>
