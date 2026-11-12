@@ -44,10 +44,22 @@ describe("meeting summary downloads", () => {
     expect(summaryBlocks("Only 103 dues payers are active right now.")[0].type).toBe("text");
   });
 
-  it("writes a real PDF file", () => {
-    const out = downloadEbnSummaryPdf(agenda);
-    expect(out).toBe(true);
-    const link = document.querySelector("a[download]") as HTMLAnchorElement | null;
-    expect(link?.download).toBe("ebn-meeting-summary-2026-11-11.pdf");
+  it("writes a real PDF file", async () => {
+    let blob: Blob | null = null;
+    let name = "";
+    const origCreate = URL.createObjectURL;
+    const origClick = HTMLAnchorElement.prototype.click;
+    URL.createObjectURL = ((b: Blob) => { blob = b; return "blob:test"; }) as typeof URL.createObjectURL;
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) { name = this.download; };
+    try {
+      expect(downloadEbnSummaryPdf(agenda)).toBe(true);
+    } finally {
+      URL.createObjectURL = origCreate;
+      HTMLAnchorElement.prototype.click = origClick;
+    }
+    expect(name).toBe("ebn-meeting-summary-2026-11-11.pdf");
+    const bytes = new Uint8Array(await blob!.arrayBuffer());
+    expect(String.fromCharCode(...bytes.slice(0, 5))).toBe("%PDF-");
+    expect(bytes.length).toBeGreaterThan(2000);
   });
 });
