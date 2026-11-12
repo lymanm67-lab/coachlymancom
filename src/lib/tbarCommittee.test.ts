@@ -24,6 +24,15 @@ describe("approved T-BAR sign-ups", () => {
     expect(out.find((m) => m.name === "Sedric Granger")).toMatchObject({ status: "member", committee: "Entertainment" });
   });
 
+  it("treats a middle initial as the same person", () => {
+    const out = mergeApprovedSignups(roster, [{ name: "George H Wilson", committee: "Events" }]);
+    const withInitial = [...roster, { name: "George Wilson", role: "Member", status: "member" as const }];
+    const merged = mergeApprovedSignups(withInitial, [{ name: "George H Wilson", committee: "Events" }]);
+    expect(merged.filter((m) => m.name.toLowerCase().includes("wilson"))).toHaveLength(1);
+    expect(merged.find((m) => m.name === "George Wilson")).toMatchObject({ committee: "Events" });
+    expect(out).toHaveLength(4);
+  });
+
   it("never changes an officer's role", () => {
     const out = mergeApprovedSignups(roster, [{ name: "Tracy Carter", committee: "Logistics" }]);
     expect(out[0]).toEqual(roster[0]);
