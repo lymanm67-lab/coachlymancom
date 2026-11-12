@@ -520,7 +520,7 @@ export default function EBNTbar() {
           </div>
           <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
         </div>
-        <p className="mt-1 text-emerald-100">VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></p>
+        <p className="mt-1 text-emerald-100">VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. These are proposed price structures. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></p>
         {(ticketsOpen || P) && <div className="mt-5"><TbarExperiences /></div>}
       </section>
 
@@ -544,7 +544,7 @@ export default function EBNTbar() {
           </div>
           <Toggle open={sponsorsOpen} onClick={() => setSponsorsOpen((v) => !v)} />
         </div>
-        <p className="mt-1 text-emerald-100">{SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}</p>
+        <p className="mt-1 text-emerald-100">{SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}. These are proposed price structures.</p>
         {(sponsorsOpen || P) && <div className="mt-5"><TbarSponsorship /></div>}
       </section>
 
