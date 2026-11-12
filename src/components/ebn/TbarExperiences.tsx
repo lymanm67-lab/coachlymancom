@@ -87,6 +87,7 @@ export function TbarExperiences() {
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Limited to {vip.inventory} passes</p>
           <h3 className="mt-1 text-2xl font-extrabold">VIP Legacy</h3>
           <p className="mt-2 text-4xl font-extrabold tabular-nums" style={{ color: GOLD }}>{usd(vip.early)}</p>
+          <p className="mt-1 text-sm font-semibold text-muted-foreground">Only {vip.inventory} available</p>
           <p className="text-sm text-emerald-200">One price. Does not increase July 1.</p>
           <p className="mt-3 text-sm text-emerald-100">Everything in All Access, plus the pre-Gala VIP Legacy Reception, preferred seating, guest admissions and first access to hotel blocks.</p>
           <p className="mt-auto pt-4 text-xs text-emerald-300">Proposed sales open {vip.salesOpenLabel}</p>
