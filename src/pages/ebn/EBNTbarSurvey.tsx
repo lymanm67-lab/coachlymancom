@@ -163,6 +163,7 @@ export default function EBNTbarSurvey() {
   const last = step === STEPS.length - 1;
   const canNext = s.kind === "single" ? !!a[s.key] : s.kind === "pricing" ? PRICE_KEYS.every((k) => a[k]) : true;
   const go = (d: number) => { setError(null); setStep((n) => Math.min(STEPS.length - 1, Math.max(0, n + d))); document.getElementById("survey")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const restart = () => { localStorage.removeItem(DONE_KEY); setA(emptyAnswers()); setStep(0); setError(null); setDone(false); };
   const pickSingle = (key: SingleKey, v: string) => {
     setA((x) => ({ ...x, [key]: v }));
     if (!last) setTimeout(() => go(1), 250);
@@ -214,9 +215,9 @@ export default function EBNTbarSurvey() {
                 </motion.div>
               ))}
             </div>
-            <a href="#survey" className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition-transform hover:scale-105"
+            <a href="#survey" onClick={restart} className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition-transform hover:scale-105"
               style={{ backgroundColor: GOLD, color: DARK, boxShadow: `0 12px 34px -10px ${GOLD}` }}>
-              {done ? "See your thank you" : "Start the survey"} <ArrowDown className="h-5 w-5" />
+              Take the survey <ArrowDown className="h-5 w-5" />
             </a>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }}
@@ -273,8 +274,8 @@ export default function EBNTbarSurvey() {
               <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm font-bold">
                 <Link to="/ebn/tbar" className="underline" style={{ color: GOLD }}>See the T-BAR plan</Link>
                 <Link to="/ebn/tbar-committee" className="underline" style={{ color: GOLD }}>Join the committee</Link>
-                <button type="button" className="underline text-emerald-300" onClick={() => { localStorage.removeItem(DONE_KEY); setA(emptyAnswers()); setStep(0); setDone(false); }}>
-                  Answer for someone else
+                <button type="button" className="underline text-emerald-300" onClick={restart}>
+                  Take the survey again
                 </button>
               </div>
             </div>
