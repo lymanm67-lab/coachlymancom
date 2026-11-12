@@ -4,7 +4,7 @@ import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 import {
   DEADLINE_MESSAGE, GOALS, HOTEL_DISCLAIMER, HOTEL_GROUP_LABEL, HOTEL_OFFSET_DAYS, HOTEL_SETTINGS, PLAN_AMOUNTS,
-  PUBLIC_GOAL_LINE, START_BUDGET, TICKETS, hotelOpenings, scholarshipParts, type HotelGroup,
+  PLAN_TERMS, PUBLIC_GOAL_LINE, START_BUDGET, TICKETS, hotelOpenings, scholarshipParts, type HotelGroup,
 } from "@/lib/tbar2028";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
@@ -191,6 +191,15 @@ export function TbarExperiences() {
       </div>
       <p className="mt-2 text-sm text-emerald-100">General and Student Admission are paid in full. Every plan finishes by June 30, 2028: six-payment plans must start by January 2028 and three-payment plans by April 2028. Later purchases are paid in full or on an approved shorter schedule.</p>
       <p className="mt-1 text-xs text-emerald-300">Installments depend on the registration provider and are not available for checkout yet.</p>
+      <div className="mt-3 rounded-xl border border-emerald-700 p-4">
+        <h4 className="font-bold" style={{ color: GOLD }}>Payment plan terms (proposed)</h4>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
+          <li><b>No fee and no interest.</b> {PLAN_TERMS.planFee === 0 && PLAN_TERMS.interestRate === 0 ? "A payment plan costs the same as paying in full." : null}</li>
+          <li><b>{PLAN_TERMS.graceDays}-day grace period.</b> If a payment is missed, you have {PLAN_TERMS.graceDays} days after the due date to catch up.</li>
+          <li><b>Move to a lower ticket.</b> If a payment is still unpaid after the grace period, what you have paid becomes credit toward a lower ticket level.</li>
+          <li><b>June 30, 2028 deadline.</b> Any pass not paid in full by June 30, 2028 is released, and payments already made are kept as a donation to the scholarship fund.</li>
+        </ul>
+      </div>
       <a href={mail("T-BAR 2028 payment plan question")} className="ebn-no-print mt-3 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Ask about a payment plan</a>
     </div>
   );
