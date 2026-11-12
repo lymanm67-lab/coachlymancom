@@ -62,6 +62,14 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
+  "OUAA Representative to the Committee": [
+    "Serves as the main link between the committee and the Ohio University Alumni Association (OUAA)",
+    "Coordinates university money handling: OU holds T-BAR funds, collects payments and pays approved bills",
+    "Confirms insurance coverage and campus rules for every T-BAR event",
+    "Reserves campus spaces and facilities provided in kind by OUAA",
+    "Connects the committee with university offices for marketing, alumni lists and approvals",
+    "Reports OUAA updates and deadlines at each committee meeting",
+  ],
   "Chair, Events": [
     "Owns the T-BAR event calendar: the VIP Legacy Reception, Urban Scholars Gala, Stroll-Off, Gospel Showcase and campus events",
     "Confirms event dates, venues and running order with Logistics and the university",
