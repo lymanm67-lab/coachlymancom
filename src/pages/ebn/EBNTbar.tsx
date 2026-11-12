@@ -56,7 +56,7 @@ const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion199
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
 
-type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending"; photo?: string };
+type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending"; photo?: string; committee?: string };
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
@@ -178,8 +178,8 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Armana Milbry", role: "Member", status: "member", photo: armanaPhotoSrc },
   { name: "LaWanna White", role: "Member", status: "member", photo: lawannaPhotoSrc },
   { name: "George Wilson", role: "Member", status: "member", photo: georgePhotoSrc },
-  { name: "Natalie M. James", role: "Member, Program & Legacy", status: "member" },
-  { name: "Dr. Jannie Wimbush-White", role: "Member, Student Engagement", status: "member" },
+  { name: "Natalie M. James", role: "Member", status: "member", committee: "Program & Legacy" },
+  { name: "Dr. Jannie Wimbush-White", role: "Member", status: "member", committee: "Student Engagement" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
@@ -874,7 +874,10 @@ export default function EBNTbar() {
                   {initialsOf(m.name)}
                 </span>
                 )}
-                <span className="min-w-0 font-bold">{m.name}</span>
+                <span className="min-w-0">
+                  <span className="block font-bold">{m.name}</span>
+                  {m.committee && <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{m.committee}</span>}
+                </span>
               </div>
             </div>
           ))}
