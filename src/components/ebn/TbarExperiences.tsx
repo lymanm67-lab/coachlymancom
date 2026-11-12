@@ -124,7 +124,7 @@ export function TbarExperiences() {
             ].map(([label, price]) => (
               <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border pb-2">
                 <dt>{label}</dt>
-                <dd className="font-semibold text-foreground">{usd(Number(price))} <span className="text-xs font-normal">(proposed)</span></dd>
+                <dd className="font-semibold">{usd(Number(price))} <span className="text-xs font-normal">(proposed)</span></dd>
               </div>
             ))}
           </dl>
