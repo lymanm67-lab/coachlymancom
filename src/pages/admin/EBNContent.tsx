@@ -22,6 +22,16 @@ const textToItems = (t: string) => t.split("\n").map((l) => l.trim()).filter(Boo
   return { time, title, body: rest.join(" | ") };
 });
 
+// Every new chapter agenda opens with the "What's Going On" segment.
+const STANDARD_OPENING = [
+  "7:00 PM | Call to Order and Welcome",
+  "7:03 PM | What's Going On | Officer and committee reports",
+  "7:03 PM | President's Report",
+  "7:07 PM | Vice President's Report",
+  "7:10 PM | Secretary's Report",
+  "7:13 PM | Committees' Report | DAD's Program, Membership Drive, Community Engagement",
+].join("\n");
+
 async function resizeImage(file: File, max = 1800): Promise<Blob> {
   const img = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(img.width, img.height));
@@ -216,7 +226,7 @@ export default function EBNContent() {
 
         <TabsContent value="agendas">
           <Editor table="ebn_agendas" {...agendas} label={(r) => `${r.meeting_date} · ${r.title}`} view={(r) => `/ebn/agendas/${agendaSlug(r)}`}
-            blank={{ title: "Akron/Canton EBN Monthly Meeting", meeting_date: "", start_time: "7:00 PM", end_time: "8:00 PM", theme: "", zoom_url: "", itemsText: "", notes: "", recording_url: "", recording_title: "", published: false }}
+            blank={{ title: "Akron/Canton EBN Monthly Meeting", meeting_date: "", start_time: "7:00 PM", end_time: "8:00 PM", theme: "", zoom_url: "", itemsText: STANDARD_OPENING, notes: "", recording_url: "", recording_title: "", published: false }}
             fromRow={(r) => ({ ...r, itemsText: itemsToText(r.items) })}
             toRow={({ itemsText, created_at, updated_at, ...r }) => ({ ...r, items: textToItems(itemsText || ""), updated_at: new Date().toISOString() })}
             fields={(f, set) => <>
