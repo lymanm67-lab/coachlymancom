@@ -64,6 +64,7 @@ type CommitteeMember = { name: string; role: string; status: "officer" | "member
 const ROLE_DUTIES: Record<string, string[]> = {
   "Chair, Legislative Affairs": [
     "Tracks state and federal bills that affect Ohio University, Black alumni and student scholarships",
+    "Tracks compliance with Ohio Senate Bill 1 so T-BAR events, scholarships and campus activities follow the law",
     "Builds relationships with Ohio lawmakers and invites them to T-BAR",
     "Works with the University Liaison on official recognition of the Templeton bicentennial, such as a resolution or proclamation",
     "Reviews any public statements or advocacy before they go out",
