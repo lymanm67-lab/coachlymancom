@@ -9,18 +9,15 @@ import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
 import { mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
-import TbarTicketBenefits from "@/components/ebn/TbarTicketBenefits";
+import { TbarExperiences, TbarFaq, TbarHotelPriority, TbarScholarshipGoal } from "@/components/ebn/TbarExperiences";
+import TbarSponsorship from "@/components/ebn/TbarSponsorship";
+import TbarBudgetDashboard from "@/components/ebn/TbarBudgetDashboard";
+import { useEbnMember } from "@/hooks/useEbnMember";
+import { DEADLINE_MESSAGE, GOALS, SPONSOR_TIERS, TICKETS } from "@/lib/tbar2028";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
-import { ATTENDANCE_GOALS, computeTbar, presetInputs, resultSplit } from "@/lib/tbarFinance";
 
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-const goalGift = (tailgateSpace?: number) => {
-  const i = presetInputs("scholarship1000");
-  return resultSplit(computeTbar(tailgateSpace === undefined ? i : { ...i, tailgateSpace }));
-};
-const GIFT_25K = goalGift();
-const GIFT_5K = goalGift(5000);
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
@@ -306,8 +303,8 @@ const TIMELINE: TimelineStep[] = [
     summary: "Football and venue coordination, visiting HBCU and alumni participation, sponsors and event partners.",
     body: "Football and venue coordination, visiting HBCU and alumni participation, sponsors and event partners." },
   { date: "July to September 2027", title: "Contracts and sponsorship",
-    summary: "Institutional commitments, program host agreements, and financial and marketing readiness, with a staggered ticket launch: VIP Passes March 2027, All Access July 2027 and Basic September 2027.",
-    body: "Institutional commitments, program host agreements, financial and marketing readiness. Tickets launch in stages: VIP Passes March 1, 2027, All Access July 1, 2027 and Basic September 1, 2027." },
+    summary: "Institutional commitments, program host agreements, and financial and marketing readiness, with a proposed staggered ticket launch: VIP Legacy March 2027, All Access July 2027, and General and Student September 2027.",
+    body: "Institutional commitments, program host agreements, financial and marketing readiness. Proposed ticket launch in stages: VIP Legacy March 1, 2027, All Access July 1, 2027 and General and Student September 1, 2027." },
   { date: "October to December 2027", title: "Programming and launch",
     summary: "Detailed programming and alumni recruitment, then a public announcement and ticket sales in December 2027.",
     body: "Detailed programming, alumni recruitment, then a public announcement and ticket sales in December 2027." },
@@ -330,13 +327,6 @@ const STORY_IDEAS: [string, string][] = [
   ["Archives and families", "Locate photographs from the 1993 auditorium renaming, identify the people pictured and confirm what can be shared. Explore whether the Templeton and Blackburn families would like to take part, then invite other families who can tell part of the story."],
 ];
 
-const MILESTONES: [string, string, string][] = [
-  ["September 1, 2027", "25%", "Registration and sponsor sign-up open. First sponsor payment due. Covers early venue holds and deposits."],
-  ["December 1, 2027", "50%", "Second sponsor payment. Early bird prices end December 31, 2027; regular prices start January 1, 2028."],
-  ["March 1, 2028", "75%", "Third sponsor payment. Committee decides Proceed, Hold or Reduce scope before signing summer contracts."],
-  ["June 1, 2028", "100% billed", "Final sponsor payment and final plan payments. Time to follow up on late invoices or replace a sponsor."],
-  ["July 26, 2028", "100% in hand", "All registration and sponsorship money due, 30 days before T-BAR. Regular prices end July 25; at-the-door prices start today. Final headcount locked for food, shirts and programs."],
-];
 
 const { GOLD, DARK, CARD, GREEN } = EBN_THEME;
 
@@ -389,20 +379,19 @@ function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   );
 }
 
-type JumpTarget = "story" | "plan" | "tickets" | "calculator" | "paying" | "committee" | "help-tbar";
+type JumpTarget = "tickets" | "scholarship" | "sponsors" | "hotels" | "faq" | "story" | "plan" | "calculator" | "committee" | "help-tbar";
 
 const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
-  { big: ATTENDANCE_GOALS.breakEven.toLocaleString("en-US"), label: "Paid to break even", sub: "Even if everyone buys at early bird", to: "calculator" },
-  { big: ATTENDANCE_GOALS.scholarship.toLocaleString("en-US"), label: `Paid for the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} scholarship`, sub: "Urban Scholarship goal", to: "calculator" },
-  { big: "Dec 31, 2027", label: "Early bird ends", sub: "Lowest ticket prices until then", to: "paying" },
-  { big: "July 26, 2028", label: "All money due", sub: "30 days before T-BAR", to: "paying" },
+  { big: GOALS.guests.toLocaleString("en-US"), label: "Registered guests", sub: "Our reunion goal", to: "tickets" },
+  { big: "June 30, 2028", label: "Register by", sub: "Prices increase July 1", to: "tickets" },
+  { big: usd0(GOALS.scholarship), label: "Scholarship goal", sub: `Plus ${usd0(GOALS.nextReserve)} for the next T-BAR`, to: "scholarship" },
+  { big: `From ${usd0(SPONSOR_TIERS[0].price)}`, label: "Sponsorships", sub: "Four levels", to: "sponsors" },
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Story", "story"], ["Plan", "plan"], ["Tickets", "tickets"], ["Calculator", "calculator"], ["Paying", "paying"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
-const REUNION = new Date("2028-08-25T12:00:00-04:00");
 
 export default function EBNTbar() {
   const [updates, setUpdates] = useState<any[]>([]);
@@ -415,6 +404,14 @@ export default function EBNTbar() {
   const [allDutiesOpen, setAllDutiesOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
+  const [scholarOpen, setScholarOpen] = useState(false);
+  const [sponsorsOpen, setSponsorsOpen] = useState(false);
+  const [hotelsOpen, setHotelsOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  // Budget detail is committee only (Hub editors and above).
+  const { rank } = useEbnMember();
+  const isCommittee = rank >= 3;
   const [serveOpen, setServeOpen] = useState(false);
   const [photosOpen, setPhotosOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
@@ -445,10 +442,10 @@ export default function EBNTbar() {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
     supabase.from("ebn_albums").select("id,title").eq("published", true).ilike("title", "%T-BAR%").then(({ data }) => setAlbums(data ?? []));
   }, []);
-  const days = Math.max(0, Math.ceil((REUNION.getTime() - Date.now()) / 86400000));
   const jump = (to: JumpTarget) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
-      story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, calculator: setCalcOpen, paying: setPlansOpen, committee: setCommitteeOpen,
+      story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, scholarship: setScholarOpen, sponsors: setSponsorsOpen,
+      hotels: setHotelsOpen, faq: setFaqOpen, calculator: setBudgetOpen, committee: setCommitteeOpen,
     };
     openers[to]?.(true);
     setTimeout(() => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
@@ -472,10 +469,11 @@ export default function EBNTbar() {
           style={{ background: "linear-gradient(180deg, rgba(4,26,21,0.78) 0%, rgba(4,26,21,0.88) 100%), linear-gradient(90deg, rgba(3,20,16,0.55) 0%, rgba(3,20,16,0.15) 50%, rgba(3,20,16,0.55) 100%)" }}
         />
         <div className="relative z-10 px-6 py-14 md:py-20">
-          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD, textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Proposed August 25 to 27, 2028</p>
-          <h1 className="mt-2 text-3xl font-extrabold md:text-4xl" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.85)" }}>Templeton-Blackburn Alumni Reunion</h1>
-          <p className="mt-4 text-5xl font-extrabold md:text-6xl" style={{ color: GOLD, textShadow: "0 2px 16px rgba(0,0,0,0.9)" }}>{days}</p>
-          <p className="text-sm text-emerald-100" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>days to go</p>
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD, textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>T-BAR 2028 · Templeton-Blackburn Alumni Reunion</p>
+          <h1 className="mx-auto mt-2 max-w-3xl text-3xl font-extrabold md:text-5xl" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.85)" }}>Celebrate the Legacy. Reconnect Across Generations.</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-emerald-50" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Celebrating the legacy of John Newton Templeton and Martha Jane Hunley Blackburn, reconnecting alumni and students, and supporting future scholars at Ohio University in Athens.</p>
+          <p className="mt-3 text-sm font-semibold" style={{ color: GOLD, textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Proposed for Fall 2028. Dates and venues will be announced once approved.</p>
+          <button type="button" onClick={() => jump("tickets")} className="ebn-no-print mt-6 rounded-full px-6 py-2.5 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Choose your experience</button>
         </div>
       </section>
 
@@ -513,7 +511,68 @@ export default function EBNTbar() {
         </nav>
       </section>
 
-      <Chapter n={1} title="The story" sub="How we got here, and the reunion we are bringing back" />
+      <Chapter n={1} title="Your T-BAR experience" sub="Tickets, scholarship mission, sponsorships and hotels" />
+
+      <section id="tickets" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Tickets</p>
+            <h2 className="mt-1 text-xl font-bold">Choose your experience</h2>
+          </div>
+          <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></p>
+        {(ticketsOpen || P) && <div className="mt-5"><TbarExperiences /></div>}
+      </section>
+
+      <section id="scholarship" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Scholarship mission</p>
+            <h2 className="mt-1 text-xl font-bold">Supporting future scholars</h2>
+          </div>
+          <Toggle open={scholarOpen} onClick={() => setScholarOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">{usd0(GOALS.scholarship)} in scholarship support and {usd0(GOALS.nextReserve)} to help launch the next T-BAR.</p>
+        {(scholarOpen || P) && <div className="mt-5"><TbarScholarshipGoal /></div>}
+      </section>
+
+      <section id="sponsors" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Sponsorship opportunities</p>
+            <h2 className="mt-1 text-xl font-bold">Become a Sponsor</h2>
+          </div>
+          <Toggle open={sponsorsOpen} onClick={() => setSponsorsOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">{SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}</p>
+        {(sponsorsOpen || P) && <div className="mt-5"><TbarSponsorship /></div>}
+      </section>
+
+      <section id="hotels" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Hotel information</p>
+            <h2 className="mt-1 text-xl font-bold">Hotel priority access</h2>
+          </div>
+          <Toggle open={hotelsOpen} onClick={() => setHotelsOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">VIP Legacy first, then All Access, then General and Student. Hotels to be announced.</p>
+        {(hotelsOpen || P) && <div className="mt-5"><TbarHotelPriority /></div>}
+      </section>
+
+      <section id="faq" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>FAQs and terms</p>
+            <h2 className="mt-1 text-xl font-bold">Questions about T-BAR 2028</h2>
+          </div>
+          <Toggle open={faqOpen} onClick={() => setFaqOpen((v) => !v)} />
+        </div>
+        {(faqOpen || P) && <div className="mt-5"><TbarFaq /></div>}
+      </section>
+
+      <Chapter n={2} title="The story" sub="How we got here, and the reunion we are bringing back" />
 
       <section id="story" className="mt-6 scroll-mt-24">
         <div className="flex items-center justify-between gap-3">
@@ -583,7 +642,7 @@ export default function EBNTbar() {
         </div>}
       </section>
 
-      <Chapter n={2} title="The plan" sub="What T-BAR 2028 looks like and who does what" />
+      <Chapter n={3} title="The plan" sub="What T-BAR 2028 looks like and who does what" />
 
       <section id="plan" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
@@ -599,11 +658,11 @@ export default function EBNTbar() {
           {[
             ["New August dates", "The core reunion moves to August 25 to 27, 2028, alongside the Classic For Columbus celebration."],
             ["All Decades Tailgate Party", "The picnic becomes a tailgate with food trucks, vendor tents, decade gathering areas, music and student hosts."],
-            ["Registration", "Early bird from each ticket's opening day through December 31, 2027; regular January 1 to July 25, 2028; at-the-door price from July 26, 2028. Basic $28.80 early bird, $48.80 regular, $68.80 at the door. All Access $218.80 early bird, $290.80 regular, $340.80 at the door (about 37.5% less than buying each item separately): Gala, two tailgate meal vouchers and two nonalcoholic drink vouchers, step show, entertainment, breakfast and shirt. VIP Pass $628, limited to 50, with $100 of each going to the Urban Scholarship: All Access plus the VIP Legacy Reception, reserved front seating, two guest passes to the step show and entertainment, express VIP check-in, first access to the hotel room block at preferred hotels (TBD), shaded VIP tent seating at the tailgate and a numbered keepsake."],
-            ["Sponsors", "Corporate $2,228 with two All Access passes. Gold $5,228 with four passes. Platinum $10,228 with six passes. Diamond $20,280 with ten passes. Vendor booth $202.80."],
+            ["Registration", "Three proposed experiences: VIP Legacy $628 (50 passes, one price), All Access $228 through June 30, 2028 and $298 from July 1 (300 passes), and Build Your Own Weekend with General $48 / $68 and Student $28 / $38. Register by June 30, 2028. Prices increase July 1."],
+            ["Sponsors", "Corporate $2,028 with two All Access passes. Gold $5,828 with four. Platinum $10,280 with six. Diamond $20,280 with ten and a dedicated Gala table. Benefits are proposed until approved."],
             ["Career and culture", "Mentorship connections, student event roles, cultural programming and business networking."],
-            ["Key dates", "Save the Date January 2027. VIP Passes on sale March 1, 2027; All Access July 1, 2027; Basic September 1, 2027. Reunion August 2028."],
-            ["Attendance goals", `Break even at ${ATTENDANCE_GOALS.breakEven} paid, even if everyone buys at early bird. Reach ${ATTENDANCE_GOALS.scholarship.toLocaleString("en-US")} paid to meet the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} Urban Scholarship goal. With 70% early bird, 20% regular and 10% at the door, the projected surplus is about ${usd0(GIFT_25K.net)}, enough for about ${usd0(GIFT_25K.scholarship)} to the Urban Scholarship, a cushion above the ${usd0(ATTENDANCE_GOALS.scholarshipGift)} goal (about ${usd0(GIFT_25K.scholarship + GIFT_25K.ohioMatch)} with the OHIO Match). With the $5,000 tailgate option, about ${usd0(GIFT_5K.scholarship)} (about ${usd0(GIFT_5K.scholarship + GIFT_5K.ohioMatch)} with the match). Estimates assume all sponsors pay.`],
+            ["Key dates", "Save the Date January 2027. Proposed sales open: VIP Legacy March 1, 2027; All Access July 1, 2027; General and Student September 1, 2027. Register by June 30, 2028. Reunion proposed for Fall 2028."],
+            ["Goals", "1,000 registered guests, with at least 80% of individually purchased registrations paid by June 30, 2028. Provide $20,000 in scholarship support, including $100 from each VIP pass, and reserve $10,000 to help launch the next T-BAR."],
           ].map(([t, d]) => (
             <div key={t} className="rounded-xl border border-emerald-700 p-4">
               <h3 className="font-bold" style={{ color: GOLD }}>{t}</h3>
@@ -626,17 +685,6 @@ export default function EBNTbar() {
         </>)}
       </section>
 
-      <section id="tickets" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Tickets</p>
-            <h2 className="mt-1 text-xl font-bold">What each ticket includes</h2>
-          </div>
-          <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">Basic, All Access and VIP prices, and exactly what you get with each.</p>
-        {(ticketsOpen || P) && <div className="mt-5"><TbarTicketBenefits /></div>}
-      </section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
@@ -660,69 +708,35 @@ export default function EBNTbar() {
         )}
       </section>
 
-      <Chapter n={3} title="The numbers" sub="Test the budget, then see how people pay over time" />
+      {isCommittee && (<>
+      <Chapter n={4} title="The numbers" sub="Committee only: budget, sponsor pipeline and cash plan" />
 
       <section id="calculator" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Reunion calculator</p>
-            <h2 className="mt-1 text-xl font-bold">Can T-BAR pay for itself?</h2>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
+            <h2 className="mt-1 text-xl font-bold">Budget dashboard and sponsor pipeline</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setCalcOpen((v) => !v)}
-            aria-expanded={calcOpen}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {calcOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${calcOpen ? "rotate-180" : ""}`} />
-          </button>
+          <Toggle open={budgetOpen} onClick={() => setBudgetOpen((v) => !v)} />
         </div>
-        <p className="mt-1 text-emerald-100">Past reunions spent far more than they brought in. Move the sliders to see what T-BAR costs, how many people it takes to break even, and how much depends on sponsors.</p>
-        {calcOpen && <div className="mt-5"><TbarPublicCalculator history={history} /></div>}
-        <p className="ebn-print-only mt-2 text-sm">For the full numbers, open the Reunion Calculator on the website and use "Print scenario report."</p>
+        <p className="mt-1 text-emerald-100">Only signed-in Hub editors and above see this section.</p>
+        {budgetOpen && <div className="mt-5"><TbarBudgetDashboard /></div>}
       </section>
 
-      <section id="paying" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Paying for T-BAR</p>
-            <h2 className="mt-1 text-xl font-bold">Payment plans, cash plan and the Urban Scholarship</h2>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
+            <h2 className="mt-1 text-xl font-bold">Scenario calculator and cash plan</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setPlansOpen((v) => !v)}
-            aria-expanded={plansOpen}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {plansOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${plansOpen ? "rotate-180" : ""}`} />
-          </button>
+          <Toggle open={calcOpen} onClick={() => setCalcOpen((v) => !v)} />
         </div>
-        <p className="mt-1 text-emerald-100">How registrants and sponsors can pay over time, when the money arrives, and how any surplus supports Urban Scholars.</p>
-        {(plansOpen || P) && (
-          <div className="mt-5">
-            <div className="rounded-xl border border-emerald-700 p-4">
-              <h3 className="font-bold" style={{ color: GOLD }}>Payment milestones: all money in 30 days before T-BAR</h3>
-              <p className="mt-1 text-sm text-emerald-100">Every registration and sponsorship payment is due by <b>July 26, 2028</b>, 30 days before the reunion, so no contract is signed without the cash to cover it.</p>
-              <ol className="mt-3 space-y-2">
-                {MILESTONES.map(([d, pct, note]) => (
-                  <li key={d} className="flex gap-3 rounded-lg bg-emerald-900/30 p-3">
-                    <span className="w-28 shrink-0 text-sm font-extrabold" style={{ color: GOLD }}>{pct}</span>
-                    <span className="text-sm"><b>{d}.</b> <span className="text-emerald-100">{note}</span></span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-2 text-xs text-emerald-300">Percentages are targets of the budget. Proposed, pending committee approval.</p>
-            </div>
-            <div className="mt-5"><TbarPaymentPlans /></div>
-          </div>
-        )}
+        <p className="mt-1 text-emerald-100">The what-if calculator, graphs, printable report and payment timing.</p>
+        {calcOpen && <div className="mt-5 space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>}
       </section>
+      </>)}
 
-      <Chapter n={4} title="The people" sub="Meet the committee and find your way to help" />
+      <Chapter n={isCommittee ? 5 : 4} title="The people" sub="Meet the committee and find your way to help" />
 
       <section id="committee" className="mt-6 scroll-mt-24">
         <div className="flex items-center justify-between gap-3">
