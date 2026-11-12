@@ -29,7 +29,7 @@ const STANDARD_OPENING = [
   "7:03 PM | President's Report",
   "7:07 PM | Vice President's Report",
   "7:10 PM | Secretary's Report",
-  "7:13 PM | Committees' Report | DAD's Program, Membership Drive, Community Engagement",
+  "7:13 PM | Committees' Report | DAD's Program: Tracy Carter; Membership Drive: Ebony Porter; Community Engagement: Kateri Hargrove-Montgomery",
 ].join("\n");
 
 async function resizeImage(file: File, max = 1800): Promise<Blob> {
