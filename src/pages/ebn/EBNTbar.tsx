@@ -6,6 +6,8 @@ import { Check, ChevronDown } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
+import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
+import { mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import TbarTicketBenefits from "@/components/ebn/TbarTicketBenefits";
 import { EBN_THEME } from "@/lib/ebnLinks";
@@ -58,7 +60,6 @@ const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion199
 
 type TimelineStep = { date: string; title: string; summary: string; body: string };
 
-type CommitteeMember = { name: string; role: string; status: "officer" | "member" | "pending"; photo?: string; committee?: string };
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
@@ -417,6 +418,14 @@ export default function EBNTbar() {
   const [albumsOpen, setAlbumsOpen] = useState(false);
   // Printing opens every section so the paper copy is complete.
   const P = useEbnPrintMode();
+  // Hand-kept roster plus sign-ups a Hub approver has approved.
+  const [committee, setCommittee] = useState<CommitteeMember[]>(COMMITTEE);
+  const loadApproved = () => {
+    supabase.rpc("ebn_tbar_approved_members").then(({ data }) => {
+      if (data) setCommittee(mergeApprovedSignups(COMMITTEE, data as { name: string; committee: string | null }[]));
+    });
+  };
+  useEffect(loadApproved, []);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
@@ -463,6 +472,8 @@ export default function EBNTbar() {
           <p className="text-sm text-emerald-100" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>days to go</p>
         </div>
       </section>
+
+      <TbarApprovalBanner onChange={loadApproved} />
 
       <Link to="/ebn/tbar/survey" className="ebn-no-print mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 transition-colors hover:bg-emerald-900/40" style={{ borderColor: GOLD, backgroundColor: CARD }}>
         <span>
@@ -726,7 +737,7 @@ export default function EBNTbar() {
         {(committeeOpen || P) && (
         <>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
-          {COMMITTEE.filter((m) => m.status === "officer").map((m) => (
+          {committee.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               {/* Fixed header height (fits a 2-line title and 2-line name) keeps closed cards the same size. */}
               <div className="flex min-h-[7rem] items-center gap-3">
@@ -884,7 +895,7 @@ export default function EBNTbar() {
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {COMMITTEE.filter((m) => m.status === "member").map((m) => (
+          {committee.filter((m) => m.status === "member").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
                 {m.photo ? (
@@ -905,7 +916,7 @@ export default function EBNTbar() {
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Pending confirmation</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {COMMITTEE.filter((m) => m.status === "pending").map((m) => (
+          {committee.filter((m) => m.status === "pending").map((m) => (
             <div key={m.name} className="rounded-xl border border-dashed border-emerald-600 p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-emerald-600 text-sm font-bold text-emerald-300">
