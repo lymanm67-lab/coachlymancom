@@ -206,21 +206,29 @@ function Recordings({ rows }: { rows: any[] }) {
               const poster = y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : meetingCoverAsset.url;
               const on = i === 0;
               return (
-                <Link key={r.id} to={`/ebn/agendas/${agendaSlug(r)}`}
-                  className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
+                <div key={r.id}
+                  className={`group rounded-2xl border p-3 transition hover:-translate-y-0.5 ${on ? "" : "hover:border-emerald-500"}`}
                   style={{ borderColor: on ? GOLD : "rgba(6,110,82,.65)", backgroundColor: CARD }}>
-                  <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
-                    <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/35">
-                      <Play className="h-5 w-5 text-white transition group-hover:scale-125" />
+                  <Link to={`/ebn/agendas/${agendaSlug(r)}`} className="flex items-center gap-3 text-left">
+                    <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
+                      <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                        <Play className="h-5 w-5 text-white transition group-hover:scale-125" />
+                      </span>
                     </span>
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
-                    <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
-                    <span className="mt-1 block text-xs font-bold">{on ? "Latest recording" : "Archived recording"}</span>
-                  </span>
-                </Link>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-extrabold">{r.recording_title || r.title}</span>
+                      <span className="block text-xs text-emerald-300">{fmt(r.meeting_date)}</span>
+                      <span className="mt-1 block text-xs font-bold">{on ? "Latest recording" : "Archived recording"}</span>
+                    </span>
+                  </Link>
+                  {hasSummary(r) && (
+                    <button type="button" onClick={() => downloadEbnSummaryPdf(r)}
+                      className="mt-3 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold transition hover:scale-105" style={{ borderColor: GOLD, color: GOLD }}>
+                      <Download className="mr-1.5 h-3.5 w-3.5" />Summary (PDF)
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
