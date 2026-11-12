@@ -5736,6 +5736,54 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_past_reunions: {
+        Row: {
+          attendance: number | null
+          created_at: string
+          expenses: number
+          funding_transfer: number | null
+          id: string
+          kind: string
+          label: string
+          notes: string | null
+          reported_total: number | null
+          revenue: number
+          sort_order: number
+          source: string | null
+          updated_at: string
+        }
+        Insert: {
+          attendance?: number | null
+          created_at?: string
+          expenses: number
+          funding_transfer?: number | null
+          id?: string
+          kind: string
+          label: string
+          notes?: string | null
+          reported_total?: number | null
+          revenue: number
+          sort_order?: number
+          source?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attendance?: number | null
+          created_at?: string
+          expenses?: number
+          funding_transfer?: number | null
+          id?: string
+          kind?: string
+          label?: string
+          notes?: string | null
+          reported_total?: number | null
+          revenue?: number
+          sort_order?: number
+          source?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ebn_tbar_settings: {
         Row: {
           count_signed_in_projection: boolean
