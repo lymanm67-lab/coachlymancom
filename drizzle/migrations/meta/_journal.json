@@ -274,6 +274,13 @@
       "when": 1794581729292,
       "tag": "0038_tbar_signup_requested_role",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794588971477,
+      "tag": "0039_tbar_filled_chairs",
+      "breakpoints": true
     }
   ]
 }
