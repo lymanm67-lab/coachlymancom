@@ -239,6 +239,13 @@
       "when": 1794508430806,
       "tag": "0033_allow_cancelled_podcast_email_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794535653064,
+      "tag": "0034_lock_premium_course_lessons",
+      "breakpoints": true
     }
   ]
 }
