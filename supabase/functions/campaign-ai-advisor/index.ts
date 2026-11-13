@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { safeChat } from "../_shared/anonLimit.ts";
 import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 import { createAIGuard } from "../_shared/aiGuard.ts";
 
@@ -51,7 +52,7 @@ Platform selection guidelines:
 - Google Ads: Best for high-intent searches, specific solutions, local services, and "I need this now" buyers. Ideal for service businesses, consultants, and local entrepreneurs.
 - LinkedIn Ads: Best for B2B offers, executive-level targeting, thought leadership, and professional services. Higher cost per lead but higher lead quality — best for founders selling premium or high-ticket offers.`
           },
-          ...messages,
+          ...safeChat(messages),
         ],
         stream: true,
       }),

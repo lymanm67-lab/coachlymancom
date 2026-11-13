@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { createAIGuard, capHistory } from "../_shared/aiGuard.ts";
+import { safeChat } from "../_shared/anonLimit.ts";
 import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
@@ -250,7 +251,8 @@ serve(async (req) => {
   if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
-    const { messages, mode } = await req.json();
+    const { messages: __rawMessages, mode } = await req.json();
+    const messages = safeChat(__rawMessages, 8000);
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 

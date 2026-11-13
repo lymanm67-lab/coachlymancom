@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { anonHourlyLimit, safeChat } from "../_shared/anonLimit.ts";
 import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
@@ -31,6 +32,8 @@ const FIST_STAGES = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __limited = await anonHourlyLimit(req, "rejection-reframe", 10, corsHeaders);
+  if (__limited) return __limited;
 
   try {
     const __guard = await createAIGuard({ req, functionName: "rejection-reframe", model: "google/gemini-3-flash-preview" });
