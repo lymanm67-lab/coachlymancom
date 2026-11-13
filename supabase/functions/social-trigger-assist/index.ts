@@ -1,4 +1,5 @@
 import { createAIGuard } from "../_shared/aiGuard.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 // Generates Instagram comment-to-DM trigger config from a plain-English brief.
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,6 +8,8 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
     const __guard = await createAIGuard({ req, functionName: "social-trigger-assist", model: "google/gemini-3-flash-preview" });

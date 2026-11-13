@@ -1,6 +1,7 @@
 // HeyGen avatar video generator
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -53,6 +54,8 @@ async function pollVideo(videoId: string, key: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
   try {
     const HEYGEN_API_KEY = Deno.env.get("HEYGEN_API_KEY");
     if (!HEYGEN_API_KEY) throw new Error("HEYGEN_API_KEY not configured");
