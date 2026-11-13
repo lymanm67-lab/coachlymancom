@@ -96,11 +96,10 @@ const Events = () => {
   const handleRegister = async (eventId: string) => {
     if (!userId) return;
     try {
-      const { error } = await supabase.from("event_registrations").insert({
-        event_id: eventId,
-        user_id: userId,
+      const { data, error } = await supabase.functions.invoke("event-register", {
+        body: { event_id: eventId },
       });
-      if (error) throw error;
+      if (error || !data?.registered) throw new Error(data?.error || "Failed to register");
       setRegisteredIds(prev => new Set(prev).add(eventId));
       setRegCounts(prev => ({ ...prev, [eventId]: (prev[eventId] || 0) + 1 }));
       toast.success("You're registered! 🎉");
