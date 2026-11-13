@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { anonHourlyLimit } from "../_shared/anonLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,9 +10,15 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  const __limited = await anonHourlyLimit(req, "elevenlabs-tts", 15, corsHeaders);
+  if (__limited) return __limited;
 
   try {
-    const { text, voiceId = "gyXGf6WExgNvq2dyemv3" } = await req.json();
+    const { text, voiceId: requestedVoice } = await req.json();
+    // Only our own voices; callers cannot pick arbitrary (e.g. cloned) voices.
+    const ALLOWED_VOICES = (Deno.env.get("ELEVENLABS_ALLOWED_VOICES") ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+    const DEFAULT_VOICE = "gyXGf6WExgNvq2dyemv3";
+    const voiceId = typeof requestedVoice === "string" && /^[A-Za-z0-9]{10,40}$/.test(requestedVoice) && (ALLOWED_VOICES.length === 0 || ALLOWED_VOICES.includes(requestedVoice)) ? requestedVoice : DEFAULT_VOICE;
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
 
     if (!ELEVENLABS_API_KEY) {

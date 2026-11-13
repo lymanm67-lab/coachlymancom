@@ -311,6 +311,7 @@ serve(async (req) => {
     const bureau = (formData.get("bureau") as string || "equifax").toLowerCase();
 
     if (!file) throw new Error("No file provided");
+    if (file.size > 20 * 1024 * 1024) throw new Error("File too large. Please upload a report under 20 MB.");
     if (!["equifax", "experian", "transunion"].includes(bureau)) throw new Error("Invalid bureau");
 
     const isPDF = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";

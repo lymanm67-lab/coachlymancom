@@ -1,10 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { anonHourlyLimit, safeChat } from "../_shared/anonLimit.ts";
 import { corsHeaders, createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
 const MODEL = "google/gemini-3-flash-preview";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __limited = await anonHourlyLimit(req, "shield-coach", 30, corsHeaders);
+  if (__limited) return __limited;
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -59,7 +62,7 @@ Start by asking what they want to work on today, or if they had a rejection expe
     const guard = await createAIGuard({ req, functionName: "shield-coach", model: MODEL });
     if (guard.quotaExceeded) return guard.quotaResponse!;
 
-    const trimmed = capHistory(messages, 10);
+    const trimmed = capHistory(safeChat(messages), 10);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

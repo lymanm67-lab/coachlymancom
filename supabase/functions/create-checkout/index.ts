@@ -99,6 +99,8 @@ async function priceFromItem(item: any, req: Request, body: any): Promise<Priced
   return { amount_cents: Number(body?.amount_cents), description: String(body?.description ?? ""), mode: body?.mode };
 }
 
+import { safeOrigin, safeReturnUrl } from "../_shared/safeOrigin.ts";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -165,7 +167,7 @@ serve(async (req) => {
       }
     }
 
-    const origin = req.headers.get("origin") || "https://coachlyman.com";
+    const origin = safeOrigin(req.headers.get("origin"));
 
     const isSubscription = (mode || "payment") === "subscription";
     const interval = body.interval === "quarter" ? "month" : "month";
@@ -198,8 +200,8 @@ serve(async (req) => {
       line_items,
       mode: mode || "payment",
       ...(pmTypes ? { payment_method_types: pmTypes as any } : {}),
-      success_url: success_url || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: cancel_url || `${origin}/payment-canceled`,
+      success_url: safeReturnUrl(success_url) || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: safeReturnUrl(cancel_url) || `${origin}/payment-canceled`,
     });
 
     let session;

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { anonHourlyLimit, safeChat } from "../_shared/anonLimit.ts";
 import { corsHeaders, createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
 const MODEL = "google/gemini-3-flash-preview";
@@ -26,6 +27,8 @@ Keep responses concise (2-4 sentences). Always recommend a specific next step. I
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __limited = await anonHourlyLimit(req, "coach-chat", 30, corsHeaders);
+  if (__limited) return __limited;
 
   try {
     const { messages } = await req.json();
@@ -35,7 +38,7 @@ serve(async (req) => {
     const guard = await createAIGuard({ req, functionName: "coach-chat", model: MODEL });
     if (guard.quotaExceeded) return guard.quotaResponse!;
 
-    const trimmed = capHistory(messages, 10);
+    const trimmed = capHistory(safeChat(messages), 10);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

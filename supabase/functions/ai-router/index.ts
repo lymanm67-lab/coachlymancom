@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createAIGuard } from "../_shared/aiGuard.ts";
+import { safeChat } from "../_shared/anonLimit.ts";
 import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
@@ -58,9 +59,11 @@ serve(async (req) => {
     const apiKey = Deno.env.get(keyName);
     if (!apiKey) throw new Error(`${keyName} is not configured`);
 
-    const messages = body.system
-      ? [{ role: "system" as const, content: body.system }, ...body.messages]
-      : body.messages;
+    // Only the signed-in admin's own system text is used; chat turns can't add more instructions.
+    const turns = safeChat(body.messages, 16000);
+    const messages = typeof body.system === "string" && body.system.trim()
+      ? [{ role: "system" as const, content: body.system.slice(0, 8000) }, ...turns]
+      : turns;
 
     const payload: Record<string, unknown> = { model, messages, stream };
 

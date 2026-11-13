@@ -1,4 +1,5 @@
 // Founder Clarity Score grader.
+import { anonHourlyLimit, safeChat } from "../_shared/anonLimit.ts";
 // Takes quiz answers, asks Lovable AI to grade the open-text "offer" answer,
 // composes 3 personalized recommendations, persists the row, returns share token.
 
@@ -75,6 +76,8 @@ function recommendationsFor(score: number, pillar: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __limited = await anonHourlyLimit(req, "clarity-score-grade", 10, corsHeaders);
+  if (__limited) return __limited;
 
   let body: Answers;
   try {

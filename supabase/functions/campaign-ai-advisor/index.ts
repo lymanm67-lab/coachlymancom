@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { safeChat } from "../_shared/anonLimit.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
@@ -9,7 +11,9 @@ const corsHeaders = {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
+  
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);try {
     const __guard = await createAIGuard({ req, functionName: "campaign-ai-advisor", model: "google/gemini-3-flash-preview" });
     if (__guard.quotaExceeded) return __guard.quotaResponse!;
     __guard.logUsage(false).catch(() => {});
@@ -48,7 +52,7 @@ Platform selection guidelines:
 - Google Ads: Best for high-intent searches, specific solutions, local services, and "I need this now" buyers. Ideal for service businesses, consultants, and local entrepreneurs.
 - LinkedIn Ads: Best for B2B offers, executive-level targeting, thought leadership, and professional services. Higher cost per lead but higher lead quality — best for founders selling premium or high-ticket offers.`
           },
-          ...messages,
+          ...safeChat(messages),
         ],
         stream: true,
       }),

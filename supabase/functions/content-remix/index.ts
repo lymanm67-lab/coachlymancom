@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 import { createAIGuard, corsHeaders } from "../_shared/aiGuard.ts";
 
 const MAX_INPUT_CHARS = 50_000;
@@ -52,7 +53,9 @@ async function fetchSourceText(input: string): Promise<{ text: string; source: s
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
+  
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);try {
     const body = await req.json();
     const input: string = (body.input ?? "").toString();
     const platforms: string[] = Array.isArray(body.platforms) ? body.platforms : [];

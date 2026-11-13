@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,14 +8,24 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
     const { url } = await req.json();
     if (!url) return new Response(JSON.stringify({ error: "No URL" }), { status: 400, headers: corsHeaders });
 
-    const res = await fetch(url, {
+    let target: URL;
+    try { target = new URL(String(url)); } catch { return new Response(JSON.stringify({ error: "Invalid URL" }), { status: 400, headers: corsHeaders }); }
+    const h = target.hostname.toLowerCase();
+    if (!["http:", "https:"].includes(target.protocol) || h === "localhost" || h.endsWith(".internal") || h.endsWith(".local") ||
+        /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(h) || h.includes(":") || h === "metadata.google.internal") {
+      return new Response(JSON.stringify({ error: "URL not allowed" }), { status: 400, headers: corsHeaders });
+    }
+    const res = await fetch(target.toString(), {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; MetaFetcher/1.0)" },
-      redirect: "follow",
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000),
     });
     const html = await res.text();
 
