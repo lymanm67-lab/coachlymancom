@@ -47,7 +47,18 @@ const AdminFinancing = () => {
     setBnplHint(null);
     const { data, error } = await supabase.functions.invoke("check-stripe-bnpl-eligibility");
     setBnplLoading(false);
-    if (error) return setBnplError(error.message);
+    if (error) {
+      // Read the real Stripe reason instead of the generic "non-2xx" message.
+      let body: any = null;
+      try {
+        body = await (error as any).context?.json?.();
+      } catch {
+        body = null;
+      }
+      setBnplError(body?.error || error.message);
+      setBnplHint(body?.hint || null);
+      return;
+    }
     if ((data as any)?.error) {
       setBnplError((data as any).error);
       setBnplHint((data as any).hint || null);
