@@ -194,7 +194,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Ty Carr", role: "Member", status: "member", photo: tyPhotoSrc },
   { name: "Valari Biggs-Hill", role: "Member", status: "member" },
   { name: "Dana L. Roberts", role: "Member", status: "member", photo: danaPhotoSrc },
-  { name: "Armana Milbry", role: "Member", status: "member", photo: armanaPhotoSrc },
+  { name: "Armana Milbry", role: "Member", status: "member", committee: "Communications, Marketing and Media", photo: armanaPhotoSrc },
   { name: "LaWanna White", role: "Member", status: "member", photo: lawannaPhotoSrc },
   { name: "George H Wilson", role: "Member", status: "member", photo: georgePhotoSrc },
   { name: "Natalie M. James", role: "Member", status: "member", committee: "Program & Legacy" },
