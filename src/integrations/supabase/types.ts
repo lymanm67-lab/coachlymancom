@@ -15935,6 +15935,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_free_published_event: { Args: { _event_id: string }; Returns: boolean }
       lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
       my_newsletter_reactions: {
