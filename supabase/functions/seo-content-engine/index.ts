@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const HOST = "www.coachlyman.com";
 
@@ -469,25 +470,9 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-    // Auth: service role key, valid admin JWT, or internal tool call
-    const authHeader = req.headers.get("Authorization");
-    const token = authHeader?.replace("Bearer ", "") || "";
-    const isServiceRole = token === supabaseKey;
-
-    if (!isServiceRole && token) {
-      // Try to validate as user JWT
-      const supabase = createClient(supabaseUrl, supabaseKey);
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (user) {
-        const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
-        if (!isAdmin) {
-          return new Response(JSON.stringify({ error: "Admin access required" }), {
-            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-      }
-      // If no valid user but we have apikey header matching, allow (internal tool calls)
-    }
+    // Auth: admin user, or scheduled job / server call with the internal secret.
+    const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+    if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 

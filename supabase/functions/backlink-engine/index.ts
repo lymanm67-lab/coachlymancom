@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createAIGuard } from "../_shared/aiGuard.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,22 +31,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const __guard = await createAIGuard({ req, functionName: "backlink-engine", model: "google/gemini-3-flash-preview" });
+    const __auth = await requireAuth(req, { requireAdmin: true });
+    if (!__auth.ok) return guardFail(__auth, corsHeaders);
+    const __guard = await createAIGuard({ req, functionName: "backlink-engine", model: "google/gemini-3-flash-preview", allowAnon: false });
     if (__guard.quotaExceeded) return __guard.quotaResponse!;
     __guard.logUsage(false).catch(() => {});
-    const authHeader = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceKey);
-
-    // Verify admin
-    if (authHeader) {
-      const token = authHeader.replace("Bearer ", "");
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (!user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
-      const { data: role } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
-      if (!role) return new Response(JSON.stringify({ error: "Admin required" }), { status: 403, headers: corsHeaders });
-    }
 
     const { action, ...params } = await req.json();
 
