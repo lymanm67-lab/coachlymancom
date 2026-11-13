@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
@@ -9,7 +10,9 @@ const corsHeaders = {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
+  
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);try {
     const __guard = await createAIGuard({ req, functionName: "campaign-ai-advisor", model: "google/gemini-3-flash-preview" });
     if (__guard.quotaExceeded) return __guard.quotaResponse!;
     __guard.logUsage(false).catch(() => {});

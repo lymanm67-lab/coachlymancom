@@ -41,11 +41,14 @@ async function sendEmail(to: string, subject: string, html: string) {
   }).catch(() => {});
 }
 
+import { safeOrigin } from "../_shared/safeOrigin.ts";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
     const body = await req.json();
-    const { event_id, start_at, guest_name, guest_email, guest_phone, guest_timezone, custom_answers, notes, origin, intake_answers } = body;
+    const { event_id, start_at, guest_name, guest_email, guest_phone, guest_timezone, custom_answers, notes, intake_answers } = body;
+    const origin = safeOrigin(body.origin ?? req.headers.get("origin"));
     if (!event_id || !start_at || !guest_name || !guest_email) {
       return new Response(JSON.stringify({ error: "missing fields" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }

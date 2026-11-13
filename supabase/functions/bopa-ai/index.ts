@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createAIGuard } from "../_shared/aiGuard.ts";
 
@@ -19,7 +20,9 @@ const SYSTEM_PROMPTS: Record<string, string> = {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
+  
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);try {
     const __guard = await createAIGuard({ req, functionName: "bopa-ai", model: "google/gemini-3-flash-preview" });
     if (__guard.quotaExceeded) return __guard.quotaResponse!;
     __guard.logUsage(false).catch(() => {});
