@@ -44,3 +44,30 @@ describe("approved T-BAR sign-ups", () => {
     expect(out[0]).toEqual(roster[0]);
   });
 });
+
+import { resolveSeat, seatChoices, TBAR_COMMITTEES } from "./tbarCommittee";
+
+describe("committee seat choices", () => {
+  it("offers Chair or Member when the chair seat is vacant", () => {
+    expect(seatChoices("Communications, Marketing and Media")).toEqual(["chair", "member"]);
+  });
+  it("offers only Member when the committee already has a chair", () => {
+    expect(seatChoices("Historian and Archivist")).toEqual(["member"]);
+    expect(seatChoices("Logistics")).toEqual(["member"]);
+  });
+  it("offers only Member with no committee or no preference", () => {
+    expect(seatChoices("")).toEqual(["member"]);
+    expect(seatChoices("No preference")).toEqual(["member"]);
+  });
+  it("turns a chair request on a filled seat into member", () => {
+    expect(resolveSeat("Events", "chair")).toBe("member");
+    expect(resolveSeat("Entertainment", "chair")).toBe("chair");
+    expect(resolveSeat("Entertainment", undefined)).toBe("member");
+  });
+  it("lists exactly the five vacant chair seats", () => {
+    expect(TBAR_COMMITTEES.filter((c) => c.chairOpen).map((c) => c.name).sort()).toEqual([
+      "Communications, Marketing and Media", "Entertainment", "Registration and Attendee Services",
+      "Sponsorship and Fundraising", "Volunteer Coordinator",
+    ]);
+  });
+});
