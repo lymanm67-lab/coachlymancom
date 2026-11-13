@@ -73,11 +73,14 @@ export default function EmailUnsubscribe() {
   const handleResubscribe = async () => {
     setLoading(true);
     try {
-      await supabase.functions.invoke("email-track", {
+      const { error } = await supabase.functions.invoke("email-track", {
         body: { action: "resubscribe", email },
       });
+      if (error) throw error;
       setStep("resubscribed");
-    } catch { toast.error("Failed to resubscribe"); }
+    } catch {
+      toast.error("To resubscribe, please sign in with this email address first.");
+    }
     setLoading(false);
   };
 
