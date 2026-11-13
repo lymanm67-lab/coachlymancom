@@ -45,7 +45,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
     const body = await req.json();
-    const { event_id, start_at, guest_name, guest_email, guest_phone, guest_timezone, custom_answers, notes, origin } = body;
+    const { event_id, start_at, guest_name, guest_email, guest_phone, guest_timezone, custom_answers, notes, origin, intake_answers } = body;
     if (!event_id || !start_at || !guest_name || !guest_email) {
       return new Response(JSON.stringify({ error: "missing fields" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
@@ -79,6 +79,15 @@ serve(async (req) => {
       notes: notes || null,
     }).select().single();
     if (bErr) throw new Error(bErr.message);
+
+    // Intake answers are saved here, once, with the new booking, so nobody can rewrite another guest's answers later.
+    if (intake_answers && typeof intake_answers === "object" && !Array.isArray(intake_answers)
+        && Object.keys(intake_answers).length > 0 && JSON.stringify(intake_answers).length <= 20000) {
+      const { error: iErr } = await supabase.from("meeting_intake_responses").insert({
+        booking_id: booking.id, event_type_id: event.id, answers: intake_answers,
+      });
+      if (iErr) console.error("intake save failed", iErr.message);
+    }
 
     // Stripe path
     if (isPaid) {
