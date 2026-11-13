@@ -1,3 +1,5 @@
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -30,6 +32,8 @@ async function getAccessToken() {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
   try {
     const token = await getAccessToken();
     const items: Array<{ id: string; title: string; itemCount: number }> = [];
