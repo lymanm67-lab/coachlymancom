@@ -2,6 +2,7 @@
 // graphic PDF) to both EBN segments, with the host copied. Runs on demand or from pg_cron.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { sendViaGmail } from "../_shared/gmailSend.ts";
+import { signCallback } from "../_shared/callbackSig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,13 +61,13 @@ function esc(s: string) {
   );
 }
 
-function trackingPixel(stage: Stage, email: string) {
+function trackingPixel(stage: Stage, email: string, sig: string) {
   const base = Deno.env.get("SUPABASE_URL") || "";
   const e = btoa(email).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return `<img src="${base}/functions/v1/ebn-agenda-track?stage=${stage}&e=${e}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`;
+  return `<img src="${base}/functions/v1/ebn-agenda-track?stage=${stage}&e=${e}&sig=${sig}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`;
 }
 
-function buildHtml(stage: Stage, firstName: string, graphicUrl: string, email: string) {
+function buildHtml(stage: Stage, firstName: string, graphicUrl: string, email: string, sig: string) {
   const c = COPY[stage];
   return `
   <div style="font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;color:#12261c;">
@@ -101,7 +102,7 @@ function buildHtml(stage: Stage, firstName: string, graphicUrl: string, email: s
     <div style="background:#0b3d24;padding:14px 26px;color:#c9d8ce;font-size:11px;">
       Ebony Bobcat Network, an affiliate of the Ohio University Alumni Association.
     </div>
-    ${trackingPixel(stage, email)}
+    ${trackingPixel(stage, email, sig)}
   </div>`;
 }
 
@@ -219,7 +220,8 @@ Deno.serve(async (req) => {
         const data = await sendViaGmail({
           to: r.email,
           subject,
-          html: buildHtml(stage, firstNameOf(r.name, r.email), graphicUrl, r.email),
+          html: buildHtml(stage, firstNameOf(r.name, r.email), graphicUrl, r.email,
+            await signCallback("ebn-agenda-open", `${stage}:${String(r.email).trim().toLowerCase()}`)),
           attachments: files,
         });
         results.push({ to: r.email, id: data?.id });
