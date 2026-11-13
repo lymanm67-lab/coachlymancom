@@ -14,7 +14,7 @@ serve(async (req) => {
 
   try {
     const { topic, tone: __rawTone } = await req.json();
-    const TONES = ["professional", "inspirational", "casual", "educational", "bold", "friendly", "authoritative", "conversational"];
+    const TONES = ["professional", "inspirational", "casual", "educational", "bold", "friendly", "authoritative", "conversational", "storytelling"];
     const tone = TONES.includes(String(__rawTone ?? "").toLowerCase()) ? String(__rawTone).toLowerCase() : "professional";
     if (!topic || typeof topic !== "string") {
       return new Response(JSON.stringify({ error: "Topic is required" }), {
