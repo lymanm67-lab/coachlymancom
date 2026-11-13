@@ -16,10 +16,10 @@ export function csvCell(value: unknown): string {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
-export function csvRow(values: unknown[]): string {
+export function csvRow(values: readonly unknown[]): string {
   return values.map(csvCell).join(",");
 }
 
-export function csvText(header: unknown[], rows: unknown[][]): string {
+export function csvText(header: readonly unknown[], rows: readonly (readonly unknown[])[]): string {
   return [csvRow(header), ...rows.map(csvRow)].join("\n");
 }
