@@ -200,6 +200,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Natalie M. James", role: "Member", status: "member", committee: "Program & Legacy" },
   { name: "Dr. Jannie Wimbush-White", role: "Member", status: "member", committee: "Student Engagement" },
   { name: "Dr. Vernon Sykes", role: "Member", status: "member", committee: "Legislative Affairs", photo: veronPhotoSrc },
+  { name: "Courtney Cannon Scott", role: "Member", status: "member", committee: "Historian and Archivist" },
   { name: "Kylie Bridgeman", role: "Member", status: "pending" },
   { name: "Sedric Granger", role: "Member", status: "pending" },
   { name: "Dion Guillory", role: "Member", status: "pending" },
