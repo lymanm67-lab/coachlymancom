@@ -44,8 +44,7 @@ const Pay = () => {
 
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
-          amount_cents: amountCents,
-          description: descParts,
+          item: { kind: "open_payment", amount_cents: amountCents, note: descParts },
           customer_email: email.trim(),
         },
       });

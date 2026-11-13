@@ -76,8 +76,7 @@ const TrackSalesPage = () => {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           priceId: track.stripe_price_id || undefined,
-          amount_cents: track.stripe_price_id ? undefined : track.price_cents,
-          description: track.title,
+          item: track.stripe_price_id ? undefined : { kind: "track", track_id: track.id },
           mode: "payment",
           success_url: `${window.location.origin}/learn/${track.slug}?enrolled=1`,
           cancel_url: window.location.href,

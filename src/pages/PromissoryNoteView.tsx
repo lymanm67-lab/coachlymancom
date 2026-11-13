@@ -284,8 +284,7 @@ const PromissoryNoteView = () => {
                               const clientEmail = (note.clients as any)?.email || "";
                               const { data, error } = await supabase.functions.invoke("create-checkout", {
                                 body: {
-                                  amount_cents: p.total_cents,
-                                  description: `${note.title} — Payment #${p.payment_number}`,
+                                  item: { kind: "promissory_payment", token, payment_id: p.id },
                                   customer_email: clientEmail,
                                   success_url: `${window.location.origin}/payment-success`,
                                   cancel_url: window.location.href,

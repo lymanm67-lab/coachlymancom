@@ -80,8 +80,7 @@ const IWillPreorder = () => {
       await saveReservation(true);
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
-          amount_cents: PRICE_CENTS * qty,
-          description: `From I CAN'T to I WILL pre-order (${qty} ${qty === 1 ? "copy" : "copies"}, ${form.format})`,
+          item: { kind: "iwill_preorder", qty, format: form.format },
           customer_email: form.email.trim().toLowerCase(),
           mode: "payment",
           success_url: `${window.location.origin}/preorder-i-will?paid=1`,

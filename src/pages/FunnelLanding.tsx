@@ -170,8 +170,8 @@ const FunnelLanding = () => {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           priceId: includeBump && funnel.bump_price_id ? undefined : priceId,
-          amount_cents: includeBump && funnel.bump_price_id
-            ? funnel.main_price_cents + (funnel.bump_price_cents || 0)
+          item: includeBump && funnel.bump_price_id
+            ? { kind: "funnel_bump", funnel_slug: funnel.slug }
             : undefined,
           description: includeBump
             ? `${funnel.main_product_name} + ${funnel.bump_product_name}`
