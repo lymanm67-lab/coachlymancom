@@ -20,7 +20,8 @@ serve(async (req) => {
       .from("blog_posts")
       .select("*")
       .eq("slug", slug)
-      .single();
+      .eq("status", "published")
+      .maybeSingle();
 
     if (error || !post) {
       return new Response("Post not found", { status: 404 });
