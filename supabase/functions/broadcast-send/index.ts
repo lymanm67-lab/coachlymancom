@@ -567,7 +567,7 @@ serve(async (req) => {
         }
 
         const step = steps[enrollment.current_step];
-        const html = personalize(step.html_body, contact);
+        const html = await signPrefsLinks(personalize(step.html_body, contact), contact.email);
 
         try {
           const resendId = await sendEmail({
