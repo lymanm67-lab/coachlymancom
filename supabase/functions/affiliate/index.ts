@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { requireAuth } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -369,6 +370,13 @@ serve(async (req) => {
 
     // ── RECORD CONVERSION (with self-referral check + notifications) ──
     if (action === "record_conversion") {
+      // Sales are recorded by the payment system or an admin, never by a visitor's browser.
+      const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+      if (!__auth.ok) {
+        return new Response(JSON.stringify({ error: __auth.error }), {
+          status: __auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const { affiliate_code, customer_email, product_name, product_type, sale_amount_cents, stripe_payment_id, coupon_code, partner_code } = body;
 
       const { data: affiliate } = await sb.from("affiliates")
