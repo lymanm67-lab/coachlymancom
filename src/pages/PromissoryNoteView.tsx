@@ -361,7 +361,7 @@ const PromissoryNoteView = () => {
                         const clientEmail = (note.clients as any)?.email || "";
                         const { data, error } = await supabase.functions.invoke("setup-autopay", {
                           body: {
-                            note_id: note.id,
+                            token,
                             customer_email: clientEmail,
                             customer_name: clientName,
                             return_url: window.location.href,
