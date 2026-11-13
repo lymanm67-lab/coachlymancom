@@ -16,6 +16,8 @@ interface PaymentModeSelectorProps {
   cancelUrl?: string;
   brandPrimaryColor: string;
   brandAccentColor: string;
+  /** Share token of the proposal being paid; the server prices it from the saved line items. */
+  proposalToken?: string;
 }
 
 type PayMode = "full" | "monthly" | "quarterly" | "three_split";
@@ -29,6 +31,7 @@ const PaymentModeSelector = ({
   cancelUrl,
   brandPrimaryColor,
   brandAccentColor,
+  proposalToken,
 }: PaymentModeSelectorProps) => {
   const [payMode, setPayMode] = useState<PayMode>("full");
   const [payLoading, setPayLoading] = useState(false);
@@ -97,6 +100,10 @@ const PaymentModeSelector = ({
         body.mode = "subscription";
       }
 
+      if (proposalToken) {
+        delete body.amount_cents;
+        body.item = { kind: "proposal", token: proposalToken, plan: payMode };
+      }
       const { data, error } = await supabase.functions.invoke("create-checkout", { body });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
