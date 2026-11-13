@@ -20,6 +20,12 @@ export default function OfferLaunchpad() {
     setElapsed(null);
     const t0 = Date.now();
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.info("Please sign in or create a free account to get your preview.");
+        window.location.assign("/login?redirect=/launchpad");
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("offer-launchpad", {
         body: { ...values, mode: "preview" },
       });
