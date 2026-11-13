@@ -267,6 +267,13 @@
       "when": 1794542653313,
       "tag": "0037_premium_event_registration_check",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794581729292,
+      "tag": "0038_tbar_signup_requested_role",
+      "breakpoints": true
     }
   ]
 }

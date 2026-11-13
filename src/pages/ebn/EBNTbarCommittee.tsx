@@ -5,30 +5,17 @@ import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { CheckCircle2, Send } from "lucide-react";
+import { TBAR_COMMITTEES, resolveSeat, seatChoices, type SeatRole } from "@/lib/tbarCommittee";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
-type Committee = { name: string; description: string };
-
-// Matches the chair positions shown on the T-BAR page (EBNTbar.tsx), including open ones.
-const COMMITTEES: Committee[] = [
-  { name: "Sponsorship and Fundraising", description: "Recruits sponsors, tracks sponsor benefits and pledges, and coordinates Urban Scholars gifts. This chair is open." },
-  { name: "Vendor Contracts", description: "Works with food, merchandise and service vendors on applications, fees and agreements, helps secure hotel room blocks, and owns the budget, contract tracking and financial reports." },
-  { name: "Events", description: "Builds the T-BAR event calendar, confirms dates and venues with Logistics and the university, and checks each event from setup to close." },
-  { name: "Entertainment", description: "Plans music, DJs and performers, and coordinates the step show and the weekend entertainment schedule, and leads photo and video coverage of the weekend. This chair is open." },
-  { name: "Program & Legacy", description: "Leads legacy recognition and alumni honorees, the VIP Legacy Reception and the Urban Scholars Gala." },
-  { name: "Logistics", description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, makes sure every event is accessible to all guests, and oversees accommodations, transportation and parking." },
-  { name: "Communications, Marketing and Media", description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage. This chair is open." },
-  { name: "Registration and Attendee Services", description: "Owns ticket types, confirmations, check-in, badges and attendee support. This chair is open." },
-  { name: "Volunteer Coordinator", description: "Recruits, schedules and trains volunteers for every T-BAR event, working with Student Engagement and Logistics. This lead role is open." },
-  { name: "Historian and Archivist", description: "Gathers photos and stories of Templeton, Blackburn and Black alumni history for the VIP Legacy Reception, under the Program & Legacy Chair. This lead role is open." },
-  { name: "Student Engagement", description: "Connects current students with alumni, recruits student volunteers and works with Black student groups." },
-];
+const COMMITTEES = TBAR_COMMITTEES;
 
 export default function EBNTbarCommittee() {
   const [qs] = useSearchParams();
   const invited = qs.get("invite") === "1";
   const [f, setF] = useState({ name: qs.get("name") ?? "", email: qs.get("email") ?? "", phone: "", committee: COMMITTEES.some((c) => c.name === qs.get("committee")) ? qs.get("committee")! : "", notes: "" });
+  const [seat, setSeat] = useState<SeatRole>(qs.get("role") === "chair" ? "chair" : "member");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +37,7 @@ export default function EBNTbarCommittee() {
         guests: 0,
         notes: f.notes.trim() || undefined,
         committee: f.committee || undefined,
+        requested_role: resolveSeat(f.committee, seat),
       },
     });
     setBusy(false);
@@ -59,6 +47,7 @@ export default function EBNTbarCommittee() {
 
   const field = "w-full rounded-xl border border-emerald-700 bg-black/30 px-4 py-3 text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400";
   const picked = COMMITTEES.find((c) => c.name === f.committee);
+  const chairOpen = seatChoices(f.committee).includes("chair");
 
   return (
     <EBNShell title="T-BAR Committee">
@@ -97,6 +86,23 @@ export default function EBNTbarCommittee() {
                 <option value="No preference">No preference, put me where I am needed</option>
               </select>
               <p className="min-h-[2.5rem] text-sm text-emerald-300">{picked ? picked.description : "Pick a committee to see what it does, or choose no preference and we will find the right fit."}</p>
+              {picked && (chairOpen ? (
+                <fieldset className="rounded-xl border border-emerald-700 p-3">
+                  <legend className="px-1 text-sm font-bold" style={{ color: GOLD }}>This committee needs a chair. How would you like to serve?</legend>
+                  <div className="mt-1 grid grid-cols-2 gap-2">
+                    {(["chair", "member"] as SeatRole[]).map((r) => (
+                      <label key={r} className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 font-bold ${seat === r ? "border-transparent" : "border-emerald-700 text-emerald-100"}`}
+                        style={seat === r ? { background: GOLD, color: DARK } : undefined}>
+                        <input type="radio" name="seat" value={r} checked={seat === r} onChange={() => setSeat(r)} className="sr-only" />
+                        {r === "chair" ? "Chair" : "Member"}
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-emerald-300">The committee approves every request, including chairs.</p>
+                </fieldset>
+              ) : (
+                <p className="text-sm text-emerald-300">This committee has a chair, so you will join as a member. The committee approves every sign-up.</p>
+              ))}
               <textarea className={field} rows={2} placeholder="How you would like to help (optional)" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} maxLength={1000} aria-label="How you would like to help" />
               {error && <p className="text-sm font-semibold text-red-300">{error}</p>}
               <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full py-3 font-extrabold disabled:opacity-60" style={{ background: GOLD, color: DARK }}>

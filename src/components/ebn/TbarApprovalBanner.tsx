@@ -5,7 +5,7 @@ import { useEbnMember } from "@/hooks/useEbnMember";
 import { EBN_THEME } from "@/lib/ebnLinks";
 
 const { GOLD, DARK } = EBN_THEME;
-type Pending = { id: string; name: string; email: string; committee: string | null; created_at: string };
+type Pending = { id: string; name: string; email: string; committee: string | null; requested_role: string | null; created_at: string };
 
 /** Gold notice for Hub approvers listing new T-BAR committee sign-ups awaiting approval. */
 export default function TbarApprovalBanner({ onChange }: { onChange: () => void }) {
@@ -16,7 +16,7 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
 
   const load = async () => {
     const { data } = await supabase.from("ebn_volunteer_signups")
-      .select("id,name,email,committee,created_at")
+      .select("id,name,email,committee,requested_role,created_at")
       .eq("event_key", "tbar-committee").eq("review_status", "pending")
       .order("created_at", { ascending: true });
     setRows((data as Pending[]) ?? []);
@@ -44,12 +44,12 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
           {rows.length} new committee sign-up{rows.length === 1 ? "" : "s"} waiting for your approval
         </p>
       </div>
-      <p className="mt-1 text-xs text-emerald-200">Only Hub approvers see this. Approve adds the person to the Members list on this page.</p>
+      <p className="mt-1 text-xs text-emerald-200">Only Hub approvers see this. Approve adds the person to the Members list on this page. Chair requests still need a roster update to show as chair.</p>
       <ul className="mt-3 space-y-2">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black/20 p-3">
             <span className="min-w-0">
-              <span className="block font-bold">{r.name}</span>
+              <span className="block font-bold">{r.name}{r.requested_role === "chair" && <span className="ml-2 rounded px-1.5 py-0.5 text-xs font-extrabold uppercase" style={{ backgroundColor: GOLD, color: DARK }}>Wants to chair</span>}</span>
               <span className="block text-xs text-emerald-200">
                 {r.committee || "No committee chosen"} · {r.email} · {new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               </span>

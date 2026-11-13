@@ -1,0 +1,3 @@
+ALTER TABLE public.ebn_volunteer_signups ADD COLUMN IF NOT EXISTS requested_role text NOT NULL DEFAULT 'member';
+ALTER TABLE public.ebn_volunteer_signups ADD CONSTRAINT ebn_volunteer_signups_requested_role_check CHECK (requested_role IN ('member','chair'));
+COMMENT ON COLUMN public.ebn_volunteer_signups.requested_role IS 'T-BAR committee sign-ups: member or chair (chair only offered when that seat is vacant); still subject to approval';

@@ -853,7 +853,7 @@ export default function EBNTbar() {
                   {openDuties[p.role] ? "See less" : "See more"}
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[p.role] ? "rotate-180" : ""}`} />
                 </button>
-                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}&role=chair`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
                   I'm interested
                 </Link>
               </div>
@@ -897,7 +897,7 @@ export default function EBNTbar() {
                           <span className="rounded-full border border-dashed px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
                             {p.role.startsWith("Lead, ") ? "Seeking a lead" : "Seeking a chair"}
                           </span>
-                          <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                          <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}&role=chair`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
                             I'm interested
                           </Link>
                         </div>

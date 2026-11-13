@@ -21,7 +21,14 @@ const schema = z.object({
   guests: z.coerce.number().int().min(0).max(20).optional(),
   notes: z.string().trim().max(600).optional(),
   committee: z.string().trim().max(120).optional(),
+  requested_role: z.enum(["member", "chair"]).optional(),
 });
+
+// Vacant T-BAR chair seats; keep in sync with TBAR_COMMITTEES (chairOpen) in src/lib/tbarCommittee.ts.
+const OPEN_CHAIRS = new Set([
+  "Sponsorship and Fundraising", "Entertainment", "Communications, Marketing and Media",
+  "Registration and Attendee Services", "Volunteer Coordinator",
+]);
 
 async function sendEmail(to: string[], subject: string, html: string) {
   if (!to.length) return false;
@@ -89,6 +96,7 @@ Deno.serve(async (req) => {
       guests: p.guests ?? 0,
       notes: p.notes || null,
       committee: p.committee || null,
+      requested_role: p.event_key === "tbar-committee" && p.requested_role === "chair" && OPEN_CHAIRS.has(p.committee ?? "") ? "chair" : "member",
       user_id: userId,
       member_level: level,
     }).select("*").single();
@@ -103,6 +111,7 @@ Deno.serve(async (req) => {
       `<li>Guests: ${row.guests}</li>`,
       row.member_level ? `<li>Hub member: ${esc(row.member_level)}</li>` : "",
       row.committee ? `<li>${row.event_key === "tbar-sponsor" ? "Sponsor level" : "Committee"}: ${esc(row.committee)}</li>` : "",
+      row.event_key === "tbar-committee" ? `<li>Requested role: <b>${row.requested_role === "chair" ? "Chair (seat is vacant)" : "Member"}</b></li>` : "",
       row.notes ? `<li>Notes: ${esc(row.notes)}</li>` : "",
       `</ul>`,
       `<p><a href="${HUB}/admin/ebn/content">See all volunteer sign-ups</a></p>`,

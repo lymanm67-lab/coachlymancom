@@ -6058,6 +6058,7 @@ export type Database = {
           name: string
           notes: string | null
           phone: string | null
+          requested_role: string
           review_status: string
           reviewed_at: string | null
           reviewed_by: string | null
@@ -6076,6 +6077,7 @@ export type Database = {
           name: string
           notes?: string | null
           phone?: string | null
+          requested_role?: string
           review_status?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -6094,6 +6096,7 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          requested_role?: string
           review_status?: string
           reviewed_at?: string | null
           reviewed_by?: string | null

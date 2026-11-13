@@ -10,6 +10,7 @@
 
 ## Done this pass
 - T-BAR Committee signup: committee dropdown with a description for each committee, stored and emailed
+- T-BAR Committee signup: join any committee as member; Chair or Member offered only for vacant chair seats, approval still required
 
 ## Done this pass
 - T-BAR page: new "T-BAR Committee" section with officers (Chair Dr. Lyman Montgomery, Vice Chair Attorney April Hart, Logistics Dr. Lillian Williams, Secretary Kateri Hargrove-Montgomery), four seated members, and three pending (Dana L. Roberts, Kylie Bridgeman, Sedric Granger)
