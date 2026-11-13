@@ -21,7 +21,8 @@ const EMAIL_CATEGORIES = [
 export default function EmailUnsubscribe() {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") || "";
-  const [step, setStep] = useState<"preferences" | "confirm" | "done" | "resubscribed">("preferences");
+  const k = searchParams.get("k") || "";
+  const [step, setStep] = useState<"preferences" | "confirm" | "done" | "resubscribed" | "needLink" | "linkSent">("preferences");
   const [preferences, setPreferences] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(EMAIL_CATEGORIES.map(c => [c.id, true]))
   );
@@ -46,27 +47,30 @@ export default function EmailUnsubscribe() {
   const handleUpdatePreferences = async () => {
     setLoading(true);
     try {
-      await supabase.functions.invoke("email-track", {
+      const { error } = await supabase.functions.invoke("email-track", {
         body: {
           action: "update_preferences",
           email,
+          k,
           preferences: Object.entries(preferences).map(([category, opted_in]) => ({ category, opted_in })),
         },
       });
+      if (error) throw error;
       toast.success("Preferences updated");
       setStep("done");
-    } catch { toast.error("Failed to update"); }
+    } catch { setStep("needLink"); }
     setLoading(false);
   };
 
   const handleUnsubscribeAll = async () => {
     setLoading(true);
     try {
-      await supabase.functions.invoke("email-track", {
-        body: { action: "unsubscribe", email, reason },
+      const { error } = await supabase.functions.invoke("email-track", {
+        body: { action: "unsubscribe", email, k, reason },
       });
+      if (error) throw error;
       setStep("done");
-    } catch { toast.error("Failed to unsubscribe"); }
+    } catch { setStep("needLink"); }
     setLoading(false);
   };
 
@@ -74,13 +78,26 @@ export default function EmailUnsubscribe() {
     setLoading(true);
     try {
       const { error } = await supabase.functions.invoke("email-track", {
-        body: { action: "resubscribe", email },
+        body: { action: "resubscribe", email, k },
       });
       if (error) throw error;
       setStep("resubscribed");
     } catch {
-      toast.error("To resubscribe, please sign in with this email address first.");
+      setStep("needLink");
     }
+    setLoading(false);
+  };
+
+  // Older links have no private key: send a fresh one to the inbox itself.
+  const handleSendLink = async () => {
+    setLoading(true);
+    try {
+      const { error } = await supabase.functions.invoke("email-track", {
+        body: { action: "send_link", email },
+      });
+      if (error) throw error;
+      setStep("linkSent");
+    } catch { toast.error("Could not send the link. Please try again."); }
     setLoading(false);
   };
 
@@ -185,6 +202,30 @@ export default function EmailUnsubscribe() {
               <Button variant="outline" onClick={handleResubscribe}>
                 <Heart className="h-4 w-4 mr-2" /> Changed your mind? Resubscribe
               </Button>
+            </CardContent>
+          )}
+
+          {step === "needLink" && (
+            <CardContent className="pt-8 pb-8 text-center space-y-4">
+              <MailX className="h-12 w-12 mx-auto text-primary" />
+              <h2 className="text-xl font-bold">Let's confirm it's you</h2>
+              <p className="text-muted-foreground">
+                To protect your inbox, changes need the private link from one of our recent emails.
+                We can email a fresh link to <strong>{email}</strong> right now.
+              </p>
+              <Button onClick={handleSendLink} disabled={loading} className="w-full">
+                {loading ? "Sending..." : "Email me a secure link"}
+              </Button>
+            </CardContent>
+          )}
+
+          {step === "linkSent" && (
+            <CardContent className="pt-8 pb-8 text-center space-y-4">
+              <CheckCircle className="h-16 w-16 mx-auto text-primary" />
+              <h2 className="text-xl font-bold">Check your inbox</h2>
+              <p className="text-muted-foreground">
+                If <strong>{email}</strong> is on our list, a link to manage your emails is on its way. It can take a few minutes.
+              </p>
             </CardContent>
           )}
 
