@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { csvText } from "@/lib/csvSafe";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -26,8 +27,8 @@ export default function EBNMembers() {
   const csv = () => {
     const head = ["First", "Last", "Email", "Cell", "Text OK", "City", "Grad year", "Area", "T-BAR", "Notes", "Submitted"];
     const lines = rows.map((r) => [r.first_name, r.last_name, r.email, r.cell_phone ?? "", r.sms_opt_in ? "yes" : "no", r.city ?? "", r.grad_year ?? "", r.location_segment, r.t_bar_committee ? "yes" : "no", r.notes ?? "", r.created_at]
-      .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
-    const blob = new Blob([[head.join(","), ...lines].join("\n")], { type: "text/csv" });
+      );
+    const blob = new Blob([csvText(head, lines)], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ebn-members.csv"; a.click();
   };
 
