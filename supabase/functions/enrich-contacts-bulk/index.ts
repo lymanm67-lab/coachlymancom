@@ -1,4 +1,5 @@
 import { createAIGuard, corsHeaders } from "../_shared/aiGuard.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 interface Row {
   name?: string;
@@ -69,6 +70,8 @@ async function apolloLookup(row: Row, apiKey: string): Promise<Enriched> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
     const { rows } = await req.json();

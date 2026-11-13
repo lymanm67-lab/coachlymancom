@@ -6,7 +6,13 @@ export type GuardResult =
   | { ok: false; status: number; error: string };
 
 function internalSecretOk(req: Request): boolean {
-  const provided = req.headers.get("x-internal-secret") ?? "";
+  let provided = req.headers.get("x-internal-secret") ?? "";
+  if (!provided) {
+    // Server-to-server calls may pass the service role key as a Bearer token.
+    const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (bearer && serviceRoleKey && bearer === serviceRoleKey) provided = bearer;
+  }
   if (!provided) return false;
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const cronToken = Deno.env.get("BROADCAST_CRON_TOKEN") ?? "";
@@ -62,4 +68,15 @@ export async function requireAuth(
   }
 
   return { ok: true, userId, viaInternalSecret: false };
+}
+
+/** Standard JSON error response for a failed guard. */
+export function guardFail(
+  g: { status: number; error: string },
+  cors: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify({ error: g.error }), {
+    status: g.status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
 }

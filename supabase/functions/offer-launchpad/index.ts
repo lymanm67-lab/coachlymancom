@@ -7,6 +7,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createAIGuard, corsHeaders } from "../_shared/aiGuard.ts";
 import { loadDefaultVoice, voicePromptBlock } from "../_shared/voice.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 interface LaunchInput {
   offer_name: string;
@@ -117,9 +118,13 @@ Deno.serve(async (req) => {
     req,
     functionName: "offer-launchpad",
     model: "google/gemini-3-flash-preview",
-    allowAnon: true,
+    allowAnon: false,
   });
   if (guard.quotaExceeded) return guard.quotaResponse!;
+  if (mode === "full") {
+    const __auth = await requireAuth(req, { requireAdmin: true });
+    if (!__auth.ok) return guardFail(__auth, corsHeaders);
+  }
 
   // Cache by input + mode
   const cacheKey = { ...body, email: undefined, name: undefined, mode };

@@ -44,6 +44,7 @@ async function sendEmail(to: string[], subject: string, html: string) {
   }
   return ok;
 }
+const DAILY_INVITE_CAP = 150;
 const wrap = (body: string) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667">Akron-Canton Bobcat Hub &middot; ${HUB}</p></div>`;
 
@@ -85,6 +86,13 @@ Deno.serve(async (req) => {
       }).safeParse(body);
       if (!p.success) return json({ error: "Check the email addresses (up to 50 at a time)." }, 400);
       const emails = [...new Set(p.data.emails)];
+      // Cap each approver's invitations per day so a misused account can't mass-mail strangers.
+      const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { count: sentToday } = await db.from("ebn_invitations").select("id", { count: "exact", head: true })
+        .eq("invited_by", me.id).gte("created_at", since);
+      if ((sentToday ?? 0) + emails.length > DAILY_INVITE_CAP) {
+        return json({ error: `You can send up to ${DAILY_INVITE_CAP} invitations a day. Please try again tomorrow.` }, 429);
+      }
       const { data: prior } = await db.from("ebn_invitations").select("email").eq("invite_type", p.data.type).in("email", emails);
       const already = new Set((prior ?? []).map((r) => String(r.email).toLowerCase()));
       const fresh = emails.filter((e) => !already.has(e));

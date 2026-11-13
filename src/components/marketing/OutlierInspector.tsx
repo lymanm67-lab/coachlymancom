@@ -170,7 +170,7 @@ export default function OutlierInspector({ onUseHook }: { onUseHook?: (text: str
               <Badge className="absolute top-2 left-2 bg-accent text-accent-foreground text-sm font-bold">{v.score}x</Badge>
             </a>
             <div className="p-4 flex-1 flex flex-col gap-2">
-              <p className="font-semibold text-card-foreground leading-snug line-clamp-2" dangerouslySetInnerHTML={{ __html: v.title }} />
+              <p className="font-semibold text-card-foreground leading-snug line-clamp-2">{new DOMParser().parseFromString(v.title, "text/html").body.textContent || v.title}</p>
               <p className="text-xs text-muted-foreground">{v.channel} · {fmt(v.subscribers)} subs · {new Date(v.publishedAt).toLocaleDateString()}</p>
               <p className="text-sm text-card-foreground">{fmt(v.views)} views <span className="text-muted-foreground">vs {fmt(v.channelMedian)} typical</span></p>
               <div className="mt-auto flex gap-2 pt-2">

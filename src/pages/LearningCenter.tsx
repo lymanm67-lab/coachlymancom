@@ -62,10 +62,7 @@ const LearningCenter = () => {
 
       if (coursesData && coursesData.length > 0) {
         const courseIds = coursesData.map((c: Course) => c.id);
-        const { data: modules } = await supabase
-          .from("course_modules")
-          .select("id, course_id")
-          .in("course_id", courseIds);
+        const { data: modules } = await supabase.rpc("get_course_outline", { _course_ids: courseIds });
 
         const { data: progress } = await supabase
           .from("course_progress")

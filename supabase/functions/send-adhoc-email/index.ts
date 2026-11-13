@@ -7,6 +7,8 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const OWNER_INBOXES = ["lymanm67@gmail.com", "info@focuseddriven.com"];
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -21,7 +23,9 @@ Deno.serve(async (req) => {
   const headerToken = req.headers.get("x-adhoc-token");
   const authHeader = req.headers.get("Authorization") || "";
 
-  let authorized = !!token && headerToken === token;
+  // The shared token is only for internal notifications to the owner inboxes.
+  const viaToken = !!token && headerToken === token;
+  let authorized = viaToken;
 
   // Allow in-app admins (signed in with their own account) to send previews without
   // ever seeing the shared token. Authorization is verified server-side.
@@ -65,6 +69,19 @@ Deno.serve(async (req) => {
       : [];
 
     if (!to.length || !subject || !html) return json({ error: "to, subject and html required" }, 400);
+
+    // Token callers (scheduled jobs) can only email the owner inboxes.
+    if (viaToken) {
+      const outside = [...to, ...cc].find((e) => !OWNER_INBOXES.includes(e.trim().toLowerCase()));
+      if (outside) return json({ error: "Recipient not allowed" }, 403);
+    }
+    // Only send from this app's own domain.
+    const fromAddr = (from.match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase();
+    if (!/^[^\s@]+@coachlyman\.com$/.test(fromAddr)) return json({ error: "Sender not allowed" }, 400);
+    // Attachment links must be public https files, never internal addresses.
+    for (const a of attachments as Array<{ path?: string }>) {
+      if (a.path && !/^https:\/\//i.test(a.path)) return json({ error: "Attachment link must use https" }, 400);
+    }
 
     const bad = [...to, ...cc].find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
     if (bad) return json({ error: `Invalid email: ${bad}` }, 400);

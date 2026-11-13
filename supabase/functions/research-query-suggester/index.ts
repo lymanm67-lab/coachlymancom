@@ -1,4 +1,5 @@
 import { createAIGuard } from "../_shared/aiGuard.ts";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 // Generates 8 AI-powered query suggestions for the Research Hub.
 // Modes:
 //   "preset"   → niche-specific evergreen queries based on profile/topic
@@ -54,6 +55,8 @@ Rules:
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
     const __guard = await createAIGuard({ req, functionName: "research-query-suggester", model: "google/gemini-3-flash-preview" });

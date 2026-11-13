@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { trackContent } from "@/lib/contentTracker";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import DOMPurify from "dompurify";
 
 const SITE_URL = "https://www.coachlyman.com";
 
@@ -165,7 +166,7 @@ const SEOLandingPage = () => {
           <section className="container mx-auto px-4 max-w-3xl py-12">
             <div
               className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: page.content_html }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(page.content_html, { FORBID_TAGS: ["style", "form", "iframe", "object", "embed"], FORBID_ATTR: ["style"] }) }}
             />
           </section>
         )}

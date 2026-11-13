@@ -67,13 +67,12 @@ const CourseDetail = () => {
       if (!courseData) { navigate("/network/courses"); return; }
       setCourse(courseData as Course);
 
-      const { data: modulesData } = await supabase
-        .from("course_modules")
-        .select("*")
-        .eq("course_id", courseData.id)
-        .order("sort_order");
+      // Lessons come from the server, which only includes premium video links for subscribers.
+      const { data: lessonData } = await supabase.functions.invoke("course-content", {
+        body: { course_id: courseData.id },
+      });
 
-      const mods = (modulesData as Module[]) || [];
+      const mods = ((lessonData as { modules?: Module[] } | null)?.modules) || [];
       setModules(mods);
       if (mods.length > 0) setActiveModule(mods[0]);
 

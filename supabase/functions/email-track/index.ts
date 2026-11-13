@@ -207,6 +207,27 @@ serve(async (req) => {
       }
 
       if (body.action === "resubscribe") {
+        // Turning emails back on needs proof: the signed-in owner of this address, or an admin.
+        const email = String(body.email || "").trim().toLowerCase();
+        const authz = req.headers.get("Authorization") ?? "";
+        const jwt = authz.replace(/^Bearer\s+/i, "").trim();
+        let allowed = false;
+        if (jwt && email) {
+          const { data: u } = await sb.auth.getUser(jwt);
+          if (u?.user) {
+            if ((u.user.email ?? "").toLowerCase() === email && u.user.email_confirmed_at) allowed = true;
+            else {
+              const { data: isAdmin } = await sb.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
+              allowed = isAdmin === true;
+            }
+          }
+        }
+        if (!allowed) {
+          return new Response(JSON.stringify({ error: "Please sign in with this email address to resubscribe." }), {
+            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        body.email = email;
         await sb.from("email_unsubscribes")
           .update({ resubscribed_at: new Date().toISOString() })
           .eq("email", body.email);

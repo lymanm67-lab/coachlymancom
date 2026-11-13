@@ -14,11 +14,32 @@ serve(async (req) => {
   }
 
   try {
-    const { note_id, customer_email, customer_name, return_url } = await req.json();
+    const { token, customer_email: givenEmail, customer_name, return_url } = await req.json();
 
-    if (!note_id || !customer_email) {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    // The note is found by its private share link, never by a raw ID.
+    const { data: noteRow } = typeof token === "string" && token.length >= 16
+      ? await supabase.from("promissory_notes").select("id, client_id").eq("share_token", token).maybeSingle()
+      : { data: null };
+    if (!noteRow) {
       return new Response(
-        JSON.stringify({ error: "note_id and customer_email are required" }),
+        JSON.stringify({ error: "Payment note not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const note_id = noteRow.id as string;
+    let customer_email = String(givenEmail ?? "").trim().toLowerCase();
+    if (noteRow.client_id) {
+      const { data: client } = await supabase.from("clients").select("email").eq("id", noteRow.client_id).maybeSingle();
+      if (client?.email) customer_email = String(client.email).trim().toLowerCase();
+    }
+    if (!customer_email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer_email)) {
+      return new Response(
+        JSON.stringify({ error: "A valid email is required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -59,10 +80,6 @@ serve(async (req) => {
     });
 
     // Update the note with customer ID for future charges
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
 
     // We store the Stripe customer ID in the notes field for reference
     await supabase

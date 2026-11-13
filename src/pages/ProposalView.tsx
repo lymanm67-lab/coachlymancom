@@ -587,6 +587,7 @@ const ProposalView = () => {
                   totalCents={Math.round(total)}
                   clientEmail={(proposal.clients as any)?.email || ""}
                   description={`Proposal: ${proposal.title}`}
+                  proposalToken={token}
                   cancelUrl={window.location.href}
                   brandPrimaryColor={brand.primaryColor}
                   brandAccentColor={brand.accentColor}

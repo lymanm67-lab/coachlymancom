@@ -15805,6 +15805,18 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_course_outline: {
+        Args: { _course_ids: string[] }
+        Returns: {
+          course_id: string
+          description: string
+          duration_minutes: number
+          id: string
+          is_preview: boolean
+          sort_order: number
+          title: string
+        }[]
+      }
       get_daily_ai_usage: { Args: { _user_id: string }; Returns: number }
       get_offer_launch_by_token: {
         Args: { _token: string }
