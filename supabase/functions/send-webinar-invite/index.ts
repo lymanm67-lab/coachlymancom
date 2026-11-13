@@ -135,8 +135,8 @@ serve(async (req) => {
 
     const { email, name, test } = await req.json();
 
-    // For test sends, skip auth
-    if (!test) {
+    // Every send, including tests, needs an admin.
+    if (true) {
       const authHeader = req.headers.get("Authorization") ?? "";
       const token = authHeader.replace("Bearer ", "");
       const anonClient = createClient(
