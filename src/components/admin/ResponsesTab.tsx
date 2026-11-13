@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { csvText } from "@/lib/csvSafe";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,12 +50,7 @@ const formatDate = (iso: string) =>
 const downloadCSV = (filename: string, rows: any[]) => {
   if (rows.length === 0) return;
   const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
-  const escape = (v: any) => {
-    if (v === null || v === undefined) return "";
-    const s = typeof v === "object" ? JSON.stringify(v) : String(v);
-    return `"${s.replace(/"/g, '""')}"`;
-  };
-  const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => escape(r[k])).join(","))].join("\n");
+  const csv = csvText(keys, rows.map((r) => keys.map((k) => r[k])));
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

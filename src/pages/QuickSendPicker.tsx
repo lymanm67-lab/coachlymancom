@@ -57,7 +57,8 @@ const QuickSendPicker = () => {
       recipient: recipient || null,
     };
     if (window.opener) {
-      window.opener.postMessage(payload, "*");
+      // Only Gmail (where the extension opens this picker) may receive the choice.
+      window.opener.postMessage(payload, "https://mail.google.com");
       window.close();
     } else {
       // Fallback: copy to clipboard

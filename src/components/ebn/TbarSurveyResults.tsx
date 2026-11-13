@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { csvText } from "@/lib/csvSafe";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, tally, type PriceKey, type SingleKey } from "@/lib/tbarSurvey";
 
@@ -36,8 +37,7 @@ export default function TbarSurveyResults() {
   const notes = useMemo(() => (rows ?? []).filter((r) => r.change_note), [rows]);
 
   const exportCsv = () => {
-    const cell = (v: unknown) => `"${String(Array.isArray(v) ? v.join("; ") : v ?? "").replace(/"/g, '""')}"`;
-    const csv = [COLUMNS.join(","), ...(rows ?? []).map((r) => COLUMNS.map((c) => cell(r[c])).join(","))].join("\n");
+    const csv = csvText(COLUMNS, (rows ?? []).map((r) => COLUMNS.map((c) => r[c])));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `tbar-survey-${new Date().toISOString().slice(0, 10)}.csv`;

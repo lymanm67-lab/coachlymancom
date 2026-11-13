@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { escapeHtml, plainLine } from "../_shared/escapeHtml.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,7 +28,7 @@ function shell(inner: string, headline: string, signoff = "Looking forward,") {
 }
 
 function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string; questions?: string[] }) {
-  const name = opts.guest_name || "there";
+  const name = escapeHtml(plainLine(opts.guest_name) || "there");
   const when = opts.scheduled_at
     ? new Date(opts.scheduled_at).toLocaleString("en-US", {
         weekday: "long",
@@ -58,7 +59,7 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
     ? `<h3 style="margin:20px 0 8px;font-size:16px;">Questions I plan to ask</h3>
        <p style="margin:0 0 10px;">These are a guide, not a script. The conversation can go wherever it needs to go.</p>
        <ol style="margin:0 0 16px;padding-left:20px;">
-         ${opts.questions.map((q) => `<li style="margin-bottom:6px;">${q}</li>`).join("")}
+         ${opts.questions.map((q) => `<li style="margin-bottom:6px;">${escapeHtml(q)}</li>`).join("")}
        </ol>
        <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
          <p style="margin:0;"><strong>Your turn:</strong> Is there anything you want me to ask you, a story or point you want to make sure we cover, or anything you would rather I avoid? Just reply to this email and I will work it in.</p>
@@ -101,7 +102,7 @@ function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: 
       html: shell(`
         <p>Hi ${name},</p>
         <p>Thank you for taking the time to apply to be a guest on the <strong>From I CANT to I WILL Podcast</strong>. We genuinely appreciate you sharing your story with us.</p>
-        <p>After careful review, we're not able to move forward with your application at this time.${opts.decline_reason ? ` ${opts.decline_reason}` : ""}</p>
+        <p>After careful review, we're not able to move forward with your application at this time.${opts.decline_reason ? ` ${escapeHtml(opts.decline_reason)}` : ""}</p>
         <p>This isn't a reflection of the value of your work — we receive far more applications than we can record, and we have to make hard calls based on current season themes and scheduling.</p>
         <p>We encourage you to keep building, keep serving, and feel free to reapply in the future as your story evolves.</p>
       `, "Update on your application"),

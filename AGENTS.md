@@ -25,3 +25,6 @@
 - Premium course lessons are served by the course-content function (Stripe-verified); RLS exposes only free or preview modules and get_course_outline lists titles without video links.
 - Email preference links carry an HMAC key from _shared/prefsToken.ts (signPrefsLinks/prefsUrl in every sender); email-track changes settings only with that key or the signed-in owner/admin, and keyless old links get a fresh link emailed to the address, so nobody can change another inbox's settings.
 - Lookup helpers that take a user ID (has_role, ebn_level_rank, get_daily_ai_usage) answer only for the caller, service-role or direct database sessions; tracking pixels and callbacks verify an HMAC from _shared/callbackSig.ts; server logs never print emails or phone numbers.
+- Every CSV download builds cells with src/lib/csvSafe.ts (tested), so values typed by visitors open as text, never as spreadsheet formulas.
+- Visitor-typed text in HTML emails goes through _shared/escapeHtml.ts (escapeHtml for bodies, plainLine for subjects/SMS), so nobody can slip links or markup into messages we send.
+- Premium event sign-ups go through the event-register function (admin or active Stripe premium); RLS lets browsers insert only for free published events, so free accounts can't join paid events.

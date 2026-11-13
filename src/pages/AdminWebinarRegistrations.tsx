@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { csvText } from "@/lib/csvSafe";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -58,10 +59,10 @@ const AdminWebinarRegistrations = () => {
     const headers = ["First Name", "Last Name", "Agency", "Email", "Phone", "Clients Served", "Revenue Range", "Biggest Challenge", "Registered"];
     const rows = filtered.map((r) => [
       r.first_name, r.last_name, r.agency_name, r.email, r.phone,
-      r.clients_served, r.revenue_range, `"${r.biggest_challenge.replace(/"/g, '""')}"`,
+      r.clients_served, r.revenue_range, r.biggest_challenge,
       format(new Date(r.created_at), "yyyy-MM-dd HH:mm"),
     ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csv = csvText(headers, rows);
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

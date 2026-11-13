@@ -2,6 +2,7 @@ import { agendaSlug } from "@/pages/ebn/EBNAgendas";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { csvText } from "@/lib/csvSafe";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,9 +70,8 @@ function VolunteersAdmin() {
   };
   const csv = () => {
     const head = ["Event", "Name", "Email", "Mobile", "Text reminders", "Guests", "Hub member", "Notes", "Signed up"];
-    const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const body = rows.map((r) => [r.event_title, r.name, r.email, r.phone, r.text_reminders ? "yes" : "no", r.guests, r.member_level, r.committee, r.notes, new Date(r.created_at).toLocaleString()].map(cell).join(","));
-    const blob = new Blob([[head.map(cell).join(","), ...body].join("\n")], { type: "text/csv" });
+    const body = rows.map((r) => [r.event_title, r.name, r.email, r.phone, r.text_reminders ? "yes" : "no", r.guests, r.member_level, r.committee, r.notes, new Date(r.created_at).toLocaleString()]);
+    const blob = new Blob([csvText(head, body)], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "bobcat-hub-volunteers.csv"; a.click();
     URL.revokeObjectURL(a.href);

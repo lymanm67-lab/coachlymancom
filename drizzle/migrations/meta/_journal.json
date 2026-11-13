@@ -260,6 +260,13 @@
       "when": 1794541310457,
       "tag": "0036_strict_self_checks_for_role_lookups",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794542653313,
+      "tag": "0037_premium_event_registration_check",
+      "breakpoints": true
     }
   ]
 }
