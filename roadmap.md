@@ -106,3 +106,10 @@
 - [x] Nov 11 meeting notes: add "Updated Nov 12" price line
 - [x] Survey page: note that its prices were the first draft
 - [x] Send link to the 'Help make T-BAR possible' section
+
+## Now (Nov 13)
+- [x] Answer: is marketing part of the T-BAR committee? (Yes, Chair of Communications, Marketing and Media, currently open)
+- [x] Stripe payment settings page shows the real Stripe reason
+- [ ] Stripe key needs "Payment Method Configurations: Read" (user, in Stripe)
+- [ ] Jellypod subscription inactive since Oct 24 (user, resubscribe)
+- [ ] YouTube sign-in lacks playlist read permission (user, new Google sign-in; no screen uses it today)
