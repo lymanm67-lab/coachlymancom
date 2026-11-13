@@ -20,7 +20,7 @@ function svc() {
   });
 }
 
-async function priceFromItem(item: any, req: Request): Promise<Priced> {
+async function priceFromItem(item: any, req: Request, body: any): Promise<Priced> {
   const kind = item?.kind;
   const db = svc();
   if (kind === "iwill_preorder") {
@@ -96,7 +96,7 @@ async function priceFromItem(item: any, req: Request): Promise<Priced> {
   // Custom amounts from any other place need an admin.
   const auth = await requireAuth(req, { requireAdmin: true });
   if (!auth.ok) return { error: "Choose a listed product to check out", status: 403 };
-  return { amount_cents: Number(item?.amount_cents ?? NaN), description: String(item?.description ?? ""), mode: item?.mode };
+  return { amount_cents: Number(body?.amount_cents), description: String(body?.description ?? ""), mode: body?.mode };
 }
 
 serve(async (req) => {
@@ -113,7 +113,7 @@ serve(async (req) => {
     // accepted from an admin, or on the open "make a payment" page where the
     // payer types what they owe (nothing is unlocked by that payment).
     if (!priceId) {
-      const priced = await priceFromItem(body.item, req);
+      const priced = await priceFromItem(body.item, req, body);
       if ("error" in priced) {
         return new Response(JSON.stringify({ error: priced.error }), {
           status: priced.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
