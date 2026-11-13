@@ -4,17 +4,42 @@
   const PICKER_PATH = "/admin/quick-send/picker";
   const BTN_CLASS = "cl-qs-btn";
 
-  // Listen once for the picker's postMessage with the chosen video.
+  const ALLOWED_ORIGINS = ["https://www.coachlyman.com", "https://coachlyman.com"];
+  let pickerWin = null;
+
+  // Accept a video only from the picker window this script opened, on our own site.
   window.addEventListener("message", (e) => {
+    if (!pickerWin || e.source !== pickerWin) return;
+    if (!ALLOWED_ORIGINS.includes(e.origin)) return;
     if (!e.data || e.data.type !== "qs-pick") return;
+    const url = safeUrl(e.data.url, true);
+    if (!url) return;
     const composeBody = window.__cl_lastComposeBody;
     if (!composeBody) return;
-    insertVideoBlock(composeBody, e.data);
+    pickerWin = null;
+    insertVideoBlock(composeBody, {
+      url,
+      title: typeof e.data.title === "string" ? e.data.title.slice(0, 200) : "",
+      thumbnail: safeUrl(e.data.thumbnail, false),
+    });
   });
+
+  // Video links must be our own /v/ pages; thumbnails must be https images.
+  function safeUrl(value, mustBeOurs) {
+    if (typeof value !== "string") return null;
+    try {
+      const u = new URL(value);
+      if (u.protocol !== "https:") return null;
+      if (mustBeOurs && (!ALLOWED_ORIGINS.includes(u.origin) || !u.pathname.startsWith("/v/"))) return null;
+      return u.href;
+    } catch {
+      return null;
+    }
+  }
 
   function openPicker(toEmail) {
     const url = BASE + PICKER_PATH + (toEmail ? `?to=${encodeURIComponent(toEmail)}` : "");
-    window.open(url, "cl-qs-picker", "width=560,height=720");
+    pickerWin = window.open(url, "cl-qs-picker", "width=560,height=720");
   }
 
   function insertVideoBlock(bodyEl, data) {
@@ -41,7 +66,7 @@
     meta.innerHTML = `
       <div style="font-size:11px;color:#f59e0b;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;">▶ Watch a quick video</div>
       <div style="font-size:14px;font-weight:600;line-height:1.3;">${escapeHtml(data.title || "Quick video for you")}</div>
-      <div style="font-size:11px;color:#8b9bb5;margin-top:6px;">${data.url}</div>
+      <div style="font-size:11px;color:#8b9bb5;margin-top:6px;">${escapeHtml(data.url)}</div>
     `;
     wrap.appendChild(meta);
     link.appendChild(wrap);
