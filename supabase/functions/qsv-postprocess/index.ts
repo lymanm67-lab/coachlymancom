@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
 import { requireAuth, guardFail } from "../_shared/authGuard.ts";
+import { signCallback } from "../_shared/callbackSig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,7 +49,8 @@ Deno.serve(async (req) => {
     }
 
     const clipLen = Math.min(3, Math.max(1, video.duration_sec || 3));
-    const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/qsv-gif-callback?video_id=${video.id}`;
+    const callbackSig = await signCallback("qsv-gif", video.id);
+    const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/qsv-gif-callback?video_id=${video.id}&sig=${callbackSig}`;
 
     const payload = {
       timeline: {

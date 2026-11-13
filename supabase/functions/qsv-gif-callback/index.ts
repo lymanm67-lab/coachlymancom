@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
+import { verifyCallback } from "../_shared/callbackSig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,6 +14,12 @@ Deno.serve(async (req) => {
   try {
     const url = new URL(req.url);
     const videoIdFromQuery = url.searchParams.get("video_id");
+    // Only callback links this app signed are accepted.
+    if (!videoIdFromQuery || !(await verifyCallback("qsv-gif", videoIdFromQuery, url.searchParams.get("sig")))) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     let body: any = {};
     try { body = await req.json(); } catch { /* allow empty body for manual probes */ }
@@ -27,19 +34,19 @@ Deno.serve(async (req) => {
     );
 
     // Locate the video row
-    let videoQuery = supabase.from("quick_send_videos").select("id, slug, owner_id");
-    if (videoIdFromQuery) videoQuery = videoQuery.eq("id", videoIdFromQuery);
-    else if (renderId) videoQuery = videoQuery.eq("gif_render_id", renderId);
-    else {
-      return new Response(JSON.stringify({ error: "no identifier" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const { data: video, error: vErr } = await videoQuery.maybeSingle();
+    const { data: video, error: vErr } = await supabase.from("quick_send_videos")
+      .select("id, slug, owner_id, gif_render_id").eq("id", videoIdFromQuery).maybeSingle();
     if (vErr || !video) {
       console.warn("video row not found", { videoIdFromQuery, renderId, vErr });
       return new Response(JSON.stringify({ ok: true, skipped: "video not found" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // The render must be the one we started for this video.
+    if (!renderId || renderId !== video.gif_render_id) {
+      return new Response(JSON.stringify({ error: "render mismatch" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -59,7 +66,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Download GIF from Shotstack
+    // Download GIF from Shotstack (only from Shotstack's own hosts)
+    let gifHost = "";
+    try { const u = new URL(gifUrl); gifHost = u.protocol === "https:" ? u.hostname : ""; } catch { /* invalid */ }
+    if (!/(^|\.)shotstack\.io$/i.test(gifHost) && !/^shotstack-[a-z0-9.-]+\.amazonaws\.com$/i.test(gifHost)) {
+      return new Response(JSON.stringify({ error: "unexpected file host" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const gifRes = await fetch(gifUrl);
     if (!gifRes.ok) throw new Error(`failed to download gif: ${gifRes.status}`);
     const gifBytes = new Uint8Array(await gifRes.arrayBuffer());
