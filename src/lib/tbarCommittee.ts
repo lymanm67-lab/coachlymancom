@@ -41,9 +41,9 @@ export function mergeApprovedSignups(roster: CommitteeMember[], approved: Approv
 export type SeatRole = "member" | "chair";
 
 /**
- * Committees on the T-BAR sign-up form. `chairOpen` must match the open positions
- * on the T-BAR page (EBNTbar.tsx OPEN_POSITIONS) and OPEN_CHAIRS in the
- * ebn-volunteer-signup function, so Chair is offered only for vacant seats.
+ * Committees on the T-BAR sign-up form. `chairOpen` marks seats that were vacant when the
+ * roster was written; approvers close them from the T-BAR page (ebn_tbar_filled_chairs), and
+ * the ebn-volunteer-signup function's OPEN_CHAIRS must list the same starting seats.
  */
 export const TBAR_COMMITTEES: { name: string; description: string; chairOpen: boolean }[] = [
   { name: "Sponsorship and Fundraising", chairOpen: true, description: "Recruits sponsors, tracks sponsor benefits and pledges, and coordinates Urban Scholars gifts. This chair is open." },
@@ -60,12 +60,27 @@ export const TBAR_COMMITTEES: { name: string; description: string; chairOpen: bo
   { name: "Legislative Affairs", chairOpen: false, description: "Works with state and local leaders on support, recognition and public partnerships for the reunion." },
 ];
 
+/** Committees whose chair seat is still open, after removing seats an approver marked filled. */
+export const openChairs = (filled: Iterable<string> = []): string[] => {
+  const closed = new Set(filled);
+  return TBAR_COMMITTEES.filter((c) => c.chairOpen && !closed.has(c.name)).map((c) => c.name);
+};
+
+/** Committee name behind an open-position title such as "Chair, Entertainment" or "Lead, Volunteer Coordinator". */
+export const committeeOfRole = (role: string) => role.replace(/^(Chair|Lead), /, "");
+
+/** Committee description without the "this chair is open" line once the seat is filled. */
+export const committeeDescription = (name: string, filled: Iterable<string> = []) => {
+  const c = TBAR_COMMITTEES.find((x) => x.name === name);
+  if (!c) return "";
+  return openChairs(filled).includes(name) ? c.description : c.description.replace(/\s*This (chair|lead role) is open\.$/, "");
+};
+
 /** Roles a person may ask for on a committee: Chair only when that seat is vacant. */
-export function seatChoices(committee: string | null | undefined): SeatRole[] {
-  const c = TBAR_COMMITTEES.find((x) => x.name === committee);
-  return c?.chairOpen ? ["chair", "member"] : ["member"];
+export function seatChoices(committee: string | null | undefined, filled: Iterable<string> = []): SeatRole[] {
+  return committee && openChairs(filled).includes(committee) ? ["chair", "member"] : ["member"];
 }
 
 /** The role to save: a chair request on a filled (or unknown) committee becomes member. */
-export const resolveSeat = (committee: string | null | undefined, wanted: SeatRole | null | undefined): SeatRole =>
-  wanted === "chair" && seatChoices(committee).includes("chair") ? "chair" : "member";
+export const resolveSeat = (committee: string | null | undefined, wanted: SeatRole | null | undefined, filled: Iterable<string> = []): SeatRole =>
+  wanted === "chair" && seatChoices(committee, filled).includes("chair") ? "chair" : "member";
