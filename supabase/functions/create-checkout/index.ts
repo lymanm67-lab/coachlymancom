@@ -1,10 +1,103 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAuth } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+type Priced =
+  | { amount_cents: number; description: string; mode?: "payment" | "subscription"; interval?: "quarter" }
+  | { error: string; status: number };
+
+const IWILL_PREORDER_CENTS = 2000;
+
+function svc() {
+  return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
+}
+
+async function priceFromItem(item: any, req: Request): Promise<Priced> {
+  const kind = item?.kind;
+  const db = svc();
+  if (kind === "iwill_preorder") {
+    const qty = Math.floor(Number(item.qty));
+    if (!Number.isFinite(qty) || qty < 1 || qty > 50) return { error: "Choose 1 to 50 copies", status: 400 };
+    const format = String(item.format ?? "").slice(0, 40);
+    return {
+      amount_cents: IWILL_PREORDER_CENTS * qty,
+      description: `From I CAN'T to I WILL pre-order (${qty} ${qty === 1 ? "copy" : "copies"}${format ? `, ${format}` : ""})`,
+      mode: "payment",
+    };
+  }
+  if (kind === "track") {
+    const { data: t } = await db.from("learning_tracks").select("title, price_cents").eq("id", String(item.track_id ?? "")).maybeSingle();
+    if (!t || !t.price_cents || t.price_cents < 50) return { error: "Track not found", status: 404 };
+    return { amount_cents: t.price_cents, description: t.title, mode: "payment" };
+  }
+  if (kind === "funnel_bump") {
+    const { data: f } = await db.from("funnels")
+      .select("main_price_cents, bump_price_cents, main_product_name, bump_product_name, is_active")
+      .eq("slug", String(item.funnel_slug ?? "")).maybeSingle();
+    if (!f || f.is_active === false || !f.main_price_cents) return { error: "Offer not found", status: 404 };
+    return {
+      amount_cents: f.main_price_cents + (f.bump_price_cents || 0),
+      description: `${f.main_product_name} + ${f.bump_product_name}`,
+      mode: "payment",
+    };
+  }
+  if (kind === "promissory_payment") {
+    const { data: note } = await db.from("promissory_notes").select("id, title").eq("share_token", String(item.token ?? "")).maybeSingle();
+    if (!note) return { error: "Note not found", status: 404 };
+    const { data: pay } = await db.from("promissory_payments")
+      .select("total_cents, payment_number, status").eq("id", String(item.payment_id ?? "")).eq("note_id", note.id).maybeSingle();
+    if (!pay || !pay.total_cents) return { error: "Payment not found", status: 404 };
+    if (pay.status === "paid") return { error: "This payment is already paid", status: 400 };
+    return { amount_cents: pay.total_cents, description: `${note.title}, Payment #${pay.payment_number}`, mode: "payment" };
+  }
+  if (kind === "proposal") {
+    const { data: doc } = await db.rpc("get_proposal_by_token", { _token: String(item.token ?? "") });
+    const proposal = (doc as any)?.proposal;
+    if (!proposal) return { error: "Proposal not found", status: 404 };
+    const lines = ((doc as any)?.line_items ?? []) as any[];
+    const state = proposal.clients?.state ?? null;
+    let rate: any = null;
+    if (state) {
+      const { data } = await db.from("sales_tax_rates").select("*").eq("state_code", state).maybeSingle();
+      rate = data;
+    }
+    const lineTotal = (li: any) => Number(li.quantity) * Number(li.unit_price_cents) * (1 - Number(li.discount_pct || 0) / 100);
+    const subtotal = lines.reduce((sum, li) => sum + lineTotal(li), 0);
+    const taxable = rate ? lines.reduce((sum, li) => {
+      const type = li.item_type || "service";
+      if (type === "software" && rate.software_taxable) return sum + lineTotal(li);
+      if ((type === "coaching" || type === "service") && rate.coaching_taxable) return sum + lineTotal(li);
+      return sum;
+    }, 0) : 0;
+    const taxRate = rate ? (rate.software_taxable ? Number(rate.software_rate || rate.general_rate) : Number(rate.general_rate)) : 0;
+    const total = Math.round(subtotal + Math.round(taxable * taxRate));
+    if (total < 50) return { error: "Nothing to pay on this proposal", status: 400 };
+    const desc = `Proposal: ${String(proposal.title ?? "").slice(0, 200)}`;
+    const plan = item.plan;
+    if (plan === "monthly") return { amount_cents: Math.round(total / 12), description: desc, mode: "subscription" };
+    if (plan === "quarterly") return { amount_cents: Math.round(total / 4), description: desc, mode: "subscription", interval: "quarter" };
+    if (plan === "three_split") return { amount_cents: Math.round(total / 3), description: desc, mode: "subscription" };
+    return { amount_cents: total, description: desc, mode: "payment" };
+  }
+  if (kind === "open_payment") {
+    const cents = Math.round(Number(item.amount_cents));
+    if (!Number.isFinite(cents) || cents < 50 || cents > 5000000) return { error: "Enter an amount between $0.50 and $50,000", status: 400 };
+    const note = String(item.note ?? "").trim().slice(0, 300);
+    return { amount_cents: cents, description: `Payment to CoachLyman${note ? `: ${note}` : ""}`, mode: "payment" };
+  }
+  // Custom amounts from any other place need an admin.
+  const auth = await requireAuth(req, { requireAdmin: true });
+  if (!auth.ok) return { error: "Choose a listed product to check out", status: 403 };
+  return { amount_cents: Number(item?.amount_cents ?? NaN), description: String(item?.description ?? ""), mode: item?.mode };
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -13,7 +106,24 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { amount_cents, description, customer_email, priceId, mode, success_url, cancel_url } = body;
+    const { customer_email, priceId, success_url, cancel_url } = body;
+    let { amount_cents, description, mode } = body;
+
+    // Prices are decided here, never by the browser. A raw amount is only
+    // accepted from an admin, or on the open "make a payment" page where the
+    // payer types what they owe (nothing is unlocked by that payment).
+    if (!priceId) {
+      const priced = await priceFromItem(body.item, req);
+      if ("error" in priced) {
+        return new Response(JSON.stringify({ error: priced.error }), {
+          status: priced.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      amount_cents = priced.amount_cents;
+      description = priced.description;
+      if (priced.mode) mode = priced.mode;
+      if (priced.interval) body.interval = priced.interval;
+    }
 
     // Validate: either priceId OR (amount_cents + description) must be provided
     if (!priceId && (!amount_cents || !description)) {
