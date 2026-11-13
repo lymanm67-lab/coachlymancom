@@ -7,7 +7,9 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
-import { mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
+import { committeeOfRole, mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
+import { useTbarFilledChairs } from "@/hooks/useTbarFilledChairs";
+import { toast } from "sonner";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import { TbarExperiences, TbarFaq, TbarHotelPriority, TbarScholarshipGoal } from "@/components/ebn/TbarExperiences";
 import TbarSponsorship from "@/components/ebn/TbarSponsorship";
@@ -418,6 +420,24 @@ export default function EBNTbar() {
   // Budget detail is committee only (Hub editors and above).
   const { rank } = useEbnMember();
   const isCommittee = rank >= 3;
+  // Approvers (rank 4+) mark chair seats filled or reopen them; the sign-up form reads the same list.
+  const isApprover = rank >= 4;
+  const { filled: filledChairs, reload: reloadFilled } = useTbarFilledChairs();
+  const openNow = OPEN_POSITIONS.filter((p) => !filledChairs.includes(committeeOfRole(p.role)));
+  const filledNow = OPEN_POSITIONS.filter((p) => filledChairs.includes(committeeOfRole(p.role)));
+  const [seatBusy, setSeatBusy] = useState<string | null>(null);
+  const setSeatFilled = async (role: string, fill: boolean) => {
+    const committee = committeeOfRole(role);
+    if (fill && !window.confirm(`Mark the ${role} seat as filled? Chair will stop showing on the sign-up form.`)) return;
+    setSeatBusy(role);
+    const { error } = fill
+      ? await supabase.from("ebn_tbar_filled_chairs").insert({ committee })
+      : await supabase.from("ebn_tbar_filled_chairs").delete().eq("committee", committee);
+    setSeatBusy(null);
+    if (error) return toast.error("That did not save. Please try again.");
+    await reloadFilled();
+    toast.success(fill ? `${role} marked filled` : `${role} reopened`);
+  };
   const [serveOpen, setServeOpen] = useState(false);
   const [photosOpen, setPhotosOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
@@ -815,7 +835,7 @@ export default function EBNTbar() {
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open positions ({OPEN_POSITIONS.length})</h3>
+          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open positions ({openNow.length})</h3>
           <button
             type="button"
             onClick={() => setOpenPositionsOpen((v) => !v)}
@@ -831,7 +851,7 @@ export default function EBNTbar() {
         <p className="mt-1 text-sm text-emerald-100">These roles need a leader. Interested? Tell us which one on the committee sign-up.</p>
         {(openPositionsOpen || P) && (
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
-          {OPEN_POSITIONS.map((p) => (
+          {openNow.map((p) => (
             <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex min-h-[5.5rem] items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-dashed text-[10px] font-extrabold uppercase tracking-wider" style={{ borderColor: GOLD, color: GOLD }}>
@@ -853,7 +873,7 @@ export default function EBNTbar() {
                   {openDuties[p.role] ? "See less" : "See more"}
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${openDuties[p.role] ? "rotate-180" : ""}`} />
                 </button>
-                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}&role=chair`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(committeeOfRole(p.role))}&role=chair`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
                   I'm interested
                 </Link>
               </div>
@@ -862,9 +882,43 @@ export default function EBNTbar() {
                   {p.duties.map((d) => <li key={d}>{d}</li>)}
                 </ul>
               )}
+              {isApprover && (
+                <button
+                  type="button"
+                  disabled={seatBusy === p.role}
+                  onClick={() => setSeatFilled(p.role, true)}
+                  className="ebn-no-print mt-3 w-full rounded-md py-1.5 text-xs font-extrabold uppercase tracking-widest disabled:opacity-60"
+                  style={{ backgroundColor: GOLD, color: DARK }}
+                >
+                  {seatBusy === p.role ? "Saving..." : p.role.startsWith("Lead, ") ? "Mark lead filled" : "Mark chair filled"}
+                </button>
+              )}
             </div>
           ))}
+          {openNow.length === 0 && <p className="text-sm text-emerald-100">Every chair seat is filled.</p>}
         </div>
+        )}
+        {isApprover && filledNow.length > 0 && (openPositionsOpen || P) && (
+          <div className="ebn-no-print mt-3 rounded-xl border border-emerald-700 p-3">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Approvers only: seats marked filled</p>
+            <ul className="mt-2 space-y-2">
+              {filledNow.map((p) => (
+                <li key={p.role} className="flex items-center justify-between gap-3 text-sm text-emerald-100">
+                  <span>{p.role}</span>
+                  <button
+                    type="button"
+                    disabled={seatBusy === p.role}
+                    onClick={() => setSeatFilled(p.role, false)}
+                    className="rounded-md border border-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-widest hover:bg-emerald-900/40 disabled:opacity-60"
+                    style={{ color: GOLD }}
+                  >
+                    {seatBusy === p.role ? "Saving..." : "Reopen"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-emerald-300">To show the new chair's name and photo on their card, tell Lyman who it is.</p>
+          </div>
         )}
 
         <div className="mt-6 flex items-center justify-between gap-3">
@@ -885,19 +939,22 @@ export default function EBNTbar() {
         {(allDutiesOpen || P) && (
           <ol className="mt-3 overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
             {ALL_POSITIONS.map((p, i) => {
-              const open = p.holders.length === 0;
+              const seatFilled = p.holders.length === 0 && filledChairs.includes(committeeOfRole(p.role));
+              const open = p.holders.length === 0 && !seatFilled;
               return (
                 <li key={p.role} className={`grid gap-4 border-t border-emerald-800 p-5 first:border-t-0 md:grid-cols-[17rem_1fr] ${open ? "bg-emerald-950/30" : ""}`}>
                   <div className="flex gap-4">
                     <span className="text-3xl font-extrabold leading-none tabular-nums" style={{ color: GOLD }}>{String(i + 1).padStart(2, "0")}</span>
                     <div className="min-w-0">
                       <h4 className="font-bold leading-snug">{p.role}</h4>
-                      {open ? (
+                      {seatFilled ? (
+                        <p className="mt-2 text-xs font-bold uppercase tracking-widest text-emerald-100">Seat filled, name coming soon</p>
+                      ) : open ? (
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           <span className="rounded-full border border-dashed px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ borderColor: GOLD, color: GOLD }}>
                             {p.role.startsWith("Lead, ") ? "Seeking a lead" : "Seeking a chair"}
                           </span>
-                          <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(p.role.replace(/^(Chair|Lead), /, ""))}&role=chair`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
+                          <Link to={`/ebn/tbar-committee?committee=${encodeURIComponent(committeeOfRole(p.role))}&role=chair`} className="text-xs font-bold uppercase tracking-widest text-emerald-100 hover:underline">
                             I'm interested
                           </Link>
                         </div>
