@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { escapeHtml, plainLine } from "../_shared/escapeHtml.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,7 +10,7 @@ const corsHeaders = {
 const REGISTRATION_URL = "https://coachlymancom.lovable.app/webinar";
 
 function buildInviteHtml(name: string) {
-  const displayName = name || "there";
+  const displayName = escapeHtml(plainLine(name) || "there");
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head>

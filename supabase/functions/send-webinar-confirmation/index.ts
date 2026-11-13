@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { escapeHtml, plainLine } from "../_shared/escapeHtml.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +27,10 @@ serve(async (req) => {
       });
     }
 
-    const displayName = `${first_name} ${last_name || ""}`.trim();
+    const plainName = plainLine(`${first_name} ${last_name || ""}`);
+    const displayName = escapeHtml(plainName);
+    const safeAgency = escapeHtml(plainLine(agency_name));
+    const safeEmail = escapeHtml(plainLine(email, 254));
 
     // Send confirmation to registrant
     const registrantEmail = fetch("https://api.resend.com/emails", {
@@ -124,7 +128,7 @@ serve(async (req) => {
       body: JSON.stringify({
         from: "Coach Lyman System <info@coachlyman.com>",
         to: ["info@focuseddriven.com"],
-        subject: `New Webinar Registration: ${displayName} — ${agency_name}`,
+        subject: `New Webinar Registration: ${plainName} — ${plainLine(agency_name)}`,
         html: `
 <!DOCTYPE html>
 <html>
@@ -139,8 +143,8 @@ serve(async (req) => {
         <tr><td style="background:#faf9f7;padding:32px 40px;border:1px solid #e8e5e0;border-top:none;border-radius:0 0 12px 12px;">
           <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;"><strong>${displayName}</strong> just registered for the DODD Compliance Training.</p>
           <table width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:14px;"><strong>Agency:</strong> ${agency_name}</td></tr>
-            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:14px;"><strong>Email:</strong> ${email}</td></tr>
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:14px;"><strong>Agency:</strong> ${safeAgency}</td></tr>
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:14px;"><strong>Email:</strong> ${safeEmail}</td></tr>
           </table>
         </td></tr>
       </table>
@@ -173,7 +177,7 @@ serve(async (req) => {
           const cleanPhone = phone.replace(/[^\d+]/g, "");
           const formattedPhone = cleanPhone.startsWith("+") ? cleanPhone : `+1${cleanPhone}`;
 
-          const smsBody = `Hi ${first_name}! 🎯 You're registered for Dr. Lyman's exclusive $1M Agency Blueprint training on March 31 at 11AM ET. Save the Zoom link: https://us06web.zoom.us/j/86789439228 — See you there! - Coach Lyman`;
+          const smsBody = `Hi ${plainLine(first_name, 40)}! 🎯 You're registered for Dr. Lyman's exclusive $1M Agency Blueprint training on March 31 at 11AM ET. Save the Zoom link: https://us06web.zoom.us/j/86789439228 — See you there! - Coach Lyman`;
 
           const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
           const credentials = btoa(`${accountSid}:${authToken}`);
