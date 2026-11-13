@@ -52,7 +52,7 @@ serve(async (req) => {
     const { action, phone, name, message, test } = await req.json();
 
     // Auth check: every send, including tests, needs an admin.
-    if (true) {
+    {
       const authHeader = req.headers.get("Authorization") ?? "";
       const token = authHeader.replace("Bearer ", "");
       const anonClient = createClient(
