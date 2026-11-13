@@ -55,6 +55,12 @@ serve(async (req) => {
   const project = await ownedProject(userId, project_id);
   if (!project) return posJson({ error: "Episode not found" }, 404);
 
+  // The audio must be one of this owner's own files in the studio bucket.
+  const cleanPath = String(source_path).replace(/^\/+/, "");
+  if (!cleanPath.startsWith(`${userId}/`) || cleanPath.includes("..") || cleanPath.includes("\\")) {
+    return posJson({ error: "That audio file does not belong to this episode" }, 403);
+  }
+
   const { data: show } = await admin
     .from("podcast_shows")
     .select("id, slug, title, cover_url")
@@ -65,13 +71,13 @@ serve(async (req) => {
   // The source file lives in the private studio bucket. Stream it into the public
   // podcast bucket so Apple Podcasts and Spotify can fetch the enclosure.
   // Episodes are large, so never buffer the whole file in memory here.
-  const ext = source_path.split(".").pop()?.toLowerCase() || "wav";
+  const ext = cleanPath.split(".").pop()?.toLowerCase() || "wav";
   const slug = slugify(title);
   const publicPath = `podcast/${show.slug}/${slug}-${Date.now()}.${ext}`;
 
   const { data: signed, error: signErr } = await admin.storage
     .from("podcastos-media")
-    .createSignedUrl(source_path, 60 * 60);
+    .createSignedUrl(cleanPath, 60 * 60);
   if (signErr || !signed?.signedUrl) {
     return posJson({ error: "Could not read the rendered audio file" }, 400);
   }
