@@ -6,6 +6,7 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { prefsUrl as signedPrefsUrl, signPrefsLinks } from "../_shared/prefsToken.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -138,8 +139,8 @@ serve(async (req) => {
       const nextAttempt = (s.attempt_count ?? 1) + 1;
       retried++;
 
-      const prefsUrl = `${PUBLIC_ORIGIN}/email/preferences?email=${encodeURIComponent(emailLower)}`;
-      let html = personalize(camp.html, contactRow ?? { email: emailLower });
+      const prefsUrl = await signedPrefsUrl(PUBLIC_ORIGIN, emailLower);
+      let html = await signPrefsLinks(personalize(camp.html, contactRow ?? { email: emailLower }), emailLower);
       if (!html.includes("unsubscribe")) {
         html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="${prefsUrl}" style="color:#999;">Unsubscribe</a></p>`;
       }
