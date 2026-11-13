@@ -15,6 +15,7 @@ export default function EBNTbarCommittee() {
   const [qs] = useSearchParams();
   const invited = qs.get("invite") === "1";
   const [f, setF] = useState({ name: qs.get("name") ?? "", email: qs.get("email") ?? "", phone: "", committee: COMMITTEES.some((c) => c.name === qs.get("committee")) ? qs.get("committee")! : "", notes: "" });
+  const [seat, setSeat] = useState<SeatRole>(qs.get("role") === "chair" ? "chair" : "member");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
