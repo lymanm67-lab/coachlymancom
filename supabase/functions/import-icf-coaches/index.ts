@@ -35,7 +35,7 @@ async function findEmail(name: string, location: string, website: string): Promi
       const url = `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`;
       const res = await fetch(url);
       const data = await res.json().catch(() => ({}));
-      console.log("[findEmail][hunter]", name, "domain:", domain, "status:", res.status, "email:", data?.data?.email || null, "score:", data?.data?.score ?? null);
+      console.log("[findEmail][hunter]", "status:", res.status, "found:", !!data?.data?.email, "score:", data?.data?.score ?? null);
       if (res.ok) {
         const email = data?.data?.email || null;
         if (email) return { email, phone: null, source: "hunter" };
@@ -59,7 +59,7 @@ async function findEmail(name: string, location: string, website: string): Promi
       const p = data?.person;
       const email = p?.email || p?.personal_emails?.[0] || null;
       const phone = p?.phone_numbers?.[0]?.sanitized_number || null;
-      console.log("[findEmail][apollo]", name, "status:", res.status, "email:", email, "phone:", phone, "err:", data?.error || null);
+      console.log("[findEmail][apollo]", "status:", res.status, "email found:", !!email, "phone found:", !!phone, "err:", data?.error || null);
       if (res.ok && email) return { email, phone, source: "apollo" };
     } catch (e) { console.log("[findEmail][apollo] error:", (e as Error).message); }
   }
@@ -475,7 +475,7 @@ Deno.serve(async (req) => {
           clearTimeout(tid);
           const hJson = await hRes.json().catch(() => ({}));
           email = hJson?.data?.email || null;
-          console.log("[perplexity-discover][hunter]", name, "domain:", domain, "status:", hRes.status, "email:", email, "score:", hJson?.data?.score ?? null);
+          console.log("[perplexity-discover][hunter]", "status:", hRes.status, "found:", !!email, "score:", hJson?.data?.score ?? null);
         } catch (e) {
           console.log("[perplexity-discover][hunter] error:", (e as Error).message);
         }
