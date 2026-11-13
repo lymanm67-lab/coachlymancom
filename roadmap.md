@@ -109,7 +109,8 @@
 - [x] Send link to the 'Help make T-BAR possible' section
 
 ## Now (Nov 13)
-- [ ] T-BAR signup: allow members on every committee; offer chair or member only where the chair is vacant (awaiting approval).
+- [x] T-BAR signup: allow members on every committee; offer chair or member only where the chair is vacant.
+- [x] Approver button to mark a T-BAR chair filled (and reopen it); removes Chair from the sign-up form and the open-seat list
 - [x] Answer: is marketing part of the T-BAR committee? (Yes, Chair of Communications, Marketing and Media, currently open)
 - [x] Stripe payment settings page shows the real Stripe reason
 - [ ] Stripe key needs "Payment Method Configurations: Read" (user, in Stripe)

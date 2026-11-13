@@ -5691,6 +5691,24 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_filled_chairs: {
+        Row: {
+          committee: string
+          filled_at: string
+          filled_by: string | null
+        }
+        Insert: {
+          committee: string
+          filled_at?: string
+          filled_by?: string | null
+        }
+        Update: {
+          committee?: string
+          filled_at?: string
+          filled_by?: string | null
+        }
+        Relationships: []
+      }
       ebn_tbar_funding: {
         Row: {
           amount: number

@@ -71,3 +71,29 @@ describe("committee seat choices", () => {
     ]);
   });
 });
+
+import { committeeDescription, committeeOfRole, openChairs } from "./tbarCommittee";
+
+describe("chair seats marked filled by an approver", () => {
+  it("drops a filled seat from the open list", () => {
+    expect(openChairs(["Entertainment"])).not.toContain("Entertainment");
+    expect(openChairs(["Entertainment"])).toHaveLength(4);
+  });
+  it("stops offering Chair for a filled seat", () => {
+    expect(seatChoices("Entertainment", ["Entertainment"])).toEqual(["member"]);
+    expect(resolveSeat("Entertainment", "chair", ["Entertainment"])).toBe("member");
+    expect(seatChoices("Sponsorship and Fundraising", ["Entertainment"])).toEqual(["chair", "member"]);
+  });
+  it("offers Chair again after the seat is reopened", () => {
+    expect(seatChoices("Entertainment", [])).toEqual(["chair", "member"]);
+  });
+  it("matches open-position titles to their committee", () => {
+    expect(committeeOfRole("Lead, Volunteer Coordinator")).toBe("Volunteer Coordinator");
+    expect(committeeOfRole("Chair, Communications, Marketing and Media")).toBe("Communications, Marketing and Media");
+  });
+  it("removes the 'chair is open' line once filled", () => {
+    expect(committeeDescription("Entertainment", ["Entertainment"])).not.toMatch(/is open/);
+    expect(committeeDescription("Volunteer Coordinator", ["Volunteer Coordinator"])).not.toMatch(/is open/);
+    expect(committeeDescription("Entertainment")).toMatch(/This chair is open\.$/);
+  });
+});
