@@ -1,6 +1,7 @@
 // Sends the I WILL Letter welcome email with a unique 30-day FocusDriven trial code.
 // Triggered fire-and-forget from iwill-letter-subscribe.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -99,6 +100,8 @@ async function sendViaResend(to: string, subject: string, html: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const __auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
     const { email, subscriber_id, first_name } = await req.json();

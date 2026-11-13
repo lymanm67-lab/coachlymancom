@@ -161,7 +161,7 @@ serve(async (req: Request) => {
       .update({ status: "sent", sent_at: new Date().toISOString() })
       .eq("id", agreementId);
 
-    console.log(`Agreement email sent to ${client.email} for agreement ${agreementId}`);
+    console.log(`Agreement email sent for agreement ${agreementId}`);
 
     return new Response(
       JSON.stringify({ success: true, message: `Agreement sent to ${client.email}` }),

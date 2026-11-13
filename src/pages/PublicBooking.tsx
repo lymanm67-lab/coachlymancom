@@ -109,16 +109,10 @@ const PublicBooking = () => {
           event_id: event.id, start_at: selectedSlot.start,
           guest_name: form.name, guest_email: form.email, guest_phone: form.phone,
           guest_timezone: tz, notes: form.notes, origin: window.location.origin,
+          intake_answers: Object.keys(intakeAnswers).length > 0 ? intakeAnswers : undefined,
         },
       });
       if (error) throw new Error(error.message);
-      const bookingId = (data as any)?.booking_id;
-      if (bookingId && Object.keys(intakeAnswers).length > 0) {
-        await supabase.rpc("submit_intake", {
-          _booking_id: bookingId,
-          _answers: intakeAnswers,
-        });
-      }
       if (data?.checkout_url) { window.location.href = data.checkout_url; return; }
       setConfirmed(data);
       setStep("done");

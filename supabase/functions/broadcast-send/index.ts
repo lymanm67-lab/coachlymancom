@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { prefsUrl, signPrefsLinks } from "../_shared/prefsToken.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -169,7 +170,7 @@ serve(async (req) => {
               .limit(1)
               .maybeSingle();
             const previewContact = realContact ?? { email: addr, name: "", metadata_json: {} };
-            const html = personalize(campaign.html_body, previewContact);
+            const html = await signPrefsLinks(personalize(campaign.html_body, previewContact), addr);
             const id = await sendEmail({
               to: addr,
               subject: body.exact_copy === true ? campaign.subject : `[PREVIEW] ${campaign.subject}`,
@@ -177,7 +178,7 @@ serve(async (req) => {
               from,
               replyTo,
               headers: {
-                "List-Unsubscribe": `<${publicOrigin}/email/preferences?email=${encodeURIComponent(addr)}>`,
+                "List-Unsubscribe": `<${await prefsUrl(publicOrigin, addr)}>`,
                 "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
               },
               tags: [
@@ -394,7 +395,8 @@ serve(async (req) => {
           const trackingId = crypto.randomUUID();
           const emailLower = contact.email.toLowerCase();
 
-          let html = personalize(campaign.html_body, contact);
+          let html = await signPrefsLinks(personalize(campaign.html_body, contact), emailLower);
+          const signedPrefsUrl = await prefsUrl(publicOrigin, emailLower);
 
           html = html.replace(
             /href="(https?:\/\/[^"]+)"/g,
@@ -414,7 +416,7 @@ serve(async (req) => {
           }
 
           if (!html.includes("unsubscribe")) {
-            html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Unsubscribe</a> | <a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Manage preferences</a></p>`;
+            html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="${signedPrefsUrl}" style="color:#999;">Unsubscribe</a> | <a href="${signedPrefsUrl}" style="color:#999;">Manage preferences</a></p>`;
           }
 
           const contactTags: string[] = Array.isArray(contact.tags) ? contact.tags : [];
@@ -428,7 +430,7 @@ serve(async (req) => {
               from,
               replyTo,
               headers: {
-                "List-Unsubscribe": `<${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}>`,
+                "List-Unsubscribe": `<${signedPrefsUrl}>`,
                 "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
               },
               tags: [
@@ -565,7 +567,7 @@ serve(async (req) => {
         }
 
         const step = steps[enrollment.current_step];
-        const html = personalize(step.html_body, contact);
+        const html = await signPrefsLinks(personalize(step.html_body, contact), contact.email);
 
         try {
           const resendId = await sendEmail({
@@ -603,7 +605,7 @@ serve(async (req) => {
           }
           processed++;
         } catch (err) {
-          console.error(`[SEQ] Failed for ${contact.email}:`, err);
+          console.error(`[SEQ] Failed for contact ${contact.id}:`, err);
           await serviceClient.from("broadcast_sends").insert({
             contact_id: contact.id,
             sequence_id: enrollment.sequence_id,

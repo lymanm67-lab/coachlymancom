@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
+import { requireAuth, guardFail } from "../_shared/authGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +28,9 @@ function segmentsToVtt(segments: Array<{ start: number; end: number; text: strin
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Signed-in video owners (or admins / internal jobs) only.
+  const __auth = await requireAuth(req, { allowInternalSecret: true });
+  if (!__auth.ok) return guardFail(__auth, corsHeaders);
 
   try {
     const { video_id } = await req.json();
@@ -54,6 +58,15 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "video not found" }), {
         status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    if (!__auth.viaInternalSecret && video.owner_id !== __auth.userId) {
+      const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: __auth.userId, _role: "admin" });
+      if (isAdmin !== true) {
+        return new Response(JSON.stringify({ error: "video not found" }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     const sourceUrl = video.mp4_url || video.video_url;

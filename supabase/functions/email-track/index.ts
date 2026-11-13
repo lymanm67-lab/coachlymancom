@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { verifyPrefsKey, prefsUrl } from "../_shared/prefsToken.ts";
 
 /**
  * Email engagement tracking edge function.
@@ -176,10 +177,64 @@ serve(async (req) => {
       return new Response(TRANSPARENT_PIXEL, { headers: { "Content-Type": "image/gif" } });
     }
 
-    // POST: batch unsubscribe
+    // POST: preference center actions
     if (req.method === "POST") {
       const body = await req.json();
-      
+      const json = (obj: unknown, status = 200) =>
+        new Response(JSON.stringify(obj), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const email = String(body.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
+        return json({ error: "Invalid email" }, 400);
+      }
+
+      // Emails a fresh signed link to the address itself (for older links without a key).
+      if (body.action === "send_link") {
+        const bucket = `prefs-link:${email}`;
+        const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+        const { count } = await sb.from("contact_rate_limits").select("id", { count: "exact", head: true })
+          .eq("ip_address", bucket).gte("created_at", since);
+        if ((count ?? 0) === 0) {
+          await sb.from("contact_rate_limits").insert({ ip_address: bucket });
+          const resendKey = Deno.env.get("RESEND_API_KEY");
+          if (resendKey) {
+            const link = await prefsUrl("https://www.coachlyman.com", email);
+            await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                from: "Coach Lyman <info@coachlyman.com>",
+                reply_to: "info@focuseddriven.com",
+                to: [email],
+                subject: "Your email preferences link",
+                html: `<p>Use this private link to unsubscribe or change which emails you get:</p><p><a href="${link}">Manage my email preferences</a></p><p style="color:#888;font-size:12px">If you didn't ask for this, you can ignore it.</p>`,
+              }),
+            }).catch((e) => console.error("prefs link send failed", e));
+          }
+        }
+        // Same answer either way, so this can't be used to probe addresses.
+        return json({ success: true });
+      }
+
+      // Every change needs proof: the signed link from the email, or the signed-in owner / an admin.
+      let allowed = await verifyPrefsKey(email, typeof body.k === "string" ? body.k : null);
+      if (!allowed) {
+        const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+        if (jwt) {
+          const { data: u } = await sb.auth.getUser(jwt);
+          if (u?.user) {
+            if ((u.user.email ?? "").toLowerCase() === email && u.user.email_confirmed_at) allowed = true;
+            else {
+              const { data: isAdmin } = await sb.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
+              allowed = isAdmin === true;
+            }
+          }
+        }
+      }
+      if (!allowed) {
+        return json({ error: "link_required" }, 403);
+      }
+      body.email = email;
+
       if (body.action === "unsubscribe") {
         await sb.from("email_unsubscribes").upsert(
           { email: body.email, reason: body.reason || "user_request", source: body.source || "preference_center" },
@@ -207,27 +262,6 @@ serve(async (req) => {
       }
 
       if (body.action === "resubscribe") {
-        // Turning emails back on needs proof: the signed-in owner of this address, or an admin.
-        const email = String(body.email || "").trim().toLowerCase();
-        const authz = req.headers.get("Authorization") ?? "";
-        const jwt = authz.replace(/^Bearer\s+/i, "").trim();
-        let allowed = false;
-        if (jwt && email) {
-          const { data: u } = await sb.auth.getUser(jwt);
-          if (u?.user) {
-            if ((u.user.email ?? "").toLowerCase() === email && u.user.email_confirmed_at) allowed = true;
-            else {
-              const { data: isAdmin } = await sb.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
-              allowed = isAdmin === true;
-            }
-          }
-        }
-        if (!allowed) {
-          return new Response(JSON.stringify({ error: "Please sign in with this email address to resubscribe." }), {
-            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-        body.email = email;
         await sb.from("email_unsubscribes")
           .update({ resubscribed_at: new Date().toISOString() })
           .eq("email", body.email);

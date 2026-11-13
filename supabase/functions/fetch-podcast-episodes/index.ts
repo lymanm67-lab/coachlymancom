@@ -53,14 +53,15 @@ serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const limit = parseInt(url.searchParams.get("limit") || "20", 10);
-    const podcastId = url.searchParams.get("podcast_id") || "";
-    const status = url.searchParams.get("status") || "published";
+    const rawLimit = parseInt(url.searchParams.get("limit") || "20", 10);
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 100) : 20;
+    // Visitors can't pick which show or which unpublished episodes to load.
+    const podcastId = Deno.env.get("JELLYPOD_PODCAST_ID") || "";
 
     const params = new URLSearchParams();
-    params.set("limit", String(Math.min(limit, 100)));
+    params.set("limit", String(limit));
     if (podcastId) params.set("podcast_id", podcastId);
-    if (status) params.set("status", status);
+    params.set("status", "published");
 
     console.log(`Fetching episodes from Jellypod API`);
 

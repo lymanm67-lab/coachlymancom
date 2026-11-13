@@ -388,7 +388,7 @@ serve(async (req) => {
       if (customer_email) {
         const selfRef = await isSelfReferral(sb, affiliate.id, customer_email);
         if (selfRef) {
-          console.warn(`[FRAUD] Self-referral blocked: affiliate ${affiliate.id} → ${customer_email}`);
+          console.warn(`[FRAUD] Self-referral blocked: affiliate ${affiliate.id}`);
           return new Response(JSON.stringify({ success: false, error: "Self-referral detected", blocked: true }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });

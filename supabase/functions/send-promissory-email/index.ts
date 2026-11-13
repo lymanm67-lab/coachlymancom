@@ -166,7 +166,7 @@ serve(async (req: Request) => {
       .update({ status: "sent", sent_at: new Date().toISOString() })
       .eq("id", noteId);
 
-    console.log(`Promissory note email sent to ${client.email} for note ${noteId}`);
+    console.log(`Promissory note email sent for note ${noteId}`);
 
     return new Response(
       JSON.stringify({ success: true, message: `Promissory note sent to ${client.email}` }),

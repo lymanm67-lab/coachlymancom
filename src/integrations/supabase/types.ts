@@ -15937,6 +15937,10 @@ export type Database = {
       }
       lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
+      my_newsletter_reactions: {
+        Args: { _fingerprint: string; _slug: string }
+        Returns: string[]
+      }
       pos_accept_invites: { Args: never; Returns: number }
       pos_can_view_project: { Args: { _project_id: string }; Returns: boolean }
       pos_is_project_owner: { Args: { _project_id: string }; Returns: boolean }

@@ -1,5 +1,6 @@
 // Open-tracking pixel for the EBN agenda emails.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { verifyCallback } from "../_shared/callbackSig.ts";
 
 const PIXEL = Uint8Array.from([
   0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00,
@@ -37,7 +38,11 @@ Deno.serve(async (req) => {
     const validStage = ["initial", "friday", "monday", "tuesday"].includes(stage);
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-    if (validStage && validEmail) {
+    // Only links we signed when sending may record an open.
+    const signed = validStage && validEmail &&
+      await verifyCallback("ebn-agenda-open", `${stage}:${email}`, url.searchParams.get("sig"));
+
+    if (signed) {
       const admin = createClient(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,

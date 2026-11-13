@@ -246,6 +246,20 @@
       "when": 1794535653064,
       "tag": "0034_lock_premium_course_lessons",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794541111444,
+      "tag": "0035_lock_private_lookups_and_reactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794541310457,
+      "tag": "0036_strict_self_checks_for_role_lookups",
+      "breakpoints": true
     }
   ]
 }

@@ -85,12 +85,12 @@ serve(async (req) => {
                 status: "active",
                 next_send_at: new Date().toISOString(),
               });
-              console.log("[WEBHOOK] Enrolled in funnel_purchase sequence:", email);
+              console.log("[WEBHOOK] Enrolled buyer in funnel_purchase sequence");
             }
           }
         }
 
-        console.log("[WEBHOOK] Processed checkout.session.completed for:", email);
+        console.log("[WEBHOOK] Processed checkout.session.completed");
       }
     }
 

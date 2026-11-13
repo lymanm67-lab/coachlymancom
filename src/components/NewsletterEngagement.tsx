@@ -64,17 +64,19 @@ export default function NewsletterEngagement({ slug }: { slug: string }) {
   }, []);
 
   async function loadReactions() {
-    const { data } = await supabase
-      .from("newsletter_reactions")
-      .select("kind,fingerprint")
-      .eq("slug", slug);
+    // Reader fingerprints stay private: counts come from kinds only, and
+    // "mine" is looked up with this browser's own fingerprint.
+    const [{ data }, { data: myKinds }] = await Promise.all([
+      supabase.from("newsletter_reactions").select("kind").eq("slug", slug),
+      supabase.rpc("my_newsletter_reactions" as any, { _slug: slug, _fingerprint: fingerprint }),
+    ]);
     const c: Record<ReactionKind, number> = { like: 0, heart: 0 };
     const m: Record<ReactionKind, boolean> = { like: false, heart: false };
-    (data ?? []).forEach((r: { kind: string; fingerprint: string }) => {
-      if (r.kind === "like" || r.kind === "heart") {
-        c[r.kind]++;
-        if (r.fingerprint === fingerprint) m[r.kind] = true;
-      }
+    (data ?? []).forEach((r: { kind: string }) => {
+      if (r.kind === "like" || r.kind === "heart") c[r.kind]++;
+    });
+    ((myKinds as string[] | null) ?? []).forEach((k) => {
+      if (k === "like" || k === "heart") m[k] = true;
     });
     setCounts(c);
     setMine(m);
