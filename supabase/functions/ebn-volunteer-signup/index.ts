@@ -24,7 +24,8 @@ const schema = z.object({
   requested_role: z.enum(["member", "chair"]).optional(),
 });
 
-// Vacant T-BAR chair seats; keep in sync with TBAR_COMMITTEES (chairOpen) in src/lib/tbarCommittee.ts.
+// Starting vacant T-BAR chair seats; keep in sync with TBAR_COMMITTEES (chairOpen) in src/lib/tbarCommittee.ts.
+// Seats an approver marks filled (ebn_tbar_filled_chairs) are removed at request time.
 const OPEN_CHAIRS = new Set([
   "Sponsorship and Fundraising", "Entertainment", "Communications, Marketing and Media",
   "Registration and Attendee Services", "Volunteer Coordinator",
@@ -76,6 +77,13 @@ Deno.serve(async (req) => {
       }
     }
 
+    // A chair request counts only while the seat is still open.
+    let chairAllowed = false;
+    if (p.event_key === "tbar-committee" && p.requested_role === "chair" && OPEN_CHAIRS.has(p.committee ?? "")) {
+      const { data: filledRow } = await db.from("ebn_tbar_filled_chairs").select("committee").eq("committee", p.committee!).maybeSingle();
+      chairAllowed = !filledRow;
+    }
+
     const { data: row, error } = await db.from("ebn_volunteer_signups").insert({
       event_key: p.event_key,
       event_title: p.event_key === "people-feeding-people"
@@ -96,7 +104,7 @@ Deno.serve(async (req) => {
       guests: p.guests ?? 0,
       notes: p.notes || null,
       committee: p.committee || null,
-      requested_role: p.event_key === "tbar-committee" && p.requested_role === "chair" && OPEN_CHAIRS.has(p.committee ?? "") ? "chair" : "member",
+      requested_role: chairAllowed ? "chair" : "member",
       user_id: userId,
       member_level: level,
     }).select("*").single();

@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { CheckCircle2, Send } from "lucide-react";
-import { TBAR_COMMITTEES, resolveSeat, seatChoices, type SeatRole } from "@/lib/tbarCommittee";
+import { TBAR_COMMITTEES, committeeDescription, resolveSeat, seatChoices, type SeatRole } from "@/lib/tbarCommittee";
+import { useTbarFilledChairs } from "@/hooks/useTbarFilledChairs";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 
@@ -16,6 +17,7 @@ export default function EBNTbarCommittee() {
   const invited = qs.get("invite") === "1";
   const [f, setF] = useState({ name: qs.get("name") ?? "", email: qs.get("email") ?? "", phone: "", committee: COMMITTEES.some((c) => c.name === qs.get("committee")) ? qs.get("committee")! : "", notes: "" });
   const [seat, setSeat] = useState<SeatRole>(qs.get("role") === "chair" ? "chair" : "member");
+  const { filled } = useTbarFilledChairs();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export default function EBNTbarCommittee() {
         guests: 0,
         notes: f.notes.trim() || undefined,
         committee: f.committee || undefined,
-        requested_role: resolveSeat(f.committee, seat),
+        requested_role: resolveSeat(f.committee, seat, filled),
       },
     });
     setBusy(false);
@@ -47,7 +49,7 @@ export default function EBNTbarCommittee() {
 
   const field = "w-full rounded-xl border border-emerald-700 bg-black/30 px-4 py-3 text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400";
   const picked = COMMITTEES.find((c) => c.name === f.committee);
-  const chairOpen = seatChoices(f.committee).includes("chair");
+  const chairOpen = seatChoices(f.committee, filled).includes("chair");
 
   return (
     <EBNShell title="T-BAR Committee">
@@ -85,7 +87,7 @@ export default function EBNTbarCommittee() {
                 ))}
                 <option value="No preference">No preference, put me where I am needed</option>
               </select>
-              <p className="min-h-[2.5rem] text-sm text-emerald-300">{picked ? picked.description : "Pick a committee to see what it does, or choose no preference and we will find the right fit."}</p>
+              <p className="min-h-[2.5rem] text-sm text-emerald-300">{picked ? committeeDescription(picked.name, filled) : "Pick a committee to see what it does, or choose no preference and we will find the right fit."}</p>
               {picked && (chairOpen ? (
                 <fieldset className="rounded-xl border border-emerald-700 p-3">
                   <legend className="px-1 text-sm font-bold" style={{ color: GOLD }}>This committee needs a chair. How would you like to serve?</legend>
