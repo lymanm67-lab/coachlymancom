@@ -88,14 +88,14 @@ serve(async (req) => {
 
         if (res.ok) {
           sent++;
-          console.log(`[REMINDER] ✓ Sent to ${formattedPhone}`);
+          console.log("[REMINDER] ✓ Sent");
         } else {
           const errText = await res.text();
-          console.error(`[REMINDER] ✗ Failed for ${formattedPhone}: ${errText}`);
+          console.error(`[REMINDER] ✗ Failed: ${errText}`);
           failed++;
         }
       } catch (smsErr) {
-        console.error(`[REMINDER] ✗ Error for ${formattedPhone}:`, smsErr);
+        console.error("[REMINDER] ✗ Send error:", smsErr);
         failed++;
       }
     }

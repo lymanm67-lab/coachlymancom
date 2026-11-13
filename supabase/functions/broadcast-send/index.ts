@@ -603,7 +603,7 @@ serve(async (req) => {
           }
           processed++;
         } catch (err) {
-          console.error(`[SEQ] Failed for ${contact.email}:`, err);
+          console.error(`[SEQ] Failed for contact ${contact.id}:`, err);
           await serviceClient.from("broadcast_sends").insert({
             contact_id: contact.id,
             sequence_id: enrollment.sequence_id,

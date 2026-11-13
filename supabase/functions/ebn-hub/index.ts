@@ -127,7 +127,7 @@ ${btn(link, "Count me in")}
       }
       const sent: string[] = [], failed: string[] = [];
       for (const email of fresh) {
-        const r = await sendViaGmail({ to: email, subject, html }).then(() => true).catch((e) => { console.error("invite failed", email, e); return false; });
+        const r = await sendViaGmail({ to: email, subject, html }).then(() => true).catch((e) => { console.error("invite failed", e); return false; });
         if (r) {
           sent.push(email);
           await db.from("ebn_invitations").insert({ email, name: emails.length === 1 ? p.data.name || null : null, invite_type: p.data.type, note: p.data.note || null, invited_by: me.id, invited_by_name: senderName });

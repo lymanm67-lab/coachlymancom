@@ -100,7 +100,7 @@ serve(async (req) => {
           sent++;
         }
       } catch (e) {
-        console.error(`Failed to send to ${lead.email}:`, e);
+        console.error("Failed to send funnel follow-up:", e);
       }
 
       // Small delay between sends

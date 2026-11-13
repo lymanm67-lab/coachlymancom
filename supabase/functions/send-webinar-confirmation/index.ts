@@ -195,7 +195,7 @@ serve(async (req) => {
             const smsErr = await smsRes.text();
             console.error("[SMS] Twilio error:", smsErr);
           } else {
-            console.log(`[SMS] Confirmation sent to ${formattedPhone}`);
+            console.log("[SMS] Confirmation sent");
           }
         } else {
           console.warn("[SMS] Twilio credentials not configured, skipping SMS");
@@ -264,7 +264,7 @@ serve(async (req) => {
             status: "active",
             next_send_at: new Date().toISOString(),
           });
-          console.log(`[ENROLL] ${email} enrolled in sequence ${seq.id}`);
+          console.log(`[ENROLL] Registrant enrolled in sequence ${seq.id}`);
         }
       }
     } catch (enrollErr) {

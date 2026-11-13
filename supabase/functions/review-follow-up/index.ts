@@ -118,7 +118,7 @@ serve(async (req) => {
 
         if (res.ok) {
           sent++;
-          console.log(`[REVIEW-FOLLOWUP] ✓ Reminder sent to ${request.client_email}`);
+          console.log(`[REVIEW-FOLLOWUP] ✓ Reminder sent for request ${request.id}`);
 
           await supabase
             .from("review_requests")
@@ -126,11 +126,11 @@ serve(async (req) => {
             .eq("id", request.id);
         } else {
           const errText = await res.text();
-          console.error(`[REVIEW-FOLLOWUP] ✗ Failed for ${request.client_email}: ${errText}`);
+          console.error(`[REVIEW-FOLLOWUP] ✗ Failed for request ${request.id}: ${errText}`);
           failed++;
         }
       } catch (emailErr) {
-        console.error(`[REVIEW-FOLLOWUP] ✗ Error for ${request.client_email}:`, emailErr);
+        console.error(`[REVIEW-FOLLOWUP] ✗ Error for request ${request.id}:`, emailErr);
         failed++;
       }
     }

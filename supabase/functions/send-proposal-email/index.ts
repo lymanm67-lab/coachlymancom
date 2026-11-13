@@ -169,7 +169,7 @@ serve(async (req: Request) => {
       .update({ status: "sent", sent_at: new Date().toISOString() })
       .eq("id", proposalId);
 
-    console.log(`Proposal email sent to ${client.email} for proposal ${proposalId}`);
+    console.log(`Proposal email sent for proposal ${proposalId}`);
 
     return new Response(
       JSON.stringify({ success: true, message: `Proposal sent to ${client.email}` }),
