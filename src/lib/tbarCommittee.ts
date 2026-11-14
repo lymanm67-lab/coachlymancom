@@ -52,7 +52,7 @@ export const TBAR_COMMITTEES: { name: string; description: string; chairOpen: bo
   { name: "Entertainment", chairOpen: true, description: "Plans music, DJs and performers, and coordinates the step show and the weekend entertainment schedule, and leads photo and video coverage of the weekend. This chair is open." },
   { name: "Program & Legacy", chairOpen: false, description: "Leads legacy recognition and alumni honorees, the VIP Legacy Reception and the Urban Scholars Gala." },
   { name: "Logistics", chairOpen: false, description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, makes sure every event is accessible to all guests, and oversees accommodations, transportation and parking." },
-  { name: "Communications, Marketing and Media", chairOpen: true, description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage. This chair is open." },
+  { name: "Communications, Marketing and Media", chairOpen: false, description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage, led by Chair Kendra Hatcher King." },
   { name: "Registration and Attendee Services", chairOpen: true, description: "Owns ticket types, confirmations, check-in, badges and attendee support. This chair is open." },
   { name: "Volunteer Coordinator", chairOpen: true, description: "Recruits, schedules and trains volunteers for every T-BAR event, working with Student Engagement and Logistics. This lead role is open." },
   { name: "Historian and Archivist", chairOpen: false, description: "Gathers photos and stories of Templeton, Blackburn and Black alumni history for the VIP Legacy Reception, led by Chair Vincent Briley." },

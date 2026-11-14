@@ -49,11 +49,12 @@ import { resolveSeat, seatChoices, TBAR_COMMITTEES } from "./tbarCommittee";
 
 describe("committee seat choices", () => {
   it("offers Chair or Member when the chair seat is vacant", () => {
-    expect(seatChoices("Communications, Marketing and Media")).toEqual(["chair", "member"]);
+    expect(seatChoices("Registration and Attendee Services")).toEqual(["chair", "member"]);
   });
   it("offers only Member when the committee already has a chair", () => {
     expect(seatChoices("Historian and Archivist")).toEqual(["member"]);
     expect(seatChoices("Logistics")).toEqual(["member"]);
+    expect(seatChoices("Communications, Marketing and Media")).toEqual(["member"]);
   });
   it("offers only Member with no committee or no preference", () => {
     expect(seatChoices("")).toEqual(["member"]);
@@ -64,9 +65,9 @@ describe("committee seat choices", () => {
     expect(resolveSeat("Entertainment", "chair")).toBe("chair");
     expect(resolveSeat("Entertainment", undefined)).toBe("member");
   });
-  it("lists exactly the five vacant chair seats", () => {
+  it("lists exactly the four vacant chair seats", () => {
     expect(TBAR_COMMITTEES.filter((c) => c.chairOpen).map((c) => c.name).sort()).toEqual([
-      "Communications, Marketing and Media", "Entertainment", "Registration and Attendee Services",
+      "Entertainment", "Registration and Attendee Services",
       "Sponsorship and Fundraising", "Volunteer Coordinator",
     ]);
   });
@@ -77,7 +78,7 @@ import { committeeDescription, committeeOfRole, openChairs } from "./tbarCommitt
 describe("chair seats marked filled by an approver", () => {
   it("drops a filled seat from the open list", () => {
     expect(openChairs(["Entertainment"])).not.toContain("Entertainment");
-    expect(openChairs(["Entertainment"])).toHaveLength(4);
+    expect(openChairs(["Entertainment"])).toHaveLength(3);
   });
   it("stops offering Chair for a filled seat", () => {
     expect(seatChoices("Entertainment", ["Entertainment"])).toEqual(["member"]);
