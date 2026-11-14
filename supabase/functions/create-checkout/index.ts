@@ -25,7 +25,7 @@ async function priceFromItem(item: any, req: Request, body: any): Promise<Priced
   const db = svc();
   if (kind === "iwill_preorder") {
     const qty = Math.floor(Number(item.qty));
-    if (!Number.isFinite(qty) || qty < 1 || qty > 50) return { error: "Choose 1 to 50 copies", status: 400 };
+    if (!Number.isFinite(qty) || qty < 1 || qty > 500) return { error: "Choose 1 to 500 copies", status: 400 };
     const format = String(item.format ?? "").slice(0, 40);
     return {
       amount_cents: IWILL_PREORDER_CENTS * qty,
