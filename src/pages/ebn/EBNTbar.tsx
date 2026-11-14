@@ -26,6 +26,8 @@ import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
 import revisedProposal from "@/assets/ebn-docs/tbar_revised_proposal.docx.asset.json";
 
+import guideVideo from "@/assets/ebn-tbar/tbar_page_guide.mp4.asset.json";
+import guidePoster from "@/assets/ebn-tbar/tbar_page_guide_poster.jpg.asset.json";
 import b1 from "@/assets/ebn-tbar/ohio_black_alumni_weekend_class_photo_2025_community_meeting_copy.webp.asset.json";
 import b2 from "@/assets/ebn-tbar/20220916_bar_gala_rjf_045_1.jpeg.asset.json";
 import b3 from "@/assets/ebn-tbar/20220917_bar_5k_drb_011_1.jpg.asset.json";
@@ -514,6 +516,10 @@ export default function EBNTbar() {
         </span>
         <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
       </Link>
+
+      <section aria-label="How to use this page" className="ebn-no-print mt-6 overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD }}>
+        <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
+      </section>
 
       <section aria-label="T-BAR at a glance" className="mt-6">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>At a glance</p>
