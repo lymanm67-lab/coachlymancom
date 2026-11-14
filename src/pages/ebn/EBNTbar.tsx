@@ -54,6 +54,7 @@ import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
 import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
 import lawannaPhotoSrc from "@/assets/ebn-tbar/lawanna_white_portrait.jpg";
 import georgePhotoSrc from "@/assets/ebn-tbar/george_wilson_white.jpg";
+import kendraPhotoSrc from "@/assets/ebn-tbar/kendra_hatcher_king_white.jpg";
 import veronPhotoSrc from "@/assets/ebn-tbar/veron_sykes_white.jpg";
 import tracyPhotoSrc from "@/assets/ebn-tbar/tracy_carter_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
@@ -187,7 +188,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
   { name: "Tracy Carter", role: "Chair, Legislative Affairs", status: "officer", photo: tracyPhotoSrc },
-  { name: "Kendra Hatcher King", role: "Chair, Communications, Marketing and Media", status: "officer" },
+  { name: "Kendra Hatcher King", role: "Chair, Communications, Marketing and Media", status: "officer", photo: kendraPhotoSrc },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Kelly Davidson", role: "OUAA Representative to the Committee", status: "officer", photo: kellyPhotoSrc },
   { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },
