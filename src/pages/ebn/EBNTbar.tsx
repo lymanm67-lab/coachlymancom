@@ -135,6 +135,12 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Works with the Program & Legacy Chair on legacy recognition",
     "First task: build a list of sources, including university archives and alumni collections",
   ],
+  "Chair, Communications, Marketing and Media": [
+    "Owns approved messaging, branding, outreach and the T-BAR website",
+    "Publishes updates, meetings, timelines and milestones",
+    "Coordinates supervised student social coverage and alumni interviews",
+    "First task: propose the website, media plan and January Save the Date",
+  ],
   "Secretary": [
     "Takes minutes at every T-BAR Committee meeting and shares them with members",
     "Keeps the committee roster, contact list and sign-up records up to date",
@@ -150,12 +156,6 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Coordinates affiliate launch contributions and Urban Scholars gifts",
     "Keeps pledges separate from cash received",
     "First task: build a prospect list and a plan to fund the $3,500 Stroll-Off prize pool",
-  ] },
-  { role: "Chair, Communications, Marketing and Media", duties: [
-    "Owns approved messaging, branding, outreach and the T-BAR website",
-    "Publishes updates, meetings, timelines and milestones",
-    "Coordinates supervised student social coverage and alumni interviews",
-    "First task: propose the website, media plan and January Save the Date",
   ] },
   { role: "Chair, Registration and Attendee Services", duties: [
     "Owns ticket types, terms, capacity limits and confirmations",
@@ -187,6 +187,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
   { name: "Tracy Carter", role: "Chair, Legislative Affairs", status: "officer", photo: tracyPhotoSrc },
+  { name: "Kendra Hatcher King", role: "Chair, Communications, Marketing and Media", status: "officer" },
   { name: "Kateri Hargrove-Montgomery", role: "Secretary", status: "officer", photo: kateriPhotoSrc },
   { name: "Kelly Davidson", role: "OUAA Representative to the Committee", status: "officer", photo: kellyPhotoSrc },
   { name: "Aaron Thomas", role: "Member", status: "member", photo: aaronPhotoSrc },

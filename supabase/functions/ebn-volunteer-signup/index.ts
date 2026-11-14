@@ -27,7 +27,7 @@ const schema = z.object({
 // Starting vacant T-BAR chair seats; keep in sync with TBAR_COMMITTEES (chairOpen) in src/lib/tbarCommittee.ts.
 // Seats an approver marks filled (ebn_tbar_filled_chairs) are removed at request time.
 const OPEN_CHAIRS = new Set([
-  "Sponsorship and Fundraising", "Entertainment", "Communications, Marketing and Media",
+  "Sponsorship and Fundraising", "Entertainment",
   "Registration and Attendee Services", "Volunteer Coordinator",
 ]);
 
