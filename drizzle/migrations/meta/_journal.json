@@ -281,6 +281,13 @@
       "when": 1794588971477,
       "tag": "0039_tbar_filled_chairs",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794621784352,
+      "tag": "0040_tbar_filled_chairs_private_reads",
+      "breakpoints": true
     }
   ]
 }
