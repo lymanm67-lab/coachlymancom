@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Download, RefreshCw } from "lucide-react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
 import { supabase } from "@/integrations/supabase/client";
 import { csvText } from "@/lib/csvSafe";
 import { EBN_THEME } from "@/lib/ebnLinks";
@@ -68,12 +70,7 @@ function CommitteeDetails() {
           <Download className="h-4 w-4" /> Download spreadsheet (CSV)
         </button>
       </div>
-      {notes.length > 0 && (
-        <div className="rounded-xl border border-emerald-800 p-4">
-          <p className="text-sm font-bold">What people would change ({notes.length})</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">{notes.map((r) => <li key={r.id}>{r.change_note}</li>)}</ul>
-        </div>
-      )}
+      {notes.length > 0 && <ThemePie notes={notes} />}
       {leads.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-emerald-800 p-4">
           <p className="text-sm font-bold">Volunteer and sponsor leads ({leads.length})</p>
@@ -90,6 +87,60 @@ function CommitteeDetails() {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+/** EBN-palette slice colors, one per theme in COMMENT_THEMES order. */
+const THEME_COLORS: Record<ThemeKey, string> = {
+  students: GOLD, travel: "#3fb68b", inclusion: "#7fd1e8", learning: "#e8916a", planning: "#c9a3e8", activities: "#f5e6a8", other: "#8a9a94",
+};
+
+/** Pie of "what would you change" themes; click a slice or a theme to read its comments. */
+function ThemePie({ notes }: { notes: Row[] }) {
+  const groups = useMemo(() => groupByTheme(notes, (r) => r.change_note), [notes]);
+  const [pick, setPick] = useState<ThemeKey | null>(null);
+  const P = useEbnPrintMode();
+  const shown = pick ? groups.filter((g) => g.key === pick) : P ? groups : [];
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  return (
+    <div className="rounded-xl border border-emerald-800 p-4">
+      <p className="text-sm font-bold">What people would change: {total} ideas in {groups.length} themes</p>
+      <p className="text-xs text-emerald-300">Sorted automatically by key words as answers come in. Click a slice or a theme to read those comments.</p>
+      <div className="mt-3 grid items-center gap-4 md:grid-cols-[260px_1fr]">
+        <div className="h-[240px] break-inside-avoid">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={groups.map((g) => ({ key: g.key, name: g.label, value: g.items.length }))} dataKey="value" nameKey="name" innerRadius={50} outerRadius={105} paddingAngle={2} stroke="none"
+                onClick={(d: { key?: ThemeKey }) => d?.key && setPick((p) => (p === d.key ? null : d.key!))} isAnimationActive={!P} className="cursor-pointer">
+                {groups.map((g) => <Cell key={g.key} fill={THEME_COLORS[g.key]} opacity={pick && pick !== g.key ? 0.35 : 1} />)}
+              </Pie>
+              <Tooltip formatter={(v: number) => [`${v} ${v === 1 ? "comment" : "comments"}`, ""]} contentStyle={{ backgroundColor: CARD, border: "1px solid #065f46", borderRadius: 8 }} itemStyle={{ color: "#ecfdf5" }} labelStyle={{ display: "none" }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <ul className="space-y-1.5">
+          {groups.map((g) => (
+            <li key={g.key}>
+              <button type="button" onClick={() => setPick((p) => (p === g.key ? null : g.key))} aria-pressed={pick === g.key}
+                className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition ${pick === g.key ? "bg-black/30" : "hover:bg-black/20"}`}>
+                <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: THEME_COLORS[g.key] }} />
+                <span className="flex-1"><span className="font-bold">{g.label}</span> <span className="text-xs text-emerald-300">{g.hint}</span></span>
+                <span className="tabular-nums text-emerald-300">{g.items.length} · {Math.round(g.pct * 100)}%</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {shown.map((g) => (
+        <div key={g.key} className="mt-3 rounded-lg border-l-4 bg-black/20 p-3" style={{ borderColor: THEME_COLORS[g.key] }}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-bold">{g.label} ({g.items.length})</p>
+            {pick && <button type="button" onClick={() => setPick(null)} className="ebn-no-print text-xs underline">Back to all themes</button>}
+          </div>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">{g.items.map((r) => <li key={r.id}>{r.change_note}</li>)}</ul>
+        </div>
+      ))}
     </div>
   );
 }
