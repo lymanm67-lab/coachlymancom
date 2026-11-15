@@ -716,16 +716,6 @@ export default function EBNTbar() {
         </div>
       </Section>
 
-      <Section title="Memories from the Black Alumni Reunion" summary="The reunion we are reimagining as T-BAR." open={photosOpen} onToggle={() => setPhotosOpen((v) => !v)}>
-        <div className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
-          {BAR_PHOTOS.map((p, i) => (
-            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
-              <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            </a>
-          ))}
-        </div>
-      </Section>
-
       {albums.length > 0 && (
         <Section title="T-BAR photos" open={albumsOpen} onToggle={() => setAlbumsOpen((v) => !v)}>
           <div className="flex flex-wrap gap-2">
