@@ -75,7 +75,7 @@ function CommitteeDetails() {
   useEffect(() => {
     supabase.from("ebn_tbar_surveys").select("*").order("created_at", { ascending: false }).then(({ data }) => setRows(data ?? []));
   }, []);
-  const leads = useMemo(() => (rows ?? []).filter((r) => r.volunteer || r.sponsor), [rows]);
+  const leads = useMemo(() => (rows ?? []).filter((r) => r.volunteer || r.sponsor || r.text_opt_in), [rows]);
   const exportCsv = () => {
     const csv = csvText(COLUMNS, (rows ?? []).map((r) => COLUMNS.map((c) => r[c])));
     const a = document.createElement("a");
@@ -93,7 +93,7 @@ function CommitteeDetails() {
         </button>
       </div>
       {leads.length > 0 && (
-        <Fold badge="Question 11" title={`Volunteer and sponsor leads (${leads.length})`} summary="Names and contact details">
+        <Fold badge="Question 11" title={`Volunteer, sponsor and text leads (${leads.length})`} summary="Names and contact details">
           <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase text-emerald-300"><tr><th className="py-1 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Mobile</th><th>Interest</th></tr></thead>
