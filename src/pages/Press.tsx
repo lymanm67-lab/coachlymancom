@@ -332,7 +332,7 @@ const MEDIA_CATEGORIES = {
         icon: BookOpen,
         outlet: "Dr. Lyman Montgomery",
         title: "From I CAN'T to I WILL™",
-        description: "Dr. Lyman A. Montgomery combines personal storytelling with practical coaching tools to help you examine recurring delay, own your decisions, and take one responsible step forward. Reflection exercises and a thirty-day action plan turn insight into action while respecting real limits.",
+        description: "Coming December 8, 2026. Dr. Lyman A. Montgomery combines personal storytelling with practical coaching tools to help you examine recurring delay, own your decisions, and take one responsible step forward. Reflection exercises and a thirty-day action plan turn insight into action while respecting real limits.",
         type: "Book",
         url: "https://www.coachlyman.com/preorder-i-will",
       },

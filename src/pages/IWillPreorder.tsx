@@ -27,7 +27,7 @@ const PILLARS = [
 
 const BONUSES = [
   "Digital I WILL workbook the day you reserve",
-  "Invitation to the November launch call with Dr. Montgomery",
+  "Invitation to the book launch call with Dr. Montgomery",
   "First access to bulk pricing for teams and agencies",
 ];
 
@@ -110,11 +110,11 @@ const IWillPreorder = () => {
         <title>Pre-Order From I CAN'T to I WILL | Dr. Lyman Montgomery</title>
         <meta
           name="description"
-          content="Reserve your copy of From I CAN'T to I WILL by Dr. Lyman Montgomery. Releasing November 2026. Pre-order now for launch bonuses and bulk team pricing."
+          content="Reserve your copy of From I CAN'T to I WILL by Dr. Lyman Montgomery. Releasing December 8, 2026. Pre-order now for launch bonuses and bulk team pricing."
         />
         <link rel="canonical" href="https://www.coachlyman.com/preorder-i-will" />
         <meta property="og:title" content="Pre-Order From I CAN'T to I WILL" />
-        <meta property="og:description" content="Releasing November 2026. Reserve your copy and get the launch bonuses." />
+        <meta property="og:description" content="Releasing December 8, 2026. Reserve your copy and get the launch bonuses." />
         <meta property="og:type" content="book" />
         <meta property="og:url" content="https://www.coachlyman.com/preorder-i-will" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -124,7 +124,7 @@ const IWillPreorder = () => {
             "@type": "Book",
             name: "From I CAN'T to I WILL",
             author: { "@type": "Person", name: "Dr. Lyman A. Montgomery, III" },
-            datePublished: "2026-11-01",
+            datePublished: "2026-12-08",
             url: "https://www.coachlyman.com/preorder-i-will",
             workExample: { "@type": "Book", bookFormat: "https://schema.org/Paperback" },
           })}
@@ -152,7 +152,7 @@ const IWillPreorder = () => {
             className="max-w-3xl mx-auto text-center"
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-sm font-semibold text-accent">
-              <Sparkles className="h-4 w-4" /> Coming November 2026
+              <Sparkles className="h-4 w-4" /> Coming December 8, 2026
             </span>
             <h1 className="mt-6 font-heading font-bold leading-[0.95]">
               <span className="block text-5xl md:text-7xl text-dark-section-foreground opacity-90 line-through decoration-accent decoration-[8px] [text-shadow:0_2px_18px_rgba(0,0,0,0.6)]">
@@ -253,7 +253,7 @@ const IWillPreorder = () => {
 
               <p className="mt-6 flex items-center gap-2 text-sm opacity-75">
                 <Truck className="h-4 w-4" /> No charge today on the free reservation. We email you when the
-                book ships in November 2026.
+                book ships at the December 8, 2026 release.
               </p>
             </div>
 
@@ -302,7 +302,7 @@ const IWillPreorder = () => {
                 The 28 page I WILL digital workbook
               </h2>
               <p className="mt-4 opacity-90 leading-relaxed">
-                You do not have to wait until November to start. The companion workbook gives you the full I WILL
+                You do not have to wait until December 8 to start. The companion workbook gives you the full I WILL
                 framework, twelve guided exercises, a 90 day roadmap, an accountability contract, and the trackers
                 that make progress visible. Fill it in online or print it.
               </p>
@@ -369,7 +369,7 @@ const IWillPreorder = () => {
                   <CheckCircle2 className="mx-auto h-12 w-12 text-accent" />
                   <h2 className="font-heading text-2xl font-bold">Your copy is reserved</h2>
                   <p className="text-muted-foreground">
-                    Watch your inbox for the digital workbook. We will email you before the November 2026 release with
+                    Watch your inbox for the digital workbook. We will email you before the December 8, 2026 release with
                     shipping details.
                   </p>
                 </div>
@@ -452,7 +452,7 @@ const IWillPreorder = () => {
                       Pay ${total.toFixed(2)} now and lock in my {qty === 1 ? "copy" : `${qty} copies`}
                     </Button>
                     <p className="text-center text-xs text-muted-foreground">
-                      $20.00 per copy. Secure checkout by Stripe. Ships at the November 2026 release.
+                      $20.00 per copy. Secure checkout by Stripe. Ships at the December 8, 2026 release.
                     </p>
 
                   </form>
