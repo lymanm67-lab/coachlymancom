@@ -4,6 +4,7 @@
 - [x] T-BAR GroupMe bot: Bot ID saved, "Post to T-BAR GroupMe" box in My Hub (Lyman/Kateri only)
 - [ ] Send one test post to the T-BAR group (waiting on user OK)
 - [ ] Automatic T-BAR GroupMe reminders (waiting on user: T-BAR meeting schedule)
+- [x] Added 60 opted-in people (survey takers with mobile numbers + committee text opt-ins) to T-BAR GroupMe; Bill Kent excluded
 - [ ] Chapter GroupMe bot: waiting on a second Bot ID for the Akron/Canton group
 
 ## Book update (Nov 15)
