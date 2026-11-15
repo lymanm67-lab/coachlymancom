@@ -632,7 +632,7 @@ export default function EBNTbar() {
       </Link>
 
       <Section id="survey-results" eyebrow="What alumni are telling us" title="Survey results"
-        summary={survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}
+        summary={survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Names, emails and phone numbers stay private.` : "Live totals from the T-BAR 2028 survey."}
         open={surveyOpen} onToggle={() => setSurveyOpen((v) => !v)}>
         <TbarSurveyDashboard {...survey} committee={isCommittee} />
       </Section>

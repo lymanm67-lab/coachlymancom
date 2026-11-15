@@ -144,4 +144,4 @@
 
 ## Now (Nov 15, evening)
 - [x] Follow-up email to 21 survey volunteers: pick a committee (list + open chairs), Dec 1 meeting; CC Lyman, April, Danita
-- [ ] Question 3 "what would you change" pie chart visible to everyone (no names, emails or phone numbers)
+- [x] Question 3 "what would you change" pie chart visible to everyone (no names, emails or phone numbers)
