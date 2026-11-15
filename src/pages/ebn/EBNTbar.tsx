@@ -390,8 +390,9 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
  * One collapsible section: the whole header row opens and closes it, and the
  * chevron on the right shows which way it is. Printing opens every section.
  */
-function Section({ id, eyebrow, title, summary, open, onToggle, mt = "mt-8", className = "", bodyClass = "px-5 pb-5", children }: {
+function Section({ id, ariaLabel, eyebrow, title, summary, open, onToggle, mt = "mt-8", className = "", bodyClass = "px-5 pb-5", children }: {
   id?: string;
+  ariaLabel?: string;
   eyebrow?: string;
   title: string;
   summary?: ReactNode;
@@ -405,7 +406,7 @@ function Section({ id, eyebrow, title, summary, open, onToggle, mt = "mt-8", cla
   const P = useEbnPrintMode();
   const shown = open || P;
   return (
-    <section id={id} className={`${mt} scroll-mt-24 overflow-hidden rounded-2xl border border-emerald-800 ${className}`} style={{ backgroundColor: CARD }}>
+    <section id={id} aria-label={ariaLabel} className={`${mt} scroll-mt-24 overflow-hidden rounded-2xl border border-emerald-800 ${className}`} style={{ backgroundColor: CARD }}>
       <button
         type="button"
         onClick={onToggle}
@@ -599,7 +600,7 @@ export default function EBNTbar() {
         <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
       </Link>
 
-      <Section aria-label="How to use this page" eyebrow="Welcome" title="How to use this page" summary="A 20 second look at what T-BAR is and where to find things." open={videoOpen} onToggle={() => setVideoOpen((v) => !v)} mt="mt-6" className="ebn-no-print" bodyClass="p-0">
+      <Section ariaLabel="How to use this page" eyebrow="Welcome" title="How to use this page" summary="A 20 second look at what T-BAR is and where to find things." open={videoOpen} onToggle={() => setVideoOpen((v) => !v)} mt="mt-6" className="ebn-no-print" bodyClass="p-0">
         <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
       </Section>
 
