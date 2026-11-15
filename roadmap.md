@@ -1,5 +1,8 @@
 # Roadmap
 
+## Book update (Nov 15)
+- [ ] Add the short book summary and December 8, 2026 release date to Press and the linked pre-order page; verify both pages.
+
 ## Done this pass
 - Dec 1 agenda PDF regenerated with Alumni Association support section, published
 - "Upload Reports & Files" link in the Meetings menu plus a submit button on the Bylaws & Notes page
