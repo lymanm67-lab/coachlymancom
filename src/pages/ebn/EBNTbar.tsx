@@ -660,23 +660,8 @@ export default function EBNTbar() {
 
       <Chapter n={2} title="The story" sub="How we got here, and the reunion we are bringing back" />
 
-      <section id="story" className="mt-6 scroll-mt-24">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">How we got to T-BAR</h2>
-          <button
-            type="button"
-            onClick={() => setTimelineOpen((v) => !v)}
-            aria-expanded={timelineOpen}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {timelineOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${timelineOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to fold its details away.</p>
-        {(timelineOpen || P) && (
-        <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
+      <Section id="story" mt="mt-6" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Select a step to fold its details away." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
+        <ol className="space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map((step) => {
             const isOpen = P || !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
@@ -710,16 +695,10 @@ export default function EBNTbar() {
             );
           })}
         </ol>
-        )}
-      </section>
+      </Section>
 
-      <section className="mt-8">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
-          <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
-        {(photosOpen || P) && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+      <Section title="Memories from the Black Alumni Reunion" summary="The reunion we are reimagining as T-BAR." open={photosOpen} onToggle={() => setPhotosOpen((v) => !v)}>
+        <div className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
           {BAR_PHOTOS.map((p, i) => (
             <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
               <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -730,15 +709,7 @@ export default function EBNTbar() {
 
       <Chapter n={3} title="The plan" sub="What T-BAR 2028 looks like and who does what" />
 
-      <section id="plan" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
-            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
-          </div>
-          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
-        </div>
-        {(proposalOpen || P) && (<>
+      <Section id="plan" mt="mt-6" eyebrow="Revised proposal, October 28, 2026" title="Proposed August 25 to 27, 2028" open={proposalOpen} onToggle={() => setProposalOpen((v) => !v)}>
         <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {[
@@ -768,8 +739,7 @@ export default function EBNTbar() {
         </div>
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
-        </>)}
-      </section>
+      </Section>
 
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
