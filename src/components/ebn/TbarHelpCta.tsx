@@ -47,24 +47,20 @@ export default function TbarHelpCta() {
 
   return (
     <section id="help-tbar" className="mt-8 scroll-mt-24 rounded-2xl border-2 p-6" style={{ borderColor: GOLD, backgroundColor: CARD }}>
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Get involved</p>
-          <h2 className="mt-1 text-2xl font-extrabold">Help make T-BAR 2028 possible</h2>
-        </div>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-          style={{ color: GOLD }}
-        >
-          {open ? "Hide" : "Show"}
-          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="ebn-no-print flex w-full items-center justify-between gap-3 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Get involved</span>
+          <span className="mt-1 block text-2xl font-extrabold">Help make T-BAR 2028 possible</span>
+          <span className="mt-1 block text-sm font-normal text-emerald-100">Sponsors and volunteers are what keep this reunion affordable. Tell us how you would like to help and the committee will follow up.</span>
+        </span>
+        <ChevronDown className={`h-5 w-5 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
       {open && (<>
-      <p className="mt-1 text-emerald-100">Sponsors and volunteers are what keep this reunion affordable. Tell us how you would like to help and the committee will follow up.</p>
 
       {done ? (
         <div className="mt-5 rounded-xl border border-emerald-600 p-5" style={{ backgroundColor: DARK }} role="status">
