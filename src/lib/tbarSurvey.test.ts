@@ -52,3 +52,39 @@ describe("T-BAR survey rules", () => {
     ]);
   });
 });
+
+import { surveyKeyNumbers, tallyFromCounts, type SurveySummary } from "./tbarSurvey";
+
+describe("T-BAR public survey dashboard", () => {
+  it("never shows typed-in answers that are not survey options", () => {
+    const t = tallyFromCounts({ "Yes, once": 3, "<a href=x>spam</a>": 9 }, SINGLE_QUESTIONS.attended.options);
+    expect(t.map((x) => x.option)).toEqual(SINGLE_QUESTIONS.attended.options);
+    expect(t.find((x) => x.option === "Yes, once")?.pct).toBe(1);
+  });
+
+  it("uses the number of people who answered as the base for pick-several questions", () => {
+    const t = tallyFromCounts({ "Sunday worship": 2, "Saturday Alumni Picnic": 4 }, ["Saturday Alumni Picnic", "Sunday worship"], 4);
+    expect(t[0].pct).toBe(1);
+    expect(t[1].pct).toBe(0.5);
+  });
+
+  it("builds key numbers from totals", () => {
+    const s: SurveySummary = {
+      total: 10, updated_at: null, volunteers: 3, sponsors: 1, comments: 2, memorable_responses: 0, memorable: {},
+      answers: {
+        attended: { "Not yet, T-BAR would be my first": 4, "Yes, once": 6 },
+        recognition: { "Yes, make it a highlight of the weekend": 5, "Yes, a short tribute is enough": 3, "Not sure": 2 },
+        payment_plan: { "Yes, definitely": 2, "Maybe, it depends on the plan": 3, "No, I would pay in full": 5 },
+        daytime: { "Game-day tailgate": 7, "Traditional Alumni Picnic": 3 },
+      },
+    };
+    const k = Object.fromEntries(surveyKeyNumbers(s).map((x) => [x.label, x]));
+    expect(k["Responses"].value).toBe("10");
+    expect(k["First reunion"].value).toBe("40%");
+    expect(k["Templeton program"].value).toBe("80%");
+    expect(k["Payment plan"].value).toBe("50%");
+    expect(k["Top daytime pick"].value).toBe("70%");
+    expect(k["Top daytime pick"].sub).toBe("Game-day tailgate");
+    expect(k["Ready to help"].value).toBe("3");
+  });
+});
