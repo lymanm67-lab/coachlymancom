@@ -785,25 +785,8 @@ export default function EBNTbar() {
 
       <Chapter n={isCommittee ? 5 : 4} title="The people" sub="Meet the committee and find your way to help" />
 
-      <section id="committee" className="mt-6 scroll-mt-24">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">T-BAR Committee</h2>
-          <button
-            type="button"
-            onClick={() => setCommitteeOpen((v) => !v)}
-            aria-expanded={committeeOpen}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {committeeOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${committeeOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-emerald-100">The people planning the reunion, and those who have been invited to join.</p>
-
-        {(committeeOpen || P) && (
-        <>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
+      <Section id="committee" mt="mt-6" title="T-BAR Committee" summary="The people planning the reunion, and those who have been invited to join." open={committeeOpen} onToggle={() => setCommitteeOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {committee.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               {/* Fixed header height (fits a 2-line title and 2-line name) keeps closed cards the same size. */}
@@ -843,23 +826,8 @@ export default function EBNTbar() {
           ))}
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open positions ({openNow.length})</h3>
-          <button
-            type="button"
-            onClick={() => setOpenPositionsOpen((v) => !v)}
-            aria-expanded={openPositionsOpen}
-            aria-label={openPositionsOpen ? "Hide open positions" : "Show open positions"}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {openPositionsOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${openPositionsOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-emerald-100">These roles need a leader. Interested? Tell us which one on the committee sign-up.</p>
-        {(openPositionsOpen || P) && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
+        <SubSection title="Open positions" count={openNow.length} sub="These roles need a leader. Interested? Tell us which one on the committee sign-up." open={openPositionsOpen} onToggle={() => setOpenPositionsOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {openNow.map((p) => (
             <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex min-h-[5.5rem] items-center gap-3">
@@ -906,8 +874,7 @@ export default function EBNTbar() {
           ))}
           {openNow.length === 0 && <p className="text-sm text-emerald-100">Every chair seat is filled.</p>}
         </div>
-        )}
-        {isApprover && filledNow.length > 0 && (openPositionsOpen || P) && (
+        {isApprover && filledNow.length > 0 && (
           <div className="ebn-no-print mt-3 rounded-xl border border-emerald-700 p-3">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Approvers only: seats marked filled</p>
             <ul className="mt-2 space-y-2">
@@ -929,24 +896,10 @@ export default function EBNTbar() {
             <p className="mt-2 text-xs text-emerald-300">To show the new chair's name and photo on their card, tell Lyman who it is.</p>
           </div>
         )}
+        </SubSection>
 
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>All position descriptions ({ALL_POSITIONS.length})</h3>
-          <button
-            type="button"
-            onClick={() => setAllDutiesOpen((v) => !v)}
-            aria-expanded={allDutiesOpen}
-            aria-label={allDutiesOpen ? "Hide all position descriptions" : "Show all position descriptions"}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {allDutiesOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${allDutiesOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-emerald-100">Every committee position and its full duties in one list.</p>
-        {(allDutiesOpen || P) && (
-          <ol className="mt-3 overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
+        <SubSection title="All position descriptions" count={ALL_POSITIONS.length} sub="Every committee position and its full duties in one list." open={allDutiesOpen} onToggle={() => setAllDutiesOpen((v) => !v)}>
+          <ol className="overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
             {ALL_POSITIONS.map((p, i) => {
               const seatFilled = p.holders.length === 0 && filledChairs.includes(committeeOfRole(p.role));
               const open = p.holders.length === 0 && !seatFilled;
@@ -995,10 +948,10 @@ export default function EBNTbar() {
               );
             })}
           </ol>
-        )}
+        </SubSection>
 
-        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <SubSection title="Members" count={committee.filter((m) => m.status === "member").length} open={membersOpen} onToggle={() => setMembersOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {committee.filter((m) => m.status === "member").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
@@ -1017,9 +970,10 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        </SubSection>
 
-        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Pending confirmation</h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <SubSection title="Pending confirmation" count={committee.filter((m) => m.status === "pending").length} open={pendingOpen} onToggle={() => setPendingOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {committee.filter((m) => m.status === "pending").map((m) => (
             <div key={m.name} className="rounded-xl border border-dashed border-emerald-600 p-4">
               <div className="flex items-center gap-3">
@@ -1034,9 +988,7 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
-        </>
-        )}
-      </section>
+      </Section>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <div className="flex items-center justify-between gap-3">
