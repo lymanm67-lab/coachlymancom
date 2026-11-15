@@ -529,7 +529,6 @@ export default function EBNTbar() {
   const [whoOpen, setWhoOpen] = useState(false);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
-  const [videoOpen, setVideoOpen] = useState(true);
   const [membersOpen, setMembersOpen] = useState(true);
   const [pendingOpen, setPendingOpen] = useState(true);
   // Printing opens every section so the paper copy is complete.
@@ -583,20 +582,20 @@ export default function EBNTbar() {
           className="absolute inset-0"
           style={{ background: "linear-gradient(180deg, rgba(4,26,21,0.78) 0%, rgba(4,26,21,0.88) 100%), linear-gradient(90deg, rgba(3,20,16,0.55) 0%, rgba(3,20,16,0.15) 50%, rgba(3,20,16,0.55) 100%)" }}
         />
-        <div className="relative z-10 px-6 py-14 md:py-20">
+        <div className="relative z-10 grid items-center gap-6 px-6 py-10 md:grid-cols-2 md:py-14 md:text-left">
+          <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="ebn-no-print aspect-video w-full rounded-xl bg-black shadow-2xl" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
+          <div>
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD, textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>T-BAR 2028 · Templeton-Blackburn Alumni Reunion</p>
-          <h1 className="mx-auto mt-2 max-w-3xl text-3xl font-extrabold md:text-5xl" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.85)" }}>Celebrate the Legacy. Reconnect Across Generations.</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-emerald-50" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Celebrating the legacy of John Newton Templeton and Martha Jane Hunley Blackburn, reconnecting alumni and students, and supporting future scholars at Ohio University in Athens.</p>
+          <h1 className="mx-auto mt-2 max-w-3xl text-3xl font-extrabold md:mx-0 md:text-4xl" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.85)" }}>Celebrate the Legacy. Reconnect Across Generations.</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-emerald-50 md:mx-0" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Celebrating the legacy of John Newton Templeton and Martha Jane Hunley Blackburn, reconnecting alumni and students, and supporting future scholars at Ohio University in Athens.</p>
           <p className="mt-3 text-sm font-semibold" style={{ color: GOLD, textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>Proposed for Fall 2028. Dates and venues will be announced once approved.</p>
           <button type="button" onClick={() => jump("tickets")} className="ebn-no-print mt-6 rounded-full px-6 py-2.5 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Choose your experience</button>
+          </div>
         </div>
       </section>
 
       <TbarApprovalBanner onChange={loadApproved} />
 
-      <Section ariaLabel="How to use this page" eyebrow="Welcome" title="How to use this page" summary="A 20 second look at what T-BAR is and where to find things." open={videoOpen} onToggle={() => setVideoOpen((v) => !v)} mt="mt-6" className="ebn-no-print" bodyClass="p-0">
-        <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
-      </Section>
 
       <section aria-label="T-BAR at a glance" className="mt-6">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>At a glance</p>
