@@ -1,5 +1,5 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Check, ChevronDown } from "lucide-react";
@@ -386,18 +386,74 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
   ]],
 ];
 
-function Toggle({ open, onClick }: { open: boolean; onClick: () => void }) {
+/**
+ * One collapsible section: the whole header row opens and closes it, and the
+ * chevron on the right shows which way it is. Printing opens every section.
+ */
+function Section({ id, ariaLabel, eyebrow, title, summary, open, onToggle, mt = "mt-8", className = "", bodyClass = "px-5 pb-5", children }: {
+  id?: string;
+  ariaLabel?: string;
+  eyebrow?: string;
+  title: string;
+  summary?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  mt?: string;
+  className?: string;
+  bodyClass?: string;
+  children: ReactNode;
+}) {
+  const P = useEbnPrintMode();
+  const shown = open || P;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={open}
-      className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-      style={{ color: GOLD }}
-    >
-      {open ? "Hide" : "Show"}
-      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-    </button>
+    <section id={id} aria-label={ariaLabel} className={`${mt} scroll-mt-24 overflow-hidden rounded-2xl border border-emerald-800 ${className}`} style={{ backgroundColor: CARD }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={shown}
+        className="ebn-no-print flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-emerald-900/30"
+      >
+        <span className="min-w-0">
+          {eyebrow && <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{eyebrow}</span>}
+          <span className={`block font-bold ${eyebrow ? "text-xl" : "text-lg"}`}>{title}</span>
+          {summary && <span className="mt-1 block text-sm font-normal text-emerald-100">{summary}</span>}
+        </span>
+        <ChevronDown className={`h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {shown && <div className={bodyClass}>{children}</div>}
+    </section>
+  );
+}
+
+/** A smaller open/close block inside a section, with the same chevron. */
+function SubSection({ title, sub, count, open, onToggle, children }: {
+  title: string;
+  sub?: ReactNode;
+  count?: number;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const P = useEbnPrintMode();
+  const shown = open || P;
+  return (
+    <div className="mt-6">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={shown}
+        className="ebn-no-print flex w-full items-center justify-between gap-3 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            {title}{count != null ? ` (${count})` : ""}
+          </span>
+          {sub && <span className="mt-1 block text-sm font-normal text-emerald-100">{sub}</span>}
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {shown && <div className="mt-3">{children}</div>}
+    </div>
   );
 }
 function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
@@ -473,6 +529,9 @@ export default function EBNTbar() {
   const [whoOpen, setWhoOpen] = useState(false);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(true);
+  const [membersOpen, setMembersOpen] = useState(true);
+  const [pendingOpen, setPendingOpen] = useState(true);
   // Printing opens every section so the paper copy is complete.
   const P = useEbnPrintMode();
   // Hand-kept roster plus sign-ups a Hub approver has approved.
@@ -541,9 +600,9 @@ export default function EBNTbar() {
         <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
       </Link>
 
-      <section aria-label="How to use this page" className="ebn-no-print mt-6 overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD }}>
+      <Section ariaLabel="How to use this page" eyebrow="Welcome" title="How to use this page" summary="A 20 second look at what T-BAR is and where to find things." open={videoOpen} onToggle={() => setVideoOpen((v) => !v)} mt="mt-6" className="ebn-no-print" bodyClass="p-0">
         <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
-      </section>
+      </Section>
 
       <section aria-label="T-BAR at a glance" className="mt-6">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>At a glance</p>
@@ -571,84 +630,39 @@ export default function EBNTbar() {
 
       <Chapter n={1} title="Your T-BAR experience" sub="Tickets, scholarship mission, sponsorships and hotels" />
 
-      <section id="tickets" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Tickets</p>
-            <h2 className="mt-1 text-xl font-bold">Choose your experience</h2>
-          </div>
-          <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. These are proposed price structures. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></p>
-        {(ticketsOpen || P) && <div className="mt-5"><TbarExperiences /></div>}
-      </section>
+      <Section id="tickets" mt="mt-6" eyebrow="Tickets" title="Choose your experience"
+        summary={<>VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. These are proposed price structures. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></>}
+        open={ticketsOpen} onToggle={() => setTicketsOpen((v) => !v)}>
+        <TbarExperiences />
+      </Section>
 
-      <section id="scholarship" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Scholarship mission</p>
-            <h2 className="mt-1 text-xl font-bold">Supporting future scholars</h2>
-          </div>
-          <Toggle open={scholarOpen} onClick={() => setScholarOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">{usd0(GOALS.scholarship)} in scholarship support and {usd0(GOALS.nextReserve)} to help launch the next T-BAR.</p>
-        {(scholarOpen || P) && <div className="mt-5"><TbarScholarshipGoal /></div>}
-      </section>
+      <Section id="scholarship" eyebrow="Scholarship mission" title="Supporting future scholars"
+        summary={`${usd0(GOALS.scholarship)} in scholarship support and ${usd0(GOALS.nextReserve)} to help launch the next T-BAR.`}
+        open={scholarOpen} onToggle={() => setScholarOpen((v) => !v)}>
+        <TbarScholarshipGoal />
+      </Section>
 
-      <section id="sponsors" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Sponsorship opportunities</p>
-            <h2 className="mt-1 text-xl font-bold">Become a Sponsor</h2>
-          </div>
-          <Toggle open={sponsorsOpen} onClick={() => setSponsorsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">{SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}. These are proposed price structures.</p>
-        {(sponsorsOpen || P) && <div className="mt-5"><TbarSponsorship /></div>}
-      </section>
+      <Section id="sponsors" eyebrow="Sponsorship opportunities" title="Become a Sponsor"
+        summary={`${SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}. These are proposed price structures.`}
+        open={sponsorsOpen} onToggle={() => setSponsorsOpen((v) => !v)}>
+        <TbarSponsorship />
+      </Section>
 
-      <section id="hotels" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Hotel information</p>
-            <h2 className="mt-1 text-xl font-bold">Hotel priority access</h2>
-          </div>
-          <Toggle open={hotelsOpen} onClick={() => setHotelsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">VIP Legacy first, then All Access, then General and Student. Hotels to be announced.</p>
-        {(hotelsOpen || P) && <div className="mt-5"><TbarHotelPriority /></div>}
-      </section>
+      <Section id="hotels" eyebrow="Hotel information" title="Hotel priority access"
+        summary="VIP Legacy first, then All Access, then General and Student. Hotels to be announced."
+        open={hotelsOpen} onToggle={() => setHotelsOpen((v) => !v)}>
+        <TbarHotelPriority />
+      </Section>
 
-      <section id="faq" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>FAQs and terms</p>
-            <h2 className="mt-1 text-xl font-bold">Questions about T-BAR 2028</h2>
-          </div>
-          <Toggle open={faqOpen} onClick={() => setFaqOpen((v) => !v)} />
-        </div>
-        {(faqOpen || P) && <div className="mt-5"><TbarFaq /></div>}
-      </section>
+      <Section id="faq" eyebrow="FAQs and terms" title="Questions about T-BAR 2028"
+        open={faqOpen} onToggle={() => setFaqOpen((v) => !v)}>
+        <TbarFaq />
+      </Section>
 
       <Chapter n={2} title="The story" sub="How we got here, and the reunion we are bringing back" />
 
-      <section id="story" className="mt-6 scroll-mt-24">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">How we got to T-BAR</h2>
-          <button
-            type="button"
-            onClick={() => setTimelineOpen((v) => !v)}
-            aria-expanded={timelineOpen}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {timelineOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${timelineOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-emerald-100">From a paused reunion to an alumni led celebration. Select a step to fold its details away.</p>
-        {(timelineOpen || P) && (
-        <ol className="mt-4 space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
+      <Section id="story" mt="mt-6" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Select a step to fold its details away." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
+        <ol className="space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map((step) => {
             const isOpen = P || !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
@@ -682,35 +696,21 @@ export default function EBNTbar() {
             );
           })}
         </ol>
-        )}
-      </section>
+      </Section>
 
-      <section className="mt-8">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Memories from the Black Alumni Reunion</h2>
-          <Toggle open={photosOpen} onClick={() => setPhotosOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">The reunion we are reimagining as T-BAR.</p>
-        {(photosOpen || P) && <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+      <Section title="Memories from the Black Alumni Reunion" summary="The reunion we are reimagining as T-BAR." open={photosOpen} onToggle={() => setPhotosOpen((v) => !v)}>
+        <div className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
           {BAR_PHOTOS.map((p, i) => (
             <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className={`group overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
               <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             </a>
           ))}
-        </div>}
-      </section>
+        </div>
+      </Section>
 
       <Chapter n={3} title="The plan" sub="What T-BAR 2028 looks like and who does what" />
 
-      <section id="plan" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Revised proposal, October 28, 2026</p>
-            <h2 className="mt-1 text-xl font-bold">Proposed August 25 to 27, 2028</h2>
-          </div>
-          <Toggle open={proposalOpen} onClick={() => setProposalOpen((v) => !v)} />
-        </div>
-        {(proposalOpen || P) && (<>
+      <Section id="plan" mt="mt-6" eyebrow="Revised proposal, October 28, 2026" title="Proposed August 25 to 27, 2028" open={proposalOpen} onToggle={() => setProposalOpen((v) => !v)}>
         <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {[
@@ -740,20 +740,11 @@ export default function EBNTbar() {
         </div>
         <p className="mt-4 text-xs text-emerald-300">Dates, venues, partners, vendor terms and prices are proposed and still need EBN approval. Lodging, travel and football tickets are separate.</p>
         <a href={revisedProposal.url} download className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>Download the full revised proposal</a>
-        </>)}
-      </section>
+      </Section>
 
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
-            <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
-          </div>
-          <Toggle open={whoOpen} onClick={() => setWhoOpen((v) => !v)} />
-        </div>
-        {(whoOpen || P) && (
-        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <Section eyebrow="Who handles what" title="How the money and the work are shared" open={whoOpen} onToggle={() => setWhoOpen((v) => !v)}>
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {WHO_HANDLES_WHAT.map(([who, items]) => (
             <div key={who} className="rounded-xl border border-emerald-700 p-4">
               <h3 className="font-bold" style={{ color: GOLD }}>{who}</h3>
@@ -763,82 +754,40 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
-        )}
-      </section>
+      </Section>
 
-      <section id="survey-results" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>What alumni are telling us</p>
-            <h2 className="mt-1 text-xl font-bold">Survey results</h2>
-          </div>
-          <Toggle open={surveyOpen} onClick={() => setSurveyOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">{survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}</p>
-        {(surveyOpen || P) && <div className="mt-5"><TbarSurveyDashboard {...survey} committee={isCommittee} /></div>}
-      </section>
+      <Section id="survey-results" eyebrow="What alumni are telling us" title="Survey results"
+        summary={survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}
+        open={surveyOpen} onToggle={() => setSurveyOpen((v) => !v)}>
+        <TbarSurveyDashboard {...survey} committee={isCommittee} />
+      </Section>
 
       {isCommittee && (<>
       <Chapter n={4} title="The numbers" sub="Committee only: budget, sponsor pipeline and cash plan" />
 
-      <section id="calculator" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
-            <h2 className="mt-1 text-xl font-bold">Budget dashboard and sponsor pipeline</h2>
-          </div>
-          <Toggle open={budgetOpen} onClick={() => setBudgetOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">Only signed-in Hub editors and above see this section.</p>
-        {budgetOpen && <div className="mt-5"><TbarBudgetDashboard /></div>}
-      </section>
+      <Section id="calculator" mt="mt-6" eyebrow="Committee only" title="Budget dashboard and sponsor pipeline"
+        summary="Only signed-in Hub editors and above see this section."
+        open={budgetOpen} onToggle={() => setBudgetOpen((v) => !v)}>
+        <TbarBudgetDashboard />
+      </Section>
 
-      <section id="past-reunions" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
-            <h2 className="mt-1 text-xl font-bold">Past reunion pricing comparison</h2>
-          </div>
-          <Toggle open={pastOpen || P} onClick={() => setPastOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">How the proposed 2028 prices compare with past Black Alumni Reunion budgets.</p>
-        {(pastOpen || P) && <div className="mt-5"><TbarPastReunions /></div>}
-      </section>
+      <Section id="past-reunions" eyebrow="Committee only" title="Past reunion pricing comparison"
+        summary="How the proposed 2028 prices compare with past Black Alumni Reunion budgets."
+        open={pastOpen} onToggle={() => setPastOpen((v) => !v)}>
+        <TbarPastReunions />
+      </Section>
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
-            <h2 className="mt-1 text-xl font-bold">Scenario calculator and cash plan</h2>
-          </div>
-          <Toggle open={calcOpen} onClick={() => setCalcOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">The what-if calculator, graphs, printable report and payment timing.</p>
-        {calcOpen && <div className="mt-5 space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>}
-      </section>
+      <Section eyebrow="Committee only" title="Scenario calculator and cash plan"
+        summary="The what-if calculator, graphs, printable report and payment timing."
+        open={calcOpen} onToggle={() => setCalcOpen((v) => !v)}>
+        <div className="space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>
+      </Section>
       </>)}
 
       <Chapter n={isCommittee ? 5 : 4} title="The people" sub="Meet the committee and find your way to help" />
 
-      <section id="committee" className="mt-6 scroll-mt-24">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">T-BAR Committee</h2>
-          <button
-            type="button"
-            onClick={() => setCommitteeOpen((v) => !v)}
-            aria-expanded={committeeOpen}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {committeeOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${committeeOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-emerald-100">The people planning the reunion, and those who have been invited to join.</p>
-
-        {(committeeOpen || P) && (
-        <>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
+      <Section id="committee" mt="mt-6" title="T-BAR Committee" summary="The people planning the reunion, and those who have been invited to join." open={committeeOpen} onToggle={() => setCommitteeOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {committee.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               {/* Fixed header height (fits a 2-line title and 2-line name) keeps closed cards the same size. */}
@@ -878,23 +827,8 @@ export default function EBNTbar() {
           ))}
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open positions ({openNow.length})</h3>
-          <button
-            type="button"
-            onClick={() => setOpenPositionsOpen((v) => !v)}
-            aria-expanded={openPositionsOpen}
-            aria-label={openPositionsOpen ? "Hide open positions" : "Show open positions"}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {openPositionsOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${openPositionsOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-emerald-100">These roles need a leader. Interested? Tell us which one on the committee sign-up.</p>
-        {(openPositionsOpen || P) && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
+        <SubSection title="Open positions" count={openNow.length} sub="These roles need a leader. Interested? Tell us which one on the committee sign-up." open={openPositionsOpen} onToggle={() => setOpenPositionsOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {openNow.map((p) => (
             <div key={p.role} className="rounded-xl border border-dashed border-emerald-600 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex min-h-[5.5rem] items-center gap-3">
@@ -941,8 +875,7 @@ export default function EBNTbar() {
           ))}
           {openNow.length === 0 && <p className="text-sm text-emerald-100">Every chair seat is filled.</p>}
         </div>
-        )}
-        {isApprover && filledNow.length > 0 && (openPositionsOpen || P) && (
+        {isApprover && filledNow.length > 0 && (
           <div className="ebn-no-print mt-3 rounded-xl border border-emerald-700 p-3">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Approvers only: seats marked filled</p>
             <ul className="mt-2 space-y-2">
@@ -964,24 +897,10 @@ export default function EBNTbar() {
             <p className="mt-2 text-xs text-emerald-300">To show the new chair's name and photo on their card, tell Lyman who it is.</p>
           </div>
         )}
+        </SubSection>
 
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>All position descriptions ({ALL_POSITIONS.length})</h3>
-          <button
-            type="button"
-            onClick={() => setAllDutiesOpen((v) => !v)}
-            aria-expanded={allDutiesOpen}
-            aria-label={allDutiesOpen ? "Hide all position descriptions" : "Show all position descriptions"}
-            className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-            style={{ color: GOLD }}
-          >
-            {allDutiesOpen ? "Hide" : "Show"}
-            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${allDutiesOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-emerald-100">Every committee position and its full duties in one list.</p>
-        {(allDutiesOpen || P) && (
-          <ol className="mt-3 overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
+        <SubSection title="All position descriptions" count={ALL_POSITIONS.length} sub="Every committee position and its full duties in one list." open={allDutiesOpen} onToggle={() => setAllDutiesOpen((v) => !v)}>
+          <ol className="overflow-hidden rounded-2xl border border-emerald-700" style={{ backgroundColor: CARD }}>
             {ALL_POSITIONS.map((p, i) => {
               const seatFilled = p.holders.length === 0 && filledChairs.includes(committeeOfRole(p.role));
               const open = p.holders.length === 0 && !seatFilled;
@@ -1030,10 +949,10 @@ export default function EBNTbar() {
               );
             })}
           </ol>
-        )}
+        </SubSection>
 
-        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Members</h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <SubSection title="Members" count={committee.filter((m) => m.status === "member").length} open={membersOpen} onToggle={() => setMembersOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {committee.filter((m) => m.status === "member").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
@@ -1052,9 +971,10 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        </SubSection>
 
-        <h3 className="mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>Pending confirmation</h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <SubSection title="Pending confirmation" count={committee.filter((m) => m.status === "pending").length} open={pendingOpen} onToggle={() => setPendingOpen((v) => !v)}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {committee.filter((m) => m.status === "pending").map((m) => (
             <div key={m.name} className="rounded-xl border border-dashed border-emerald-600 p-4">
               <div className="flex items-center gap-3">
@@ -1069,16 +989,10 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
-        </>
-        )}
-      </section>
+        </SubSection>
+      </Section>
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Serve on the committee</h2>
-          <Toggle open={serveOpen} onClick={() => setServeOpen((v) => !v)} />
-        </div>
-        {(serveOpen || P) && (<>
+      <Section title="Serve on the committee" open={serveOpen} onToggle={() => setServeOpen((v) => !v)}>
         <p className="mt-1 text-emerald-100">Next committee meeting: <b>Tuesday, December 1 at 7 PM</b>. Want to help plan T-BAR? Let us know.</p>
         <Link to="/ebn/tbar-committee" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           Join the T-BAR Committee
@@ -1087,18 +1001,13 @@ export default function EBNTbar() {
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
         </div>
-        </>)}
-      </section>
+      </Section>
 
       <TbarHelpCta />
 
-      <section className="mt-8">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Progress updates</h2>
-          <Toggle open={updatesOpen} onClick={() => setUpdatesOpen((v) => !v)} />
-        </div>
-        {(updatesOpen || P) && updates.length === 0 && <p className="mt-2 text-emerald-300">Updates coming soon.</p>}
-        {(updatesOpen || P) && <div className="mt-3 space-y-3">
+      <Section title="Progress updates" open={updatesOpen} onToggle={() => setUpdatesOpen((v) => !v)}>
+        {updates.length === 0 && <p className="text-emerald-300">Updates coming soon.</p>}
+        <div className="space-y-3">
           {updates.map((u) => (
             <article key={u.id} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <p className="text-xs font-bold" style={{ color: GOLD }}>{new Date(u.posted_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
@@ -1106,21 +1015,15 @@ export default function EBNTbar() {
               {u.body && <p className="mt-1 whitespace-pre-line text-sm text-emerald-100">{u.body}</p>}
             </article>
           ))}
-        </div>}
-      </section>
+        </div>
+      </Section>
 
       {albums.length > 0 && (
-        <section className="mt-8">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">T-BAR photos</h2>
-            <Toggle open={albumsOpen} onClick={() => setAlbumsOpen((v) => !v)} />
-          </div>
-          {(albumsOpen || P) && (
-          <div className="mt-3 flex flex-wrap gap-2">
+        <Section title="T-BAR photos" open={albumsOpen} onToggle={() => setAlbumsOpen((v) => !v)}>
+          <div className="flex flex-wrap gap-2">
             {albums.map((a) => <Link key={a.id} to={`/ebn/photos/${a.id}`} className="rounded-full border border-emerald-500 px-3 py-1 text-sm">{a.title}</Link>)}
           </div>
-          )}
-        </section>
+        </Section>
       )}
     </EBNShell>
   );
