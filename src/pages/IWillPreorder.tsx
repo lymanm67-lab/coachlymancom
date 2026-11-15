@@ -98,6 +98,16 @@ const IWillPreorder = () => {
     }
   };
 
+  // Arriving from "Reserve your copy" elsewhere (#reserve): jump straight to the order form.
+  useEffect(() => {
+    if (window.location.hash !== "#reserve") return;
+    const t = window.setTimeout(() => {
+      document.getElementById("reserve")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("full_name")?.focus({ preventScroll: true });
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("paid") === "1") {
       setDone(true);

@@ -291,7 +291,7 @@ const Books = () => {
                     {featuredBook.comingSoon ? (
                       <>
                         <a
-                          href="/preorder-i-will"
+                          href="/preorder-i-will#reserve"
                           className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
                         >
                           Reserve your copy
