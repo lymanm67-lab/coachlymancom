@@ -483,18 +483,21 @@ function TbarResponses({ invited }: { invited: any[] }) {
   );
 }
 
-/** Lyman and Kateri post announcements to the T-BAR GroupMe group. */
-export function GroupMePanel() {
+const GROUPME_NAMES = { tbar: "T-BAR Committee", chapter: "Akron/Canton Bobcats" } as const;
+
+/** Lyman and Kateri post announcements to a GroupMe group (T-BAR or chapter). */
+export function GroupMePanel({ group }: { group: keyof typeof GROUPME_NAMES }) {
+  const name = GROUPME_NAMES[group];
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const send = async () => {
     const msg = text.trim();
     if (!msg) return toast.error("Type a message first.");
-    if (!window.confirm("Post this message to the T-BAR GroupMe group now?")) return;
+    if (!window.confirm(`Post this message to the ${name} GroupMe group now?`)) return;
     setBusy(true);
     try {
-      await call({ action: "groupme_post", group: "tbar", text: msg });
-      toast.success("Posted to the T-BAR GroupMe group.");
+      await call({ action: "groupme_post", group, text: msg });
+      toast.success(`Posted to the ${name} GroupMe group.`);
       setText("");
     } catch (e) {
       toast.error((e as Error).message);
@@ -502,12 +505,13 @@ export function GroupMePanel() {
       setBusy(false);
     }
   };
+  const id = `groupme-text-${group}`;
   return (
     <div className={card}>
-      <h3 className="text-lg font-bold">Post to T-BAR GroupMe</h3>
-      <p className="text-sm text-emerald-300">Goes to everyone in the T-BAR GroupMe group right away.</p>
-      <Label htmlFor="groupme-text" className="mt-3 block">Message</Label>
-      <Textarea id="groupme-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={4} className={inputCls} placeholder="Reminder: T-BAR committee meets Monday at 7 PM on Zoom." />
+      <h3 className="text-lg font-bold">Post to {name} GroupMe</h3>
+      <p className="text-sm text-emerald-300">Goes to everyone in the {name} GroupMe group right away.</p>
+      <Label htmlFor={id} className="mt-3 block">Message</Label>
+      <Textarea id={id} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={4} className={inputCls} placeholder={group === "tbar" ? "Reminder: T-BAR committee meets Tuesday at 7 PM on Zoom." : "Reminder: our chapter meets Wednesday at 7 PM on Zoom."} />
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="text-xs text-emerald-300">{text.length}/1000</span>
         <Button onClick={send} disabled={busy || !text.trim()}>{busy ? "Posting..." : "Post to GroupMe"}</Button>
