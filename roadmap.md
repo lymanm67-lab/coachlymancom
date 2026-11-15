@@ -1,8 +1,9 @@
 # Roadmap
 
 ## GroupMe (Nov 15)
-- [ ] T-BAR GroupMe bot: save Bot ID, add "Post to GroupMe" box in My Hub (Lyman/Kateri only), send one test post
-- [ ] Automatic T-BAR GroupMe reminders (day before and morning of each T-BAR meeting)
+- [x] T-BAR GroupMe bot: Bot ID saved, "Post to T-BAR GroupMe" box in My Hub (Lyman/Kateri only)
+- [ ] Send one test post to the T-BAR group (waiting on user OK)
+- [ ] Automatic T-BAR GroupMe reminders (waiting on user: T-BAR meeting schedule)
 - [ ] Chapter GroupMe bot: waiting on a second Bot ID for the Akron/Canton group
 
 ## Book update (Nov 15)
