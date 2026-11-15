@@ -23,10 +23,11 @@ const books = [
   {
     title: "From I Can't to I Will: Transform Your Mindset, Elevate Your Life",
     year: "2026",
-    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Coming November 2026.",
+    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Due out December 8, 2026.",
     url: "#",
     category: "Personal Development",
     comingSoon: true,
+    featured: true,
     cover: fromICantToIWillCover.url,
   },
   {
@@ -35,7 +36,6 @@ const books = [
     description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
     url: "https://www.amazon.com/dp/B0DRX93G6Y",
     category: "Faith & Culture",
-    featured: true,
     cover: sacredBookCover,
   },
   {
@@ -102,6 +102,7 @@ const books = [
 const Books = () => {
   const [trailerPlaying, setTrailerPlaying] = useState(false);
   const [trailerMuted, setTrailerMuted] = useState(true);
+  const featuredBook = books.find(b => b.featured);
 
   return (
     <>
