@@ -7,6 +7,7 @@ import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
+import { TbarSurveyDashboard, useTbarSurveySummary } from "@/components/ebn/TbarSurveyResults";
 import { committeeOfRole, mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
 import { useTbarFilledChairs } from "@/hooks/useTbarFilledChairs";
 import { toast } from "sonner";
@@ -412,7 +413,7 @@ function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   );
 }
 
-type JumpTarget = "tickets" | "scholarship" | "sponsors" | "hotels" | "faq" | "story" | "plan" | "calculator" | "committee" | "help-tbar";
+type JumpTarget = "tickets" | "scholarship" | "sponsors" | "hotels" | "faq" | "story" | "plan" | "calculator" | "committee" | "help-tbar" | "survey-results";
 
 const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
   { big: GOALS.guests.toLocaleString("en-US"), label: "Registered guests", sub: "Our reunion goal", to: "tickets" },
@@ -422,7 +423,7 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Survey Results", "survey-results"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
 
@@ -440,6 +441,8 @@ export default function EBNTbar() {
   const [sponsorsOpen, setSponsorsOpen] = useState(false);
   const [hotelsOpen, setHotelsOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
+  const [surveyOpen, setSurveyOpen] = useState(false);
+  const survey = useTbarSurveySummary();
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
   // Budget detail is committee only (Hub editors and above).
@@ -496,7 +499,7 @@ export default function EBNTbar() {
   const jump = (to: JumpTarget) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
       story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, scholarship: setScholarOpen, sponsors: setSponsorsOpen,
-      hotels: setHotelsOpen, faq: setFaqOpen, calculator: setBudgetOpen, committee: setCommitteeOpen,
+      hotels: setHotelsOpen, faq: setFaqOpen, calculator: setBudgetOpen, committee: setCommitteeOpen, "survey-results": setSurveyOpen,
     };
     openers[to]?.(true);
     setTimeout(() => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
@@ -761,6 +764,18 @@ export default function EBNTbar() {
           ))}
         </div>
         )}
+      </section>
+
+      <section id="survey-results" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>What alumni are telling us</p>
+            <h2 className="mt-1 text-xl font-bold">Survey results</h2>
+          </div>
+          <Toggle open={surveyOpen} onClick={() => setSurveyOpen((v) => !v)} />
+        </div>
+        <p className="mt-1 text-emerald-100">{survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}</p>
+        {(surveyOpen || P) && <div className="mt-5"><TbarSurveyDashboard {...survey} committee={isCommittee} /></div>}
       </section>
 
       {isCommittee && (<>
