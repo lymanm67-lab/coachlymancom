@@ -16,6 +16,7 @@ import cover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
 import trailer from "@/assets/i-will-trailer-60s-v3.mp4.asset.json";
 import poster from "@/assets/i-will-trailer-60s-poster.jpg.asset.json";
 import { downloadFile } from "@/lib/downloadFile";
+import FreeGuideDialog from "@/components/books/FreeGuideDialog";
 
 const PILLARS = [
   { title: "Intention", copy: "Name the outcome before you negotiate with the excuse." },
@@ -336,18 +337,9 @@ const IWillPreorder = () => {
                     Start the workbook online <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() =>
-                    downloadFile(
-                      "/downloads/from-i-cant-to-i-will-workbook.pdf",
-                      "from-i-cant-to-i-will-workbook.pdf"
-                    )
-                  }
-                >
-                  <Download className="mr-2 h-4 w-4" /> Download the PDF
-                </Button>
+                <FreeGuideDialog title="Get the free 28 page workbook" description="From I CAN'T to I WILL™. Tell us where to reach you and your PDF downloads right away." submitLabel="Send me the workbook"
+                  onUnlocked={() => downloadFile("/downloads/from-i-cant-to-i-will-workbook.pdf", "from-i-cant-to-i-will-workbook.pdf")}
+                  trigger={<Button size="lg" variant="outline"><Download className="mr-2 h-4 w-4" /> Download the PDF</Button>} />
               </div>
             </div>
             <div className="rounded-2xl border border-primary/30 bg-background/5 p-6">

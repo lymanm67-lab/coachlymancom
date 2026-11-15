@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { downloadFile } from "@/lib/downloadFile";
+import FreeGuideDialog from "@/components/books/FreeGuideDialog";
 
 import imgNight from "@/assets/workbook/img_01_night.jpg";
 import imgSunrise from "@/assets/workbook/img_02_sunrise.jpg";
@@ -325,9 +326,8 @@ export default function IWillWorkbook() {
               save automatically in this browser, or download the printable PDF and use a pen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
-                <Download className="mr-2 h-4 w-4" /> Download the 28 page PDF
-              </Button>
+              <FreeGuideDialog title="Get the free 28 page workbook" description="From I CAN'T to I WILL™. Tell us where to reach you and your PDF downloads right away." submitLabel="Send me the workbook" fileUrl={PDF_URL} fileName={PDF_FILENAME} onUnlocked={() => downloadFile(PDF_URL, PDF_FILENAME)}
+                trigger={<Button size="lg"><Download className="mr-2 h-4 w-4" /> Download the 28 page PDF</Button>} />
               <Button asChild size="lg" variant="outline">
                 <Link to="/preorder-i-will">
                   Pre-order the book <ArrowRight className="ml-2 h-4 w-4" />
@@ -425,9 +425,8 @@ export default function IWillWorkbook() {
               <Button onClick={exportAnswers} size="lg">
                 <Save className="mr-2 h-4 w-4" /> Export my answers
               </Button>
-              <Button size="lg" variant="outline" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
-                <Download className="mr-2 h-4 w-4" /> Download the PDF
-              </Button>
+              <FreeGuideDialog title="Get the free 28 page workbook" description="From I CAN'T to I WILL™. Tell us where to reach you and your PDF downloads right away." submitLabel="Send me the workbook" fileUrl={PDF_URL} fileName={PDF_FILENAME} onUnlocked={() => downloadFile(PDF_URL, PDF_FILENAME)}
+                trigger={<Button size="lg" variant="outline"><Download className="mr-2 h-4 w-4" /> Download the PDF</Button>} />
               <Button asChild size="lg" variant="secondary">
                 <Link to="/preorder-i-will">Pre-order the book for $20</Link>
               </Button>
