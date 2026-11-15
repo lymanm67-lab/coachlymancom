@@ -37,6 +37,11 @@ describe("T-BAR survey rules", () => {
     expect(contactProblem({ ...base, sponsor: true, email: "a@b.co" })).toBeNull();
   });
 
+  it("only accepts text reminders when a mobile number is given", () => {
+    expect(contactProblem({ ...base, text_opt_in: true })).toBe("Add your mobile number to get text reminders.");
+    expect(contactProblem({ ...base, text_opt_in: true, phone: "330-555-1234" })).toBeNull();
+  });
+
   it("asks about the approved ticket prices", () => {
     expect(PRICE_QUESTIONS.basic_view.price).toBe("$28.80 to $68.80");
     expect(PRICE_QUESTIONS.all_access_view.price).toBe("$218.80 early bird, $290.80 regular");
