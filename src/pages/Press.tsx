@@ -330,6 +330,14 @@ const MEDIA_CATEGORIES = {
     items: [
       {
         icon: BookOpen,
+        outlet: "Dr. Lyman Montgomery",
+        title: "From I CAN'T to I WILL™",
+        description: "The new book by Dr. Lyman Montgomery. Reserve your copy with launch bonuses and bulk team pricing.",
+        type: "Book",
+        url: "https://www.coachlyman.com/preorder-i-will",
+      },
+      {
+        icon: BookOpen,
         outlet: "Amazon",
         title: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organizations Debate (2025)",
         description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
