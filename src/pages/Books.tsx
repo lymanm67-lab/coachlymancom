@@ -1,7 +1,6 @@
 import { Helmet } from "react-helmet-async";
-import { BookOpen, Download, ExternalLink, GraduationCap } from "lucide-react";
-import { chapters as iWillEbookChapters } from "@/pages/IWillEbook";
-import { downloadIWillEbookPdf } from "@/lib/generateIWillEbookPdf";
+import { BookOpen, ExternalLink, GraduationCap } from "lucide-react";
+import FreeGuideDialog from "@/components/books/FreeGuideDialog";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -275,14 +274,7 @@ const Books = () => {
                             <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body bg-muted text-muted-foreground cursor-default justify-center">
                               Coming Soon
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => downloadIWillEbookPdf(iWillEbookChapters)}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body btn-premium justify-center"
-                            >
-                              Download Free eBook
-                              <Download className="w-4 h-4" />
-                            </button>
+                            <FreeGuideDialog />
                           </>
                         ) : (
                           <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body btn-premium">
