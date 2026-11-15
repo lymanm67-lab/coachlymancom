@@ -262,50 +262,68 @@ const Books = () => {
         </section>
 
         {/* Featured Book */}
-        <section className="py-16 bg-muted/30">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="grid md:grid-cols-3 gap-8 items-center"
-            >
-              <div className="flex justify-center">
-                <div className="w-48 md:w-56 rounded-xl overflow-hidden shadow-2xl border-2 border-accent/20 hover:scale-105 transition-transform duration-300">
-                  <img
-                    src={sacredBookCover}
-                    alt="Sacred, Not Sinful book cover"
-                    className="w-full h-auto"
-                    loading="lazy"
-                    width={224}
-                    height={336}
-                  />
+        {featuredBook && (
+          <section className="py-16 bg-muted/30">
+            <div className="container mx-auto px-4 max-w-6xl">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="grid md:grid-cols-3 gap-8 items-center"
+              >
+                <div className="flex justify-center">
+                  <div className="w-48 md:w-56 rounded-xl overflow-hidden shadow-2xl border-2 border-accent/20 hover:scale-105 transition-transform duration-300">
+                    <img
+                      src={featuredBook.cover}
+                      alt={`${featuredBook.title} book cover`}
+                      className="w-full h-auto"
+                      loading="lazy"
+                      width={224}
+                      height={336}
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="md:col-span-2 space-y-4">
-                <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full font-body">
-                  Featured • 2025
-                </span>
-                <h2 className="font-heading text-2xl md:text-3xl font-bold">
-                  Sacred, Not Sinful
-                </h2>
-                <p className="text-muted-foreground leading-relaxed text-lg font-body">
-                  The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.
-                </p>
-                <a
-                  href="https://www.amazon.com/dp/B0DRX93G6Y"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
-                >
-                  Get This Book
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            </motion.div>
-          </div>
-        </section>
+                <div className="md:col-span-2 space-y-4">
+                  <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full font-body">
+                    {featuredBook.comingSoon
+                      ? "New • Due out December 8, 2026"
+                      : `Featured • ${featuredBook.year}`}
+                  </span>
+                  <h2 className="font-heading text-2xl md:text-3xl font-bold">
+                    {featuredBook.title}
+                  </h2>
+                  <p className="text-muted-foreground leading-relaxed text-lg font-body">
+                    {featuredBook.description}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    {featuredBook.comingSoon ? (
+                      <>
+                        <a
+                          href="/preorder-i-will"
+                          className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+                        >
+                          Reserve your copy
+                        </a>
+                        <FreeGuideDialog />
+                      </>
+                    ) : (
+                      <a
+                        href={featuredBook.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+                      >
+                        Get This Book
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+        )}
 
         {/* Books Grid */}
         <section className="py-16 md:py-24">
