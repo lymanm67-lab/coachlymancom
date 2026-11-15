@@ -125,3 +125,9 @@
 - [ ] Stripe key needs "Payment Method Configurations: Read" (user, in Stripe)
 - [ ] Jellypod subscription inactive since Oct 24 (user, resubscribe)
 - [ ] YouTube sign-in lacks playlist read permission (user, new Google sign-in; no screen uses it today)
+
+## Now (Nov 15) Book trailer social posts
+- [x] Publisher uploads the trailer as a real video on Mastodon and X
+- [ ] Mastodon post: mastodon.social says the account login is disabled (user, sign in at mastodon.social and fix the account, then new access token)
+- [ ] X post: access token invalid or expired (user, regenerate X access token and secret)
+- [ ] Facebook and LinkedIn re-link (user, Content Admin > Social tab)
