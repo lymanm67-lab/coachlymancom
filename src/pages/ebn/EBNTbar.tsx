@@ -553,7 +553,9 @@ export default function EBNTbar() {
   const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
-    supabase.from("ebn_albums").select("id,title").eq("published", true).ilike("title", "%T-BAR%").then(({ data }) => setAlbums(data ?? []));
+    // Reunion albums: past Black Alumni Reunion (BAR) photos now, T-BAR after August 2028.
+    supabase.from("ebn_albums").select("id,title").eq("published", true).then(({ data }) =>
+      setAlbums((data ?? []).filter((a) => /\b(T-)?BAR\b|Black Alumni Reunion|Templeton-Blackburn/.test(a.title ?? ""))));
   }, []);
   const jump = (to: JumpTarget) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
@@ -717,7 +719,7 @@ export default function EBNTbar() {
       </Section>
 
       {albums.length > 0 && (
-        <Section title="T-BAR photos" open={albumsOpen} onToggle={() => setAlbumsOpen((v) => !v)}>
+        <Section title="Black Alumni Reunion (BAR) photos" summary="Memories from past reunions" open={albumsOpen} onToggle={() => setAlbumsOpen((v) => !v)}>
           <div className="flex flex-wrap gap-2">
             {albums.map((a) => <Link key={a.id} to={`/ebn/photos/${a.id}`} className="rounded-full border border-emerald-500 px-3 py-1 text-sm">{a.title}</Link>)}
           </div>
