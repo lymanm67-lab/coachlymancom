@@ -51,7 +51,7 @@ import jillianPhotoSrc from "@/assets/ebn-tbar/jillian_causey_white.jpg";
 import lymanPhotoSrc from "@/assets/ebn-tbar/lyman_montgomery_white.jpg";
 import kateriPhotoSrc from "@/assets/ebn-tbar/kateri_hargrove_white.jpg";
 import joshPhotoAsset from "@/assets/ebn-tbar/joshua_cosper_portrait.jpg.asset.json";
-const joshPhotoSrc = joshPhotoAsset.url;
+const joshPhotoSrc = new URL(joshPhotoAsset.url, "https://hub.akroncantonbobcats.com").href;
 import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
 import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
 import lawannaPhotoSrc from "@/assets/ebn-tbar/lawanna_white_portrait.jpg";
