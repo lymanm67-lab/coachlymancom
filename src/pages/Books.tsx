@@ -248,15 +248,6 @@ const Books = () => {
               <p className="mt-4 text-center text-sm opacity-70 font-body">
                 Sixty seconds on why this book exists. Due out December 8, 2026.
               </p>
-              <div className="mt-6 text-center">
-                <a
-                  href="/preorder-i-will"
-                  className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
-                >
-                  Reserve your copy
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
             </motion.div>
           </div>
         </section>
