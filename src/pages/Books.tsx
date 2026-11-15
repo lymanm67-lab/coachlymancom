@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { BookOpen, ExternalLink, GraduationCap } from "lucide-react";
+import { BookOpen, ExternalLink, GraduationCap, Play, Volume2 } from "lucide-react";
 import FreeGuideDialog from "@/components/books/FreeGuideDialog";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
@@ -15,15 +16,18 @@ import journal7min from "@/assets/book-7min-journal.jpg";
 import success7min from "@/assets/book-7min-success.jpg";
 import shatteredMasks1e from "@/assets/book-shattered-masks-1e.jpg";
 import fromICantToIWillCover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
+import iWillTrailer from "@/assets/i-will-trailer-60s-v3.mp4.asset.json";
+import iWillTrailerPoster from "@/assets/i-will-trailer-60s-poster.jpg.asset.json";
 
 const books = [
   {
     title: "From I Can't to I Will: Transform Your Mindset, Elevate Your Life",
     year: "2026",
-    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Coming November 2026.",
+    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Due out December 8, 2026.",
     url: "#",
     category: "Personal Development",
     comingSoon: true,
+    featured: true,
     cover: fromICantToIWillCover.url,
   },
   {
@@ -32,7 +36,6 @@ const books = [
     description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
     url: "https://www.amazon.com/dp/B0DRX93G6Y",
     category: "Faith & Culture",
-    featured: true,
     cover: sacredBookCover,
   },
   {
@@ -97,6 +100,10 @@ const books = [
 ];
 
 const Books = () => {
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [trailerMuted, setTrailerMuted] = useState(true);
+  const featuredBook = books.find(b => b.featured);
+
   return (
     <>
       <Helmet>
@@ -173,51 +180,141 @@ const Books = () => {
           </div>
         </section>
 
-        {/* Featured Book */}
-        <section className="py-16 bg-muted/30">
-          <div className="container mx-auto px-4 max-w-6xl">
+        {/* Book trailer */}
+        <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4 max-w-4xl">
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="grid md:grid-cols-3 gap-8 items-center"
             >
-              <div className="flex justify-center">
-                <div className="w-48 md:w-56 rounded-xl overflow-hidden shadow-2xl border-2 border-accent/20 hover:scale-105 transition-transform duration-300">
-                  <img
-                    src={sacredBookCover}
-                    alt="Sacred, Not Sinful book cover"
-                    className="w-full h-auto"
-                    loading="lazy"
-                    width={224}
-                    height={336}
-                  />
-                </div>
-              </div>
-              <div className="md:col-span-2 space-y-4">
-                <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full font-body">
-                  Featured • 2025
-                </span>
-                <h2 className="font-heading text-2xl md:text-3xl font-bold">
-                  Sacred, Not Sinful
-                </h2>
-                <p className="text-muted-foreground leading-relaxed text-lg font-body">
-                  The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.
-                </p>
-                <a
-                  href="https://www.amazon.com/dp/B0DRX93G6Y"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent font-body mb-3">
+                From I Can't to I Will
+              </p>
+              <h2 className="font-heading text-2xl md:text-3xl font-bold mb-6">
+                Watch the sixty second trailer
+              </h2>
+              <div className="relative overflow-hidden rounded-2xl border border-accent/40 shadow-2xl ring-1 ring-accent/20">
+                <video
+                  id="i-will-trailer-video-books"
+                  src={iWillTrailer.url}
+                  poster={iWillTrailerPoster.url}
+                  controls
+                  autoPlay
+                  muted={trailerMuted}
+                  playsInline
+                  preload="auto"
+                  onPlay={() => setTrailerPlaying(true)}
+                  onPause={() => setTrailerPlaying(false)}
+                  className="w-full aspect-video bg-black"
                 >
-                  Get This Book
-                  <ExternalLink className="w-4 h-4" />
-                </a>
+                  Your browser does not support the video tag.
+                </video>
+
+                {!trailerPlaying && (
+                  <button
+                    type="button"
+                    aria-label="Play the 60 second book trailer"
+                    onClick={() => {
+                      const el = document.getElementById("i-will-trailer-video-books") as HTMLVideoElement | null;
+                      el?.play();
+                    }}
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/40 backdrop-blur-[1px] transition hover:bg-background/25 group"
+                  >
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform group-hover:scale-110">
+                      <Play className="h-9 w-9 translate-x-0.5 fill-current" />
+                    </span>
+                    <span className="rounded-full bg-background/80 px-4 py-1.5 text-sm font-semibold text-foreground">
+                      Play the 60 second trailer
+                    </span>
+                  </button>
+                )}
+
+                {trailerPlaying && trailerMuted && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById("i-will-trailer-video-books") as HTMLVideoElement | null;
+                      if (el) el.muted = false;
+                      setTrailerMuted(false);
+                    }}
+                    className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-lg hover:opacity-90"
+                  >
+                    <Volume2 className="h-4 w-4" /> Tap for sound
+                  </button>
+                )}
               </div>
+              <p className="mt-4 text-center text-sm opacity-70 font-body">
+                Sixty seconds on why this book exists. Due out December 8, 2026.
+              </p>
             </motion.div>
           </div>
         </section>
+
+        {/* Featured Book */}
+        {featuredBook && (
+          <section className="py-16 bg-muted/30">
+            <div className="container mx-auto px-4 max-w-6xl">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="grid md:grid-cols-3 gap-8 items-center"
+              >
+                <div className="flex justify-center">
+                  <div className="w-48 md:w-56 rounded-xl overflow-hidden shadow-2xl border-2 border-accent/20 hover:scale-105 transition-transform duration-300">
+                    <img
+                      src={featuredBook.cover}
+                      alt={`${featuredBook.title} book cover`}
+                      className="w-full h-auto"
+                      loading="lazy"
+                      width={224}
+                      height={336}
+                    />
+                  </div>
+                </div>
+                <div className="md:col-span-2 space-y-4">
+                  <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full font-body">
+                    {featuredBook.comingSoon
+                      ? "New • Due out December 8, 2026"
+                      : `Featured • ${featuredBook.year}`}
+                  </span>
+                  <h2 className="font-heading text-2xl md:text-3xl font-bold">
+                    {featuredBook.title}
+                  </h2>
+                  <p className="text-muted-foreground leading-relaxed text-lg font-body">
+                    {featuredBook.description}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    {featuredBook.comingSoon ? (
+                      <>
+                        <a
+                          href="/preorder-i-will"
+                          className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+                        >
+                          Reserve your copy
+                        </a>
+                        <FreeGuideDialog />
+                      </>
+                    ) : (
+                      <a
+                        href={featuredBook.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+                      >
+                        Get This Book
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+        )}
 
         {/* Books Grid */}
         <section className="py-16 md:py-24">
