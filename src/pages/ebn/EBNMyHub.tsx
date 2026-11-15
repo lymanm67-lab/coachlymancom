@@ -68,9 +68,9 @@ export default function EBNMyHub() {
       {rank >= 3 && (
         <div className="mt-8 space-y-6">
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Start here</p>
-          {rank >= 4 && <ApprovalQueue />}
-          <TbarSurveyResults />
-          <TbarCommitteePlanner />
+          {rank >= 4 && <HubGroup title="Approval queue" sub="Review member submissions" defaultOpen><ApprovalQueue /></HubGroup>}
+          <HubGroup title="T-BAR survey results" sub="Totals, charts and comments"><TbarSurveyResults /></HubGroup>
+          <HubGroup title="T-BAR cash plan and simulator" sub="Budget, tickets and sponsors"><TbarCommitteePlanner /></HubGroup>
         </div>
       )}
       <div className="mt-8 space-y-4">
