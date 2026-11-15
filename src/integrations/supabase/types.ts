@@ -6123,6 +6123,36 @@ export type Database = {
         }
         Relationships: []
       }
+      ebook_downloads: {
+        Row: {
+          created_at: string
+          ebook: string
+          email: string
+          id: string
+          name: string
+          phone: string | null
+          source_page: string | null
+        }
+        Insert: {
+          created_at?: string
+          ebook?: string
+          email: string
+          id?: string
+          name: string
+          phone?: string | null
+          source_page?: string | null
+        }
+        Update: {
+          created_at?: string
+          ebook?: string
+          email?: string
+          id?: string
+          name?: string
+          phone?: string | null
+          source_page?: string | null
+        }
+        Relationships: []
+      }
       email_ab_tests: {
         Row: {
           campaign_id: string | null
