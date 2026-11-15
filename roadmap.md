@@ -138,3 +138,6 @@
 - [x] Key numbers row at the top of the survey results
 - [x] My Hub: survey, T-BAR tools and approvals first; the rest in T-BAR, Chapter, Content and Members sections that open and close
 - [ ] Comment themes: AI sorts "what would you change" comments into categories once a day (needs the user's go-ahead, uses AI credits)
+
+## T-BAR page order (Nov 15)
+- [x] Reorder the T-BAR page for natural flow: 1 What alumni are telling us (survey + results), 2 Your T-BAR experience, 3 The story (timeline, memories, T-BAR photos), 4 The plan (proposal, who handles what, progress updates), 5 The people (committee, serve, get involved), 6 The numbers (committee only, at the bottom); jump buttons follow the new order

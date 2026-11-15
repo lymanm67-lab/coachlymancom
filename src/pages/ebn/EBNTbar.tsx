@@ -479,7 +479,7 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Survey Results", "survey-results"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Survey Results", "survey-results"], ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
 
@@ -592,14 +592,6 @@ export default function EBNTbar() {
 
       <TbarApprovalBanner onChange={loadApproved} />
 
-      <Link to="/ebn/tbar/survey" className="ebn-no-print mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 transition-colors hover:bg-emerald-900/40" style={{ borderColor: GOLD, backgroundColor: CARD }}>
-        <span>
-          <span className="block text-lg font-extrabold">Take the T-BAR 2028 survey</span>
-          <span className="block text-sm text-emerald-200">11 quick questions on tickets, lodging and the weekend. About 2 minutes.</span>
-        </span>
-        <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
-      </Link>
-
       <Section ariaLabel="How to use this page" eyebrow="Welcome" title="How to use this page" summary="A 20 second look at what T-BAR is and where to find things." open={videoOpen} onToggle={() => setVideoOpen((v) => !v)} mt="mt-6" className="ebn-no-print" bodyClass="p-0">
         <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
       </Section>
@@ -628,7 +620,23 @@ export default function EBNTbar() {
         </nav>
       </section>
 
-      <Chapter n={1} title="Your T-BAR experience" sub="Tickets, scholarship mission, sponsorships and hotels" />
+      <Chapter n={1} title="What alumni are telling us" sub="Survey results, and how to add your voice" />
+
+      <Link to="/ebn/tbar/survey" className="ebn-no-print mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 transition-colors hover:bg-emerald-900/40" style={{ borderColor: GOLD, backgroundColor: CARD }}>
+        <span>
+          <span className="block text-lg font-extrabold">Take the T-BAR 2028 survey</span>
+          <span className="block text-sm text-emerald-200">11 quick questions on tickets, lodging and the weekend. About 2 minutes.</span>
+        </span>
+        <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
+      </Link>
+
+      <Section id="survey-results" eyebrow="What alumni are telling us" title="Survey results"
+        summary={survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}
+        open={surveyOpen} onToggle={() => setSurveyOpen((v) => !v)}>
+        <TbarSurveyDashboard {...survey} committee={isCommittee} />
+      </Section>
+
+      <Chapter n={2} title="Your T-BAR experience" sub="Tickets, scholarship mission, sponsorships and hotels" />
 
       <Section id="tickets" mt="mt-6" eyebrow="Tickets" title="Choose your experience"
         summary={<>VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. These are proposed price structures. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></>}
@@ -659,7 +667,7 @@ export default function EBNTbar() {
         <TbarFaq />
       </Section>
 
-      <Chapter n={2} title="The story" sub="How we got here, and the reunion we are bringing back" />
+      <Chapter n={3} title="The story" sub="How we got here, and the reunion we are bringing back" />
 
       <Section id="story" mt="mt-6" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Select a step to fold its details away." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
         <ol className="space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
@@ -708,7 +716,15 @@ export default function EBNTbar() {
         </div>
       </Section>
 
-      <Chapter n={3} title="The plan" sub="What T-BAR 2028 looks like and who does what" />
+      {albums.length > 0 && (
+        <Section title="T-BAR photos" open={albumsOpen} onToggle={() => setAlbumsOpen((v) => !v)}>
+          <div className="flex flex-wrap gap-2">
+            {albums.map((a) => <Link key={a.id} to={`/ebn/photos/${a.id}`} className="rounded-full border border-emerald-500 px-3 py-1 text-sm">{a.title}</Link>)}
+          </div>
+        </Section>
+      )}
+
+      <Chapter n={4} title="The plan" sub="What T-BAR 2028 looks like, who does what, and where we stand" />
 
       <Section id="plan" mt="mt-6" eyebrow="Revised proposal, October 28, 2026" title="Proposed August 25 to 27, 2028" open={proposalOpen} onToggle={() => setProposalOpen((v) => !v)}>
         <p className="mt-2 text-emerald-100">T-BAR honors John Newton Templeton and Martha Jane Hunley Blackburn, celebrates the 200th year of Templeton's graduation, reconnects alumni and students, strengthens EBN affiliates and supports Urban Scholars.</p>
@@ -756,35 +772,20 @@ export default function EBNTbar() {
         </div>
       </Section>
 
-      <Section id="survey-results" eyebrow="What alumni are telling us" title="Survey results"
-        summary={survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}
-        open={surveyOpen} onToggle={() => setSurveyOpen((v) => !v)}>
-        <TbarSurveyDashboard {...survey} committee={isCommittee} />
+      <Section title="Progress updates" open={updatesOpen} onToggle={() => setUpdatesOpen((v) => !v)}>
+        {updates.length === 0 && <p className="text-emerald-300">Updates coming soon.</p>}
+        <div className="space-y-3">
+          {updates.map((u) => (
+            <article key={u.id} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
+              <p className="text-xs font-bold" style={{ color: GOLD }}>{new Date(u.posted_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+              <h3 className="font-bold">{u.title}</h3>
+              {u.body && <p className="mt-1 whitespace-pre-line text-sm text-emerald-100">{u.body}</p>}
+            </article>
+          ))}
+        </div>
       </Section>
 
-      {isCommittee && (<>
-      <Chapter n={4} title="The numbers" sub="Committee only: budget, sponsor pipeline and cash plan" />
-
-      <Section id="calculator" mt="mt-6" eyebrow="Committee only" title="Budget dashboard and sponsor pipeline"
-        summary="Only signed-in Hub editors and above see this section."
-        open={budgetOpen} onToggle={() => setBudgetOpen((v) => !v)}>
-        <TbarBudgetDashboard />
-      </Section>
-
-      <Section id="past-reunions" eyebrow="Committee only" title="Past reunion pricing comparison"
-        summary="How the proposed 2028 prices compare with past Black Alumni Reunion budgets."
-        open={pastOpen} onToggle={() => setPastOpen((v) => !v)}>
-        <TbarPastReunions />
-      </Section>
-
-      <Section eyebrow="Committee only" title="Scenario calculator and cash plan"
-        summary="The what-if calculator, graphs, printable report and payment timing."
-        open={calcOpen} onToggle={() => setCalcOpen((v) => !v)}>
-        <div className="space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>
-      </Section>
-      </>)}
-
-      <Chapter n={isCommittee ? 5 : 4} title="The people" sub="Meet the committee and find your way to help" />
+      <Chapter n={5} title="The people" sub="Meet the committee and find your way to help" />
 
       <Section id="committee" mt="mt-6" title="T-BAR Committee" summary="The people planning the reunion, and those who have been invited to join." open={committeeOpen} onToggle={() => setCommitteeOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
@@ -1005,26 +1006,28 @@ export default function EBNTbar() {
 
       <TbarHelpCta />
 
-      <Section title="Progress updates" open={updatesOpen} onToggle={() => setUpdatesOpen((v) => !v)}>
-        {updates.length === 0 && <p className="text-emerald-300">Updates coming soon.</p>}
-        <div className="space-y-3">
-          {updates.map((u) => (
-            <article key={u.id} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
-              <p className="text-xs font-bold" style={{ color: GOLD }}>{new Date(u.posted_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
-              <h3 className="font-bold">{u.title}</h3>
-              {u.body && <p className="mt-1 whitespace-pre-line text-sm text-emerald-100">{u.body}</p>}
-            </article>
-          ))}
-        </div>
+      {isCommittee && (<>
+      <Chapter n={6} title="The numbers" sub="Committee only: budget, sponsor pipeline and cash plan" />
+
+      <Section id="calculator" mt="mt-6" eyebrow="Committee only" title="Budget dashboard and sponsor pipeline"
+        summary="Only signed-in Hub editors and above see this section."
+        open={budgetOpen} onToggle={() => setBudgetOpen((v) => !v)}>
+        <TbarBudgetDashboard />
       </Section>
 
-      {albums.length > 0 && (
-        <Section title="T-BAR photos" open={albumsOpen} onToggle={() => setAlbumsOpen((v) => !v)}>
-          <div className="flex flex-wrap gap-2">
-            {albums.map((a) => <Link key={a.id} to={`/ebn/photos/${a.id}`} className="rounded-full border border-emerald-500 px-3 py-1 text-sm">{a.title}</Link>)}
-          </div>
-        </Section>
-      )}
+      <Section id="past-reunions" eyebrow="Committee only" title="Past reunion pricing comparison"
+        summary="How the proposed 2028 prices compare with past Black Alumni Reunion budgets."
+        open={pastOpen} onToggle={() => setPastOpen((v) => !v)}>
+        <TbarPastReunions />
+      </Section>
+
+      <Section eyebrow="Committee only" title="Scenario calculator and cash plan"
+        summary="The what-if calculator, graphs, printable report and payment timing."
+        open={calcOpen} onToggle={() => setCalcOpen((v) => !v)}>
+        <div className="space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>
+      </Section>
+      </>)}
+
     </EBNShell>
   );
 }
