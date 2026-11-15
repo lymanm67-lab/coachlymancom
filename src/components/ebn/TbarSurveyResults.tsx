@@ -95,9 +95,9 @@ function CommitteeDetails() {
       </div>
       {notes.length > 0 && <ThemePie notes={notes} />}
       {leads.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-emerald-800 p-4">
-          <p className="text-sm font-bold">Volunteer and sponsor leads ({leads.length})</p>
-          <table className="mt-2 w-full text-left text-sm">
+        <Fold badge="Question 11" title={`Volunteer and sponsor leads (${leads.length})`} summary="Names and contact details">
+          <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase text-emerald-300"><tr><th className="py-1 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Mobile</th><th>Interest</th></tr></thead>
             <tbody>
               {leads.map((r) => (
@@ -108,7 +108,8 @@ function CommitteeDetails() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </Fold>
       )}
     </div>
   );
@@ -127,7 +128,7 @@ function ThemePie({ notes }: { notes: Row[] }) {
   const shown = pick ? groups.filter((g) => g.key === pick) : P ? groups : [];
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
-    <Fold badge="Question 9" title={`What people would change: ${total} ideas in ${groups.length} themes`} summary="Pie chart of comment themes">
+    <Fold badge="Question 3" title={`What people would change: ${total} ideas in ${groups.length} themes`} summary="Pie chart of comment themes">
       <p className="text-xs text-emerald-300">Sorted automatically by key words as answers come in. Click a slice or a theme to read those comments.</p>
       <div className="mt-3 grid items-center gap-4 md:grid-cols-[260px_1fr]">
         <div className="h-[240px] break-inside-avoid">
@@ -163,7 +164,7 @@ function ThemePie({ notes }: { notes: Row[] }) {
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">{g.items.map((r) => <li key={r.id}>{r.change_note}</li>)}</ul>
         </div>
       ))}
-    </div>
+    </Fold>
   );
 }
 
