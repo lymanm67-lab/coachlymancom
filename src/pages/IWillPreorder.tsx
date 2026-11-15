@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import cover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
-import trailer from "@/assets/i-will-trailer-60s.mp4.asset.json";
+import trailer from "@/assets/i-will-trailer-60s-v2.mp4.asset.json";
 import poster from "@/assets/i-will-trailer-60s-poster.jpg.asset.json";
 import { downloadFile } from "@/lib/downloadFile";
 
