@@ -75,7 +75,7 @@ describe("T-BAR public survey dashboard", () => {
         attended: { "Not yet, T-BAR would be my first": 4, "Yes, once": 6 },
         recognition: { "Yes, make it a highlight of the weekend": 5, "Yes, a short tribute is enough": 3, "Not sure": 2 },
         payment_plan: { "Yes, definitely": 2, "Maybe, it depends on the plan": 3, "No, I would pay in full": 5 },
-        daytime: { "Game-day tailgate": 7, "Traditional Alumni Picnic": 3 },
+        daytime: { "Game-day tailgate": 3, "Picnic that rolls into the tailgate": 2, "Traditional Alumni Picnic": 1, "I would enjoy either": 4 },
       },
     };
     const k = Object.fromEntries(surveyKeyNumbers(s).map((x) => [x.label, x]));
@@ -83,8 +83,9 @@ describe("T-BAR public survey dashboard", () => {
     expect(k["First reunion"].value).toBe("40%");
     expect(k["Templeton program"].value).toBe("80%");
     expect(k["Payment plan"].value).toBe("50%");
-    expect(k["Top daytime pick"].value).toBe("70%");
-    expect(k["Top daytime pick"].sub).toBe("Game-day tailgate");
+    // "Either" answers are not counted as a tailgate preference.
+    expect(k["Want a tailgate"].value).toBe("50%");
+    expect(k["Want a tailgate"].sub).toBe("Picked the tailgate or picnic into tailgate. 10% want the picnic only, 40% are fine either way.");
     expect(k["Ready to help"].value).toBe("3");
   });
 });
