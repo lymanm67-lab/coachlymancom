@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { BookOpen, ExternalLink, GraduationCap } from "lucide-react";
+import { BookOpen, ExternalLink, GraduationCap, Play, Volume2 } from "lucide-react";
 import FreeGuideDialog from "@/components/books/FreeGuideDialog";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
