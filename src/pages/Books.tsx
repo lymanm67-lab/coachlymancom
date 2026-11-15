@@ -179,6 +179,87 @@ const Books = () => {
           </div>
         </section>
 
+        {/* Book trailer */}
+        <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent font-body mb-3">
+                From I Can't to I Will
+              </p>
+              <h2 className="font-heading text-2xl md:text-3xl font-bold mb-6">
+                Watch the sixty second trailer
+              </h2>
+              <div className="relative overflow-hidden rounded-2xl border border-accent/40 shadow-2xl ring-1 ring-accent/20">
+                <video
+                  id="i-will-trailer-video-books"
+                  src={iWillTrailer.url}
+                  poster={iWillTrailerPoster.url}
+                  controls
+                  autoPlay
+                  muted={trailerMuted}
+                  playsInline
+                  preload="auto"
+                  onPlay={() => setTrailerPlaying(true)}
+                  onPause={() => setTrailerPlaying(false)}
+                  className="w-full aspect-video bg-black"
+                >
+                  Your browser does not support the video tag.
+                </video>
+
+                {!trailerPlaying && (
+                  <button
+                    type="button"
+                    aria-label="Play the 60 second book trailer"
+                    onClick={() => {
+                      const el = document.getElementById("i-will-trailer-video-books") as HTMLVideoElement | null;
+                      el?.play();
+                    }}
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/40 backdrop-blur-[1px] transition hover:bg-background/25 group"
+                  >
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform group-hover:scale-110">
+                      <Play className="h-9 w-9 translate-x-0.5 fill-current" />
+                    </span>
+                    <span className="rounded-full bg-background/80 px-4 py-1.5 text-sm font-semibold text-foreground">
+                      Play the 60 second trailer
+                    </span>
+                  </button>
+                )}
+
+                {trailerPlaying && trailerMuted && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById("i-will-trailer-video-books") as HTMLVideoElement | null;
+                      if (el) el.muted = false;
+                      setTrailerMuted(false);
+                    }}
+                    className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-lg hover:opacity-90"
+                  >
+                    <Volume2 className="h-4 w-4" /> Tap for sound
+                  </button>
+                )}
+              </div>
+              <p className="mt-4 text-center text-sm opacity-70 font-body">
+                Sixty seconds on why this book exists. Due out December 8, 2026.
+              </p>
+              <div className="mt-6 text-center">
+                <a
+                  href="/preorder-i-will"
+                  className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+                >
+                  Reserve your copy
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
         {/* Featured Book */}
         <section className="py-16 bg-muted/30">
           <div className="container mx-auto px-4 max-w-6xl">
