@@ -38,6 +38,7 @@ const IWillPreorder = () => {
   const [saving, setSaving] = useState(false);
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
+  const [payMode, setPayMode] = useState<"free" | "pay">("free");
   const [trailerPlaying, setTrailerPlaying] = useState(false);
   const [trailerMuted, setTrailerMuted] = useState(true);
 
@@ -58,6 +59,7 @@ const IWillPreorder = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (payMode === "pay") return payNow();
     setSaving(true);
     try {
       await saveReservation(false);
@@ -436,20 +438,36 @@ const IWillPreorder = () => {
                         onChange={(e) => setForm({ ...form, note: e.target.value })}
                       />
                     </div>
+                    <fieldset className="space-y-2">
+                      <legend className="text-sm font-medium">How would you like to reserve?</legend>
+                      <div role="radiogroup" className="grid gap-3 sm:grid-cols-2">
+                        {([
+                          { value: "free", title: "Reserve free", sub: "No payment today" },
+                          { value: "pay", title: `Pay $${total.toFixed(2)} now`, sub: "Lock in your copy" },
+                        ] as const).map((o) => (
+                          <button
+                            key={o.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={payMode === o.value}
+                            onClick={() => setPayMode(o.value)}
+                            className={`rounded-md border p-3 text-left transition-colors ${
+                              payMode === o.value
+                                ? "border-primary bg-primary/10 ring-1 ring-primary"
+                                : "border-input bg-background hover:bg-muted"
+                            }`}
+                          >
+                            <span className="block text-sm font-semibold">{o.title}</span>
+                            <span className="block text-xs text-muted-foreground">{o.sub}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
                     <Button type="submit" size="lg" className="w-full font-semibold" disabled={saving || paying}>
-                      {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Reserve my copy (no payment today)
-                    </Button>
-                    <Button
-                      type="button"
-                      size="lg"
-                      variant="secondary"
-                      className="w-full font-semibold"
-                      disabled={saving || paying}
-                      onClick={payNow}
-                    >
-                      {paying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Pay ${total.toFixed(2)} now and lock in my {qty === 1 ? "copy" : `${qty} copies`}
+                      {saving || paying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      {payMode === "pay"
+                        ? `Continue to secure checkout`
+                        : "Reserve my copy"}
                     </Button>
                     <p className="text-center text-xs text-muted-foreground">
                       $20.00 per copy. Secure checkout by Stripe. Ships at the December 8, 2026 release.
