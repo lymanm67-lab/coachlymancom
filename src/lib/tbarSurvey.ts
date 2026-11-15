@@ -123,7 +123,8 @@ export function tallyFromCounts(counts: Record<string, number> | undefined, opti
 
 const share = (t: Tally, picks: string[]) => t.filter((x) => picks.includes(x.option)).reduce((s, x) => s + x.pct, 0);
 
-export type KeyNumber = { label: string; value: string; sub: string };
+/** q = the survey question number the figure comes from, or null for overall totals. */
+export type KeyNumber = { label: string; value: string; sub: string; q: number | null };
 
 /** Headline numbers for the top of the results dashboard. */
 /** Question numbers as they appear on the survey page (question 11 is contact details). */
