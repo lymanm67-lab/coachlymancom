@@ -147,9 +147,14 @@ ${btn(link, "Count me in")}
         })).min(1).max(60),
         subject: z.string().trim().min(1).max(200),
         html: z.string().min(1).max(60000),
-        cc: z.string().trim().toLowerCase().email().max(255).optional(),
+        // One address, or up to 5 (for example Lyman, April and Danita on committee notes).
+        cc: z.union([
+          z.string().trim().toLowerCase().email().max(255),
+          z.array(z.string().trim().toLowerCase().email().max(255)).min(1).max(5),
+        ]).optional(),
       }).safeParse(body);
       if (!p.success) return json({ error: "Check the recipient list (up to 60 at a time)." }, 400);
+      const ccLine = Array.isArray(p.data.cc) ? p.data.cc.join(", ") : p.data.cc;
       const sent: string[] = [];
       const failed: { email: string; reason: string }[] = [];
       for (const person of p.data.recipients) {
@@ -157,7 +162,7 @@ ${btn(link, "Count me in")}
         try {
           await sendViaGmail({
             to: person.email,
-            cc: p.data.cc,
+            cc: ccLine,
             subject: p.data.subject,
             html: p.data.html.replace(/\{\{name\}\}/g, esc(first)),
           });

@@ -141,3 +141,7 @@
 
 ## T-BAR page order (Nov 15)
 - [x] Reorder the T-BAR page for natural flow: 1 What alumni are telling us (survey + results), 2 Your T-BAR experience, 3 The story (timeline, memories, T-BAR photos), 4 The plan (proposal, who handles what, progress updates), 5 The people (committee, serve, get involved), 6 The numbers (committee only, at the bottom); jump buttons follow the new order
+
+## Now (Nov 15, evening)
+- [x] Follow-up email to 21 survey volunteers: pick a committee (list + open chairs), Dec 1 meeting; CC Lyman, April, Danita
+- [x] Question 3 "what would you change" pie chart visible to everyone (no names, emails or phone numbers)

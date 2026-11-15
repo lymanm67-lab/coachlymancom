@@ -76,7 +76,6 @@ function CommitteeDetails() {
     supabase.from("ebn_tbar_surveys").select("*").order("created_at", { ascending: false }).then(({ data }) => setRows(data ?? []));
   }, []);
   const leads = useMemo(() => (rows ?? []).filter((r) => r.volunteer || r.sponsor), [rows]);
-  const notes = useMemo(() => (rows ?? []).filter((r) => r.change_note), [rows]);
   const exportCsv = () => {
     const csv = csvText(COLUMNS, (rows ?? []).map((r) => COLUMNS.map((c) => r[c])));
     const a = document.createElement("a");
@@ -93,7 +92,6 @@ function CommitteeDetails() {
           <Download className="h-4 w-4" /> Download spreadsheet (CSV)
         </button>
       </div>
-      {notes.length > 0 && <ThemePie notes={notes} />}
       {leads.length > 0 && (
         <Fold badge="Question 11" title={`Volunteer and sponsor leads (${leads.length})`} summary="Names and contact details">
           <div className="overflow-x-auto">
@@ -119,6 +117,17 @@ function CommitteeDetails() {
 const THEME_COLORS: Record<ThemeKey, string> = {
   students: GOLD, travel: "#3fb68b", inclusion: "#7fd1e8", learning: "#e8916a", planning: "#c9a3e8", activities: "#f5e6a8", other: "#8a9a94",
 };
+
+/** Everyone sees question 3 comments as text only (no names, emails or phones), via a totals-style lookup. */
+function PublicThemePie() {
+  const [notes, setNotes] = useState<Row[] | null>(null);
+  useEffect(() => {
+    supabase.rpc("ebn_tbar_change_comments").then(({ data }) =>
+      setNotes(((data as unknown as string[]) ?? []).map((t, i) => ({ id: i, change_note: t }))));
+  }, []);
+  if (!notes || !notes.length) return null;
+  return <ThemePie notes={notes} />;
+}
 
 /** Pie of "what would you change" themes; click a slice or a theme to read its comments. */
 function ThemePie({ notes }: { notes: Row[] }) {
@@ -200,7 +209,8 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
       <div className="grid items-start gap-3 md:grid-cols-2">
         {charts.map((c) => <Bars key={c.key} n={c.n} title={c.title} t={c.t} />)}
       </div>
-      <p className="text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. {summary.comments} people also shared ideas for what to change; those comments stay with the committee.</p>
+      <PublicThemePie />
+      <p className="text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. Comments are shown without names, emails or phone numbers.</p>
       {committee && <CommitteeDetails />}
     </div>
   );
