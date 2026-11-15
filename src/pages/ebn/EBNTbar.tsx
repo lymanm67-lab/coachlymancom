@@ -704,8 +704,8 @@ export default function EBNTbar() {
               <img src={p.url} alt="Black Alumni Reunion at Ohio University" loading="lazy" className="h-full min-h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             </a>
           ))}
-        </div>}
-      </section>
+        </div>
+      </Section>
 
       <Chapter n={3} title="The plan" sub="What T-BAR 2028 looks like and who does what" />
 
@@ -742,16 +742,8 @@ export default function EBNTbar() {
       </Section>
 
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Who handles what</p>
-            <h2 className="mt-1 text-xl font-bold">How the money and the work are shared</h2>
-          </div>
-          <Toggle open={whoOpen} onClick={() => setWhoOpen((v) => !v)} />
-        </div>
-        {(whoOpen || P) && (
-        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <Section eyebrow="Who handles what" title="How the money and the work are shared" open={whoOpen} onToggle={() => setWhoOpen((v) => !v)}>
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {WHO_HANDLES_WHAT.map(([who, items]) => (
             <div key={who} className="rounded-xl border border-emerald-700 p-4">
               <h3 className="font-bold" style={{ color: GOLD }}>{who}</h3>
@@ -761,59 +753,34 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
-        )}
-      </section>
+      </Section>
 
-      <section id="survey-results" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>What alumni are telling us</p>
-            <h2 className="mt-1 text-xl font-bold">Survey results</h2>
-          </div>
-          <Toggle open={surveyOpen} onClick={() => setSurveyOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">{survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}</p>
-        {(surveyOpen || P) && <div className="mt-5"><TbarSurveyDashboard {...survey} committee={isCommittee} /></div>}
-      </section>
+      <Section id="survey-results" eyebrow="What alumni are telling us" title="Survey results"
+        summary={survey.summary ? `${survey.summary.total.toLocaleString("en-US")} responses so far to the T-BAR 2028 survey. Totals only; names and comments stay private.` : "Live totals from the T-BAR 2028 survey."}
+        open={surveyOpen} onToggle={() => setSurveyOpen((v) => !v)}>
+        <TbarSurveyDashboard {...survey} committee={isCommittee} />
+      </Section>
 
       {isCommittee && (<>
       <Chapter n={4} title="The numbers" sub="Committee only: budget, sponsor pipeline and cash plan" />
 
-      <section id="calculator" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
-            <h2 className="mt-1 text-xl font-bold">Budget dashboard and sponsor pipeline</h2>
-          </div>
-          <Toggle open={budgetOpen} onClick={() => setBudgetOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">Only signed-in Hub editors and above see this section.</p>
-        {budgetOpen && <div className="mt-5"><TbarBudgetDashboard /></div>}
-      </section>
+      <Section id="calculator" mt="mt-6" eyebrow="Committee only" title="Budget dashboard and sponsor pipeline"
+        summary="Only signed-in Hub editors and above see this section."
+        open={budgetOpen} onToggle={() => setBudgetOpen((v) => !v)}>
+        <TbarBudgetDashboard />
+      </Section>
 
-      <section id="past-reunions" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
-            <h2 className="mt-1 text-xl font-bold">Past reunion pricing comparison</h2>
-          </div>
-          <Toggle open={pastOpen || P} onClick={() => setPastOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">How the proposed 2028 prices compare with past Black Alumni Reunion budgets.</p>
-        {(pastOpen || P) && <div className="mt-5"><TbarPastReunions /></div>}
-      </section>
+      <Section id="past-reunions" eyebrow="Committee only" title="Past reunion pricing comparison"
+        summary="How the proposed 2028 prices compare with past Black Alumni Reunion budgets."
+        open={pastOpen} onToggle={() => setPastOpen((v) => !v)}>
+        <TbarPastReunions />
+      </Section>
 
-      <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only</p>
-            <h2 className="mt-1 text-xl font-bold">Scenario calculator and cash plan</h2>
-          </div>
-          <Toggle open={calcOpen} onClick={() => setCalcOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">The what-if calculator, graphs, printable report and payment timing.</p>
-        {calcOpen && <div className="mt-5 space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>}
-      </section>
+      <Section eyebrow="Committee only" title="Scenario calculator and cash plan"
+        summary="The what-if calculator, graphs, printable report and payment timing."
+        open={calcOpen} onToggle={() => setCalcOpen((v) => !v)}>
+        <div className="space-y-6"><TbarPublicCalculator history={history} /><TbarPaymentPlans /></div>
+      </Section>
       </>)}
 
       <Chapter n={isCommittee ? 5 : 4} title="The people" sub="Meet the committee and find your way to help" />
