@@ -5954,6 +5954,7 @@ export type Database = {
           phone: string | null
           recognition: string | null
           sponsor: boolean
+          text_opt_in: boolean
           vip_view: string
           volunteer: boolean
         }
@@ -5976,6 +5977,7 @@ export type Database = {
           phone?: string | null
           recognition?: string | null
           sponsor?: boolean
+          text_opt_in?: boolean
           vip_view: string
           volunteer?: boolean
         }
@@ -5998,6 +6000,7 @@ export type Database = {
           phone?: string | null
           recognition?: string | null
           sponsor?: boolean
+          text_opt_in?: boolean
           vip_view?: string
           volunteer?: boolean
         }

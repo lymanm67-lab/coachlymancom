@@ -62,9 +62,11 @@ export type SurveyAnswers = Partial<Record<SingleKey | PriceKey, string>> & {
   phone: string;
   volunteer: boolean;
   sponsor: boolean;
+  /** Explicit permission to receive T-BAR reminder texts; needs a mobile number. */
+  text_opt_in: boolean;
 };
 
-export const emptyAnswers = (): SurveyAnswers => ({ memorable: [], change_note: "", name: "", email: "", phone: "", volunteer: false, sponsor: false });
+export const emptyAnswers = (): SurveyAnswers => ({ memorable: [], change_note: "", name: "", email: "", phone: "", volunteer: false, sponsor: false, text_opt_in: false });
 
 /** Adds or removes a memorable pick, never holding more than MAX_MEMORABLE. */
 export function toggleMemorable(current: string[], pick: string): string[] {
@@ -76,10 +78,11 @@ export function toggleMemorable(current: string[], pick: string): string[] {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Returns a plain-language problem with the contact step, or null when it is fine. */
-export function contactProblem(a: Pick<SurveyAnswers, "email" | "phone" | "volunteer" | "sponsor">): string | null {
+export function contactProblem(a: Pick<SurveyAnswers, "email" | "phone" | "volunteer" | "sponsor"> & { text_opt_in?: boolean }): string | null {
   const email = a.email.trim();
   if ((a.volunteer || a.sponsor) && !email) return "Add your email so the committee can reach you.";
   if (email && !EMAIL.test(email)) return "Please enter a valid email address.";
+  if (a.text_opt_in && !a.phone.trim()) return "Add your mobile number to get text reminders.";
   if (a.phone.trim() && a.phone.replace(/\D/g, "").length < 10) return "A mobile number needs 10 digits, or leave it blank.";
   return null;
 }

@@ -13,7 +13,7 @@ import {
 
 const { GOLD, CARD } = EBN_THEME;
 type Row = Record<string, any>;
-const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "recognition", "name", "email", "phone", "volunteer", "sponsor"];
+const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "recognition", "name", "email", "phone", "text_opt_in", "volunteer", "sponsor"];
 
 /** Totals-only survey numbers anyone can read; reloads each time it is opened. */
 export function useTbarSurveySummary() {
@@ -75,7 +75,7 @@ function CommitteeDetails() {
   useEffect(() => {
     supabase.from("ebn_tbar_surveys").select("*").order("created_at", { ascending: false }).then(({ data }) => setRows(data ?? []));
   }, []);
-  const leads = useMemo(() => (rows ?? []).filter((r) => r.volunteer || r.sponsor), [rows]);
+  const leads = useMemo(() => (rows ?? []).filter((r) => r.volunteer || r.sponsor || r.text_opt_in), [rows]);
   const exportCsv = () => {
     const csv = csvText(COLUMNS, (rows ?? []).map((r) => COLUMNS.map((c) => r[c])));
     const a = document.createElement("a");
@@ -93,7 +93,7 @@ function CommitteeDetails() {
         </button>
       </div>
       {leads.length > 0 && (
-        <Fold badge="Question 11" title={`Volunteer and sponsor leads (${leads.length})`} summary="Names and contact details">
+        <Fold badge="Question 11" title={`Volunteer, sponsor and text leads (${leads.length})`} summary="Names and contact details">
           <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase text-emerald-300"><tr><th className="py-1 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Mobile</th><th>Interest</th></tr></thead>
@@ -101,7 +101,7 @@ function CommitteeDetails() {
               {leads.map((r) => (
                 <tr key={r.id} className="border-t border-emerald-900">
                   <td className="py-1 pr-3">{r.name || "No name"}</td><td className="pr-3">{r.email}</td><td className="pr-3">{r.phone || ""}</td>
-                  <td>{[r.volunteer && "Committee", r.sponsor && "Sponsor"].filter(Boolean).join(", ")}</td>
+                  <td>{[r.volunteer && "Committee", r.sponsor && "Sponsor", r.text_opt_in && "Texts OK"].filter(Boolean).join(", ")}</td>
                 </tr>
               ))}
             </tbody>

@@ -179,7 +179,7 @@ export default function EBNTbarSurvey() {
       connection: a.connection!, attended: a.attended!, memorable: a.memorable, change_note: t(a.change_note),
       daytime: a.daytime!, greek: a.greek!, party: a.party!, lodging: a.lodging!,
       basic_view: a.basic_view!, all_access_view: a.all_access_view!, vip_view: a.vip_view!, payment_plan: a.payment_plan!, recognition: a.recognition!,
-      name: t(a.name), email: t(a.email), phone: t(a.phone), volunteer: a.volunteer, sponsor: a.sponsor,
+      name: t(a.name), email: t(a.email), phone: t(a.phone), volunteer: a.volunteer, sponsor: a.sponsor, text_opt_in: a.text_opt_in && !!t(a.phone),
     });
     setBusy(false);
     if (err) return setError("We could not save your answers. Please try again.");
@@ -360,7 +360,14 @@ export default function EBNTbarSurvey() {
                     <div className="mt-4 space-y-3">
                       <input className={field} placeholder="Your name" aria-label="Name" maxLength={100} value={a.name} onChange={(e) => setA((x) => ({ ...x, name: e.target.value }))} />
                       <input className={field} type="email" placeholder="Email" aria-label="Email" maxLength={255} value={a.email} onChange={(e) => setA((x) => ({ ...x, email: e.target.value }))} />
-                      <input className={field} type="tel" placeholder="Mobile (optional, for text updates)" aria-label="Mobile" maxLength={30} value={a.phone} onChange={(e) => setA((x) => ({ ...x, phone: e.target.value }))} />
+                      <input className={field} type="tel" placeholder="Mobile (optional)" aria-label="Mobile" maxLength={30} value={a.phone} onChange={(e) => setA((x) => ({ ...x, phone: e.target.value }))} />
+                      <label className="flex items-start gap-3 text-sm font-semibold">
+                        <input type="checkbox" className="mt-1 h-4 w-4" checked={a.text_opt_in} onChange={(e) => setA((x) => ({ ...x, text_opt_in: e.target.checked }))} />
+                        <span>
+                          Yes, text me T-BAR reminders and updates
+                          <span className="mt-0.5 block text-xs font-normal text-emerald-300">Up to a few texts a month. Message and data rates may apply. Reply STOP anytime to stop.</span>
+                        </span>
+                      </label>
                       <label className="flex items-start gap-3 text-sm font-semibold">
                         <input type="checkbox" className="mt-1 h-4 w-4" checked={a.volunteer} onChange={(e) => setA((x) => ({ ...x, volunteer: e.target.checked }))} />
                         I would like to help on a planning committee
