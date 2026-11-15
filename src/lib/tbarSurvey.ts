@@ -139,13 +139,17 @@ export function surveyKeyNumbers(s: SurveySummary): KeyNumber[] {
   const recognition = tallyFromCounts(s.answers.recognition, SINGLE_QUESTIONS.recognition.options);
   const plan = tallyFromCounts(s.answers.payment_plan, SINGLE_QUESTIONS.payment_plan.options);
   const daytime = tallyFromCounts(s.answers.daytime, SINGLE_QUESTIONS.daytime.options);
-  const topDay = [...daytime].sort((a, b) => b.count - a.count)[0];
+  // "I would enjoy either" is not a preference, so the card reports who wants a tailgate in the day.
+  const tailgate = share(daytime, ["Game-day tailgate", "Picnic that rolls into the tailgate"]);
+  const picnicOnly = share(daytime, ["Traditional Alumni Picnic"]);
+  const either = share(daytime, ["I would enjoy either"]);
+  const anyDay = daytime.some((x) => x.count > 0);
   return [
     { label: "Responses", value: s.total.toLocaleString("en-US"), sub: "Surveys returned so far", q: null },
     { label: "First reunion", value: pct(share(attended, ["Not yet, T-BAR would be my first"])), sub: "Would be coming for the first time", q: QUESTION_NUMBER.attended },
     { label: "Templeton program", value: pct(share(recognition, ["Yes, make it a highlight of the weekend", "Yes, a short tribute is enough"])), sub: "Want a John Newton Templeton recognition", q: QUESTION_NUMBER.recognition },
     { label: "Payment plan", value: pct(share(plan, ["Yes, definitely", "Maybe, it depends on the plan"])), sub: "Would or might use monthly payments", q: QUESTION_NUMBER.payment_plan },
-    { label: "Top daytime pick", value: topDay && topDay.count ? pct(topDay.pct) : "0%", sub: topDay && topDay.count ? topDay.option : "No answers yet", q: QUESTION_NUMBER.daytime },
+    { label: "Want a tailgate", value: pct(tailgate), sub: anyDay ? `Picked the tailgate or picnic into tailgate. ${pct(picnicOnly)} want the picnic only, ${pct(either)} are fine either way.` : "No answers yet", q: QUESTION_NUMBER.daytime },
     { label: "Ready to help", value: s.volunteers.toLocaleString("en-US"), sub: `Volunteers, plus ${s.sponsors} possible sponsors`, q: QUESTION_NUMBER.contact },
   ];
 }
