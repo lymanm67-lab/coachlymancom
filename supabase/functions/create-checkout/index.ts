@@ -9,7 +9,7 @@ const corsHeaders = {
 };
 
 type Priced =
-  | { amount_cents: number; description: string; mode?: "payment" | "subscription"; interval?: "quarter" }
+  | { amount_cents: number; description: string; mode?: "payment" | "subscription"; interval?: "quarter"; needs_shipping?: boolean }
   | { error: string; status: number };
 
 const IWILL_PREORDER_CENTS: Record<string, number> = { paperback: 1499, hardcover: 2499 };
@@ -128,6 +128,7 @@ serve(async (req) => {
       description = priced.description;
       if (priced.mode) mode = priced.mode;
       if (priced.interval) body.interval = priced.interval;
+      if (priced.needs_shipping) body.needs_shipping = true;
     }
 
     // Validate: either priceId OR (amount_cents + description) must be provided
@@ -197,12 +198,29 @@ serve(async (req) => {
       ? ["card", "affirm", "klarna", "afterpay_clearpay"]
       : undefined;
 
+    // Physical orders collect a shipping address, and show the buyer the
+    // shipping speeds that already exist in the Stripe account (Product
+    // catalog > Shipping rates). Rates are read here, server-side, so the
+    // browser never chooses a shipping price.
+    let shippingParams: Record<string, unknown> = {};
+    if (body.needs_shipping) {
+      shippingParams.shipping_address_collection = { allowed_countries: ["US", "CA"] };
+      try {
+        const rates = await stripe.shippingRates.list({ active: true, limit: 10 });
+        const options = rates.data.map((r) => ({ shipping_rate: r.id }));
+        if (options.length) shippingParams.shipping_options = options;
+      } catch (e: any) {
+        console.warn("[CREATE-CHECKOUT] shipping rates unavailable:", e?.message);
+      }
+    }
+
     const buildParams = (pmTypes?: string[]) => ({
       customer: customerId,
       customer_email: customerId ? undefined : customer_email || undefined,
       line_items,
       mode: mode || "payment",
       ...(pmTypes ? { payment_method_types: pmTypes as any } : {}),
+      ...shippingParams,
       success_url: safeReturnUrl(success_url) || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: safeReturnUrl(cancel_url) || `${origin}/payment-canceled`,
     });
