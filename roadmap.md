@@ -30,7 +30,7 @@
 - [x] Keep EBN top menu buttons on one line
 
 ## Now
-- [ ] Book trailer: name pronunciation fix. "Lyman" must sound like "LYE mehn", not "LYE Man". Re-record narration, re-stitch with the same five shots, re-upload, swap the pointer on the pre-order page.
+- [x] Book trailer: name pronunciation fix. "Lyman" now spoken as "LYE mehn"; narration re-recorded, re-stitched with the same five shots, uploaded as i-will-trailer-60s-v2, and wired into the pre-order page.
 - [x] Add the 60-second trailer to the top of the pre-order page, video unchanged
 - [x] Tonight's agenda (Nov 11): put Lyman's award photo on the President's Report
 - [x] Survey video: bring real reunion photos to life (green and white, no made-up letters), keep current narration
