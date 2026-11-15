@@ -88,3 +88,11 @@ describe("T-BAR public survey dashboard", () => {
     expect(k["Ready to help"].value).toBe("3");
   });
 });
+
+import { QUESTION_NUMBER as QN } from "./tbarSurvey";
+describe("question numbers on results", () => {
+  it("match the order on the survey page", () => {
+    expect([QN.connection, QN.attended, QN.memorable, QN.daytime, QN.recognition, QN.greek, QN.party, QN.lodging, QN.pricing, QN.payment_plan, QN.contact])
+      .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  });
+});

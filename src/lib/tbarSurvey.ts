@@ -123,9 +123,16 @@ export function tallyFromCounts(counts: Record<string, number> | undefined, opti
 
 const share = (t: Tally, picks: string[]) => t.filter((x) => picks.includes(x.option)).reduce((s, x) => s + x.pct, 0);
 
-export type KeyNumber = { label: string; value: string; sub: string };
+/** q = the survey question number the figure comes from, or null for overall totals. */
+export type KeyNumber = { label: string; value: string; sub: string; q: number | null };
 
 /** Headline numbers for the top of the results dashboard. */
+/** Question numbers as they appear on the survey page (question 11 is contact details). */
+export const QUESTION_NUMBER = {
+  connection: 1, attended: 2, memorable: 3, daytime: 4, recognition: 5, greek: 6,
+  party: 7, lodging: 8, pricing: 9, payment_plan: 10, contact: 11,
+} as const;
+
 export function surveyKeyNumbers(s: SurveySummary): KeyNumber[] {
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   const attended = tallyFromCounts(s.answers.attended, SINGLE_QUESTIONS.attended.options);
@@ -134,11 +141,11 @@ export function surveyKeyNumbers(s: SurveySummary): KeyNumber[] {
   const daytime = tallyFromCounts(s.answers.daytime, SINGLE_QUESTIONS.daytime.options);
   const topDay = [...daytime].sort((a, b) => b.count - a.count)[0];
   return [
-    { label: "Responses", value: s.total.toLocaleString("en-US"), sub: "Surveys returned so far" },
-    { label: "First reunion", value: pct(share(attended, ["Not yet, T-BAR would be my first"])), sub: "Would be coming for the first time" },
-    { label: "Templeton program", value: pct(share(recognition, ["Yes, make it a highlight of the weekend", "Yes, a short tribute is enough"])), sub: "Want a John Newton Templeton recognition" },
-    { label: "Payment plan", value: pct(share(plan, ["Yes, definitely", "Maybe, it depends on the plan"])), sub: "Would or might use monthly payments" },
-    { label: "Top daytime pick", value: topDay && topDay.count ? pct(topDay.pct) : "0%", sub: topDay && topDay.count ? topDay.option : "No answers yet" },
-    { label: "Ready to help", value: s.volunteers.toLocaleString("en-US"), sub: `Volunteers, plus ${s.sponsors} possible sponsors` },
+    { label: "Responses", value: s.total.toLocaleString("en-US"), sub: "Surveys returned so far", q: null },
+    { label: "First reunion", value: pct(share(attended, ["Not yet, T-BAR would be my first"])), sub: "Would be coming for the first time", q: QUESTION_NUMBER.attended },
+    { label: "Templeton program", value: pct(share(recognition, ["Yes, make it a highlight of the weekend", "Yes, a short tribute is enough"])), sub: "Want a John Newton Templeton recognition", q: QUESTION_NUMBER.recognition },
+    { label: "Payment plan", value: pct(share(plan, ["Yes, definitely", "Maybe, it depends on the plan"])), sub: "Would or might use monthly payments", q: QUESTION_NUMBER.payment_plan },
+    { label: "Top daytime pick", value: topDay && topDay.count ? pct(topDay.pct) : "0%", sub: topDay && topDay.count ? topDay.option : "No answers yet", q: QUESTION_NUMBER.daytime },
+    { label: "Ready to help", value: s.volunteers.toLocaleString("en-US"), sub: `Volunteers, plus ${s.sponsors} possible sponsors`, q: QUESTION_NUMBER.contact },
   ];
 }

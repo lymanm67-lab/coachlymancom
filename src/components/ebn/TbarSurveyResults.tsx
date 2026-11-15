@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Download, RefreshCw } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
@@ -7,7 +7,7 @@ import { csvText } from "@/lib/csvSafe";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 import {
-  MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, surveyKeyNumbers, tallyFromCounts,
+  MEMORABLE, PRICE_QUESTIONS, QUESTION_NUMBER, SINGLE_QUESTIONS, surveyKeyNumbers, tallyFromCounts,
   type PriceKey, type SingleKey, type SurveySummary, type Tally,
 } from "@/lib/tbarSurvey";
 
@@ -30,11 +30,34 @@ export function useTbarSurveySummary() {
   return { summary, failed, reload: load };
 }
 
-function Bars({ title, t }: { title: string; t: Tally }) {
+/** Open/close card with a chevron; printing opens every card. */
+function Fold({ title, badge, summary, defaultOpen = false, className = "", children }: {
+  title: string; badge?: string; summary?: string; defaultOpen?: boolean; className?: string; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const P = useEbnPrintMode();
+  const shown = open || P;
   return (
-    <div className="break-inside-avoid rounded-xl border border-emerald-800 p-4">
-      <p className="text-sm font-bold">{title}</p>
-      <ul className="mt-2 space-y-1.5">
+    <div className={`break-inside-avoid rounded-xl border border-emerald-800 ${className}`}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={shown}
+        className="flex w-full items-start justify-between gap-3 rounded-xl p-4 text-left transition-colors hover:bg-emerald-900/30">
+        <span className="min-w-0">
+          {badge && <span className="mb-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ backgroundColor: `${GOLD}22`, color: GOLD }}>{badge}</span>}
+          <span className="block text-sm font-bold">{title}</span>
+          {summary && !shown && <span className="mt-1 block text-xs text-emerald-300">{summary}</span>}
+        </span>
+        <ChevronDown className={`mt-0.5 h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {shown && <div className="px-4 pb-4">{children}</div>}
+    </div>
+  );
+}
+
+function Bars({ n, title, t }: { n: number; title: string; t: Tally }) {
+  const top = [...t].sort((a, b) => b.count - a.count)[0];
+  return (
+    <Fold badge={`Question ${n}`} title={title} summary={top && top.count ? `Top answer: ${top.option} (${Math.round(top.pct * 100)}%)` : "No answers yet"}>
+      <ul className="space-y-1.5">
         {t.map((x) => (
           <li key={x.option} className="text-xs">
             <div className="flex justify-between gap-2"><span>{x.option}</span><span className="tabular-nums text-emerald-300">{x.count} · {Math.round(x.pct * 100)}%</span></div>
@@ -42,7 +65,7 @@ function Bars({ title, t }: { title: string; t: Tally }) {
           </li>
         ))}
       </ul>
-    </div>
+    </Fold>
   );
 }
 
@@ -72,9 +95,9 @@ function CommitteeDetails() {
       </div>
       {notes.length > 0 && <ThemePie notes={notes} />}
       {leads.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-emerald-800 p-4">
-          <p className="text-sm font-bold">Volunteer and sponsor leads ({leads.length})</p>
-          <table className="mt-2 w-full text-left text-sm">
+        <Fold badge="Question 11" title={`Volunteer and sponsor leads (${leads.length})`} summary="Names and contact details">
+          <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase text-emerald-300"><tr><th className="py-1 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Mobile</th><th>Interest</th></tr></thead>
             <tbody>
               {leads.map((r) => (
@@ -85,7 +108,8 @@ function CommitteeDetails() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </Fold>
       )}
     </div>
   );
@@ -104,8 +128,7 @@ function ThemePie({ notes }: { notes: Row[] }) {
   const shown = pick ? groups.filter((g) => g.key === pick) : P ? groups : [];
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
-    <div className="rounded-xl border border-emerald-800 p-4">
-      <p className="text-sm font-bold">What people would change: {total} ideas in {groups.length} themes</p>
+    <Fold badge="Question 3" title={`What people would change: ${total} ideas in ${groups.length} themes`} summary="Pie chart of comment themes">
       <p className="text-xs text-emerald-300">Sorted automatically by key words as answers come in. Click a slice or a theme to read those comments.</p>
       <div className="mt-3 grid items-center gap-4 md:grid-cols-[260px_1fr]">
         <div className="h-[240px] break-inside-avoid">
@@ -141,7 +164,7 @@ function ThemePie({ notes }: { notes: Row[] }) {
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">{g.items.map((r) => <li key={r.id}>{r.change_note}</li>)}</ul>
         </div>
       ))}
-    </div>
+    </Fold>
   );
 }
 
@@ -151,6 +174,12 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
   if (!summary) return <p className="text-sm text-emerald-300">Loading results...</p>;
   if (!summary.total) return <p className="text-sm text-emerald-300">No responses yet. Be the first to take the survey.</p>;
   const a = summary.answers;
+  // Every chart in the same order and with the same number as the survey itself.
+  const charts = [
+    ...(Object.keys(SINGLE_QUESTIONS) as SingleKey[]).map((k) => ({ key: k, n: QUESTION_NUMBER[k], title: SINGLE_QUESTIONS[k].q, t: tallyFromCounts(a[k], SINGLE_QUESTIONS[k].options) })),
+    { key: "memorable", n: QUESTION_NUMBER.memorable, title: MEMORABLE.q, t: tallyFromCounts(summary.memorable, MEMORABLE.options, summary.memorable_responses) },
+    ...(Object.keys(PRICE_QUESTIONS) as PriceKey[]).map((k) => ({ key: k, n: QUESTION_NUMBER.pricing, title: `${PRICE_QUESTIONS[k].label} (${PRICE_QUESTIONS[k].price})`, t: tallyFromCounts(a[k], PRICE_QUESTIONS[k].options) })),
+  ].sort((x, y) => x.n - y.n);
   const updated = summary.updated_at ? new Date(summary.updated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" }) : "";
   return (
     <div className="space-y-4">
@@ -162,15 +191,14 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
         {surveyKeyNumbers(summary).map((k) => (
           <div key={k.label} className="break-inside-avoid rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">{k.label}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{k.q ? `From question ${k.q}` : "All questions"}</p>
             <p className="mt-1 text-3xl font-extrabold tabular-nums" style={{ color: GOLD }}>{k.value}</p>
             <p className="mt-1 text-xs text-emerald-100">{k.sub}</p>
           </div>
         ))}
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        {(Object.keys(SINGLE_QUESTIONS) as SingleKey[]).map((k) => <Bars key={k} title={SINGLE_QUESTIONS[k].q} t={tallyFromCounts(a[k], SINGLE_QUESTIONS[k].options)} />)}
-        <Bars title={MEMORABLE.q} t={tallyFromCounts(summary.memorable, MEMORABLE.options, summary.memorable_responses)} />
-        {(Object.keys(PRICE_QUESTIONS) as PriceKey[]).map((k) => <Bars key={k} title={`${PRICE_QUESTIONS[k].label} (${PRICE_QUESTIONS[k].price})`} t={tallyFromCounts(a[k], PRICE_QUESTIONS[k].options)} />)}
+      <div className="grid items-start gap-3 md:grid-cols-2">
+        {charts.map((c) => <Bars key={c.key} n={c.n} title={c.title} t={c.t} />)}
       </div>
       <p className="text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. {summary.comments} people also shared ideas for what to change; those comments stay with the committee.</p>
       {committee && <CommitteeDetails />}
