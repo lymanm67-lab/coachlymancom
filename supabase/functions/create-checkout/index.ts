@@ -12,7 +12,7 @@ type Priced =
   | { amount_cents: number; description: string; mode?: "payment" | "subscription"; interval?: "quarter" }
   | { error: string; status: number };
 
-const IWILL_PREORDER_CENTS = 2000;
+const IWILL_PREORDER_CENTS: Record<string, number> = { paperback: 1499, hardcover: 2499 };
 
 function svc() {
   return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -26,11 +26,14 @@ async function priceFromItem(item: any, req: Request, body: any): Promise<Priced
   if (kind === "iwill_preorder") {
     const qty = Math.floor(Number(item.qty));
     if (!Number.isFinite(qty) || qty < 1 || qty > 500) return { error: "Choose 1 to 500 copies", status: 400 };
-    const format = String(item.format ?? "").slice(0, 40);
+    const format = String(item.format ?? "").slice(0, 40).toLowerCase();
+    const unit = IWILL_PREORDER_CENTS[format];
+    if (!unit) return { error: "Choose paperback or hardcover", status: 400 };
     return {
-      amount_cents: IWILL_PREORDER_CENTS * qty,
-      description: `From I CAN'T to I WILL pre-order (${qty} ${qty === 1 ? "copy" : "copies"}${format ? `, ${format}` : ""})`,
+      amount_cents: unit * qty,
+      description: `From I CAN'T to I WILL pre-order (${qty} ${qty === 1 ? "copy" : "copies"}, ${format})`,
       mode: "payment",
+      needs_shipping: true,
     };
   }
   if (kind === "track") {

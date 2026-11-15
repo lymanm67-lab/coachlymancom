@@ -32,7 +32,12 @@ const BONUSES = [
   "First access to bulk pricing for teams and agencies",
 ];
 
-const PRICE_CENTS = 2000;
+const FORMAT_PRICES = {
+  paperback: { cents: 1499, label: "Paperback" },
+  hardcover: { cents: 2499, label: "Hardcover" },
+} as const;
+
+type FormatKey = keyof typeof FORMAT_PRICES;
 
 const IWillPreorder = () => {
   const [form, setForm] = useState({ full_name: "", email: "", quantity: 1, format: "paperback", note: "" });
@@ -44,7 +49,8 @@ const IWillPreorder = () => {
   const [trailerMuted, setTrailerMuted] = useState(true);
 
   const qty = Math.max(1, Math.min(500, Number(form.quantity) || 1));
-  const total = (PRICE_CENTS * qty) / 100;
+  const unit = FORMAT_PRICES[form.format as FormatKey] ?? FORMAT_PRICES.paperback;
+  const total = (unit.cents * qty) / 100;
 
   const saveReservation = async (paid: boolean) => {
     const { error } = await supabase.from("book_preorders").insert({
@@ -380,7 +386,7 @@ const IWillPreorder = () => {
               ) : (
                 <>
                   <h2 className="font-heading text-2xl font-bold">Reserve your copy</h2>
-                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. Reserve free, or pay $20 now to lock in your copy.</p>
+                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. Reserve free, or pay now to lock in your copy.</p>
                   <form onSubmit={submit} className="mt-6 space-y-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="full_name">Full name</Label>
@@ -422,10 +428,8 @@ const IWillPreorder = () => {
                           value={form.format}
                           onChange={(e) => setForm({ ...form, format: e.target.value })}
                         >
-                          <option value="paperback">Paperback</option>
-                          <option value="hardcover">Hardcover</option>
-                          <option value="ebook">Ebook</option>
-                          <option value="audiobook">Audiobook</option>
+                          <option value="paperback">Paperback, $14.99</option>
+                          <option value="hardcover">Hardcover, $24.99</option>
                         </select>
                       </div>
                     </div>
@@ -472,7 +476,8 @@ const IWillPreorder = () => {
                         : "Reserve my copy"}
                     </Button>
                     <p className="text-center text-xs text-muted-foreground">
-                      $20.00 per copy. Secure checkout by Stripe. Ships at the December 8, 2026 release.
+                      Paperback $14.99, hardcover $24.99, plus shipping and handling chosen at checkout. Secure
+                      checkout by Stripe. Ships at the December 8, 2026 release.
                     </p>
 
                   </form>
