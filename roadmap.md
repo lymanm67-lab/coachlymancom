@@ -7,6 +7,7 @@
 - Dec 1 agenda PDF regenerated with Alumni Association support section, published
 - "Upload Reports & Files" link in the Meetings menu plus a submit button on the Bylaws & Notes page
 - Our Story page: Kateri Hargrove-Montgomery bio added from the uploaded document, listed as 2025 Woman of the Year recipient; officer cards no longer stretch when a bio opens
+- T-BAR page: every section now opens and closes from its own header with a chevron (no more Show/Hide buttons); closed sections are one short row, and Members and Pending confirmation fold separately inside the committee
 
 ## In progress
 - Join page video: narrator must clearly say "Ebony Bobcat Network" and "Bobcats". Newest clip (v4) is now on the page; needs the user's ear to confirm, and ~18.5 credits to re-render if it is still wrong.
