@@ -1,18 +1,36 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Download } from "lucide-react";
+import { ChevronDown, Download, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { csvText } from "@/lib/csvSafe";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, tally, type PriceKey, type SingleKey } from "@/lib/tbarSurvey";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
+import {
+  MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, surveyKeyNumbers, tallyFromCounts,
+  type PriceKey, type SingleKey, type SurveySummary, type Tally,
+} from "@/lib/tbarSurvey";
 
 const { GOLD, CARD } = EBN_THEME;
 type Row = Record<string, any>;
 const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "recognition", "name", "email", "phone", "volunteer", "sponsor"];
 
-function Bars({ title, values, options }: { title: string; values: (string | string[] | null)[]; options: string[] }) {
-  const t = tally(values, options);
+/** Totals-only survey numbers anyone can read; reloads each time it is opened. */
+export function useTbarSurveySummary() {
+  const [summary, setSummary] = useState<SurveySummary | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    supabase.rpc("ebn_tbar_survey_summary").then(({ data, error }) => {
+      if (error || !data) return setFailed(true);
+      setSummary(data as unknown as SurveySummary);
+    });
+  };
+  useEffect(load, []);
+  return { summary, failed, reload: load };
+}
+
+function Bars({ title, t }: { title: string; t: Tally }) {
   return (
-    <div className="rounded-xl border border-emerald-800 p-4">
+    <div className="break-inside-avoid rounded-xl border border-emerald-800 p-4">
       <p className="text-sm font-bold">{title}</p>
       <ul className="mt-2 space-y-1.5">
         {t.map((x) => (
@@ -26,16 +44,14 @@ function Bars({ title, values, options }: { title: string; values: (string | str
   );
 }
 
-/** Committee view (Hub editors and above) of the public T-BAR 2028 survey. */
-export default function TbarSurveyResults() {
+/** Private part: comments, contacts and the spreadsheet. RLS limits these rows to Hub editors and above. */
+function CommitteeDetails() {
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [open, setOpen] = useState(false);
   useEffect(() => {
     supabase.from("ebn_tbar_surveys").select("*").order("created_at", { ascending: false }).then(({ data }) => setRows(data ?? []));
   }, []);
   const leads = useMemo(() => (rows ?? []).filter((r) => r.volunteer || r.sponsor), [rows]);
   const notes = useMemo(() => (rows ?? []).filter((r) => r.change_note), [rows]);
-
   const exportCsv = () => {
     const csv = csvText(COLUMNS, (rows ?? []).map((r) => COLUMNS.map((c) => r[c])));
     const a = document.createElement("a");
@@ -43,59 +59,95 @@ export default function TbarSurveyResults() {
     a.download = `tbar-survey-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   };
+  if (!rows) return <p className="text-sm text-emerald-300">Loading committee details...</p>;
+  return (
+    <div className="space-y-4 rounded-2xl border-2 border-dashed border-emerald-700 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Committee only: comments and contacts</p>
+        <button type="button" onClick={exportCsv} disabled={!rows.length} className="ebn-no-print flex items-center gap-1 rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-bold disabled:opacity-40">
+          <Download className="h-4 w-4" /> Download spreadsheet (CSV)
+        </button>
+      </div>
+      {notes.length > 0 && (
+        <div className="rounded-xl border border-emerald-800 p-4">
+          <p className="text-sm font-bold">What people would change ({notes.length})</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">{notes.map((r) => <li key={r.id}>{r.change_note}</li>)}</ul>
+        </div>
+      )}
+      {leads.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-emerald-800 p-4">
+          <p className="text-sm font-bold">Volunteer and sponsor leads ({leads.length})</p>
+          <table className="mt-2 w-full text-left text-sm">
+            <thead className="text-xs uppercase text-emerald-300"><tr><th className="py-1 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Mobile</th><th>Interest</th></tr></thead>
+            <tbody>
+              {leads.map((r) => (
+                <tr key={r.id} className="border-t border-emerald-900">
+                  <td className="py-1 pr-3">{r.name || "No name"}</td><td className="pr-3">{r.email}</td><td className="pr-3">{r.phone || ""}</td>
+                  <td>{[r.volunteer && "Committee", r.sponsor && "Sponsor"].filter(Boolean).join(", ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
-  const col = (k: string) => (rows ?? []).map((r) => r[k] as string | string[] | null);
+/** Key numbers and a chart for every question. Committee members also get comments and contacts. */
+export function TbarSurveyDashboard({ summary, failed, reload, committee }: { summary: SurveySummary | null; failed: boolean; reload: () => void; committee: boolean }) {
+  if (failed) return <p className="text-sm text-emerald-300">Results did not load. <button type="button" className="underline" onClick={reload}>Try again</button></p>;
+  if (!summary) return <p className="text-sm text-emerald-300">Loading results...</p>;
+  if (!summary.total) return <p className="text-sm text-emerald-300">No responses yet. Be the first to take the survey.</p>;
+  const a = summary.answers;
+  const updated = summary.updated_at ? new Date(summary.updated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" }) : "";
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-300">
+        <span>Live results. Latest response {updated} (Eastern).</span>
+        <button type="button" onClick={reload} className="ebn-no-print flex items-center gap-1 rounded-full border border-emerald-700 px-3 py-1 font-bold"><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {surveyKeyNumbers(summary).map((k) => (
+          <div key={k.label} className="break-inside-avoid rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">{k.label}</p>
+            <p className="mt-1 text-3xl font-extrabold tabular-nums" style={{ color: GOLD }}>{k.value}</p>
+            <p className="mt-1 text-xs text-emerald-100">{k.sub}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        {(Object.keys(SINGLE_QUESTIONS) as SingleKey[]).map((k) => <Bars key={k} title={SINGLE_QUESTIONS[k].q} t={tallyFromCounts(a[k], SINGLE_QUESTIONS[k].options)} />)}
+        <Bars title={MEMORABLE.q} t={tallyFromCounts(summary.memorable, MEMORABLE.options, summary.memorable_responses)} />
+        {(Object.keys(PRICE_QUESTIONS) as PriceKey[]).map((k) => <Bars key={k} title={`${PRICE_QUESTIONS[k].label} (${PRICE_QUESTIONS[k].price})`} t={tallyFromCounts(a[k], PRICE_QUESTIONS[k].options)} />)}
+      </div>
+      <p className="text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. {summary.comments} people also shared ideas for what to change; those comments stay with the committee.</p>
+      {committee && <CommitteeDetails />}
+    </div>
+  );
+}
 
+/** My Hub panel (Hub editors and above): the full dashboard in an open/close card. */
+export default function TbarSurveyResults({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const s = useTbarSurveySummary();
+  const [open, setOpen] = useState(defaultOpen);
+  const P = useEbnPrintMode();
   return (
     <section className="rounded-2xl border border-emerald-800 p-5" style={{ backgroundColor: CARD }}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
         <div>
           <h2 className="text-xl font-extrabold">T-BAR 2028 survey results</h2>
-          <p className="text-sm text-emerald-300">{rows === null ? "Loading..." : `${rows.length} ${rows.length === 1 ? "response" : "responses"} · ${leads.length} want to volunteer or sponsor`}</p>
+          <p className="text-sm text-emerald-300">{s.summary ? `${s.summary.total} responses · ${s.summary.volunteers + s.summary.sponsors > 0 ? `${s.summary.volunteers} volunteers, ${s.summary.sponsors} possible sponsors` : "no volunteers yet"}` : "Loading..."}</p>
         </div>
         <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} style={{ color: GOLD }} />
       </button>
-      {open && rows && (
-        <div className="mt-4 space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <a href="/ebn/tbar/survey" target="_blank" rel="noopener noreferrer" className="rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-bold">Open the survey</a>
-            <button type="button" onClick={exportCsv} disabled={!rows.length} className="flex items-center gap-1 rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-bold disabled:opacity-40">
-              <Download className="h-4 w-4" /> Download spreadsheet (CSV)
-            </button>
+      {(open || P) && (
+        <div className="mt-4 space-y-3">
+          <div className="ebn-no-print flex flex-wrap gap-2 text-sm">
+            <a href="/ebn/tbar#survey-results" className="rounded-full border border-emerald-600 px-4 py-1.5 font-bold">View on the T-BAR page</a>
+            <a href="/ebn/tbar/survey" target="_blank" rel="noopener noreferrer" className="rounded-full border border-emerald-600 px-4 py-1.5 font-bold">Open the survey</a>
           </div>
-          {!rows.length ? (
-            <p className="text-sm text-emerald-300">No responses yet. Share the survey link to start collecting answers.</p>
-          ) : (
-            <>
-              <div className="grid gap-3 md:grid-cols-2">
-                {(Object.keys(SINGLE_QUESTIONS) as SingleKey[]).map((k) => <Bars key={k} title={SINGLE_QUESTIONS[k].q} values={col(k)} options={SINGLE_QUESTIONS[k].options} />)}
-                <Bars title={MEMORABLE.q} values={col("memorable")} options={MEMORABLE.options} />
-                {(Object.keys(PRICE_QUESTIONS) as PriceKey[]).map((k) => <Bars key={k} title={`${PRICE_QUESTIONS[k].label} (${PRICE_QUESTIONS[k].price})`} values={col(k)} options={PRICE_QUESTIONS[k].options} />)}
-              </div>
-              {notes.length > 0 && (
-                <div className="rounded-xl border border-emerald-800 p-4">
-                  <p className="text-sm font-bold">What people would change ({notes.length})</p>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">{notes.map((r) => <li key={r.id}>{r.change_note}</li>)}</ul>
-                </div>
-              )}
-              {leads.length > 0 && (
-                <div className="overflow-x-auto rounded-xl border border-emerald-800 p-4">
-                  <p className="text-sm font-bold">Volunteer and sponsor leads ({leads.length})</p>
-                  <table className="mt-2 w-full text-left text-sm">
-                    <thead className="text-xs uppercase text-emerald-300"><tr><th className="py-1 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Mobile</th><th>Interest</th></tr></thead>
-                    <tbody>
-                      {leads.map((r) => (
-                        <tr key={r.id} className="border-t border-emerald-900">
-                          <td className="py-1 pr-3">{r.name || "No name"}</td><td className="pr-3">{r.email}</td><td className="pr-3">{r.phone || ""}</td>
-                          <td>{[r.volunteer && "Committee", r.sponsor && "Sponsor"].filter(Boolean).join(", ")}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
-          )}
+          <TbarSurveyDashboard {...s} committee />
         </div>
       )}
     </section>

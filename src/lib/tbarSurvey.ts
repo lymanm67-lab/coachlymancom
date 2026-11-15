@@ -97,3 +97,48 @@ export function tally(values: (string | string[] | null | undefined)[], options:
   }
   return [...counts].map(([option, count]) => ({ option, count, pct: responses ? count / responses : 0 }));
 }
+
+/** Totals-only survey summary returned by the public ebn_tbar_survey_summary lookup. */
+export type SurveySummary = {
+  total: number;
+  updated_at: string | null;
+  volunteers: number;
+  sponsors: number;
+  comments: number;
+  memorable_responses: number;
+  memorable: Record<string, number>;
+  answers: Partial<Record<SingleKey | PriceKey, Record<string, number>>>;
+};
+
+/**
+ * Turns server counts into a tally. Only the survey's own options are shown, so
+ * typed-in text can never appear on the public dashboard. Shares use `responses`
+ * when given (pick-several questions), otherwise everyone who answered.
+ */
+export function tallyFromCounts(counts: Record<string, number> | undefined, options: string[], responses?: number): Tally {
+  const c = counts ?? {};
+  const base = responses ?? options.reduce((sum, o) => sum + (c[o] ?? 0), 0);
+  return options.map((option) => ({ option, count: c[option] ?? 0, pct: base ? (c[option] ?? 0) / base : 0 }));
+}
+
+const share = (t: Tally, picks: string[]) => t.filter((x) => picks.includes(x.option)).reduce((s, x) => s + x.pct, 0);
+
+export type KeyNumber = { label: string; value: string; sub: string };
+
+/** Headline numbers for the top of the results dashboard. */
+export function surveyKeyNumbers(s: SurveySummary): KeyNumber[] {
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
+  const attended = tallyFromCounts(s.answers.attended, SINGLE_QUESTIONS.attended.options);
+  const recognition = tallyFromCounts(s.answers.recognition, SINGLE_QUESTIONS.recognition.options);
+  const plan = tallyFromCounts(s.answers.payment_plan, SINGLE_QUESTIONS.payment_plan.options);
+  const daytime = tallyFromCounts(s.answers.daytime, SINGLE_QUESTIONS.daytime.options);
+  const topDay = [...daytime].sort((a, b) => b.count - a.count)[0];
+  return [
+    { label: "Responses", value: s.total.toLocaleString("en-US"), sub: "Surveys returned so far" },
+    { label: "First reunion", value: pct(share(attended, ["Not yet, T-BAR would be my first"])), sub: "Would be coming for the first time" },
+    { label: "Templeton program", value: pct(share(recognition, ["Yes, make it a highlight of the weekend", "Yes, a short tribute is enough"])), sub: "Want a John Newton Templeton recognition" },
+    { label: "Payment plan", value: pct(share(plan, ["Yes, definitely", "Maybe, it depends on the plan"])), sub: "Would or might use monthly payments" },
+    { label: "Top daytime pick", value: topDay && topDay.count ? pct(topDay.pct) : "0%", sub: topDay && topDay.count ? topDay.option : "No answers yet" },
+    { label: "Ready to help", value: s.volunteers.toLocaleString("en-US"), sub: `Volunteers, plus ${s.sponsors} possible sponsors` },
+  ];
+}

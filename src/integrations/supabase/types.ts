@@ -15811,6 +15811,7 @@ export type Database = {
       }
       ebn_tbar_filled_chair_names: { Args: never; Returns: string[] }
       ebn_tbar_public_history: { Args: never; Returns: Json }
+      ebn_tbar_survey_summary: { Args: never; Returns: Json }
       get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
         Args: { _token: string }
