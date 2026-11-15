@@ -1,5 +1,10 @@
 # Roadmap
 
+## GroupMe (Nov 15)
+- [ ] T-BAR GroupMe bot: save Bot ID, add "Post to GroupMe" box in My Hub (Lyman/Kateri only), send one test post
+- [ ] Automatic T-BAR GroupMe reminders (day before and morning of each T-BAR meeting)
+- [ ] Chapter GroupMe bot: waiting on a second Bot ID for the Akron/Canton group
+
 ## Book update (Nov 15)
 - [x] Add the short book summary and December 8, 2026 release date to Press and the linked pre-order page; verify both pages.
 
