@@ -989,6 +989,7 @@ export default function EBNTbar() {
             </div>
           ))}
         </div>
+        </SubSection>
       </Section>
 
       <Section title="Serve on the committee" open={serveOpen} onToggle={() => setServeOpen((v) => !v)}>
