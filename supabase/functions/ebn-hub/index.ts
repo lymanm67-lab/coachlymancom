@@ -174,6 +174,29 @@ ${btn(link, "Count me in")}
       return json({ ok: true, sent, failed });
     }
 
+    // Post a message to a GroupMe group through its bot (Lyman and Kateri only).
+    if (action === "groupme_post") {
+      if (rank < 4) return json({ error: "Only Lyman or Kateri can post to GroupMe." }, 403);
+      const p = z.object({
+        group: z.enum(["tbar"]),
+        text: z.string().trim().min(1).max(1000),
+      }).safeParse(body);
+      if (!p.success) return json({ error: "Type a message of up to 1,000 characters." }, 400);
+      const botId = Deno.env.get("GROUPME_TBAR_BOT_ID");
+      if (!botId) return json({ error: "The T-BAR GroupMe bot is not set up yet." }, 500);
+      const r = await fetch("https://api.groupme.com/v3/bots/post", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bot_id: botId, text: p.data.text }),
+      });
+      if (!r.ok) {
+        const detail = (await r.text()).slice(0, 300);
+        console.error(`GroupMe post failed [${r.status}]: ${detail}`);
+        return json({ error: `GroupMe did not accept the post (${r.status}).`, details: detail }, 502);
+      }
+      return json({ ok: true });
+    }
+
     // T-BAR committee responses for approvers, shown in My Hub.
     if (action === "tbar_responses") {
       if (rank < 4) return json({ error: "Not allowed." }, 403);
