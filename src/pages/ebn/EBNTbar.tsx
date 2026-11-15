@@ -599,9 +599,9 @@ export default function EBNTbar() {
         <span className="rounded-full px-5 py-2 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Start the survey →</span>
       </Link>
 
-      <section aria-label="How to use this page" className="ebn-no-print mt-6 overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD }}>
+      <Section aria-label="How to use this page" eyebrow="Welcome" title="How to use this page" summary="A 20 second look at what T-BAR is and where to find things." open={videoOpen} onToggle={() => setVideoOpen((v) => !v)} mt="mt-6" className="ebn-no-print" bodyClass="p-0">
         <video src={guideVideo.url} poster={guidePoster.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label="20-second welcome to T-BAR 2028 and how to use this page" />
-      </section>
+      </Section>
 
       <section aria-label="T-BAR at a glance" className="mt-6">
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>At a glance</p>
@@ -629,64 +629,34 @@ export default function EBNTbar() {
 
       <Chapter n={1} title="Your T-BAR experience" sub="Tickets, scholarship mission, sponsorships and hotels" />
 
-      <section id="tickets" className="mt-6 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Tickets</p>
-            <h2 className="mt-1 text-xl font-bold">Choose your experience</h2>
-          </div>
-          <Toggle open={ticketsOpen} onClick={() => setTicketsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. These are proposed price structures. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></p>
-        {(ticketsOpen || P) && <div className="mt-5"><TbarExperiences /></div>}
-      </section>
+      <Section id="tickets" mt="mt-6" eyebrow="Tickets" title="Choose your experience"
+        summary={<>VIP Legacy {usd0(TICKETS.vip.early)} · All Access {usd0(TICKETS.allAccess.early)} · General {usd0(TICKETS.general.early)} · Student {usd0(TICKETS.student.early)}. These are proposed price structures. <b style={{ color: GOLD }}>{DEADLINE_MESSAGE}</b></>}
+        open={ticketsOpen} onToggle={() => setTicketsOpen((v) => !v)}>
+        <TbarExperiences />
+      </Section>
 
-      <section id="scholarship" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Scholarship mission</p>
-            <h2 className="mt-1 text-xl font-bold">Supporting future scholars</h2>
-          </div>
-          <Toggle open={scholarOpen} onClick={() => setScholarOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">{usd0(GOALS.scholarship)} in scholarship support and {usd0(GOALS.nextReserve)} to help launch the next T-BAR.</p>
-        {(scholarOpen || P) && <div className="mt-5"><TbarScholarshipGoal /></div>}
-      </section>
+      <Section id="scholarship" eyebrow="Scholarship mission" title="Supporting future scholars"
+        summary={`${usd0(GOALS.scholarship)} in scholarship support and ${usd0(GOALS.nextReserve)} to help launch the next T-BAR.`}
+        open={scholarOpen} onToggle={() => setScholarOpen((v) => !v)}>
+        <TbarScholarshipGoal />
+      </Section>
 
-      <section id="sponsors" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Sponsorship opportunities</p>
-            <h2 className="mt-1 text-xl font-bold">Become a Sponsor</h2>
-          </div>
-          <Toggle open={sponsorsOpen} onClick={() => setSponsorsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">{SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}. These are proposed price structures.</p>
-        {(sponsorsOpen || P) && <div className="mt-5"><TbarSponsorship /></div>}
-      </section>
+      <Section id="sponsors" eyebrow="Sponsorship opportunities" title="Become a Sponsor"
+        summary={`${SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}. These are proposed price structures.`}
+        open={sponsorsOpen} onToggle={() => setSponsorsOpen((v) => !v)}>
+        <TbarSponsorship />
+      </Section>
 
-      <section id="hotels" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Hotel information</p>
-            <h2 className="mt-1 text-xl font-bold">Hotel priority access</h2>
-          </div>
-          <Toggle open={hotelsOpen} onClick={() => setHotelsOpen((v) => !v)} />
-        </div>
-        <p className="mt-1 text-emerald-100">VIP Legacy first, then All Access, then General and Student. Hotels to be announced.</p>
-        {(hotelsOpen || P) && <div className="mt-5"><TbarHotelPriority /></div>}
-      </section>
+      <Section id="hotels" eyebrow="Hotel information" title="Hotel priority access"
+        summary="VIP Legacy first, then All Access, then General and Student. Hotels to be announced."
+        open={hotelsOpen} onToggle={() => setHotelsOpen((v) => !v)}>
+        <TbarHotelPriority />
+      </Section>
 
-      <section id="faq" className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>FAQs and terms</p>
-            <h2 className="mt-1 text-xl font-bold">Questions about T-BAR 2028</h2>
-          </div>
-          <Toggle open={faqOpen} onClick={() => setFaqOpen((v) => !v)} />
-        </div>
-        {(faqOpen || P) && <div className="mt-5"><TbarFaq /></div>}
-      </section>
+      <Section id="faq" eyebrow="FAQs and terms" title="Questions about T-BAR 2028"
+        open={faqOpen} onToggle={() => setFaqOpen((v) => !v)}>
+        <TbarFaq />
+      </Section>
 
       <Chapter n={2} title="The story" sub="How we got here, and the reunion we are bringing back" />
 
