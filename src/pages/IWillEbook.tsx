@@ -11,6 +11,7 @@ import { BookOpen, ChevronRight, ChevronLeft, XCircle, CheckCircle2, Brain, Hear
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { downloadIWillEbookPdf } from "@/lib/generateIWillEbookPdf";
+import FreeGuideDialog from "@/components/books/FreeGuideDialog";
 
 const SITE_URL = "https://coachlyman.com";
 
@@ -381,14 +382,13 @@ const IWillEbook = () => {
             </motion.p>
 
             <motion.div variants={fadeUp} className="mb-10">
-              <Button
-                size="lg"
-                onClick={() => downloadIWillEbookPdf(chapters)}
-                className="gap-2 font-body font-bold"
-              >
-                <Download className="h-4 w-4" />
-                Download Free PDF
-              </Button>
+              <FreeGuideDialog
+                title="Get the free I WILL eBook"
+                description="Tell us where to reach you and your PDF downloads right away."
+                submitLabel="Send me the eBook"
+                onUnlocked={() => downloadIWillEbookPdf(chapters)}
+                trigger={<Button size="lg" className="gap-2 font-body font-bold"><Download className="h-4 w-4" />Download Free PDF</Button>}
+              />
             </motion.div>
 
             {/* Table of Contents */}
