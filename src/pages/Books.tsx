@@ -16,6 +16,8 @@ import journal7min from "@/assets/book-7min-journal.jpg";
 import success7min from "@/assets/book-7min-success.jpg";
 import shatteredMasks1e from "@/assets/book-shattered-masks-1e.jpg";
 import fromICantToIWillCover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
+import iWillTrailer from "@/assets/i-will-trailer-60s-v3.mp4.asset.json";
+import iWillTrailerPoster from "@/assets/i-will-trailer-60s-poster.jpg.asset.json";
 
 const books = [
   {
@@ -98,6 +100,9 @@ const books = [
 ];
 
 const Books = () => {
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [trailerMuted, setTrailerMuted] = useState(true);
+
   return (
     <>
       <Helmet>
