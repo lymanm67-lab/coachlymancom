@@ -27,16 +27,40 @@ export const freeGuideSchema = z.object({
     .optional(),
 });
 
-function triggerDownload() {
+function triggerDownload(url: string, fileName: string) {
   const a = document.createElement("a");
-  a.href = guideAsset.url;
-  a.download = GUIDE_FILENAME;
+  a.href = url;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
 }
 
-export default function FreeGuideDialog({ triggerClassName }: { triggerClassName?: string }) {
+type FreeGuideDialogProps = {
+  triggerClassName?: string;
+  /** Custom trigger element (rendered via asChild). */
+  trigger?: React.ReactNode;
+  title?: string;
+  description?: string;
+  submitLabel?: string;
+  fileUrl?: string;
+  fileName?: string;
+  /** For files built in the browser: called after details are saved instead of downloading fileUrl. */
+  onUnlocked?: () => void;
+};
+
+/** Every free download on the site goes through this form: name and email required, phone optional. */
+export default function FreeGuideDialog({
+  triggerClassName,
+  trigger,
+  title = "Get the free Six-Chapter Guide",
+  description = "From I CAN'T to I WILL™. Tell us where to reach you and your download starts right away.",
+  submitLabel = "Send me the guide",
+  fileUrl = guideAsset.url,
+  fileName = GUIDE_FILENAME,
+  onUnlocked,
+}: FreeGuideDialogProps) {
+  const deliver = () => (onUnlocked ? onUnlocked() : triggerDownload(fileUrl, fileName));
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,7 +92,7 @@ export default function FreeGuideDialog({ triggerClassName }: { triggerClassName
       return;
     }
     setDone(true);
-    triggerDownload();
+    deliver();
   };
 
   return (
@@ -80,6 +104,7 @@ export default function FreeGuideDialog({ triggerClassName }: { triggerClassName
       }}
     >
       <DialogTrigger asChild>
+        {trigger ?? (
         <button
           type="button"
           className={
@@ -90,23 +115,26 @@ export default function FreeGuideDialog({ triggerClassName }: { triggerClassName
           Download Free eBook
           <Download className="w-4 h-4" />
         </button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-heading">Get the free Six-Chapter Guide</DialogTitle>
+          <DialogTitle className="font-heading">{title}</DialogTitle>
           <DialogDescription className="font-body">
-            From I CAN'T to I WILL™. Tell us where to reach you and your download starts right away.
+            {description}
           </DialogDescription>
         </DialogHeader>
 
         {done ? (
           <div className="space-y-4 font-body">
             <p className="text-foreground">
-              Thank you, {form.name.trim().split(" ")[0]}! Your guide is downloading now.
+              Thank you, {form.name.trim().split(" ")[0]}! Your download is starting now.
             </p>
             <a
-              href={guideAsset.url}
-              download={GUIDE_FILENAME}
+              href={onUnlocked ? undefined : fileUrl}
+              download={onUnlocked ? undefined : fileName}
+              onClick={onUnlocked ? (e) => { e.preventDefault(); onUnlocked(); } : undefined}
+              role="button"
               className="inline-flex w-full items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm btn-premium justify-center"
             >
               Download didn't start? Click here
@@ -162,7 +190,7 @@ export default function FreeGuideDialog({ triggerClassName }: { triggerClassName
               className="inline-flex w-full items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm btn-premium justify-center disabled:opacity-60"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-              {saving ? "Saving..." : "Send me the guide"}
+              {saving ? "Saving..." : submitLabel}
             </button>
           </form>
         )}
