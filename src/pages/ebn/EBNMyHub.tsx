@@ -8,6 +8,9 @@ import { AlumniDirectory, MyDirectoryProfile } from "@/components/ebn/EBNDirecto
 import { useEbnMember } from "@/hooks/useEbnMember";
 import TbarCommitteePlanner from "@/components/ebn/TbarCommitteePlanner";
 import TbarSurveyResults from "@/components/ebn/TbarSurveyResults";
+import { ChevronDown } from "lucide-react";
+import { EBN_THEME } from "@/lib/ebnLinks";
+import { useEbnPrintMode } from "@/lib/ebnPrint";
 import { ApprovalQueue, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
 export default function EBNMyHub() {
@@ -62,18 +65,66 @@ export default function EBNMyHub() {
         </div>
         <Button variant="outline" className="bg-white text-stone-900" onClick={async () => { await supabase.auth.signOut(); nav("/ebn/login"); }}>Sign out</Button>
       </div>
-      <div className="mt-8 space-y-6">
-        {rank >= 4 && <ApprovalQueue />}
-        {rank >= 4 && <InvitationsPanel />}
-        {rank >= 2 && <SubmitForms rank={rank} initialTab={wantsVideo ? "video" : wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />}
-        {rank >= 2 && <MySubmissions refresh={refresh} />}
-        {rank >= 3 && <TbarCommitteePlanner />}
-        {rank >= 3 && <TbarSurveyResults />}
-        <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
-        <AlumniDirectory />
-        <SharedReports />
-        {rank >= 5 && <MembersAdmin />}
+      {rank >= 3 && (
+        <div className="mt-8 space-y-6">
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Start here</p>
+          {rank >= 4 && <ApprovalQueue />}
+          <TbarSurveyResults />
+          <TbarCommitteePlanner />
+        </div>
+      )}
+      <div className="mt-8 space-y-4">
+        <HubGroup title="T-BAR" sub="Reunion page, survey and committee sign-up">
+          <LinkRow links={[["T-BAR 2028 page", "/ebn/tbar"], ["Survey results on the T-BAR page", "/ebn/tbar#survey-results"], ["Take the survey", "/ebn/tbar/survey"], ["Join a T-BAR committee", "/ebn/tbar-committee"]]} />
+        </HubGroup>
+        <HubGroup title="Chapter" sub="Agendas, events, documents and shared reports">
+          <LinkRow links={[["Agendas", "/ebn/agendas"], ["Events and calendar", "/ebn/events"], ["Documents", "/ebn/documents"], ["Photos", "/ebn/photos"], ["Videos", "/ebn/videos"]]} />
+          <SharedReports />
+        </HubGroup>
+        {rank >= 2 && (
+          <HubGroup title="Content" sub="Upload photos, reports and videos, and track what you sent" defaultOpen={wantsReport}>
+            <SubmitForms rank={rank} initialTab={wantsVideo ? "video" : wantsReport ? "report" : "photo"} onDone={() => setRefresh((n) => n + 1)} />
+            <MySubmissions refresh={refresh} />
+          </HubGroup>
+        )}
+        <HubGroup title="Members" sub={rank >= 4 ? "Your profile, alumni directory, invitations and member levels" : "Your profile and the alumni directory"}>
+          <MyDirectoryProfile userId={user.id} email={user.email ?? ""} />
+          <AlumniDirectory />
+          {rank >= 4 && <InvitationsPanel />}
+          {rank >= 5 && <MembersAdmin />}
+        </HubGroup>
       </div>
     </EBNShell>
+  );
+}
+
+const { GOLD } = EBN_THEME;
+
+/** An open/close group of My Hub tools; printing opens it so paper copies are complete. */
+function HubGroup({ title, sub, defaultOpen = false, children }: { title: string; sub: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const P = useEbnPrintMode();
+  useEffect(() => { if (defaultOpen) setOpen(true); }, [defaultOpen]);
+  return (
+    <section className="rounded-2xl border border-emerald-800 bg-emerald-950/40">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 p-5 text-left">
+        <div>
+          <h2 className="text-xl font-extrabold">{title}</h2>
+          <p className="text-sm text-emerald-300">{sub}</p>
+        </div>
+        <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {(open || P) && <div className="space-y-6 px-5 pb-5">{children}</div>}
+    </section>
+  );
+}
+
+function LinkRow({ links }: { links: [string, string][] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {links.map(([label, to]) => (
+        <Link key={to} to={to} className="rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-bold hover:bg-emerald-900/40">{label}</Link>
+      ))}
+    </div>
   );
 }
