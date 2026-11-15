@@ -479,7 +479,7 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Survey Results", "survey-results"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Survey Results", "survey-results"], ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
 
