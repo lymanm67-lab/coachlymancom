@@ -13,7 +13,7 @@ import {
 
 const { GOLD, CARD } = EBN_THEME;
 type Row = Record<string, any>;
-const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "recognition", "name", "email", "phone", "volunteer", "sponsor"];
+const COLUMNS = ["created_at", "connection", "attended", "memorable", "change_note", "daytime", "greek", "party", "lodging", "basic_view", "all_access_view", "vip_view", "payment_plan", "recognition", "name", "email", "phone", "text_opt_in", "volunteer", "sponsor"];
 
 /** Totals-only survey numbers anyone can read; reloads each time it is opened. */
 export function useTbarSurveySummary() {
@@ -101,7 +101,7 @@ function CommitteeDetails() {
               {leads.map((r) => (
                 <tr key={r.id} className="border-t border-emerald-900">
                   <td className="py-1 pr-3">{r.name || "No name"}</td><td className="pr-3">{r.email}</td><td className="pr-3">{r.phone || ""}</td>
-                  <td>{[r.volunteer && "Committee", r.sponsor && "Sponsor"].filter(Boolean).join(", ")}</td>
+                  <td>{[r.volunteer && "Committee", r.sponsor && "Sponsor", r.text_opt_in && "Texts OK"].filter(Boolean).join(", ")}</td>
                 </tr>
               ))}
             </tbody>
