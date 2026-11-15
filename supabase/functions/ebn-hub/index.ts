@@ -178,12 +178,12 @@ ${btn(link, "Count me in")}
     if (action === "groupme_post") {
       if (rank < 4) return json({ error: "Only Lyman or Kateri can post to GroupMe." }, 403);
       const p = z.object({
-        group: z.enum(["tbar"]),
+        group: z.enum(["tbar", "chapter"]),
         text: z.string().trim().min(1).max(1000),
       }).safeParse(body);
       if (!p.success) return json({ error: "Type a message of up to 1,000 characters." }, 400);
-      const botId = Deno.env.get("GROUPME_TBAR_BOT_ID");
-      if (!botId) return json({ error: "The T-BAR GroupMe bot is not set up yet." }, 500);
+      const botId = Deno.env.get(p.data.group === "tbar" ? "GROUPME_TBAR_BOT_ID" : "GROUPME_CHAPTER_BOT_ID");
+      if (!botId) return json({ error: "That GroupMe bot is not set up yet." }, 500);
       const r = await fetch("https://api.groupme.com/v3/bots/post", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

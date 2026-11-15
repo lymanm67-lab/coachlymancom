@@ -5,7 +5,9 @@
 - [ ] Send one test post to the T-BAR group (waiting on user OK)
 - [ ] Automatic T-BAR GroupMe reminders (waiting on user: T-BAR meeting schedule)
 - [x] Added 60 opted-in people (survey takers with mobile numbers + committee text opt-ins) to T-BAR GroupMe; Bill Kent excluded
-- [ ] Chapter GroupMe bot: waiting on a second Bot ID for the Akron/Canton group
+- [x] Akron/Canton Bobcats GroupMe group + bot created, Kateri added, chapter post box in My Hub
+- [ ] Email chapter members the Akron/Canton join link (draft waiting on user OK)
+- [ ] Automatic chapter GroupMe reminders (Mon/Tue/Wed 9 AM meeting week)
 
 ## Book update (Nov 15)
 - [x] Add the short book summary and December 8, 2026 release date to Press and the linked pre-order page; verify both pages.
