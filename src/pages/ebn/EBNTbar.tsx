@@ -1,5 +1,5 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Check, ChevronDown } from "lucide-react";
@@ -386,18 +386,73 @@ const WHO_HANDLES_WHAT: [string, string[]][] = [
   ]],
 ];
 
-function Toggle({ open, onClick }: { open: boolean; onClick: () => void }) {
+/**
+ * One collapsible section: the whole header row opens and closes it, and the
+ * chevron on the right shows which way it is. Printing opens every section.
+ */
+function Section({ id, eyebrow, title, summary, open, onToggle, mt = "mt-8", className = "", bodyClass = "px-5 pb-5", children }: {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  summary?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  mt?: string;
+  className?: string;
+  bodyClass?: string;
+  children: ReactNode;
+}) {
+  const P = useEbnPrintMode();
+  const shown = open || P;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={open}
-      className="ebn-no-print flex shrink-0 items-center gap-1 rounded-md border border-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-widest transition-colors hover:bg-emerald-900/40"
-      style={{ color: GOLD }}
-    >
-      {open ? "Hide" : "Show"}
-      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-    </button>
+    <section id={id} className={`${mt} scroll-mt-24 overflow-hidden rounded-2xl border border-emerald-800 ${className}`} style={{ backgroundColor: CARD }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={shown}
+        className="ebn-no-print flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-emerald-900/30"
+      >
+        <span className="min-w-0">
+          {eyebrow && <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{eyebrow}</span>}
+          <span className={`block font-bold ${eyebrow ? "text-xl" : "text-lg"}`}>{title}</span>
+          {summary && <span className="mt-1 block text-sm font-normal text-emerald-100">{summary}</span>}
+        </span>
+        <ChevronDown className={`h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {shown && <div className={bodyClass}>{children}</div>}
+    </section>
+  );
+}
+
+/** A smaller open/close block inside a section, with the same chevron. */
+function SubSection({ title, sub, count, open, onToggle, children }: {
+  title: string;
+  sub?: ReactNode;
+  count?: number;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const P = useEbnPrintMode();
+  const shown = open || P;
+  return (
+    <div className="mt-6">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={shown}
+        className="ebn-no-print flex w-full items-center justify-between gap-3 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block text-sm font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+            {title}{count != null ? ` (${count})` : ""}
+          </span>
+          {sub && <span className="mt-1 block text-sm font-normal text-emerald-100">{sub}</span>}
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {shown && <div className="mt-3">{children}</div>}
+    </div>
   );
 }
 function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
@@ -473,6 +528,9 @@ export default function EBNTbar() {
   const [whoOpen, setWhoOpen] = useState(false);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(true);
+  const [membersOpen, setMembersOpen] = useState(true);
+  const [pendingOpen, setPendingOpen] = useState(true);
   // Printing opens every section so the paper copy is complete.
   const P = useEbnPrintMode();
   // Hand-kept roster plus sign-ups a Hub approver has approved.
