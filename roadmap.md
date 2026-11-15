@@ -133,7 +133,7 @@
 - [ ] Facebook and LinkedIn re-link (user, Content Admin > Social tab)
 
 ## T-BAR survey dashboard (Nov 15)
-- [ ] T-BAR page: public "Survey results" section (totals and charts only) plus committee extras (comments, contacts, spreadsheet)
-- [ ] Key numbers row at the top of the survey results
-- [ ] My Hub: survey, T-BAR tools and approvals first; the rest in T-BAR, Chapter, Content and Members sections that open and close
+- [x] T-BAR page: public "Survey results" section (totals and charts only) plus committee extras (comments, contacts, spreadsheet)
+- [x] Key numbers row at the top of the survey results
+- [x] My Hub: survey, T-BAR tools and approvals first; the rest in T-BAR, Chapter, Content and Members sections that open and close
 - [ ] Comment themes: AI sorts "what would you change" comments into categories once a day (needs the user's go-ahead, uses AI credits)
