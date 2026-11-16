@@ -269,7 +269,7 @@ function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
 
 /** Slice colors for the frustration chart, one per area. */
 const FRICTION_COLORS: Record<FrictionKey, string> = {
-  lodging: GOLD, location: "#3fb68b", greek: "#7fd1e8", parking: "#e8916a", cost: "#c9a3e8", students: "#f5e6a8", timing: "#8a9a94",
+  lodging: GOLD, location: "#3fb68b", greek: "#7fd1e8", parking: "#e8916a", cost: "#c9a3e8", students: "#f5e6a8", timing: "#8a9a94", fun: "#d98294",
 };
 
 /** Pie and bars showing how the question 3 comments split across the frustration areas. */

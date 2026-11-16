@@ -14,4 +14,9 @@ describe("T-BAR friction areas", () => {
   it("leaves out areas nobody mentioned", () => {
     expect(groupFriction(["Nothing"])).toEqual([]);
   });
+  it("puts evening entertainment asks under Entertainment", () => {
+    const g = groupFriction(["There needs to be an “old school” party with a DJ just for alumni.", "Nothing"]);
+    expect(g.map((x) => x.area.key)).toEqual(["fun"]);
+    expect(g[0].area.owner).toBe("Entertainment");
+  });
 });
