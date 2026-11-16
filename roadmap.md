@@ -162,3 +162,7 @@
 
 - [x] Rename Volunteer Coordinator to Alumni & Student Volunteers
 - [x] Add Dannette Render (dannetter58@gmail.com) to Events committee
+
+## Frustrations card (Nov 16)
+- [x] Comments show as text only, no names, emails or phone numbers
+- [x] Label action steps as proposed, not final (chairs confirm Dec 1)
