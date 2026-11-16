@@ -5,7 +5,7 @@ import { sendViaGmail } from "../_shared/gmailSend.ts";
 import { chairNote, LYMAN, OPEN_CHAIRS, welcomeEmail } from "./tbarApproval.ts";
 
 // Approval emails stay off until the owner OKs the drafts; approvals and chair-seat closing still run.
-const TBAR_APPROVAL_EMAILS_ON = false;
+const TBAR_APPROVAL_EMAILS_ON = true;
 
 // Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
 const REPLY_TO = "ebnakroncanton@gmail.com";
