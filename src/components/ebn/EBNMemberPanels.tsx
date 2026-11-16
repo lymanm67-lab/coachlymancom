@@ -519,3 +519,59 @@ export function GroupMePanel({ group }: { group: keyof typeof GROUPME_NAMES }) {
     </div>
   );
 }
+
+/* ---------- T-BAR committee headshots (approvers) ---------- */
+type HeadshotRow = { id: string; name: string; sent_stage: number; received_at: string | null; approved: boolean; url: string | null };
+const STAGE_LABEL = ["Not emailed yet", "First request sent", "Follow-up sent", "Last reminder sent"];
+
+export function HeadshotsPanel() {
+  const [rows, setRows] = useState<HeadshotRow[] | null>(null);
+  const [sendOn, setSendOn] = useState(false);
+  const load = useCallback(async () => {
+    const { data } = await supabase.functions.invoke("ebn-headshots", { body: { action: "list" } });
+    if (data?.ok) { setRows(data.rows); setSendOn(!!data.sendOn); } else setRows([]);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const setApproved = async (id: string, approved: boolean) => {
+    const { data } = await supabase.functions.invoke("ebn-headshots", { body: { action: "approve", id, approved } });
+    if (!data?.ok) return toast.error("That didn't save. Please try again.");
+    toast.success(approved ? "Photo will show on the T-BAR page." : "Photo removed from the T-BAR page.");
+    load();
+  };
+  if (!rows) return <div className={card}><p className="text-sm text-emerald-300">Loading headshots...</p></div>;
+  const received = rows.filter((r) => r.received_at);
+  const waiting = rows.filter((r) => !r.received_at);
+  return (
+    <div className={card}>
+      <h3 className="text-lg font-bold">Committee headshots</h3>
+      <p className="text-sm text-emerald-300">
+        {received.length} received, {waiting.length} still waiting. Requests go out Tuesday Nov 17, Dec 1 and Dec 8 at 9 AM.
+        {!sendOn && " Emails are not turned on yet."} Photos people email back to you need to be added by hand.
+      </p>
+      {received.length > 0 && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {received.map((r) => (
+            <div key={r.id} className="flex items-center gap-3 rounded-xl border border-emerald-800 p-3">
+              {r.url && <img src={r.url} alt={r.name} className="h-16 w-16 shrink-0 rounded-full object-cover object-top" />}
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">{r.name}</p>
+                <p className="text-xs text-emerald-300">{r.approved ? "Showing on the T-BAR page" : "Waiting for your OK"}</p>
+              </div>
+              <Button size="sm" variant={r.approved ? "outline" : "default"} className={r.approved ? "bg-white text-stone-900" : ""} onClick={() => setApproved(r.id, !r.approved)}>
+                {r.approved ? "Hide" : "Approve"}
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+      {waiting.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm font-bold">Still waiting ({waiting.length})</summary>
+          <ul className="mt-2 grid gap-1 text-sm text-emerald-100 sm:grid-cols-2">
+            {waiting.map((r) => <li key={r.id}>{r.name} <span className="text-emerald-400">· {STAGE_LABEL[r.sent_stage] ?? ""}</span></li>)}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

@@ -8,7 +8,7 @@ import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCal
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
 import { TbarSurveyDashboard, useTbarSurveySummary } from "@/components/ebn/TbarSurveyResults";
-import { committeeOfRole, mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
+import { committeeOfRole, mergeApprovedSignups, nameKey, type CommitteeMember } from "@/lib/tbarCommittee";
 import { useTbarFilledChairs } from "@/hooks/useTbarFilledChairs";
 import { toast } from "sonner";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
@@ -544,7 +544,18 @@ export default function EBNTbar() {
     });
   };
   useEffect(loadApproved, []);
-  const ALL_POSITIONS = useMemo(() => buildPositions(committee), [committee]);
+  // Headshots members uploaded and an approver OKed fill in cards that have no photo yet.
+  const [headshots, setHeadshots] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    supabase.functions.invoke("ebn-headshots", { body: { action: "public" } }).then(({ data }) => {
+      if (data?.ok) setHeadshots(new Map((data.photos as { name: string; url: string }[]).map((p) => [nameKey(p.name), p.url])));
+    });
+  }, []);
+  const committeeShown = useMemo(
+    () => (headshots.size ? committee.map((m) => (m.photo ? m : { ...m, photo: headshots.get(nameKey(m.name)) })) : committee),
+    [committee, headshots],
+  );
+  const ALL_POSITIONS = useMemo(() => buildPositions(committeeShown), [committeeShown]);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.

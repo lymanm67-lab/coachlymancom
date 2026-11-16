@@ -11,7 +11,7 @@ import TbarSurveyResults from "@/components/ebn/TbarSurveyResults";
 import { ChevronDown } from "lucide-react";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
-import { ApprovalQueue, GroupMePanel, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
+import { ApprovalQueue, GroupMePanel, HeadshotsPanel, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
 export default function EBNMyHub() {
   const nav = useNavigate();
@@ -77,6 +77,7 @@ export default function EBNMyHub() {
         <HubGroup title="T-BAR" sub="Reunion page, survey and committee sign-up">
           <LinkRow links={[["T-BAR 2028 page", "/ebn/tbar"], ["Survey results on the T-BAR page", "/ebn/tbar#survey-results"], ["Take the survey", "/ebn/tbar/survey"], ["Join a T-BAR committee", "/ebn/tbar-committee"]]} />
           {rank >= 4 && <GroupMePanel group="tbar" />}
+          {rank >= 4 && <HeadshotsPanel />}
         </HubGroup>
         <HubGroup title="Chapter" sub="Agendas, events, documents and shared reports">
           <LinkRow links={[["Agendas", "/ebn/agendas"], ["Events and calendar", "/ebn/events"], ["Documents", "/ebn/documents"], ["Photos", "/ebn/photos"], ["Videos", "/ebn/videos"]]} />
