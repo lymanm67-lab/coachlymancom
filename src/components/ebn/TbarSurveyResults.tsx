@@ -332,14 +332,14 @@ function FrictionCard() {
           <span className="block text-[10px] font-bold uppercase tracking-widest text-red-300">Question 3 · Open to everyone</span>
           <span className="block text-xl font-extrabold">Frustrations and our proposed action plan</span>
           <span className="mt-1 block text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we propose to do. We share this openly. Comments appear without names, emails or phone numbers.</span>
-          {!shown && <span className="mt-1 block text-xs text-emerald-300"><span className="font-bold" style={{ color: GOLD }}>{totalComments}</span> {totalComments === 1 ? "comment" : "comments"} across {groups.length} areas · click to open</span>}
+          {!shown && <span className="mt-1 block text-xs text-emerald-300"><span className="font-bold" style={{ color: GOLD }}>{totalComments}</span> mentions across {groups.length} areas · click to open</span>}
         </span>
         <ChevronDown className={`mt-0.5 h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
       </button>
       {shown && (
         <>
       <p className="mt-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200">The action steps below are proposed, not final. Chairs confirm or change them at the December 1 planning meeting.</p>
-      <FrictionCharts groups={groups} comments={totalComments} />
+      <FrictionCharts groups={groups} comments={comments.length} />
       <div className="mt-4 space-y-3">
         {groups.map(({ area, comments: cs }) => {
           const isOpen = open === area.key || P;
