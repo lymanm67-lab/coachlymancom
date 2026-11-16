@@ -254,7 +254,8 @@ function FrictionCard() {
     <section className="break-inside-avoid rounded-2xl border-2 border-red-400/60 p-5" style={{ backgroundColor: CARD }}>
       <p className="text-[10px] font-bold uppercase tracking-widest text-red-300">Question 3 · Open to everyone</p>
       <h3 className="text-xl font-extrabold">Frustrations and our action plan</h3>
-      <p className="mt-1 text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we plan to do. We share this openly. Comments appear without names, emails or phone numbers.</p>
+      <p className="mt-1 text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we propose to do. We share this openly. Comments appear without names, emails or phone numbers.</p>
+      <p className="mt-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200">The action steps below are proposed, not final. Chairs confirm or change them at the December 1 planning meeting.</p>
       <div className="mt-4 space-y-3">
         {groups.map(({ area, comments: cs }) => {
           const isOpen = open === area.key || P;
@@ -276,7 +277,7 @@ function FrictionCard() {
                     </ul>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Action steps</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Action steps (proposed, not final)</p>
                     <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
                       {area.actions.map((a) => <li key={a}>{a}</li>)}
                     </ul>
