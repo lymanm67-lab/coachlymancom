@@ -13,6 +13,7 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
   const [rows, setRows] = useState<Pending[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = async () => {
     const { data } = await supabase.from("ebn_volunteer_signups")
@@ -25,7 +26,6 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
 
   if (rank < 4 || (rows.length === 0 && !notice)) return null;
 
-  const [notice, setNotice] = useState<string | null>(null);
   const decide = async (id: string, status: "approved" | "hidden") => {
     setBusy(id); setError(null); setNotice(null);
     const { data, error: err } = await supabase.functions.invoke("ebn-hub", { body: { action: "tbar_review", id, status } });
