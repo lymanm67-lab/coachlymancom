@@ -68,6 +68,12 @@ type TimelineStep = { date: string; title: string; summary: string; body: string
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
+  "Chair, Registration and Attendee Services": [
+    "Owns ticket types, terms, capacity limits and confirmations",
+    "Runs check-in, badges and tracking of package benefits",
+    "Handles attendee support, with refunds through Finance",
+    "First task: draft registration needs, Basic vs All Access benefits and guest rules",
+  ],
   "Chair, Legislative Affairs": [
     "Tracks state and federal bills that affect Ohio University, Black alumni and student scholarships",
     "Tracks compliance with Ohio Senate Bill 1 so T-BAR events, scholarships and campus activities follow the law",
