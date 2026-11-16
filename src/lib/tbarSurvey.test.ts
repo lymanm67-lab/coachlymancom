@@ -85,12 +85,12 @@ describe("T-BAR public survey dashboard", () => {
     };
     const k = Object.fromEntries(surveyKeyNumbers(s).map((x) => [x.label, x]));
     expect(k["Responses"].value).toBe("10");
-    expect(k["First reunion"].value).toBe("40%");
-    expect(k["Templeton program"].value).toBe("80%");
-    expect(k["Payment plan"].value).toBe("50%");
+    expect(k["First reunion"].value).toBe("40.0%");
+    expect(k["Templeton program"].value).toBe("80.0%");
+    expect(k["Payment plan"].value).toBe("50.0%");
     // "Either" answers are not counted as a tailgate preference.
-    expect(k["Want a tailgate"].value).toBe("50%");
-    expect(k["Want a tailgate"].sub).toBe("Picked the tailgate or picnic into tailgate. 10% want the picnic only, 40% are fine either way.");
+    expect(k["Want a tailgate"].value).toBe("50.0%");
+    expect(k["Want a tailgate"].sub).toBe("Picked the tailgate or picnic into tailgate. 10.0% want the picnic only, 40.0% are fine either way.");
     expect(k["Ready to help"].value).toBe("3");
   });
 });
