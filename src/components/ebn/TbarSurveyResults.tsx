@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Download, RefreshCw, Sparkles } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { groupFriction } from "@/lib/tbarFriction";
 import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
 import { supabase } from "@/integrations/supabase/client";
 import { csvText } from "@/lib/csvSafe";
@@ -238,6 +239,58 @@ function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
   );
 }
 
+/** Committee only: frustrations from question 3, grouped, with the owning committee and our planned steps. */
+function FrictionCard() {
+  const [comments, setComments] = useState<string[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const P = useEbnPrintMode();
+  useEffect(() => {
+    supabase.rpc("ebn_tbar_change_comments").then(({ data }) => setComments(Array.isArray(data) ? (data as string[]) : []));
+  }, []);
+  if (!comments) return null;
+  const groups = groupFriction(comments);
+  if (!groups.length) return null;
+  return (
+    <section className="break-inside-avoid rounded-2xl border-2 border-red-400/60 p-5" style={{ backgroundColor: CARD }}>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-red-300">Committee only · Question 3</p>
+      <h3 className="text-xl font-extrabold">Frustrations and our action plan</h3>
+      <p className="mt-1 text-sm text-emerald-200">What alumni are unhappy about, who owns it, and what we plan to do. Review at committee meetings.</p>
+      <div className="mt-4 space-y-3">
+        {groups.map(({ area, comments: cs }) => {
+          const isOpen = open === area.key || P;
+          return (
+            <article key={area.key} className="break-inside-avoid rounded-xl border border-emerald-800 bg-black/20">
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : area.key)} className="flex w-full items-center justify-between gap-3 p-4 text-left">
+                <span>
+                  <span className="block text-base font-extrabold">{area.title}</span>
+                  <span className="block text-xs text-emerald-300">{cs.length} {cs.length === 1 ? "comment" : "comments"} · Owner: {area.owner}</span>
+                </span>
+                <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+              </button>
+              {isOpen && (
+                <div className="grid gap-4 border-t border-emerald-800 p-4 md:grid-cols-2">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>What alumni said</p>
+                    <ul className="mt-2 space-y-2 text-sm text-emerald-50">
+                      {cs.map((c, i) => <li key={i} className="border-l-2 border-red-400/60 pl-3 italic">"{c}"</li>)}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Action steps</p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
+                      {area.actions.map((a) => <li key={a}>{a}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 /** Key numbers and a chart for every question. Committee members also get comments and contacts. */
 export function TbarSurveyDashboard({ summary, failed, reload, committee }: { summary: SurveySummary | null; failed: boolean; reload: () => void; committee: boolean }) {
   if (failed) return <p className="text-sm text-emerald-300">Results did not load. <button type="button" className="underline" onClick={reload}>Try again</button></p>;
@@ -273,6 +326,7 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
       </div>
       <PublicThemePie />
       <p className="text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. Comments are shown without names, emails or phone numbers.</p>
+      {committee && <FrictionCard />}
       {committee && <CommitteeDetails />}
     </div>
   );

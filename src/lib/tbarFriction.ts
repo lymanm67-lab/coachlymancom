@@ -1,0 +1,38 @@
+/**
+ * Frustrations in survey question 3 comments, sorted by keyword rules (free, no AI).
+ * Each area carries the committee that owns it and the steps we plan to take.
+ */
+export type FrictionKey = "lodging" | "location" | "greek" | "parking" | "cost" | "students" | "timing";
+export type FrictionArea = { key: FrictionKey; title: string; owner: string; words: RegExp; actions: string[] };
+
+export const FRICTION_AREAS: FrictionArea[] = [
+  { key: "lodging", title: "Hotel prices and housing", owner: "Logistics",
+    words: /hotel|lodging|housing|accommodation|price hike|room/i,
+    actions: ["Lock negotiated room blocks early.", "Add hotel blocks in nearby towns with a shuttle.", "Publish hotel rates as soon as they are set."] },
+  { key: "location", title: "Feelings about Athens and OU", owner: "Program & Legacy",
+    words: /athens|kicked us out|taken advantage|begging|embarrass|ridiculous/i,
+    actions: ["Explain openly why T-BAR returns to campus in 2028.", "Show what OU is providing and what alumni get in return.", "Invite critics to a listening session before tickets go on sale."] },
+  { key: "greek", title: "Too centered on Greek life", owner: "Program & Legacy",
+    words: /greek|non greek|non-greek|separating|individual groups|inclusive/i,
+    actions: ["Balance Greek events with open-to-all mixers.", "Add reunions for choirs, BSCPB and other groups.", "Mark each event 'everyone welcome' on the schedule."] },
+  { key: "parking", title: "Parking and getting around", owner: "Logistics",
+    words: /parking|shuttle/i,
+    actions: ["Reserve alumni parking near main events.", "Run shuttles between hotels and events."] },
+  { key: "cost", title: "Ticket and event costs", owner: "Registration and Attendee Services",
+    words: /cost|price point|expensive|afford/i,
+    actions: ["Promote General and Student tickets beside the Gala.", "Lead every ticket message with the monthly payment plan."] },
+  { key: "students", title: "Too little time with current students", owner: "Alumni & Student Volunteers",
+    words: /student|mentor|sb1|undergrad/i,
+    actions: ["Plan an alumni and student mentoring hour.", "Share how alumni can support students after SB1."] },
+  { key: "timing", title: "Timing, weather and overlap", owner: "Events",
+    words: /cold|weather|overlap|interfere|semester/i,
+    actions: ["Confirm a fall date and say so early.", "Keep daytime and evening events from overlapping."] },
+];
+
+/** Groups comments under each frustration area; one comment can fall in several. Empty areas are left out. */
+export function groupFriction(comments: string[]): { area: FrictionArea; comments: string[] }[] {
+  return FRICTION_AREAS
+    .map((area) => ({ area, comments: comments.filter((c) => area.words.test(c)) }))
+    .filter((g) => g.comments.length > 0)
+    .sort((a, b) => b.comments.length - a.comments.length);
+}
