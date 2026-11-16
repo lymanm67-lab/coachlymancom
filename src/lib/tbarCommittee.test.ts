@@ -39,6 +39,27 @@ describe("approved T-BAR sign-ups", () => {
     expect(merged.filter((m) => m.name.toLowerCase().includes("briley"))).toHaveLength(1);
   });
 
+  it("gives a sign-up approved as chair a chair card", () => {
+    const out = mergeApprovedSignups(roster, [{ name: "Pat Lee", committee: "Entertainment", role: "chair" }]);
+    expect(out[3]).toEqual({ name: "Pat Lee", role: "Chair, Entertainment", status: "officer", committee: "Entertainment" });
+  });
+
+  it("titles an approved Volunteer Coordinator as lead", () => {
+    const out = mergeApprovedSignups(roster, [{ name: "Pat Lee", committee: "Volunteer Coordinator", role: "chair" }]);
+    expect(out[3].role).toBe("Lead, Volunteer Coordinator");
+  });
+
+  it("moves a listed member up to chair when approved as chair", () => {
+    const out = mergeApprovedSignups(roster, [{ name: "Sedric Granger", committee: "Sponsorship and Fundraising", role: "chair" }]);
+    expect(out).toHaveLength(3);
+    expect(out[2]).toMatchObject({ role: "Chair, Sponsorship and Fundraising", status: "officer" });
+  });
+
+  it("keeps a member approval as a member", () => {
+    const out = mergeApprovedSignups(roster, [{ name: "Pat Lee", committee: "Entertainment", role: "member" }]);
+    expect(out[3]).toMatchObject({ role: "Member", status: "member" });
+  });
+
   it("never changes an officer's role", () => {
     const out = mergeApprovedSignups(roster, [{ name: "Tracy Carter", committee: "Logistics" }]);
     expect(out[0]).toEqual(roster[0]);

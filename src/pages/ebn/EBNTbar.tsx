@@ -1,5 +1,5 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Check, ChevronDown } from "lucide-react";
