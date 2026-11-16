@@ -229,7 +229,8 @@ export function surveyStory(s: SurveySummary): StoryPillar[] {
       meaning: first >= 0.3
         ? "T-BAR is reaching alumni who have never been back. Plan a warm welcome for first-timers and explain how the weekend works."
         : "Most are returning reunion-goers, so keep the traditions they love front and center.",
-      slices: slicesOf(attended, { "Yes, more than once": "More than once", "Yes, once": "Once", "Not yet, T-BAR would be my first": "First time" }),
+      // First-timers lead so the highlighted slice matches the headline number.
+      slices: slicesOf([...attended].reverse(), { "Yes, more than once": "More than once", "Yes, once": "Once", "Not yet, T-BAR would be my first": "First time" }),
     } : null,
     s.total ? {
       key: "help", title: "Momentum before tickets", big: s.volunteers.toLocaleString("en-US"), q: QUESTION_NUMBER.contact,
