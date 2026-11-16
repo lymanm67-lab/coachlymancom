@@ -10,6 +10,10 @@
 - [ ] Email the 18 roster members not yet in the chapter GroupMe the join link (draft waiting on user OK)
 - [ ] Automatic chapter GroupMe reminders (Mon/Tue/Wed 9 AM meeting week)
 
+## National EBN T-BAR reminder (Nov 16)
+- [ ] Email national EBN list (Nov 5 report): survey + T-BAR committee reminder, 2 segments, A/B subjects (draft waiting on user OK)
+- [ ] Fix Derrick Holifield's headshot email (waiting on correct address)
+
 ## Book update (Nov 15)
 - [x] Add the short book summary and December 8, 2026 release date to Press and the linked pre-order page; verify both pages.
 
