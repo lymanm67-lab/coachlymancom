@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Download, RefreshCw, Sparkles } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { groupFriction, type FrictionKey } from "@/lib/tbarFriction";
+import { TBAR_COMMITTEES, openChairs, type ApprovedSignup } from "@/lib/tbarCommittee";
 import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
 import { supabase } from "@/integrations/supabase/client";
 import { csvText } from "@/lib/csvSafe";
@@ -365,6 +366,60 @@ function FrictionCard() {
   );
 }
 
+/** Chair seats still open, so the committee's biggest gaps are visible at a glance. */
+function MissingPiecesCard() {
+  const [filled, setFilled] = useState<string[] | null>(null);
+  useEffect(() => {
+    supabase.rpc("ebn_tbar_filled_chair_names").then(({ data }) => setFilled(Array.isArray(data) ? (data as string[]) : []));
+  }, []);
+  if (!filled) return null;
+  const open = openChairs(filled);
+  const totalSeats = TBAR_COMMITTEES.filter((c) => c.chairOpen).length;
+  const filledSeats = totalSeats - open.length;
+  const pie = [
+    { name: "Chair filled", value: filledSeats, color: "#3fb68b" },
+    { name: "Chair open", value: open.length, color: "#e8916a" },
+  ];
+  return (
+    <section className="break-inside-avoid rounded-2xl border-2 border-amber-400/60 p-5" style={{ backgroundColor: CARD }}>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Planning committee</p>
+      <h3 className="text-xl font-extrabold">Still needed: the gaps at a glance</h3>
+      <p className="mt-1 text-sm text-emerald-200">Chair seats still open on the planning committee. Updates the moment an approver fills a seat.</p>
+      <div className="mt-4 grid items-center gap-4 md:grid-cols-2">
+        <div className="relative mx-auto h-52 w-52">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={pie} dataKey="value" nameKey="name" innerRadius={52} outerRadius={100} stroke="none">
+                {pie.map((p) => <Cell key={p.name} fill={p.color} />)}
+              </Pie>
+              <Tooltip formatter={(v: number, n: string) => [`${v} seat${v === 1 ? "" : "s"}`, n]} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-3xl font-extrabold tabular-nums" style={{ color: GOLD }}>{open.length}</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">open of {totalSeats}</span>
+          </div>
+        </div>
+        <ul className="space-y-2">
+          {open.length === 0 && <li className="text-sm font-bold text-emerald-200">Every chair seat is filled. Thank you!</li>}
+          {open.map((name) => (
+            <li key={name} className="rounded-lg border border-emerald-800 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 text-sm font-bold">
+                <span>{name}</span>
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ backgroundColor: "#e8916a22", color: "#e8916a" }}>Chair open</span>
+              </div>
+              <div className="mt-1.5 h-2 rounded-full bg-emerald-900/60">
+                <div className="h-2 w-full rounded-full" style={{ backgroundColor: "#e8916a" }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-3 text-xs text-emerald-300">Interested in chairing one of these? Use the sign-up form on this page and choose Chair.</p>
+    </section>
+  );
+}
+
 /** Key numbers and a chart for every question. Committee members also get comments and contacts. */
 export function TbarSurveyDashboard({ summary, failed, reload, committee }: { summary: SurveySummary | null; failed: boolean; reload: () => void; committee: boolean }) {
   if (failed) return <p className="text-sm text-emerald-300">Results did not load. <button type="button" className="underline" onClick={reload}>Try again</button></p>;
@@ -394,6 +449,7 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
           </div>
         ))}
       </div>
+      <MissingPiecesCard />
       <SurveyStoryCard summary={summary} />
       <PublicThemePie />
       <FrictionCard />
