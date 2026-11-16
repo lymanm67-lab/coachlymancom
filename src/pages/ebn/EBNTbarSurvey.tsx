@@ -11,6 +11,7 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { SURVEY_PRICES } from "@/lib/tbarSurvey";
+import { TBAR_COMMITTEES } from "@/lib/tbarCommittee";
 import {
   MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, contactProblem, emptyAnswers, toggleMemorable,
   type PriceKey, type SingleKey, type SurveyAnswers,
@@ -179,7 +180,7 @@ export default function EBNTbarSurvey() {
       connection: a.connection!, attended: a.attended!, memorable: a.memorable, change_note: t(a.change_note),
       daytime: a.daytime!, greek: a.greek!, party: a.party!, lodging: a.lodging!,
       basic_view: a.basic_view!, all_access_view: a.all_access_view!, vip_view: a.vip_view!, payment_plan: a.payment_plan!, recognition: a.recognition!,
-      name: t(a.name), email: t(a.email), phone: t(a.phone), volunteer: a.volunteer, sponsor: a.sponsor, text_opt_in: a.text_opt_in && !!t(a.phone),
+      name: t(a.name), email: t(a.email), phone: t(a.phone), volunteer: a.volunteer, committees: a.volunteer ? a.committees : [], sponsor: a.sponsor, text_opt_in: a.text_opt_in && !!t(a.phone),
     });
     setBusy(false);
     if (err) return setError("We could not save your answers. Please try again.");
@@ -372,6 +373,20 @@ export default function EBNTbarSurvey() {
                         <input type="checkbox" className="mt-1 h-4 w-4" checked={a.volunteer} onChange={(e) => setA((x) => ({ ...x, volunteer: e.target.checked }))} />
                         I would like to help on a planning committee
                       </label>
+                      {a.volunteer && (
+                        <fieldset className="ml-7 rounded-xl border border-emerald-800 bg-black/20 p-3">
+                          <legend className="px-1 text-xs font-semibold text-emerald-300">Which committees interest you? Pick any.</legend>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            {TBAR_COMMITTEES.map((c) => (
+                              <label key={c.name} className="flex items-start gap-2 text-sm">
+                                <input type="checkbox" className="mt-0.5 h-4 w-4" checked={a.committees.includes(c.name)}
+                                  onChange={(e) => setA((x) => ({ ...x, committees: e.target.checked ? [...x.committees, c.name] : x.committees.filter((n) => n !== c.name) }))} />
+                                {c.name}
+                              </label>
+                            ))}
+                          </div>
+                        </fieldset>
+                      )}
                       <label className="flex items-start gap-3 text-sm font-semibold">
                         <input type="checkbox" className="mt-1 h-4 w-4" checked={a.sponsor} onChange={(e) => setA((x) => ({ ...x, sponsor: e.target.checked }))} />
                         My company or business may want to sponsor

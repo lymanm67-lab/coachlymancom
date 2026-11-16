@@ -5982,6 +5982,7 @@ export type Database = {
           attended: string
           basic_view: string
           change_note: string | null
+          committees: string[]
           connection: string
           created_at: string
           daytime: string
@@ -6005,6 +6006,7 @@ export type Database = {
           attended: string
           basic_view: string
           change_note?: string | null
+          committees?: string[]
           connection: string
           created_at?: string
           daytime: string
@@ -6028,6 +6030,7 @@ export type Database = {
           attended?: string
           basic_view?: string
           change_note?: string | null
+          committees?: string[]
           connection?: string
           created_at?: string
           daytime?: string

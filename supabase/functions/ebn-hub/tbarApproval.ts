@@ -14,7 +14,7 @@ export const OPEN_CHAIRS = new Set([
 
 /** Sitting chair for each committee whose seat was filled when the roster was written. */
 export const TBAR_CHAIRS: Record<string, { name: string; email: string }> = {
-  "Events": { name: "Danita Cornute", email: DANITA },
+  "Event Setup & Decor": { name: "Danita Cornute", email: DANITA },
   "Vendor Contracts": { name: "April Hart, Esq.", email: APRIL },
   "Logistics": { name: "Dr. Lillian Williams", email: "lillianwilliams924@gmail.com" },
   "Student Engagement": { name: "Kenyetta Borden", email: "bordenk612@gmail.com" },
