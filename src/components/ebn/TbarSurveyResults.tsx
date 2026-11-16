@@ -452,13 +452,13 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
       <MissingPiecesCard />
       <SurveyStoryCard summary={summary} />
       <PublicThemePie />
-      <FrictionCard />
       <Fold title="Results by question" summary={`${charts.length} questions · click to open`}>
         <div className="grid items-start gap-3 md:grid-cols-2">
           {charts.map((c) => <Bars key={c.key} n={c.n} title={c.title} t={c.t} />)}
         </div>
         <p className="mt-3 text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. Comments are shown without names, emails or phone numbers.</p>
       </Fold>
+      <FrictionCard />
       {committee && <CommitteeDetails />}
     </div>
   );
