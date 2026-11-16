@@ -239,7 +239,7 @@ function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
   );
 }
 
-/** Committee only: frustrations from question 3, grouped, with the owning committee and our planned steps. */
+/** Public: frustrations from question 3, grouped, with the owning committee and our planned steps. */
 function FrictionCard() {
   const [comments, setComments] = useState<string[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -252,9 +252,9 @@ function FrictionCard() {
   if (!groups.length) return null;
   return (
     <section className="break-inside-avoid rounded-2xl border-2 border-red-400/60 p-5" style={{ backgroundColor: CARD }}>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-red-300">Committee only · Question 3</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-red-300">Question 3 · Open to everyone</p>
       <h3 className="text-xl font-extrabold">Frustrations and our action plan</h3>
-      <p className="mt-1 text-sm text-emerald-200">What alumni are unhappy about, who owns it, and what we plan to do. Review at committee meetings.</p>
+      <p className="mt-1 text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we plan to do. We share this openly. Comments appear without names, emails or phone numbers.</p>
       <div className="mt-4 space-y-3">
         {groups.map(({ area, comments: cs }) => {
           const isOpen = open === area.key || P;
@@ -326,7 +326,7 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
       </div>
       <PublicThemePie />
       <p className="text-xs text-emerald-300">Ticket prices in these questions were proposed prices shown when the survey opened. Comments are shown without names, emails or phone numbers.</p>
-      {committee && <FrictionCard />}
+      <FrictionCard />
       {committee && <CommitteeDetails />}
     </div>
   );
