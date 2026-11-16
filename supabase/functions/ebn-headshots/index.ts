@@ -5,8 +5,8 @@ import { sendViaGmail } from "../_shared/gmailSend.ts";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { headshotEmail, LYMAN, receivedNote, SCHEDULE } from "./emails.ts";
 
-// Headshot requests stay off until the owner approves the drafts.
-const SEND_ON = false;
+// Owner approved the drafts on Nov 15, 2026.
+const SEND_ON = true;
 const BUCKET = "ebn-headshots";
 
 const json = (b: unknown, status = 200) =>
