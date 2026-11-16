@@ -2,7 +2,7 @@
  * Frustrations in survey question 3 comments, sorted by keyword rules (free, no AI).
  * Each area carries the committee that owns it and the steps we plan to take.
  */
-export type FrictionKey = "lodging" | "location" | "greek" | "parking" | "cost" | "students" | "timing";
+export type FrictionKey = "lodging" | "location" | "greek" | "parking" | "cost" | "students" | "timing" | "fun";
 export type FrictionArea = { key: FrictionKey; title: string; owner: string; words: RegExp; actions: string[] };
 
 export const FRICTION_AREAS: FrictionArea[] = [
@@ -27,6 +27,9 @@ export const FRICTION_AREAS: FrictionArea[] = [
   { key: "timing", title: "Timing, weather and overlap", owner: "Events",
     words: /cold|weather|overlap|interfere|semester/i,
     actions: ["Confirm a fall date and say so early.", "Keep daytime and evening events from overlapping."] },
+  { key: "fun", title: "Not enough to do in the evenings", owner: "Entertainment",
+    words: /entertainment|concert|talent show|step show|dj|comedy|party|mixer|things to do|evening/i,
+    actions: ["Book one headline act (concert, comedy or step show) and announce it early.", "Add an adults-only evening mixer with a DJ.", "Publish the full schedule so no two events compete."] },
 ];
 
 /** Groups comments under each frustration area; one comment can fall in several. Empty areas are left out. */
