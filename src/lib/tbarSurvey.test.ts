@@ -102,3 +102,40 @@ describe("question numbers on results", () => {
       .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   });
 });
+
+import { shareInWords, surveyStory } from "./tbarSurvey";
+describe("survey story", () => {
+  it("says shares in plain words", () => {
+    expect(shareInWords(0.795)).toBe("4 in 5");
+    expect(shareInWords(0.39)).toBe("2 in 5");
+    expect(shareInWords(0.5)).toBe("half");
+    expect(shareInWords(0.03)).toBe("fewer than 1 in 10");
+  });
+
+  const base: SurveySummary = { total: 100, updated_at: null, volunteers: 25, sponsors: 4, comments: 0, memorable_responses: 0, memorable: {}, answers: {} };
+
+  it("calls payment plans a must once half or more would use one", () => {
+    const yes = surveyStory({ ...base, answers: { payment_plan: { "Yes, definitely": 22, "Maybe, it depends on the plan": 58, "No, I would pay in full": 20 } } });
+    const p = yes.find((x) => x.key === "afford")!;
+    expect(p.big).toBe("80%");
+    expect(p.headline).toBe("4 in 5 would use or consider a monthly payment plan.");
+    expect(p.meaning).toMatch(/^Offer monthly payment plans/);
+    const no = surveyStory({ ...base, answers: { payment_plan: { "Yes, definitely": 10, "No, I would pay in full": 90 } } });
+    expect(no.find((x) => x.key === "afford")!.meaning).toMatch(/^Most people plan to pay in full/);
+  });
+
+  it("expects a VIP sellout when interested plus maybe reaches the 50 passes", () => {
+    const sold = surveyStory({ ...base, answers: { vip_view: { Interested: 20, Maybe: 30, Pass: 50 } } }).find((x) => x.key === "vip")!;
+    expect(sold.big).toBe("50%");
+    expect(sold.meaning).toMatch(/^50 people said interested or maybe, more than the 50 passes/);
+    const short = surveyStory({ ...base, answers: { vip_view: { Interested: 10, Maybe: 20, Pass: 70 } } }).find((x) => x.key === "vip")!;
+    expect(short.meaning).toMatch(/^30 people said interested or maybe so far, toward 50 passes/);
+  });
+
+  it("leaves out takeaways with no answers and counts volunteers from totals", () => {
+    const s = surveyStory(base);
+    expect(s.map((x) => x.key)).toEqual(["help"]);
+    expect(s[0].headline).toBe("25 volunteers and 4 possible sponsors have stepped up.");
+    expect(s[0].meaning).toMatch(/^That is 25% of everyone who answered/);
+  });
+});

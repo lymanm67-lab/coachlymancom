@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Download, RefreshCw } from "lucide-react";
+import { ChevronDown, Download, RefreshCw, Sparkles } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,8 +7,8 @@ import { csvText } from "@/lib/csvSafe";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 import {
-  MEMORABLE, PRICE_QUESTIONS, QUESTION_NUMBER, SINGLE_QUESTIONS, surveyKeyNumbers, tallyFromCounts,
-  type PriceKey, type SingleKey, type SurveySummary, type Tally,
+  MEMORABLE, PRICE_QUESTIONS, QUESTION_NUMBER, SINGLE_QUESTIONS, surveyKeyNumbers, surveyStory, tallyFromCounts,
+  type PriceKey, type StoryPillar, type SingleKey, type SurveySummary, type Tally,
 } from "@/lib/tbarSurvey";
 
 const { GOLD, CARD } = EBN_THEME;
@@ -177,6 +177,67 @@ function ThemePie({ notes }: { notes: Row[] }) {
   );
 }
 
+/** Slice colors for the story pies: first slice is always the headline answer's group color. */
+const STORY_COLORS = [GOLD, "#3fb68b", "#7fd1e8", "#8a9a94"];
+
+function StoryPie({ p }: { p: StoryPillar }) {
+  const P = useEbnPrintMode();
+  const total = p.slices.reduce((n, x) => n + x.value, 0);
+  return (
+    <div className="flex shrink-0 flex-col items-center">
+      <div className="relative h-[112px] w-[112px]">
+        <PieChart width={112} height={112}>
+          <Pie data={p.slices} dataKey="value" nameKey="label" innerRadius={34} outerRadius={54} paddingAngle={2} stroke="none" isAnimationActive={!P}>
+            {p.slices.map((x, i) => <Cell key={x.label} fill={STORY_COLORS[i % STORY_COLORS.length]} />)}
+          </Pie>
+          <Tooltip formatter={(v: number, n: string) => [`${v} (${total ? Math.round((v / total) * 100) : 0}%)`, n]} contentStyle={{ backgroundColor: CARD, border: "1px solid #065f46", borderRadius: 8 }} itemStyle={{ color: "#ecfdf5" }} />
+        </PieChart>
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg font-extrabold tabular-nums" style={{ color: GOLD }}>{p.big}</span>
+      </div>
+    </div>
+  );
+}
+
+/** "What the data tells us": live takeaways with a small pie each, rebuilt from the totals on every load. */
+function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
+  const pillars = surveyStory(summary);
+  if (!pillars.length) return null;
+  return (
+    <section className="break-inside-avoid rounded-2xl border-2 p-5" style={{ borderColor: GOLD, background: `linear-gradient(135deg, ${GOLD}1f, ${CARD} 45%)` }}>
+      <div className="flex items-start gap-3">
+        <Sparkles className="mt-1 h-5 w-5 shrink-0" style={{ color: GOLD }} />
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Live story · {summary.total.toLocaleString("en-US")} responses</p>
+          <h3 className="text-xl font-extrabold">What the data tells us</h3>
+          <p className="mt-1 text-sm text-emerald-200">These takeaways rewrite themselves as new surveys come in, so they always match the numbers below.</p>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        {pillars.map((p, i) => (
+          <article key={p.key} className={`break-inside-avoid rounded-xl border border-emerald-800 bg-black/20 p-4 ${i === pillars.length - 1 && pillars.length % 2 ? "md:col-span-2" : ""}`}>
+            <div className="flex items-start gap-4">
+              <StoryPie p={p} />
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.q ? `Question ${p.q}` : "All questions"}</p>
+                <h4 className="text-base font-extrabold">{p.title}</h4>
+                <p className="mt-1 text-sm font-semibold text-emerald-50">{p.headline}</p>
+                <p className="mt-1 text-xs text-emerald-200">{p.meaning}</p>
+                <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-emerald-300">
+                  {p.slices.map((x, j) => (
+                    <li key={x.label} className="flex items-center gap-1">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STORY_COLORS[j % STORY_COLORS.length] }} />{x.label} {x.value}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Key numbers and a chart for every question. Committee members also get comments and contacts. */
 export function TbarSurveyDashboard({ summary, failed, reload, committee }: { summary: SurveySummary | null; failed: boolean; reload: () => void; committee: boolean }) {
   if (failed) return <p className="text-sm text-emerald-300">Results did not load. <button type="button" className="underline" onClick={reload}>Try again</button></p>;
@@ -206,6 +267,7 @@ export function TbarSurveyDashboard({ summary, failed, reload, committee }: { su
           </div>
         ))}
       </div>
+      <SurveyStoryCard summary={summary} />
       <div className="grid items-start gap-3 md:grid-cols-2">
         {charts.map((c) => <Bars key={c.key} n={c.n} title={c.title} t={c.t} />)}
       </div>
