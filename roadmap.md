@@ -160,5 +160,5 @@
 - [x] Follow-up email to 21 survey volunteers: pick a committee (list + open chairs), Dec 1 meeting; CC Lyman, April, Danita
 - [x] Question 3 "what would you change" pie chart visible to everyone (no names, emails or phone numbers)
 
-- [ ] Rename Volunteer Coordinator to Alumni & Student Volunteers
-- [ ] Add Dannette Render (dannetter58@gmail.com) to Events committee
+- [x] Rename Volunteer Coordinator to Alumni & Student Volunteers
+- [x] Add Dannette Render (dannetter58@gmail.com) to Events committee
