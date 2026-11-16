@@ -139,7 +139,7 @@ export const QUESTION_NUMBER = {
 } as const;
 
 export function surveyKeyNumbers(s: SurveySummary): KeyNumber[] {
-  const pct = (n: number) => `${Math.round(n * 100)}%`;
+  const pct = (n: number) => `${(Math.round(n * 1000) / 10).toFixed(1)}%`;
   const attended = tallyFromCounts(s.answers.attended, SINGLE_QUESTIONS.attended.options);
   const recognition = tallyFromCounts(s.answers.recognition, SINGLE_QUESTIONS.recognition.options);
   const plan = tallyFromCounts(s.answers.payment_plan, SINGLE_QUESTIONS.payment_plan.options);
