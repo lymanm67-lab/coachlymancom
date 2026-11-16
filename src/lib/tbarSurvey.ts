@@ -160,3 +160,83 @@ export function surveyKeyNumbers(s: SurveySummary): KeyNumber[] {
     { label: "Ready to help", value: s.volunteers.toLocaleString("en-US"), sub: `Volunteers, plus ${s.sponsors} possible sponsors`, q: QUESTION_NUMBER.contact },
   ];
 }
+
+/** Plain "X in Y" wording for a share, e.g. 0.79 -> "4 in 5", 0.5 -> "half". */
+export function shareInWords(p: number): string {
+  if (p <= 0) return "none";
+  if (p >= 0.995) return "everyone";
+  if (p < 0.05) return "fewer than 1 in 10";
+  const tenths = Math.max(1, Math.min(9, Math.round(p * 10)));
+  if (tenths === 5) return "half";
+  const g = tenths % 2 === 0 ? 2 : 1;
+  return `${tenths / g} in ${10 / g}`;
+}
+
+export type StorySlice = { label: string; value: number };
+/** One takeaway on the "What the data tells us" card: a headline, what it means, and a pie. */
+export type StoryPillar = { key: string; title: string; big: string; headline: string; meaning: string; q: number | null; slices: StorySlice[] };
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const slicesOf = (t: Tally, rename: Record<string, string> = {}): StorySlice[] => t.map((x) => ({ label: rename[x.option] ?? x.option, value: x.count }));
+
+/**
+ * The story the numbers tell, rebuilt from live totals so the wording changes as surveys arrive.
+ * Pillars with no answers yet are left out.
+ */
+export function surveyStory(s: SurveySummary): StoryPillar[] {
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
+  const plan = tallyFromCounts(s.answers.payment_plan, SINGLE_QUESTIONS.payment_plan.options);
+  const vip = tallyFromCounts(s.answers.vip_view, PRICE_QUESTIONS.vip_view.options);
+  const recognition = tallyFromCounts(s.answers.recognition, SINGLE_QUESTIONS.recognition.options);
+  const daytime = tallyFromCounts(s.answers.daytime, SINGLE_QUESTIONS.daytime.options);
+  const attended = tallyFromCounts(s.answers.attended, SINGLE_QUESTIONS.attended.options);
+
+  const planYes = share(plan, ["Yes, definitely", "Maybe, it depends on the plan"]);
+  const vipOpen = share(vip, ["Interested", "Maybe"]);
+  const vipPeople = vip.filter((x) => x.option !== "Pass").reduce((n, x) => n + x.count, 0);
+  const honor = share(recognition, ["Yes, make it a highlight of the weekend", "Yes, a short tribute is enough"]);
+  const highlight = share(recognition, ["Yes, make it a highlight of the weekend"]);
+  const tailgate = share(daytime, ["Game-day tailgate", "Picnic that rolls into the tailgate"]);
+  const first = share(attended, ["Not yet, T-BAR would be my first"]);
+  const has = (t: Tally) => t.some((x) => x.count > 0);
+
+  const pillars: (StoryPillar | null)[] = [
+    has(plan) ? {
+      key: "afford", title: "Affordability drives turnout", big: pct(planYes), q: QUESTION_NUMBER.payment_plan,
+      headline: `${cap(shareInWords(planYes))} would use or consider a monthly payment plan.`,
+      meaning: planYes >= 0.5
+        ? "Offer monthly payment plans from the first day tickets go on sale. For many Bobcats, that is what makes the trip possible."
+        : "Most people plan to pay in full, so payment plans are a helpful extra rather than a must.",
+      slices: slicesOf(plan, { "Yes, definitely": "Yes", "Maybe, it depends on the plan": "Maybe", "No, I would pay in full": "Pay in full" }),
+    } : null,
+    has(vip) ? {
+      key: "vip", title: "Real demand for VIP", big: pct(vipOpen), q: QUESTION_NUMBER.pricing,
+      headline: `${pct(vipOpen)} are open to the $${SURVEY_PRICES.vip} VIP Legacy Pass.`,
+      meaning: vipPeople >= SURVEY_PRICES.vipLimit
+        ? `${vipPeople} people said interested or maybe, more than the ${SURVEY_PRICES.vipLimit} passes available. Expect VIP to sell out early once sales open ${SURVEY_PRICES.vipOnSale}.`
+        : `${vipPeople} people said interested or maybe so far, toward ${SURVEY_PRICES.vipLimit} passes. Each VIP pass sends $${SURVEY_PRICES.vipScholarship} to scholarships, so it is worth promoting.`,
+      slices: slicesOf(vip),
+    } : null,
+    has(recognition) ? {
+      key: "legacy", title: "Tradition meets game day", big: pct(honor), q: QUESTION_NUMBER.recognition,
+      headline: `${cap(shareInWords(honor))} want John Newton Templeton honored at T-BAR 2028.`,
+      meaning: `${highlight >= 0.5 ? "Make the Templeton bicentennial a centerpiece of the weekend." : honor >= 0.5 ? "Plan a Templeton tribute: most want one, as a highlight or a short moment." : "Interest is mixed, so keep the tribute short."}${has(daytime) ? ` In the daytime, ${pct(tailgate)} want a game-day tailgate.` : ""}`,
+      slices: slicesOf(recognition, { "Yes, make it a highlight of the weekend": "Make it a highlight", "Yes, a short tribute is enough": "Short tribute", "No, keep the focus elsewhere": "No" }),
+    } : null,
+    has(attended) ? {
+      key: "new", title: "New faces are coming", big: pct(first), q: QUESTION_NUMBER.attended,
+      headline: `${pct(first)} would be coming to their first reunion.`,
+      meaning: first >= 0.3
+        ? "T-BAR is reaching alumni who have never been back. Plan a warm welcome for first-timers and explain how the weekend works."
+        : "Most are returning reunion-goers, so keep the traditions they love front and center.",
+      slices: slicesOf(attended, { "Yes, more than once": "More than once", "Yes, once": "Once", "Not yet, T-BAR would be my first": "First time" }),
+    } : null,
+    s.total ? {
+      key: "help", title: "Momentum before tickets", big: s.volunteers.toLocaleString("en-US"), q: QUESTION_NUMBER.contact,
+      headline: `${s.volunteers} ${s.volunteers === 1 ? "volunteer" : "volunteers"} and ${s.sponsors} possible ${s.sponsors === 1 ? "sponsor" : "sponsors"} have stepped up.`,
+      meaning: `That is ${pct(s.volunteers / s.total)} of everyone who answered, before a single ticket is sold. Follow up with each one while interest is high.`,
+      slices: [{ label: "Volunteered", value: s.volunteers }, { label: "Not yet", value: Math.max(0, s.total - s.volunteers) }],
+    } : null,
+  ];
+  return pillars.filter((p): p is StoryPillar => p !== null);
+}
