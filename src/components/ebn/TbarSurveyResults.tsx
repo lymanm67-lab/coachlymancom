@@ -314,7 +314,7 @@ function FrictionCharts({ groups, comments }: { groups: { area: { key: FrictionK
 function FrictionCard() {
   const [comments, setComments] = useState<string[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const [cardOpen, setCardOpen] = useState(true);
+  const [cardOpen, setCardOpen] = useState(false);
   const P = useEbnPrintMode();
   useEffect(() => {
     supabase.rpc("ebn_tbar_change_comments").then(({ data }) => setComments(Array.isArray(data) ? (data as string[]) : []));
