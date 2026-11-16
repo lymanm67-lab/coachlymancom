@@ -118,4 +118,11 @@ describe("chair seats marked filled by an approver", () => {
     expect(committeeDescription("Alumni & Student Volunteers", ["Alumni & Student Volunteers"])).not.toMatch(/is open/);
     expect(committeeDescription("Entertainment")).toMatch(/This chair is open\.$/);
   });
+  it("keeps Events under Danita with Event Setup & Decor as its own team and no open chair", () => {
+    const names = TBAR_COMMITTEES.map((c) => c.name);
+    expect(names).toContain("Events");
+    expect(names).toContain("Event Setup & Decor");
+    expect(seatChoices("Event Setup & Decor")).toEqual(["member"]);
+    expect(seatChoices("Events")).toEqual(["member"]);
+  });
 });
