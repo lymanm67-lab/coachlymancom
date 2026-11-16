@@ -805,7 +805,7 @@ export default function EBNTbar() {
 
       <Section id="committee" mt="mt-6" title="T-BAR Committee" summary="The people planning the reunion, and those who have been invited to join." open={committeeOpen} onToggle={() => setCommitteeOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
-          {committee.filter((m) => m.status === "officer").map((m) => (
+          {committeeShown.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               {/* Fixed header height (fits a 2-line title and 2-line name) keeps closed cards the same size. */}
               <div className="flex min-h-[7rem] items-center gap-3">
@@ -970,7 +970,7 @@ export default function EBNTbar() {
 
         <SubSection title="Members" count={committee.filter((m) => m.status === "member").length} open={membersOpen} onToggle={() => setMembersOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {committee.filter((m) => m.status === "member").map((m) => (
+          {committeeShown.filter((m) => m.status === "member").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
                 {m.photo ? (
@@ -992,7 +992,7 @@ export default function EBNTbar() {
 
         <SubSection title="Pending confirmation" count={committee.filter((m) => m.status === "pending").length} open={pendingOpen} onToggle={() => setPendingOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {committee.filter((m) => m.status === "pending").map((m) => (
+          {committeeShown.filter((m) => m.status === "pending").map((m) => (
             <div key={m.name} className="rounded-xl border border-dashed border-emerald-600 p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-emerald-600 text-sm font-bold text-emerald-300">
