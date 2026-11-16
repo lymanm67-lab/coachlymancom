@@ -17,7 +17,7 @@ export const NAMESAKE_ARTICLES: Article[] = [
       "Born into slavery in South Carolina, he and his family were freed in 1813 and moved to Adams County, Ohio.",
       "He entered Ohio University in 1824 under President Robert G. Wilson, living and working in the president's home while attending classes.",
       "On September 17, 1828, he graduated, becoming Ohio University's first Black graduate and the fourth Black college graduate in the nation.",
-      "He spent his life as an educator in Chillicothe and Pittsburgh, opened schools for Black children and adults, and spoke out against slavery until his death in 1851.",
+      "He spent his life as an educator, teaching Black students in Chillicothe and Pittsburgh, opening an evening school for adults, and speaking out against slavery until his death in 1851.",
     ],
   },
   {
@@ -60,7 +60,7 @@ export default function TempletonBlackburnHistory() {
         ))}
       </div>
       <p className="mt-4 text-sm text-emerald-100">
-        In 1993 Ohio University's Memorial Auditorium was renamed Templeton-Blackburn Alumni Memorial Auditorium in their honor.
+        In 1993 Ohio University's Memorial Auditorium was renamed the Templeton-Blackburn Alumni Memorial Auditorium in their honor.
         Read both stories together on the{" "}
         <a href={HERITAGE_WALL} target="_blank" rel="noopener noreferrer" className="font-bold underline" style={{ color: GOLD }}>
           African American Alumni Heritage Wall

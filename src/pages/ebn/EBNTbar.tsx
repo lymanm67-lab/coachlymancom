@@ -6,6 +6,7 @@ import { Check, ChevronDown } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
+import TempletonBlackburnHistory from "@/components/ebn/TempletonBlackburnHistory";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
 import { TbarSurveyDashboard, useTbarSurveySummary } from "@/components/ebn/TbarSurveyResults";
 import { committeeOfRole, mergeApprovedSignups, nameKey, type CommitteeMember } from "@/lib/tbarCommittee";
@@ -532,6 +533,7 @@ export default function EBNTbar() {
   const [whoOpen, setWhoOpen] = useState(false);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [albumsOpen, setAlbumsOpen] = useState(false);
+  const [namesakesOpen, setNamesakesOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(true);
   const [pendingOpen, setPendingOpen] = useState(true);
   // Printing opens every section so the paper copy is complete.
@@ -685,7 +687,11 @@ export default function EBNTbar() {
 
       <Chapter n={3} title="The story" sub="How we got here, and the reunion we are bringing back" />
 
-      <Section id="story" mt="mt-6" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Select a step to fold its details away." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
+      <Section id="history" mt="mt-6" title="Templeton and Blackburn: read their history" summary="Who John Newton Templeton and Martha Jane Hunley Blackburn were, with links to their full stories." open={namesakesOpen} onToggle={() => setNamesakesOpen((v) => !v)}>
+        <TempletonBlackburnHistory />
+      </Section>
+
+      <Section id="story" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Select a step to fold its details away." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
         <ol className="space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
           {TIMELINE.map((step) => {
             const isOpen = P || !closedSteps[step.title];
