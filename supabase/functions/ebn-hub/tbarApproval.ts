@@ -9,7 +9,7 @@ export const TBAR_PAGE = "https://hub.akroncantonbobcats.com/ebn/tbar";
 /** Starting vacant seats; ebn_tbar_filled_chairs rows are subtracted at approval time. */
 export const OPEN_CHAIRS = new Set([
   "Sponsorship and Fundraising", "Entertainment",
-  "Registration and Attendee Services", "Volunteer Coordinator",
+  "Registration and Attendee Services", "Alumni & Student Volunteers",
 ]);
 
 /** Sitting chair for each committee whose seat was filled when the roster was written. */

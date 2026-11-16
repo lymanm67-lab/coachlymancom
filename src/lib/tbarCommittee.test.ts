@@ -44,9 +44,9 @@ describe("approved T-BAR sign-ups", () => {
     expect(out[3]).toEqual({ name: "Pat Lee", role: "Chair, Entertainment", status: "officer", committee: "Entertainment" });
   });
 
-  it("titles an approved Volunteer Coordinator as lead", () => {
-    const out = mergeApprovedSignups(roster, [{ name: "Pat Lee", committee: "Volunteer Coordinator", role: "chair" }]);
-    expect(out[3].role).toBe("Lead, Volunteer Coordinator");
+  it("titles an approved Alumni & Student Volunteers signup as chair", () => {
+    const out = mergeApprovedSignups(roster, [{ name: "Pat Lee", committee: "Alumni & Student Volunteers", role: "chair" }]);
+    expect(out[3].role).toBe("Chair, Alumni & Student Volunteers");
   });
 
   it("moves a listed member up to chair when approved as chair", () => {
@@ -88,8 +88,8 @@ describe("committee seat choices", () => {
   });
   it("lists exactly the four vacant chair seats", () => {
     expect(TBAR_COMMITTEES.filter((c) => c.chairOpen).map((c) => c.name).sort()).toEqual([
-      "Entertainment", "Registration and Attendee Services",
-      "Sponsorship and Fundraising", "Volunteer Coordinator",
+      "Alumni & Student Volunteers", "Entertainment",
+      "Registration and Attendee Services", "Sponsorship and Fundraising",
     ]);
   });
 });
@@ -110,12 +110,12 @@ describe("chair seats marked filled by an approver", () => {
     expect(seatChoices("Entertainment", [])).toEqual(["chair", "member"]);
   });
   it("matches open-position titles to their committee", () => {
-    expect(committeeOfRole("Lead, Volunteer Coordinator")).toBe("Volunteer Coordinator");
+    expect(committeeOfRole("Chair, Alumni & Student Volunteers")).toBe("Alumni & Student Volunteers");
     expect(committeeOfRole("Chair, Communications, Marketing and Media")).toBe("Communications, Marketing and Media");
   });
   it("removes the 'chair is open' line once filled", () => {
     expect(committeeDescription("Entertainment", ["Entertainment"])).not.toMatch(/is open/);
-    expect(committeeDescription("Volunteer Coordinator", ["Volunteer Coordinator"])).not.toMatch(/is open/);
+    expect(committeeDescription("Alumni & Student Volunteers", ["Alumni & Student Volunteers"])).not.toMatch(/is open/);
     expect(committeeDescription("Entertainment")).toMatch(/This chair is open\.$/);
   });
 });
