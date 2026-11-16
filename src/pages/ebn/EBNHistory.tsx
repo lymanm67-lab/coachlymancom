@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Award, BookOpen, CalendarDays, ChevronDown, HandHeart, Landmark, Mail, MapPin, Sparkles, UserCheck, Users, Video, type LucideIcon } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
+import TempletonBlackburnHistory from "@/components/ebn/TempletonBlackburnHistory";
 import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 
@@ -241,6 +242,7 @@ const SECTIONS: SectionDef[] = [
   { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
   { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, national recognition, signature programs in pictures, and leadership of the T-BAR 2028 effort." },
+  { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "Templeton and Blackburn: read their history", short: "Their history", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
   { id: "service", icon: HandHeart, eyebrow: "Giving back", title: "Service in our community", short: "Service", summary: "Food drives and beautification projects across Akron, with photos from the work." },
   { id: "membership", icon: UserCheck, eyebrow: "For members", title: "Being an Akron/Canton member", short: "Membership", summary: "How meetings work, what we ask of members, ways to get involved, and how to stay connected." },
 ];
@@ -472,6 +474,7 @@ export default function EBNHistory() {
         <div className="mt-4"><PhotoGrid photos={PROGRAM_PHOTOS} /></div>
       </>
     ),
+    namesakes: <TempletonBlackburnHistory />,
     service: (
       <>
         <p className="max-w-3xl text-lg leading-relaxed text-emerald-50">
