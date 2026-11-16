@@ -88,8 +88,8 @@ describe("committee seat choices", () => {
   });
   it("lists exactly the four vacant chair seats", () => {
     expect(TBAR_COMMITTEES.filter((c) => c.chairOpen).map((c) => c.name).sort()).toEqual([
-      "Entertainment", "Registration and Attendee Services",
-      "Sponsorship and Fundraising", "Alumni & Student Volunteers",
+      "Alumni & Student Volunteers", "Entertainment",
+      "Registration and Attendee Services", "Sponsorship and Fundraising",
     ]);
   });
 });
