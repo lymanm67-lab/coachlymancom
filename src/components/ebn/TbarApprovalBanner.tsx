@@ -9,7 +9,7 @@ type Pending = { id: string; name: string; email: string; committee: string | nu
 
 /** Gold notice for Hub approvers listing new T-BAR committee sign-ups awaiting approval. */
 export default function TbarApprovalBanner({ onChange }: { onChange: () => void }) {
-  const { user, rank } = useEbnMember();
+  const { rank } = useEbnMember();
   const [rows, setRows] = useState<Pending[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
