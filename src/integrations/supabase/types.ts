@@ -5754,6 +5754,48 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_headshots: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          created_at: string
+          email: string
+          id: string
+          last_sent_at: string | null
+          name: string
+          photo_path: string | null
+          received_at: string | null
+          sent_stage: number
+          token: string
+        }
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          last_sent_at?: string | null
+          name: string
+          photo_path?: string | null
+          received_at?: string | null
+          sent_stage?: number
+          token?: string
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          last_sent_at?: string | null
+          name?: string
+          photo_path?: string | null
+          received_at?: string | null
+          sent_stage?: number
+          token?: string
+        }
+        Relationships: []
+      }
       ebn_tbar_past_reunions: {
         Row: {
           attendance: number | null
