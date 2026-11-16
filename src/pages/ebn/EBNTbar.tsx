@@ -125,7 +125,7 @@ const ROLE_DUTIES: Record<string, string[]> = {
   "Chair, Logistics": [
     "Plans the weekend schedule, event spaces and how each event runs",
     "Coordinates campus spaces with the Ohio University Alumni Association",
-    "Organizes check-in, signage and day-of setup, with volunteers placed by the Volunteer Coordinator",
+    "Organizes check-in, signage and day-of setup, with volunteers placed by Alumni & Student Volunteers",
     "Makes every event accessible: ramps and entrances, seating, restrooms, parking and requests for accommodations",
     "Oversees accommodations: visitor information, accessible rooms and hotel room blocks, working with Vendor Contracts on hotel agreements",
     "Plans transportation and parking: shuttles, pickup locations, parking and dispatch",
@@ -175,7 +175,7 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Leads photo and video coverage of the weekend, with photographers, videographers and supervised student media",
     "First task: list the performers, DJs and step show groups to approach and what each would cost",
   ] },
-  { role: "Lead, Volunteer Coordinator", duties: [
+  { role: "Chair, Alumni & Student Volunteers", duties: [
     "Recruits, schedules and trains volunteers for every T-BAR event",
     "Works with Student Engagement on student volunteers and Logistics on day-of posts",
     "Keeps the volunteer list current and makes sure every volunteer is thanked",

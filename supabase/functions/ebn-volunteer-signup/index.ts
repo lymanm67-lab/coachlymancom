@@ -28,7 +28,7 @@ const schema = z.object({
 // Seats an approver marks filled (ebn_tbar_filled_chairs) are removed at request time.
 const OPEN_CHAIRS = new Set([
   "Sponsorship and Fundraising", "Entertainment",
-  "Registration and Attendee Services", "Volunteer Coordinator",
+  "Registration and Attendee Services", "Alumni & Student Volunteers",
 ]);
 
 async function sendEmail(to: string[], subject: string, html: string) {

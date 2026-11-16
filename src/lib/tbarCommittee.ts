@@ -2,8 +2,8 @@ export type CommitteeStatus = "officer" | "member" | "pending";
 export type CommitteeMember = { name: string; role: string; status: CommitteeStatus; photo?: string; committee?: string };
 export type ApprovedSignup = { name: string; committee: string | null; role?: string | null };
 
-/** Card title for an approved chair: "Lead, Volunteer Coordinator" or "Chair, <committee>". */
-export const chairTitle = (committee: string) => (committee === "Volunteer Coordinator" ? "Lead, " : "Chair, ") + committee;
+/** Card title for an approved chair: "Chair, <committee>". */
+export const chairTitle = (committee: string) => "Chair, " + committee;
 
 /** Compares names loosely so "Dr. Jane Doe", "jane doe" and "Jane H Doe" are the same person. */
 export const nameKey = (name: string) =>
@@ -65,7 +65,7 @@ export const TBAR_COMMITTEES: { name: string; description: string; chairOpen: bo
   { name: "Logistics", chairOpen: false, description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, makes sure every event is accessible to all guests, and oversees accommodations, transportation and parking." },
   { name: "Communications, Marketing and Media", chairOpen: false, description: "Owns messaging, outreach, the T-BAR website, updates and student media coverage, led by Chair Kendra Hatcher King." },
   { name: "Registration and Attendee Services", chairOpen: true, description: "Owns ticket types, confirmations, check-in, badges and attendee support. This chair is open." },
-  { name: "Volunteer Coordinator", chairOpen: true, description: "Recruits, schedules and trains volunteers for every T-BAR event, working with Student Engagement and Logistics. This lead role is open." },
+  { name: "Alumni & Student Volunteers", chairOpen: true, description: "Recruits, schedules and trains volunteers for every T-BAR event, working with Student Engagement and Logistics. This chair is open." },
   { name: "Historian and Archivist", chairOpen: false, description: "Gathers photos and stories of Templeton, Blackburn and Black alumni history for the VIP Legacy Reception, led by Chair Vincent Briley." },
   { name: "Student Engagement", chairOpen: false, description: "Connects current students with alumni, recruits student volunteers and works with Black student groups." },
   { name: "Legislative Affairs", chairOpen: false, description: "Works with state and local leaders on support, recognition and public partnerships for the reunion." },
@@ -77,7 +77,7 @@ export const openChairs = (filled: Iterable<string> = []): string[] => {
   return TBAR_COMMITTEES.filter((c) => c.chairOpen && !closed.has(c.name)).map((c) => c.name);
 };
 
-/** Committee name behind an open-position title such as "Chair, Entertainment" or "Lead, Volunteer Coordinator". */
+/** Committee name behind an open-position title such as "Chair, Entertainment" or "Chair, Alumni & Student Volunteers". */
 export const committeeOfRole = (role: string) => role.replace(/^(Chair|Lead), /, "");
 
 /** Committee description without the "this chair is open" line once the seat is filled. */
