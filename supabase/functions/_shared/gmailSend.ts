@@ -30,6 +30,7 @@ function body(html: string, atts?: { filename: string; content: string; type?: s
 export async function sendViaGmail(opts: {
   to: string;
   cc?: string;
+  replyTo?: string;
   subject: string;
   html: string;
   from?: string;
@@ -44,6 +45,7 @@ export async function sendViaGmail(opts: {
       `From: ${header(opts.from ?? EBN_FROM)}`,
       `To: ${opts.to}`,
       ...(opts.cc ? [`Cc: ${opts.cc}`] : []),
+      ...(opts.replyTo ? [`Reply-To: ${opts.replyTo}`] : []),
       `Subject: ${header(opts.subject)}`,
       "MIME-Version: 1.0",
       ...body(opts.html, opts.attachments),
