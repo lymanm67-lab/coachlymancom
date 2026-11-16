@@ -90,12 +90,13 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Connects the committee with university offices for marketing, alumni lists and approvals",
     "Reports OUAA updates and deadlines at each committee meeting",
   ],
-  "Chair, Event Setup & Decor": [
-    "Plans room layouts, decorations, centerpieces, stage and photo backdrops for the VIP Legacy Reception, Urban Scholars Gala, Stroll-Off, Gospel Showcase and campus events",
-    "Leads day-of setup and teardown crews, working with Logistics on spaces and accessibility",
-    "Works with the Entertainment, Program & Legacy and Sponsorship chairs so each room fits its event and sponsors",
+  "Chair, Events": [
+    "Owns the T-BAR event calendar: the VIP Legacy Reception, Urban Scholars Gala, Stroll-Off, Gospel Showcase and campus events",
+    "Confirms event dates, venues and running order with Logistics and the university",
+    "Works with the Entertainment, Program & Legacy and Sponsorship chairs on each event",
     "Oversees all T-BAR events and reports to the EBN Events Committee",
-    "Keeps a decor and supplies list within the approved budget",
+    "Leads the Event Setup & Decor team: room layouts, decorations, backdrops, and day-of setup and teardown",
+    "Checks every event from setup to close, including accessibility",
   ],
   "Co-Chair, Planning Committee and University Liaison": [
     "Sets meeting agendas and helps lead committee meetings",
@@ -186,7 +187,7 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
 const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair, Planning Committee and University Liaison", status: "officer", photo: lymanPhotoSrc },
   { name: "April Hart, Esq.", role: "Co-Chair, Planning Committee and Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
-  { name: "Danita Cornute", role: "Chair, Event Setup & Decor", status: "officer", photo: danitaPhotoSrc },
+  { name: "Danita Cornute", role: "Chair, Events", status: "officer", photo: danitaPhotoSrc },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
@@ -316,8 +317,8 @@ const TIMELINE: TimelineStep[] = [
     summary: "In an email to Executive Director Jennifer Bowie, Lyman asked four questions before the December 1 meeting: what authorization the committee already holds, whether a Memorandum of Understanding is needed, whether the reunion name and the August 2028 game date require University approval, and which work the committee may begin now.",
     body: "Lyman wrote to Jennifer Bowie thanking her for outlining Ohio University Alumni Association support and for sharing the alumni contacts, and asked for clarification on four points before December 1. Authorization and partnership: the EBN National Board voted to establish a planning committee for T-BAR 2028; does that action allow EBN to proceed with planning with OUAA serving as a partner, or is separate authorization from Ohio University required, and would a Memorandum of Understanding be needed to formalize the partnership and clarify roles, responsibilities, financial arrangements and decision-making authority? Reunion name: does the proposed name, Templeton-Blackburn Alumni Reunion, require University approval, or does the committee have the authority to adopt it? Event date: has the August 2028 date for the OU vs. HBCU football game been confirmed, and would holding the reunion that weekend require additional approvals? Next steps: while these questions are resolved, which activities can the committee begin, specifically recruiting chairs, contacting potential partners, exploring hotel blocks and developing sponsorship packages, and who should be the point of contact for any required approvals. The email closed by saying the committee wants clear expectations early so it can move forward confidently and accurately communicate EBN's role and OUAA's involvement." },
   { date: "November 10, 2026", title: "Committee structure set",
-    summary: "Dr. Lyman Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee. Danita Cornute, Chair, Event Setup & Decor, oversees all T-BAR events and reports to the EBN Events Committee.",
-    body: "The committee's working structure was set. Dr. Lyman Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, leading planning and the committee's chairs. Danita Cornute, Chair, Event Setup & Decor, oversees all T-BAR events and reports to the EBN Events Committee, the national body under which the committee sits." },
+    summary: "Dr. Lyman Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee. Danita Cornute, Chair, Events, oversees all T-BAR events and reports to the EBN Events Committee.",
+    body: "The committee's working structure was set. Dr. Lyman Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, leading planning and the committee's chairs. Danita Cornute, Chair, Events, oversees all T-BAR events and reports to the EBN Events Committee, the national body under which the committee sits." },
   { date: "November 2026", title: "Alumni Association explains the Level 2 Event Request",
     summary: "Jennifer Bowie replied that official planning with the Alumni Association begins once an EBN affiliate submits a Level 2 Event Request. No Memorandum of Understanding is required, and the committee's proposal becomes that request.",
     body: "Jennifer Bowie answered Lyman's four questions. Authorization and partnership: the official planning partnership with the Ohio University Alumni Association begins once it receives a Level 2 Event Request from an EBN affiliate or affiliates. Alumni Association staff will review the request, ask questions and authorize moving forward. No Memorandum of Understanding is required, and the exploratory committee is creating the reunion proposal that will be submitted as that Level 2 request. Reunion name: she recommended that the reunion planning committee discuss and approve the name once the reunion is requested and the committee is formed. Event date: the August 2028 date for the OU vs. HBCU football game has not been confirmed. She advised leaving the specific date, beyond Fall 2028, to the reunion committee, since it may be several months before the university has a full picture of that fall's schedule, and said this should not hold up the Level 2 request. Next steps: once the request is submitted and reviewed, the Alumni Association will assign a point of contact, and staff will begin working with EBN on recruiting chairs, contacting partners, hotel blocks and sponsorship packages." },

@@ -59,7 +59,8 @@ export type SeatRole = "member" | "chair";
 export const TBAR_COMMITTEES: { name: string; description: string; chairOpen: boolean }[] = [
   { name: "Sponsorship and Fundraising", chairOpen: true, description: "Recruits sponsors, tracks sponsor benefits and pledges, and coordinates Urban Scholars gifts. This chair is open." },
   { name: "Vendor Contracts", chairOpen: false, description: "Works with food, merchandise and service vendors on applications, fees and agreements, helps secure hotel room blocks, and owns the budget, contract tracking and financial reports." },
-  { name: "Event Setup & Decor", chairOpen: false, description: "Plans room layouts, decorations, centerpieces, stage and photo backdrops, and leads day-of setup and teardown for every T-BAR event, working with Logistics." },
+  { name: "Events", chairOpen: false, description: "Builds the T-BAR event calendar, confirms dates and venues with Logistics and the university, oversees Event Setup & Decor, and checks each event from setup to close." },
+  { name: "Event Setup & Decor", chairOpen: false, description: "Part of the Events committee, under the Events chair. Plans room layouts, decorations, centerpieces, stage and photo backdrops, and handles day-of setup and teardown for every T-BAR event, working with Logistics." },
   { name: "Entertainment", chairOpen: true, description: "Plans music, DJs and performers, and coordinates the step show and the weekend entertainment schedule, and leads photo and video coverage of the weekend. This chair is open." },
   { name: "Program & Legacy", chairOpen: false, description: "Leads legacy recognition and alumni honorees, the VIP Legacy Reception and the Urban Scholars Gala." },
   { name: "Logistics", chairOpen: false, description: "Plans the weekend schedule, event spaces, setup and safety with campus partners, makes sure every event is accessible to all guests, and oversees accommodations, transportation and parking." },
