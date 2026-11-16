@@ -11,7 +11,7 @@ export const FRICTION_AREAS: FrictionArea[] = [
     actions: ["Lock negotiated room blocks early.", "Add hotel blocks in nearby towns with a shuttle.", "Publish hotel rates as soon as they are set."] },
   { key: "location", title: "Feelings about Athens and OU", owner: "Program & Legacy",
     words: /athens|kicked us out|taken advantage|begging|embarrass|ridiculous/i,
-    actions: ["Explain openly why T-BAR returns to campus in 2028.", "Show what OU is providing and what alumni get in return.", "Invite critics to a listening session before tickets go on sale."] },
+    actions: ["Say it plainly: this is a Committee-led reunion, not an OU-led one. OU handles space, registrations and payment processing; the Committee decides.", "Share what OU provides (space, registration and payment processing) and what the Committee controls (program, events and decisions).", "Center the weekend on honoring John Newton Templeton and Martha Jane Hunley Blackburn, the first Black graduates of OU, in a meaningful way."] },
   { key: "greek", title: "Too centered on Greek life", owner: "Program & Legacy",
     words: /greek|non greek|non-greek|separating|individual groups|inclusive/i,
     actions: ["Balance Greek events with open-to-all mixers.", "Add reunions for choirs, BSCPB and other groups.", "Mark each event 'everyone welcome' on the schedule."] },
