@@ -330,6 +330,13 @@
       "when": 1794789035991,
       "tag": "0046_tbar_approved_chairs_on_roster",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794789698069,
+      "tag": "0047_tbar_headshot_requests",
+      "breakpoints": true
     }
   ]
 }

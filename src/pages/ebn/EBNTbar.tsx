@@ -8,7 +8,7 @@ import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCal
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
 import { TbarSurveyDashboard, useTbarSurveySummary } from "@/components/ebn/TbarSurveyResults";
-import { committeeOfRole, mergeApprovedSignups, type CommitteeMember } from "@/lib/tbarCommittee";
+import { committeeOfRole, mergeApprovedSignups, nameKey, type CommitteeMember } from "@/lib/tbarCommittee";
 import { useTbarFilledChairs } from "@/hooks/useTbarFilledChairs";
 import { toast } from "sonner";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
@@ -544,7 +544,18 @@ export default function EBNTbar() {
     });
   };
   useEffect(loadApproved, []);
-  const ALL_POSITIONS = useMemo(() => buildPositions(committee), [committee]);
+  // Headshots members uploaded and an approver OKed fill in cards that have no photo yet.
+  const [headshots, setHeadshots] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    supabase.functions.invoke("ebn-headshots", { body: { action: "public" } }).then(({ data }) => {
+      if (data?.ok) setHeadshots(new Map((data.photos as { name: string; url: string }[]).map((p) => [nameKey(p.name), p.url])));
+    });
+  }, []);
+  const committeeShown = useMemo(
+    () => (headshots.size ? committee.map((m) => (m.photo ? m : { ...m, photo: headshots.get(nameKey(m.name)) })) : committee),
+    [committee, headshots],
+  );
+  const ALL_POSITIONS = useMemo(() => buildPositions(committeeShown), [committeeShown]);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
@@ -794,7 +805,7 @@ export default function EBNTbar() {
 
       <Section id="committee" mt="mt-6" title="T-BAR Committee" summary="The people planning the reunion, and those who have been invited to join." open={committeeOpen} onToggle={() => setCommitteeOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
-          {committee.filter((m) => m.status === "officer").map((m) => (
+          {committeeShown.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
               {/* Fixed header height (fits a 2-line title and 2-line name) keeps closed cards the same size. */}
               <div className="flex min-h-[7rem] items-center gap-3">
@@ -959,7 +970,7 @@ export default function EBNTbar() {
 
         <SubSection title="Members" count={committee.filter((m) => m.status === "member").length} open={membersOpen} onToggle={() => setMembersOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {committee.filter((m) => m.status === "member").map((m) => (
+          {committeeShown.filter((m) => m.status === "member").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-800 p-4" style={{ backgroundColor: CARD }}>
               <div className="flex items-center gap-3">
                 {m.photo ? (
@@ -981,7 +992,7 @@ export default function EBNTbar() {
 
         <SubSection title="Pending confirmation" count={committee.filter((m) => m.status === "pending").length} open={pendingOpen} onToggle={() => setPendingOpen((v) => !v)}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {committee.filter((m) => m.status === "pending").map((m) => (
+          {committeeShown.filter((m) => m.status === "pending").map((m) => (
             <div key={m.name} className="rounded-xl border border-dashed border-emerald-600 p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-emerald-600 text-sm font-bold text-emerald-300">
