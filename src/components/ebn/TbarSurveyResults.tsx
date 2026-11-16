@@ -202,7 +202,7 @@ function StoryPie({ p }: { p: StoryPillar }) {
 
 /** One takeaway: the header row opens and closes it; inside are the pie, the story and a bar breakdown. Printing opens all. */
 function StoryPillarCard({ p, wide }: { p: StoryPillar; wide: boolean }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const P = useEbnPrintMode();
   const shown = open || P;
   const total = p.slices.reduce((n, x) => n + x.value, 0);
@@ -314,8 +314,6 @@ function FrictionCharts({ groups, comments }: { groups: { area: { key: FrictionK
 /** Public: frustrations from question 3, grouped, with the owning committee and our planned steps. */
 function FrictionCard() {
   const [comments, setComments] = useState<string[] | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const P = useEbnPrintMode();
   useEffect(() => {
     supabase.rpc("ebn_tbar_change_comments").then(({ data }) => setComments(Array.isArray(data) ? (data as string[]) : []));
   }, []);
@@ -330,37 +328,19 @@ function FrictionCard() {
       <p className="mt-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200">The action steps below are proposed, not final. Chairs confirm or change them at the December 1 planning meeting.</p>
       <FrictionCharts groups={groups} comments={comments.length} />
       <p className="mt-4 text-xs text-emerald-300">Click an area below to read what alumni said and the proposed steps.</p>
-      <div className="mt-2 space-y-3">
-        {groups.map(({ area, comments: cs }) => {
-          const isOpen = open === area.key || P;
-          return (
-            <article key={area.key} className="break-inside-avoid rounded-xl border border-emerald-800 bg-black/20">
-              <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : area.key)} className="flex w-full items-center justify-between gap-3 p-4 text-left">
-                <span>
-                  <span className="block text-base font-extrabold">{area.title}</span>
-                  <span className="block text-xs text-emerald-300">{cs.length} {cs.length === 1 ? "comment" : "comments"} · Owner: {area.owner}</span>
-                </span>
-                <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
-              </button>
-              {isOpen && (
-                <div className="grid gap-4 border-t border-emerald-800 p-4 md:grid-cols-2">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>What alumni said</p>
-                    <ul className="mt-2 space-y-2 text-sm text-emerald-50">
-                      {cs.map((c, i) => <li key={i} className="border-l-2 border-red-400/60 pl-3 italic">"{c}"</li>)}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Action steps (proposed, not final)</p>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
-                      {area.actions.map((a) => <li key={a}>{a}</li>)}
-                    </ul>
-                  </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
+      <div className="mt-2 grid items-start gap-3 md:grid-cols-2">
+        {groups.map(({ area, comments: cs }) => (
+          <Fold key={area.key} badge={`${cs.length} ${cs.length === 1 ? "comment" : "comments"}`} title={area.title} summary={`Owner: ${area.owner} · click to open`}>
+            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>What alumni said</p>
+            <ul className="mt-2 space-y-2 text-sm text-emerald-50">
+              {cs.map((c, i) => <li key={i} className="border-l-2 border-red-400/60 pl-3 italic">"{c}"</li>)}
+            </ul>
+            <p className="mt-3 text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Action steps (proposed, not final)</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-emerald-100">
+              {area.actions.map((a) => <li key={a}>{a}</li>)}
+            </ul>
+          </Fold>
+        ))}
       </div>
     </section>
   );
