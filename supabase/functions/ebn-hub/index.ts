@@ -236,7 +236,7 @@ ${btn(link, "Count me in")}
         date: new Date(`${ag.meeting_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }),
         time: ag.start_time || "7:00 PM", zoom: ag.zoom_url as string,
       } : null;
-      const a = { name: row.name, committee: row.committee, role, meeting };
+      const a = { name: row.name, email: String(row.email ?? "").trim().toLowerCase(), committee: row.committee, role, meeting };
       let emailed = true;
       try {
         const w = welcomeEmail(a);
