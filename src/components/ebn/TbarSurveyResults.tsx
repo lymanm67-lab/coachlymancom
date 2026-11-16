@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Download, RefreshCw, Sparkles } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { groupFriction, type FrictionKey } from "@/lib/tbarFriction";
+import { TBAR_COMMITTEES, openChairs, type ApprovedSignup } from "@/lib/tbarCommittee";
 import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
 import { supabase } from "@/integrations/supabase/client";
 import { csvText } from "@/lib/csvSafe";
