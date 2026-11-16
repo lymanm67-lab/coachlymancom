@@ -6,7 +6,8 @@
 - [ ] Automatic T-BAR GroupMe reminders (waiting on user: T-BAR meeting schedule)
 - [x] Added 60 opted-in people (survey takers with mobile numbers + committee text opt-ins) to T-BAR GroupMe; Bill Kent excluded
 - [x] Akron/Canton Bobcats GroupMe group + bot created, Kateri added, chapter post box in My Hub
-- [ ] Email chapter members the Akron/Canton join link (draft waiting on user OK)
+- [x] Labeled the 26 people on the 2026-2027 membership sheet (paid and expired) as roster members
+- [ ] Email the 18 roster members not yet in the chapter GroupMe the join link (draft waiting on user OK)
 - [ ] Automatic chapter GroupMe reminders (Mon/Tue/Wed 9 AM meeting week)
 
 ## Book update (Nov 15)
