@@ -1,6 +1,9 @@
 export type CommitteeStatus = "officer" | "member" | "pending";
 export type CommitteeMember = { name: string; role: string; status: CommitteeStatus; photo?: string; committee?: string };
-export type ApprovedSignup = { name: string; committee: string | null };
+export type ApprovedSignup = { name: string; committee: string | null; role?: string | null };
+
+/** Card title for an approved chair: "Lead, Volunteer Coordinator" or "Chair, <committee>". */
+export const chairTitle = (committee: string) => (committee === "Volunteer Coordinator" ? "Lead, " : "Chair, ") + committee;
 
 /** Compares names loosely so "Dr. Jane Doe", "jane doe" and "Jane H Doe" are the same person. */
 export const nameKey = (name: string) =>
@@ -16,7 +19,8 @@ export const nameKey = (name: string) =>
 
 /**
  * Adds approved committee sign-ups to the hand-kept roster.
- * Existing people are never duplicated; an approved invitee moves from pending to member.
+ * Existing people are never duplicated; an approved invitee moves from pending to member,
+ * and a sign-up approved as chair gets a chair card (officers already on the roster never change).
  */
 export function mergeApprovedSignups(roster: CommitteeMember[], approved: ApprovedSignup[]): CommitteeMember[] {
   const out = roster.map((m) => ({ ...m }));
@@ -25,15 +29,22 @@ export function mergeApprovedSignups(roster: CommitteeMember[], approved: Approv
     const key = nameKey(a.name);
     if (!key) continue;
     const committee = a.committee?.trim() || undefined;
+    const isChair = a.role === "chair" && !!committee;
     const at = index.get(key);
     if (at !== undefined) {
       const m = out[at];
-      if (m.status === "pending") m.status = "member";
-      if (!m.committee && committee && m.status === "member") m.committee = committee;
+      if (m.status === "officer") continue;
+      if (isChair) Object.assign(m, { role: chairTitle(committee!), status: "officer", committee });
+      else {
+        if (m.status === "pending") m.status = "member";
+        if (!m.committee && committee) m.committee = committee;
+      }
       continue;
     }
     index.set(key, out.length);
-    out.push({ name: a.name.trim(), role: "Member", status: "member", committee });
+    out.push(isChair
+      ? { name: a.name.trim(), role: chairTitle(committee!), status: "officer", committee }
+      : { name: a.name.trim(), role: "Member", status: "member", committee });
   }
   return out;
 }

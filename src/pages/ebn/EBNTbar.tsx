@@ -1,5 +1,5 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Check, ChevronDown } from "lucide-react";
@@ -237,15 +237,18 @@ const COMMITTEE: CommitteeMember[] = [
 ];
 
 // Every position in one list: filled roles (grouping shared titles) followed by open ones.
-const ALL_POSITIONS: { role: string; holders: CommitteeMember[]; duties: string[] }[] = [
+const dutiesOf = (role: string) => ROLE_DUTIES[role] ?? OPEN_POSITIONS.find((p) => p.role === role)?.duties;
+
+const buildPositions = (roster: CommitteeMember[]): { role: string; holders: CommitteeMember[]; duties: string[] }[] => [
   ...Object.values(
-    COMMITTEE.filter((m) => m.status === "officer" && ROLE_DUTIES[m.role]).reduce<Record<string, { role: string; holders: CommitteeMember[]; duties: string[] }>>((acc, m) => {
+    roster.filter((m) => m.status === "officer" && dutiesOf(m.role)).reduce<Record<string, { role: string; holders: CommitteeMember[]; duties: string[] }>>((acc, m) => {
       if (acc[m.role]) acc[m.role].holders.push(m);
-      else acc[m.role] = { role: m.role, holders: [m], duties: ROLE_DUTIES[m.role] };
+      else acc[m.role] = { role: m.role, holders: [m], duties: dutiesOf(m.role)! };
       return acc;
     }, {}),
   ),
-  ...OPEN_POSITIONS.map((p) => ({ role: p.role, holders: [] as CommitteeMember[], duties: p.duties })),
+  ...OPEN_POSITIONS.filter((p) => !roster.some((m) => m.status === "officer" && m.role === p.role))
+    .map((p) => ({ role: p.role, holders: [] as CommitteeMember[], duties: p.duties })),
 ];
 
 const initialsOf = (name: string) =>
@@ -537,10 +540,11 @@ export default function EBNTbar() {
   const [committee, setCommittee] = useState<CommitteeMember[]>(COMMITTEE);
   const loadApproved = () => {
     supabase.rpc("ebn_tbar_approved_members").then(({ data }) => {
-      if (data) setCommittee(mergeApprovedSignups(COMMITTEE, data as { name: string; committee: string | null }[]));
+      if (data) setCommittee(mergeApprovedSignups(COMMITTEE, data as { name: string; committee: string | null; role: string | null }[]));
     });
   };
   useEffect(loadApproved, []);
+  const ALL_POSITIONS = useMemo(() => buildPositions(committee), [committee]);
   const [history, setHistory] = useState<HistoryInfo | null>(null);
   useEffect(() => {
     // Returns data only after a committee editor records a source, years and accounting basis.
@@ -806,7 +810,7 @@ export default function EBNTbar() {
                   <span className="block font-bold">{m.name}</span>
                 </span>
               </div>
-              {ROLE_DUTIES[m.role] && (
+              {dutiesOf(m.role) && (
                 <div className="mt-3">
                   <button
                     type="button"
@@ -820,7 +824,7 @@ export default function EBNTbar() {
                   </button>
                   {(openDuties[m.name] || P) && (
                     <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-emerald-100">
-                      {ROLE_DUTIES[m.role].map((d) => <li key={d}>{d}</li>)}
+                      {dutiesOf(m.role)!.map((d) => <li key={d}>{d}</li>)}
                     </ul>
                   )}
                 </div>

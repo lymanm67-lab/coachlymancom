@@ -323,6 +323,13 @@
       "when": 1794788804613,
       "tag": "0045_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794789035991,
+      "tag": "0046_tbar_approved_chairs_on_roster",
+      "breakpoints": true
     }
   ]
 }

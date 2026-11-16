@@ -6068,6 +6068,7 @@ export type Database = {
       }
       ebn_volunteer_signups: {
         Row: {
+          approved_role: string | null
           committee: string | null
           created_at: string
           email: string
@@ -6087,6 +6088,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          approved_role?: string | null
           committee?: string | null
           created_at?: string
           email: string
@@ -6106,6 +6108,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          approved_role?: string | null
           committee?: string | null
           created_at?: string
           email?: string
@@ -15810,6 +15813,7 @@ export type Database = {
         Returns: {
           committee: string
           name: string
+          role: string
         }[]
       }
       ebn_tbar_change_comments: { Args: never; Returns: string[] }
