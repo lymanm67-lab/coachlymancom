@@ -7,7 +7,7 @@
 - [x] Added 60 opted-in people (survey takers with mobile numbers + committee text opt-ins) to T-BAR GroupMe; Bill Kent excluded
 - [x] Akron/Canton Bobcats GroupMe group + bot created, Kateri added, chapter post box in My Hub
 - [x] Labeled the 26 people on the 2026-2027 membership sheet (paid and expired) as roster members
-- [ ] Email the 18 roster members not yet in the chapter GroupMe the join link (draft waiting on user OK)
+- [x] Emailed the GroupMe join link to the 18 roster members (20 addresses incl. out of state and both Myra/Anthony addresses); dropped 2 bounces (aingram@akronohio.gov, russneal@unity365.com)
 - [ ] Automatic chapter GroupMe reminders (Mon/Tue/Wed 9 AM meeting week)
 
 ## National EBN T-BAR reminder (Nov 16)
