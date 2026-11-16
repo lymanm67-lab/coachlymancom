@@ -361,8 +361,6 @@ function FrictionCard() {
           );
         })}
       </div>
-        </>
-      )}
     </section>
   );
 }
