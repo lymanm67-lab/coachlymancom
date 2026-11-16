@@ -199,6 +199,52 @@ function StoryPie({ p }: { p: StoryPillar }) {
   );
 }
 
+/** One takeaway: the header row opens and closes it; inside are the pie, the story and a bar breakdown. Printing opens all. */
+function StoryPillarCard({ p, wide }: { p: StoryPillar; wide: boolean }) {
+  const [open, setOpen] = useState(true);
+  const P = useEbnPrintMode();
+  const shown = open || P;
+  const total = p.slices.reduce((n, x) => n + x.value, 0);
+  return (
+    <article className={`break-inside-avoid rounded-xl border border-emerald-800 bg-black/20 ${wide ? "md:col-span-2" : ""}`}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={shown}
+        className="flex w-full items-start justify-between gap-3 rounded-xl p-4 text-left transition-colors hover:bg-emerald-900/30">
+        <span className="min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.q ? `Question ${p.q}` : "All questions"}</span>
+          <span className="block text-base font-extrabold">{p.title}</span>
+          {!shown && <span className="mt-1 block text-xs text-emerald-300"><span className="font-bold" style={{ color: GOLD }}>{p.big}</span> · {p.headline}</span>}
+        </span>
+        <ChevronDown className={`mt-0.5 h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
+      </button>
+      {shown && (
+        <div className="px-4 pb-4">
+          <div className="flex items-start gap-4">
+            <StoryPie p={p} />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-emerald-50">{p.headline}</p>
+              <p className="mt-1 text-xs text-emerald-200">{p.meaning}</p>
+            </div>
+          </div>
+          <ul className="mt-3 space-y-1.5" aria-label={`${p.title} breakdown`}>
+            {p.slices.map((x, j) => {
+              const share = total ? x.value / total : 0;
+              return (
+                <li key={x.label} className="text-xs">
+                  <div className="flex justify-between gap-2">
+                    <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: STORY_COLORS[j % STORY_COLORS.length] }} />{x.label}</span>
+                    <span className="tabular-nums text-emerald-300">{x.value} · {Math.round(share * 100)}%</span>
+                  </div>
+                  <div className="mt-0.5 h-2 rounded-full bg-black/30"><div className="h-full rounded-full" style={{ width: `${share * 100}%`, backgroundColor: STORY_COLORS[j % STORY_COLORS.length] }} /></div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </article>
+  );
+}
+
 /** "What the data tells us": live takeaways with a small pie each, rebuilt from the totals on every load. */
 function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
   const pillars = surveyStory(summary);
@@ -213,27 +259,8 @@ function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
           <p className="mt-1 text-sm text-emerald-200">These takeaways rewrite themselves as new surveys come in, so they always match the numbers below.</p>
         </div>
       </div>
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
-        {pillars.map((p, i) => (
-          <article key={p.key} className={`break-inside-avoid rounded-xl border border-emerald-800 bg-black/20 p-4 ${i === pillars.length - 1 && pillars.length % 2 ? "md:col-span-2" : ""}`}>
-            <div className="flex items-start gap-4">
-              <StoryPie p={p} />
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{p.q ? `Question ${p.q}` : "All questions"}</p>
-                <h4 className="text-base font-extrabold">{p.title}</h4>
-                <p className="mt-1 text-sm font-semibold text-emerald-50">{p.headline}</p>
-                <p className="mt-1 text-xs text-emerald-200">{p.meaning}</p>
-                <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-emerald-300">
-                  {p.slices.map((x, j) => (
-                    <li key={x.label} className="flex items-center gap-1">
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STORY_COLORS[j % STORY_COLORS.length] }} />{x.label} {x.value}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </article>
-        ))}
+      <div className="mt-4 grid items-start gap-3 md:grid-cols-2">
+        {pillars.map((p, i) => <StoryPillarCard key={p.key} p={p} wide={i === pillars.length - 1 && pillars.length % 2 === 1} />)}
       </div>
     </section>
   );
