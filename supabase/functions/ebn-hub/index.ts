@@ -222,6 +222,8 @@ ${btn(link, "Count me in")}
       const closed = new Set((filled ?? []).map((f: { committee: string }) => f.committee));
       const role: "member" | "chair" =
         row.requested_role === "chair" && OPEN_CHAIRS.has(row.committee) && !closed.has(row.committee) ? "chair" : "member";
+      // Remember the granted role so the public roster shows approved chairs on a chair card.
+      await db.from("ebn_volunteer_signups").update({ approved_role: role }).eq("id", row.id);
       if (role === "chair") {
         await db.from("ebn_tbar_filled_chairs").upsert({ committee: row.committee, filled_by: me.id, filled_at: new Date().toISOString() }, { onConflict: "committee" });
       }
