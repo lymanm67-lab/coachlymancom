@@ -68,6 +68,12 @@ type TimelineStep = { date: string; title: string; summary: string; body: string
 
 // Draft role descriptions, pending committee approval.
 const ROLE_DUTIES: Record<string, string[]> = {
+  "Chair, Registration and Attendee Services": [
+    "Owns ticket types, terms, capacity limits and confirmations",
+    "Runs check-in, badges and tracking of package benefits",
+    "Handles attendee support, with refunds through Finance",
+    "First task: draft registration needs, Basic vs All Access benefits and guest rules",
+  ],
   "Chair, Legislative Affairs": [
     "Tracks state and federal bills that affect Ohio University, Black alumni and student scholarships",
     "Tracks compliance with Ohio Senate Bill 1 so T-BAR events, scholarships and campus activities follow the law",
@@ -161,12 +167,6 @@ const OPEN_POSITIONS: { role: string; duties: string[] }[] = [
     "Keeps pledges separate from cash received",
     "First task: build a prospect list and a plan to fund the $3,500 Stroll-Off prize pool",
   ] },
-  { role: "Chair, Registration and Attendee Services", duties: [
-    "Owns ticket types, terms, capacity limits and confirmations",
-    "Runs check-in, badges and tracking of package benefits",
-    "Handles attendee support, with refunds through Finance",
-    "First task: draft registration needs, Basic vs All Access benefits and guest rules",
-  ] },
   { role: "Chair, Entertainment", duties: [
     "Plans the music, DJs and performers for the weekend",
     "Coordinates the step show and other featured entertainment",
@@ -223,7 +223,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Lexus Davis", role: "Member", status: "member" },
   { name: "Cherrelle Turner", role: "Member", status: "member" },
   { name: "Michael Price", role: "Member", status: "member" },
-  { name: "Lynnette Henderson", role: "Member", status: "member" },
+  { name: "Lynnette Henderson", role: "Chair, Registration and Attendee Services", status: "officer" },
   { name: "Greg Moore", role: "Member", status: "member" },
   { name: "Shannon Ashford", role: "Member", status: "member" },
   { name: "Brittany McNeal", role: "Member", status: "member" },
