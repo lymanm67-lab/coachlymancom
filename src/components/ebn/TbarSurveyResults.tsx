@@ -314,7 +314,6 @@ function FrictionCharts({ groups, comments }: { groups: { area: { key: FrictionK
 function FrictionCard() {
   const [comments, setComments] = useState<string[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const [cardOpen, setCardOpen] = useState(false);
   const P = useEbnPrintMode();
   useEffect(() => {
     supabase.rpc("ebn_tbar_change_comments").then(({ data }) => setComments(Array.isArray(data) ? (data as string[]) : []));
@@ -322,25 +321,15 @@ function FrictionCard() {
   if (!comments) return null;
   const groups = groupFriction(comments);
   if (!groups.length) return null;
-  const shown = cardOpen || P;
-  const totalComments = groups.reduce((n, g) => n + g.comments.length, 0);
   return (
     <section className="break-inside-avoid rounded-2xl border-2 border-red-400/60 p-5" style={{ backgroundColor: CARD }}>
-      <button type="button" onClick={() => setCardOpen((v) => !v)} aria-expanded={shown}
-        className="flex w-full items-start justify-between gap-3 rounded-xl text-left transition-colors hover:bg-red-500/10">
-        <span className="min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-red-300">Question 3 · Open to everyone</span>
-          <span className="block text-xl font-extrabold">Frustrations and our proposed action plan</span>
-          <span className="mt-1 block text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we propose to do. We share this openly. Comments appear without names, emails or phone numbers.</span>
-          {!shown && <span className="mt-1 block text-xs text-emerald-300"><span className="font-bold" style={{ color: GOLD }}>{totalComments}</span> mentions across {groups.length} areas · click to open</span>}
-        </span>
-        <ChevronDown className={`mt-0.5 h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
-      </button>
-      {shown && (
-        <>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-red-300">Question 3 · Open to everyone</p>
+      <h3 className="text-xl font-extrabold">Frustrations and our proposed action plan</h3>
+      <p className="mt-1 text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we propose to do. We share this openly. Comments appear without names, emails or phone numbers.</p>
       <p className="mt-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200">The action steps below are proposed, not final. Chairs confirm or change them at the December 1 planning meeting.</p>
       <FrictionCharts groups={groups} comments={comments.length} />
-      <div className="mt-4 space-y-3">
+      <p className="mt-4 text-xs text-emerald-300">Click an area below to read what alumni said and the proposed steps.</p>
+      <div className="mt-2 space-y-3">
         {groups.map(({ area, comments: cs }) => {
           const isOpen = open === area.key || P;
           return (
@@ -372,8 +361,6 @@ function FrictionCard() {
           );
         })}
       </div>
-        </>
-      )}
     </section>
   );
 }
