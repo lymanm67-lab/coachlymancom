@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Download, RefreshCw, Sparkles } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { groupFriction } from "@/lib/tbarFriction";
+import { groupFriction, type FrictionKey } from "@/lib/tbarFriction";
 import { groupByTheme, type ThemeKey } from "@/lib/tbarThemes";
 import { supabase } from "@/integrations/supabase/client";
 import { csvText } from "@/lib/csvSafe";
@@ -266,6 +266,50 @@ function SurveyStoryCard({ summary }: { summary: SurveySummary }) {
   );
 }
 
+/** Slice colors for the frustration chart, one per area. */
+const FRICTION_COLORS: Record<FrictionKey, string> = {
+  lodging: GOLD, location: "#3fb68b", greek: "#7fd1e8", parking: "#e8916a", cost: "#c9a3e8", students: "#f5e6a8", timing: "#8a9a94",
+};
+
+/** Pie and bars showing how the question 3 comments split across the frustration areas. */
+function FrictionCharts({ groups, comments }: { groups: { area: { key: FrictionKey; title: string; owner: string }; comments: string[] }[]; comments: number }) {
+  const P = useEbnPrintMode();
+  const mentions = groups.reduce((n, g) => n + g.comments.length, 0);
+  const data = groups.map((g) => ({ key: g.area.key, name: g.area.title, value: g.comments.length }));
+  return (
+    <div className="mt-4 break-inside-avoid rounded-xl border border-emerald-800 bg-black/20 p-4">
+      <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Where the frustration sits</p>
+      <p className="mt-1 text-xs text-emerald-300">Share of the {mentions} mentions in {comments} {comments === 1 ? "comment" : "comments"}. One comment can mention more than one area, so these shares add up to all mentions.</p>
+      <div className="mt-3 grid items-center gap-4 md:grid-cols-[240px_1fr]">
+        <div className="h-[230px] break-inside-avoid">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={data} dataKey="value" nameKey="name" innerRadius={52} outerRadius={100} paddingAngle={2} stroke="none" isAnimationActive={!P}>
+                {data.map((d) => <Cell key={d.key} fill={FRICTION_COLORS[d.key]} />)}
+              </Pie>
+              <Tooltip formatter={(v: number, n: string) => [`${v} · ${Math.round((v / mentions) * 100)}%`, n]} contentStyle={{ backgroundColor: CARD, border: "1px solid #065f46", borderRadius: 8 }} itemStyle={{ color: "#ecfdf5" }} labelStyle={{ display: "none" }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <ul className="space-y-1.5" aria-label="Frustration areas by mention count">
+          {data.map((d) => {
+            const share = mentions ? d.value / mentions : 0;
+            return (
+              <li key={d.key} className="text-xs">
+                <div className="flex justify-between gap-2">
+                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: FRICTION_COLORS[d.key] }} />{d.name}</span>
+                  <span className="tabular-nums text-emerald-300">{d.value} · {Math.round(share * 100)}%</span>
+                </div>
+                <div className="mt-0.5 h-2 rounded-full bg-black/30"><div className="h-full rounded-full" style={{ width: `${share * 100}%`, backgroundColor: FRICTION_COLORS[d.key] }} /></div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 /** Public: frustrations from question 3, grouped, with the owning committee and our planned steps. */
 function FrictionCard() {
   const [comments, setComments] = useState<string[] | null>(null);
@@ -288,13 +332,14 @@ function FrictionCard() {
           <span className="block text-[10px] font-bold uppercase tracking-widest text-red-300">Question 3 · Open to everyone</span>
           <span className="block text-xl font-extrabold">Frustrations and our proposed action plan</span>
           <span className="mt-1 block text-sm text-emerald-200">What alumni are unhappy about, who on the committee owns it, and what we propose to do. We share this openly. Comments appear without names, emails or phone numbers.</span>
-          {!shown && <span className="mt-1 block text-xs text-emerald-300"><span className="font-bold" style={{ color: GOLD }}>{totalComments}</span> {totalComments === 1 ? "comment" : "comments"} across {groups.length} areas · click to open</span>}
+          {!shown && <span className="mt-1 block text-xs text-emerald-300"><span className="font-bold" style={{ color: GOLD }}>{totalComments}</span> mentions across {groups.length} areas · click to open</span>}
         </span>
         <ChevronDown className={`mt-0.5 h-5 w-5 shrink-0 transition-transform duration-200 ${shown ? "rotate-180" : ""}`} style={{ color: GOLD }} />
       </button>
       {shown && (
         <>
       <p className="mt-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200">The action steps below are proposed, not final. Chairs confirm or change them at the December 1 planning meeting.</p>
+      <FrictionCharts groups={groups} comments={comments.length} />
       <div className="mt-4 space-y-3">
         {groups.map(({ area, comments: cs }) => {
           const isOpen = open === area.key || P;
