@@ -61,12 +61,14 @@ export type SurveyAnswers = Partial<Record<SingleKey | PriceKey, string>> & {
   email: string;
   phone: string;
   volunteer: boolean;
+  /** Committees a volunteer would like to join (names from TBAR_COMMITTEES). */
+  committees: string[];
   sponsor: boolean;
   /** Explicit permission to receive T-BAR reminder texts; needs a mobile number. */
   text_opt_in: boolean;
 };
 
-export const emptyAnswers = (): SurveyAnswers => ({ memorable: [], change_note: "", name: "", email: "", phone: "", volunteer: false, sponsor: false, text_opt_in: false });
+export const emptyAnswers = (): SurveyAnswers => ({ memorable: [], change_note: "", name: "", email: "", phone: "", volunteer: false, committees: [], sponsor: false, text_opt_in: false });
 
 /** Adds or removes a memorable pick, never holding more than MAX_MEMORABLE. */
 export function toggleMemorable(current: string[], pick: string): string[] {

@@ -25,11 +25,11 @@ describe("approved T-BAR sign-ups", () => {
   });
 
   it("treats a middle initial as the same person", () => {
-    const out = mergeApprovedSignups(roster, [{ name: "George H Wilson", committee: "Events" }]);
+    const out = mergeApprovedSignups(roster, [{ name: "George H Wilson", committee: "Event Setup & Decor" }]);
     const withInitial = [...roster, { name: "George Wilson", role: "Member", status: "member" as const }];
-    const merged = mergeApprovedSignups(withInitial, [{ name: "George H Wilson", committee: "Events" }]);
+    const merged = mergeApprovedSignups(withInitial, [{ name: "George H Wilson", committee: "Event Setup & Decor" }]);
     expect(merged.filter((m) => m.name.toLowerCase().includes("wilson"))).toHaveLength(1);
-    expect(merged.find((m) => m.name === "George Wilson")).toMatchObject({ committee: "Events" });
+    expect(merged.find((m) => m.name === "George Wilson")).toMatchObject({ committee: "Event Setup & Decor" });
     expect(out).toHaveLength(4);
   });
 
@@ -82,7 +82,7 @@ describe("committee seat choices", () => {
     expect(seatChoices("No preference")).toEqual(["member"]);
   });
   it("turns a chair request on a filled seat into member", () => {
-    expect(resolveSeat("Events", "chair")).toBe("member");
+    expect(resolveSeat("Event Setup & Decor", "chair")).toBe("member");
     expect(resolveSeat("Entertainment", "chair")).toBe("chair");
     expect(resolveSeat("Entertainment", undefined)).toBe("member");
   });
