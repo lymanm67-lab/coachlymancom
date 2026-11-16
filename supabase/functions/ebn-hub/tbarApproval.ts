@@ -22,6 +22,7 @@ export const TBAR_CHAIRS: Record<string, { name: string; email: string }> = {
   "Legislative Affairs": { name: "Tracy Carter", email: "tcarter1614@sbcglobal.net" },
   "Communications, Marketing and Media": { name: "Kendra Hatcher King", email: "kendrahking@alum.northwestern.edu" },
   "Historian and Archivist": { name: "Vincent Briley", email: "vincentbriley@gmail.com" },
+  "Registration and Attendee Services": { name: "Lynnette Henderson", email: "lynnettehenderson@gmail.com" },
 };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -32,7 +33,7 @@ const wrap = (body: string) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">T-BAR 2028 Planning Committee</p>${body}<p style="margin-top:22px">Go Bobcats!<br/>Akron/Canton Ebony Bobcat Network</p></div>`;
 
 export type Meeting = { date: string; time: string; zoom: string } | null;
-export type Approval = { name: string; committee: string; role: "member" | "chair"; meeting: Meeting };
+export type Approval = { name: string; email?: string; committee: string; role: "member" | "chair"; meeting: Meeting };
 
 const meetingBlock = (m: Meeting) => m
   ? `<p><strong>Next planning meeting:</strong> ${esc(m.date)} at ${esc(m.time)} Eastern on Zoom.</p>${btn(m.zoom, "Join on Zoom")}`
@@ -67,8 +68,10 @@ export function chairNote(a: Approval) {
   const what = isChair
     ? `<p><strong>${esc(a.name)}</strong> was approved as <strong>Chair of ${esc(a.committee)}</strong>. That chair seat is now closed on the T-BAR page.</p>`
     : `<p><strong>${esc(a.name)}</strong> was approved to join <strong>${esc(a.committee)}</strong> as a member.` + (chair ? "" : " This committee still needs a chair.") + `</p>`;
+  const contact = a.email ? `<p><strong>Email:</strong> <a href="mailto:${esc(a.email)}">${esc(a.email)}</a></p>` : "";
   const html = wrap(`<p>Hi ${esc(hello)},</p>
 ${what}
+${contact}
 <p>They've been sent a welcome email with the next meeting details. Please welcome them at the next planning meeting${chair && !isChair ? " and loop them into your committee's work" : ""}.</p>
 ${btn(TBAR_PAGE, "See the committee roster")}`);
   return { to, cc, subject, html };
