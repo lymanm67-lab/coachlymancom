@@ -26,7 +26,7 @@ export const FRICTION_AREAS: FrictionArea[] = [
     actions: ["Plan an alumni and student mentoring hour.", "Share how alumni can support students after SB1."] },
   { key: "timing", title: "Timing, weather and overlap", owner: "Events",
     words: /cold|weather|overlap|interfere|semester/i,
-    actions: ["Confirm a fall date and say so early.", "Keep daytime and evening events from overlapping."] },
+    actions: ["August is the sweet spot: vacations are wrapping up, students are back on campus, and the weather is better for the picnic and tailgate.", "Keep daytime and evening events from overlapping so nobody has to choose.", "Plan a small-scale September moment to honor Templeton's actual graduation month."] },
   { key: "fun", title: "Not enough to do in the evenings", owner: "Entertainment",
     words: /entertainment|concert|talent show|step show|dj|comedy|party|mixer|things to do|evening/i,
     actions: ["Book one headline act (concert, comedy or step show) and announce it early.", "Add an adults-only evening mixer with a DJ.", "Publish the full schedule so no two events compete."] },
