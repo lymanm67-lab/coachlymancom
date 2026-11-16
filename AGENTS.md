@@ -30,3 +30,4 @@
 - Every CSV download builds cells with src/lib/csvSafe.ts (tested), so values typed by visitors open as text, never as spreadsheet formulas.
 - Visitor-typed text in HTML emails goes through _shared/escapeHtml.ts (escapeHtml for bodies, plainLine for subjects/SMS), so nobody can slip links or markup into messages we send.
 - Premium event sign-ups go through the event-register function (admin or active Stripe premium); RLS lets browsers insert only for free published events, so free accounts can't join paid events.
+- T-BAR sign-up approvals run through the ebn-hub tbar_review action, which closes a vacant chair seat and emails the person plus their chair (CC Lyman, April, Danita); chair contacts live only in supabase/functions/ebn-hub/tbarApproval.ts so they never ship to browsers.

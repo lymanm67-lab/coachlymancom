@@ -9,10 +9,11 @@ type Pending = { id: string; name: string; email: string; committee: string | nu
 
 /** Gold notice for Hub approvers listing new T-BAR committee sign-ups awaiting approval. */
 export default function TbarApprovalBanner({ onChange }: { onChange: () => void }) {
-  const { user, rank } = useEbnMember();
+  const { rank } = useEbnMember();
   const [rows, setRows] = useState<Pending[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = async () => {
     const { data } = await supabase.from("ebn_volunteer_signups")
@@ -23,17 +24,19 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
   };
   useEffect(() => { if (rank >= 4) load(); }, [rank]);
 
-  if (rank < 4 || rows.length === 0) return null;
+  if (rank < 4 || (rows.length === 0 && !notice)) return null;
 
   const decide = async (id: string, status: "approved" | "hidden") => {
-    setBusy(id); setError(null);
-    const { error: err } = await supabase.from("ebn_volunteer_signups")
-      .update({ review_status: status, reviewed_at: new Date().toISOString(), reviewed_by: user?.id ?? null })
-      .eq("id", id);
+    setBusy(id); setError(null); setNotice(null);
+    const { data, error: err } = await supabase.functions.invoke("ebn-hub", { body: { action: "tbar_review", id, status } });
     setBusy(null);
-    if (err) { setError("That didn't save. Please try again."); return; }
+    if (err || data?.error) { setError(data?.error || "That didn't save. Please try again."); return; }
     setRows((r) => r.filter((x) => x.id !== id));
-    if (status === "approved") onChange();
+    if (status === "approved") {
+      const seat = data?.role === "chair" ? " Their chair seat is now closed." : "";
+      setNotice(data?.emailed ? `Approved and emailed.${seat}` : data?.emailsOff ? `Approved.${seat} Welcome emails are not turned on yet.` : `Approved.${seat} The emails didn't all go out.`);
+      onChange();
+    }
   };
 
   return (
@@ -44,7 +47,7 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
           {rows.length} new committee sign-up{rows.length === 1 ? "" : "s"} waiting for your approval
         </p>
       </div>
-      <p className="mt-1 text-xs text-emerald-200">Only Hub approvers see this. Approve adds the person to the Members list on this page. Chair requests still need a roster update to show as chair.</p>
+      <p className="mt-1 text-xs text-emerald-200">Only Hub approvers see this. Approve adds the person to the Members list on this page. Approving a chair request closes that chair seat. The person gets a welcome email, and their chair, Lyman, April and Danita get a note.</p>
       <ul className="mt-3 space-y-2">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black/20 p-3">
@@ -67,6 +70,7 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
           </li>
         ))}
       </ul>
+      {notice && <p className="mt-2 text-sm font-bold text-emerald-200">{notice}</p>}
       {error && <p className="mt-2 text-sm font-bold text-red-300">{error}</p>}
     </section>
   );
