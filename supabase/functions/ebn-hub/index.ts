@@ -2,6 +2,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { sendViaGmail } from "../_shared/gmailSend.ts";
+import { chairNote, LYMAN, OPEN_CHAIRS, welcomeEmail } from "./tbarApproval.ts";
+
+// Approval emails stay off until the owner OKs the drafts; approvals and chair-seat closing still run.
+const TBAR_APPROVAL_EMAILS_ON = false;
 
 // Bobcat Hub members: invites, access levels, approval queue, private file links and notices.
 const REPLY_TO = "ebnakroncanton@gmail.com";
@@ -195,6 +199,54 @@ ${btn(link, "Count me in")}
         return json({ error: `GroupMe did not accept the post (${r.status}).`, details: detail }, 502);
       }
       return json({ ok: true });
+    }
+
+    // Approve or hide a T-BAR committee sign-up; approval closes a vacant chair seat and sends emails.
+    if (action === "tbar_review") {
+      if (rank < 4) return json({ error: "Only approvers can review sign-ups." }, 403);
+      const p = z.object({ id: z.string().uuid(), status: z.enum(["approved", "hidden"]) }).safeParse(body);
+      if (!p.success) return json({ error: "Bad request." }, 400);
+      const { data: row } = await db.from("ebn_volunteer_signups")
+        .select("id,name,email,committee,requested_role,review_status")
+        .eq("id", p.data.id).eq("event_key", "tbar-committee").maybeSingle();
+      if (!row) return json({ error: "That sign-up was not found." }, 404);
+      if (row.review_status !== "pending") return json({ ok: true, already: true });
+      const { error: upErr } = await db.from("ebn_volunteer_signups")
+        .update({ review_status: p.data.status, reviewed_at: new Date().toISOString(), reviewed_by: me.id })
+        .eq("id", row.id).eq("review_status", "pending");
+      if (upErr) return json({ error: "That didn't save. Please try again." }, 500);
+      if (p.data.status === "hidden" || !row.committee) return json({ ok: true, emailed: false });
+
+      // A chair request only becomes chair if the seat is still vacant right now.
+      const { data: filled } = await db.from("ebn_tbar_filled_chairs").select("committee");
+      const closed = new Set((filled ?? []).map((f: { committee: string }) => f.committee));
+      const role: "member" | "chair" =
+        row.requested_role === "chair" && OPEN_CHAIRS.has(row.committee) && !closed.has(row.committee) ? "chair" : "member";
+      if (role === "chair") {
+        await db.from("ebn_tbar_filled_chairs").upsert({ committee: row.committee, filled_by: me.id, filled_at: new Date().toISOString() }, { onConflict: "committee" });
+      }
+
+      if (!TBAR_APPROVAL_EMAILS_ON) return json({ ok: true, role, emailed: false, emailsOff: true });
+
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const { data: ag } = await db.from("ebn_agendas").select("meeting_date,start_time,zoom_url")
+        .eq("published", true).ilike("title", "T-BAR%").gte("meeting_date", today)
+        .not("zoom_url", "is", null).order("meeting_date").limit(1).maybeSingle();
+      const meeting = ag ? {
+        date: new Date(`${ag.meeting_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }),
+        time: ag.start_time || "7:00 PM", zoom: ag.zoom_url as string,
+      } : null;
+      const a = { name: row.name, committee: row.committee, role, meeting };
+      let emailed = true;
+      try {
+        const w = welcomeEmail(a);
+        await sendViaGmail({ to: String(row.email).trim().toLowerCase(), cc: LYMAN, subject: w.subject, html: w.html });
+      } catch (e) { console.error("tbar welcome failed", e); emailed = false; }
+      try {
+        const n = chairNote(a);
+        await sendViaGmail({ to: n.to, cc: n.cc, subject: n.subject, html: n.html });
+      } catch (e) { console.error("tbar chair note failed", e); emailed = false; }
+      return json({ ok: true, role, emailed });
     }
 
     // T-BAR committee responses for approvers, shown in My Hub.
