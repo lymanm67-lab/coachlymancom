@@ -436,7 +436,7 @@ const AGENDA: AgendaItem[] = [
     url: HUB,
     urlLabel: "Visit akroncantonbobcats.com",
   },
-  { time: "7:23", title: "Holiday Food Insecurity Drive", body: "Goals for food collected, meals funded, and families served in Akron and Canton. Our Thanksgiving service event, People Feeding People, is Wednesday, November 18.", photo: { url: foodDrive } },
+  { time: "7:23", title: "Holiday Food Insecurity Drive", body: "Goals for food collected, meals funded, and families served in Akron and Canton. Our Thanksgiving service event, People Feeding People, is Wednesday, November 18 at 3:30 PM at the Akron Urban League.", photo: { url: foodDrive } },
   { time: "7:34", title: "T-BAR August 2028 Progress", body: "Where we stand on T-BAR, plus the next committee meeting on December 1 at 7 PM. Want to serve? Check the box below.", photo: mixer },
   { time: "7:45", title: "Text Reminder Roll Call", body: "Share your cell number below so you never miss a meeting or event.", photo: null },
   { time: "7:49", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our affiliate. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },

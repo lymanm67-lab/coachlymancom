@@ -23,8 +23,8 @@ const EVENTS: {
   {
     key: "people-feeding-people",
     title: "Thanksgiving: People Feeding People",
-    when: "Wednesday, November 18, 2026 at noon",
-    where: "Akron, Ohio",
+    when: "Wednesday, November 18, 2026 at 3:30 PM",
+    where: "Akron Urban League, Akron, Ohio",
     img: foodDrive,
     blurb: "Our holiday food drive. Bobcats collect, pack and hand out groceries so neighbors have a full table on Thanksgiving.",
     help: ["Sort and pack food bags", "Hand out groceries to families", "Help with setup and cleanup"],
