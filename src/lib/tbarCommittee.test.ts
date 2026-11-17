@@ -125,4 +125,10 @@ describe("chair seats marked filled by an approver", () => {
     expect(seatChoices("Event Setup & Decor")).toEqual(["member"]);
     expect(seatChoices("Events")).toEqual(["member"]);
   });
+  it("has a filled Vendor Services chair separate from Vendor Contracts", () => {
+    const names = TBAR_COMMITTEES.map((c) => c.name);
+    expect(names).toContain("Vendor Services");
+    expect(names).toContain("Vendor Contracts");
+    expect(seatChoices("Vendor Services")).toEqual(["member"]);
+  });
 });
