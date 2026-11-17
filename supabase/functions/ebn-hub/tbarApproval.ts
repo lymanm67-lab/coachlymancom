@@ -26,6 +26,7 @@ export const TBAR_CHAIRS: Record<string, { name: string; email: string }> = {
   "Communications, Marketing and Media": { name: "Kendra Hatcher King", email: "kendrahking@alum.northwestern.edu" },
   "Historian and Archivist": { name: "Vincent Briley", email: "vincentbriley@gmail.com" },
   "Registration and Attendee Services": { name: "Lynnette Henderson", email: "lynnettehenderson@gmail.com" },
+  "Entertainment": { name: "Jeff Roberson", email: "jeffjroberson@gmail.com" },
 };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Nov 17
+- [x] Jeff Roberson: Chair, Entertainment
+- [x] Short link /ebn/tbar/results opens the survey results
+
 ## GroupMe (Nov 15)
 - [x] T-BAR GroupMe bot: Bot ID saved, "Post to T-BAR GroupMe" box in My Hub (Lyman/Kateri only)
 - [ ] Send one test post to the T-BAR group (waiting on user OK)

@@ -35,4 +35,6 @@ export const redirectRoutes: RouteConfig[] = [
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
   { path: "/admin", element: <Navigate to="/admin/erp" replace /> },
   { path: "/admin/podcast", element: <Navigate to="/podcastos/guests" replace /> },
+  // Short link straight to the T-BAR survey results
+  { path: "/ebn/tbar/results", element: <Navigate to="/ebn/tbar#survey-results" replace /> },
 ];
