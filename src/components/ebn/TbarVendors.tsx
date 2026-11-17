@@ -64,6 +64,49 @@ function VendorForm() {
   );
 }
 
+
+const FEE_GUIDE = [
+  ["Outdoor space and tabling", "$100 to $200", "Ohio University Event Services: $100 for Baker Center outdoor tabling; $200 for outdoor tabling, atriums or lounges for outside customers."],
+  ["Vendor parking permit", "$8 to $11 per day", "Ohio University Transportation and Parking: $8 per day for a standard vendor permit; $11 per day for restricted areas."],
+  ["City of Athens vending license", "$25 to $200 per month", "City of Athens: $25 per month specialty or special event vendor; $200 per month standard. Proof of liability insurance naming the City of Athens is required."],
+  ["Reunion booth fee", "Set by the event", "Event hosts set their own booth fees. The T-BAR booth fee will be set with the Alumni Association."],
+] as const;
+
+function VendorFeeGuide() {
+  return (
+    <details className="mt-4 rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>
+      <summary className="cursor-pointer font-bold">Estimated vendor costs and permits (for information only)</summary>
+      <div className="mt-3 space-y-2">
+        {FEE_GUIDE.map(([t, c, d]) => (
+          <div key={t} className="rounded-lg border border-emerald-800 p-3 text-sm">
+            <p className="font-bold">{t} <span style={{ color: GOLD }}>· {c}</span></p>
+            <p className="text-emerald-100">{d}</p>
+          </div>
+        ))}
+        <p className="text-sm text-emerald-100">The committee plans to propose that the T-BAR booth fee include one or two reunion attendee badges, so vendor staff can enter events and meals.</p>
+        <p className="text-xs text-amber-200">Guidance only. Final fees, permits and payment steps come from the Ohio University Alumni Association and the City of Athens after our event request is approved.</p>
+      </div>
+    </details>
+  );
+}
+
+const AGENDA = [
+  "Revenue: confirm all vendor fair booth fees are credited to the T-BAR reunion account to offset costs.",
+  "Bundled passes (proposed): booth fee about $250 to $350 for merchandise and about $150 for nonprofits, each including one or two General attendee badges, so T-BAR captures attendance and revenue in one payment.",
+  "Registration: confirm every vendor on site is tied to a T-BAR registration or bundled badge.",
+  "Parking and city permits: confirm how the Alumni Association handles vendor parking permits and any City of Athens vending license.",
+];
+
+function VendorAgenda() {
+  return (
+    <div className="mt-3 rounded-xl border-2 p-4" style={{ borderColor: GOLD }}>
+      <p className="font-extrabold" style={{ color: GOLD }}>Agenda for our meeting with Jennifer Bowie (OUAA): vendor fair</p>
+      <p className="text-xs text-red-300">Proposed, not final.</p>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-emerald-100">{AGENDA.map((a) => <li key={a}>{a}</li>)}</ol>
+    </div>
+  );
+}
+
 /** Public: vendor fair notice and interest form, until the OUAA approves the Level 2 event request. */
 export default function TbarVendors() {
   const [showForm, setShowForm] = useState(false);
@@ -82,6 +125,7 @@ export default function TbarVendors() {
         ))}
       </ol>
       <p className="mt-3 text-sm text-emerald-100">Vendor details are worked out by OUAA staff with the reunion committee once the OUAA approves our Level 2 event request. Being on the list does not guarantee a spot.</p>
+      <VendorFeeGuide />
       <button type="button" onClick={() => setShowForm(true)} className="ebn-no-print mt-4 rounded-md px-5 py-2.5 font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>Share vendor interest</button>
       {showForm && <VendorForm />}
     </div>
@@ -109,6 +153,7 @@ export function TbarVendorPipeline() {
         <p className="text-sm text-emerald-200">Vendor fair interest list. Vendor Services keeps it and shares it with the Ohio University Alumni Association after they approve our Level 2 event request. The Alumni Association invites, reviews and approves vendors and handles fees and university policy.</p>
         {msg && <span className="text-xs text-emerald-300" role="status">{msg}</span>}
       </div>
+      <VendorAgenda />
       <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
         {counts.map(([l, n]) => <div key={l} className="rounded-lg border border-emerald-700 p-2"><p className="text-xl font-extrabold" style={{ color: GOLD }}>{n}</p><p className="text-xs text-emerald-200">{l}</p></div>)}
       </div>
