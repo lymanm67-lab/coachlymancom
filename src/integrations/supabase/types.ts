@@ -6075,6 +6075,69 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_vendor_requests: {
+        Row: {
+          ack: boolean
+          alumni_owned: boolean
+          business_name: string
+          committee_notes: string | null
+          contact_name: string
+          created_at: string
+          email: string
+          id: string
+          invited_on: string | null
+          offering: string
+          ou_connection: string | null
+          ou_supplier: string
+          phone: string | null
+          stage: string
+          updated_at: string
+          us_based: boolean
+          vendor_type: string
+          website: string | null
+        }
+        Insert: {
+          ack: boolean
+          alumni_owned?: boolean
+          business_name: string
+          committee_notes?: string | null
+          contact_name: string
+          created_at?: string
+          email: string
+          id?: string
+          invited_on?: string | null
+          offering: string
+          ou_connection?: string | null
+          ou_supplier?: string
+          phone?: string | null
+          stage?: string
+          updated_at?: string
+          us_based?: boolean
+          vendor_type?: string
+          website?: string | null
+        }
+        Update: {
+          ack?: boolean
+          alumni_owned?: boolean
+          business_name?: string
+          committee_notes?: string | null
+          contact_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          invited_on?: string | null
+          offering?: string
+          ou_connection?: string | null
+          ou_supplier?: string
+          phone?: string | null
+          stage?: string
+          updated_at?: string
+          us_based?: boolean
+          vendor_type?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       ebn_videos: {
         Row: {
           created_at: string

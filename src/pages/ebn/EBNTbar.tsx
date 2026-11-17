@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import TbarPaymentPlans from "@/components/ebn/TbarPaymentPlans";
 import { TbarExperiences, TbarFaq, TbarHotelPriority, TbarScholarshipGoal } from "@/components/ebn/TbarExperiences";
 import TbarSponsorship from "@/components/ebn/TbarSponsorship";
+import TbarVendors, { TbarVendorPipeline } from "@/components/ebn/TbarVendors";
 import TbarBudgetDashboard from "@/components/ebn/TbarBudgetDashboard";
 import TbarPastReunions from "@/components/ebn/TbarPastReunions";
 import { useEbnMember } from "@/hooks/useEbnMember";
@@ -511,6 +512,8 @@ export default function EBNTbar() {
   const [scholarOpen, setScholarOpen] = useState(false);
   const [sponsorsOpen, setSponsorsOpen] = useState(false);
   const [hotelsOpen, setHotelsOpen] = useState(false);
+  const [vendorsOpen, setVendorsOpen] = useState(false);
+  const [vendorListOpen, setVendorListOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const survey = useTbarSurveySummary();
@@ -683,6 +686,12 @@ export default function EBNTbar() {
         summary={`${SPONSOR_TIERS.map((t) => `${t.name} ${usd0(t.price)}`).join(" · ")}. These are proposed price structures.`}
         open={sponsorsOpen} onToggle={() => setSponsorsOpen((v) => !v)}>
         <TbarSponsorship />
+      </Section>
+
+      <Section id="vendors" eyebrow="Vendors" title="Become a Vendor"
+        summary="By invitation only. Request an invitation, and we will ask Ohio University to send one if you are a fit."
+        open={vendorsOpen} onToggle={() => setVendorsOpen((v) => !v)}>
+        <TbarVendors />
       </Section>
 
       <Section id="hotels" eyebrow="Hotel information" title="Hotel priority access"
@@ -1052,6 +1061,12 @@ export default function EBNTbar() {
         summary="How the proposed 2028 prices compare with past Black Alumni Reunion budgets."
         open={pastOpen} onToggle={() => setPastOpen((v) => !v)}>
         <TbarPastReunions />
+      </Section>
+
+      <Section id="vendor-requests" eyebrow="Committee only" title="Vendor invitation requests"
+        summary="Vendor Services moves each request from review to OUAA, invitation, registration and purchase order."
+        open={vendorListOpen} onToggle={() => setVendorListOpen((v) => !v)}>
+        <TbarVendorPipeline />
       </Section>
 
       <Section eyebrow="Committee only" title="Scenario calculator and cash plan"
