@@ -515,6 +515,7 @@ export default function EBNTbar() {
   const [hotelsOpen, setHotelsOpen] = useState(false);
   const [vendorsOpen, setVendorsOpen] = useState(false);
   const [vendorListOpen, setVendorListOpen] = useState(false);
+  const [level2Open, setLevel2Open] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const survey = useTbarSurveySummary();
@@ -1049,7 +1050,6 @@ export default function EBNTbar() {
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
-          <a href="https://www.ohio.edu/alumni/volunteers/forms/sponsored-event-support-application" target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">OUAA Level 2 Event Support Application (Ohio University)</a>
         </div>
       </Section>
 
@@ -1068,6 +1068,15 @@ export default function EBNTbar() {
         summary="How the proposed 2028 prices compare with past Black Alumni Reunion budgets."
         open={pastOpen} onToggle={() => setPastOpen((v) => !v)}>
         <TbarPastReunions />
+      </Section>
+
+      <Section id="level2" eyebrow="Committee only" title="OUAA Level 2 Event Support Application"
+        summary="Ohio University's Alumni Association form that puts our reunion on the university calendar and unlocks campus support."
+        open={level2Open} onToggle={() => setLevel2Open((v) => !v)}>
+        <p className="mt-1 text-emerald-100">This is the Ohio University form that asks the Alumni Association to support our reunion. It covers the date, the spaces we want, and the vendor fair. The committee reviews what goes in it before anyone submits it.</p>
+        <a href="https://www.ohio.edu/alumni/volunteers/forms/sponsored-event-support-application" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
+          OUAA Level 2 Event Support Application (Ohio University)
+        </a>
       </Section>
 
       <Section id="vendor-requests" eyebrow="Committee only" title="Vendor fair interest list"
