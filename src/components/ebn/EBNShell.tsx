@@ -86,7 +86,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/affiliates", label: "EBN Affiliates" }, { to: "/ebn/faq", label: "FAQ" }] },
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/agendas#replay-room", label: "Replay Room" }, { to: "/ebn/documents", label: "Bylaws & Notes" }, { to: "/ebn/my-hub?submit=report", label: "Upload Reports & Files" }, { to: "/ebn/text-reminders", label: "Text Reminders" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/videos", label: "Videos" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/share", label: "Share a post" }] },
-  { label: "T-BAR 2028", items: [{ to: "/ebn/tbar", label: "The T-BAR Plan" }, { to: "/ebn/tbar#calculator", label: "Reunion Calculator" }, { to: "/ebn/tbar/survey", label: "Reunion Interest Survey" }, { to: "/ebn/tbar-committee", label: "Join the Committee" }] },
+  { label: "T-BAR 2028", items: [{ to: "/ebn/tbar", label: "The T-BAR Plan" }, { to: "/ebn/tbar#calculator", label: "Reunion Calculator" }, { to: "/ebn/tbar/survey", label: "Reunion Interest Survey" }, { to: "/ebn/tbar#vendors", label: "Become a Vendor" }, { to: "/ebn/tbar-committee", label: "Join the Committee" }] },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {

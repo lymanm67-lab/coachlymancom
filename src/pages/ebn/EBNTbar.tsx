@@ -485,7 +485,7 @@ function Chapter({ n, title, sub }: { n: number; title: string; sub: string }) {
   );
 }
 
-type JumpTarget = "tickets" | "scholarship" | "sponsors" | "hotels" | "faq" | "story" | "plan" | "calculator" | "committee" | "help-tbar" | "survey-results";
+type JumpTarget = "tickets" | "scholarship" | "sponsors" | "hotels" | "faq" | "story" | "plan" | "calculator" | "committee" | "help-tbar" | "survey-results" | "vendors";
 
 const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
   { big: GOALS.guests.toLocaleString("en-US"), label: "Registered guests", sub: "Our reunion goal", to: "tickets" },
@@ -495,7 +495,7 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
 ];
 
 const JUMPS: [string, JumpTarget][] = [
-  ["Survey Results", "survey-results"], ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+  ["Survey Results", "survey-results"], ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Vendors", "vendors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
 ];
 
 
@@ -590,14 +590,19 @@ export default function EBNTbar() {
   const jump = (to: JumpTarget) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
       story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, scholarship: setScholarOpen, sponsors: setSponsorsOpen,
-      hotels: setHotelsOpen, faq: setFaqOpen, calculator: setBudgetOpen, committee: setCommitteeOpen, "survey-results": setSurveyOpen,
+      hotels: setHotelsOpen, faq: setFaqOpen, calculator: setBudgetOpen, committee: setCommitteeOpen, "survey-results": setSurveyOpen, vendors: setVendorsOpen,
     };
     openers[to]?.(true);
     setTimeout(() => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
   };
   useEffect(() => {
-    const h = window.location.hash.slice(1);
-    if (JUMPS.some(([, t]) => t === h)) jump(h as JumpTarget);
+    const go = () => {
+      const h = window.location.hash.slice(1);
+      if (JUMPS.some(([, t]) => t === h)) jump(h as JumpTarget);
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
   }, []);
 
   return (
