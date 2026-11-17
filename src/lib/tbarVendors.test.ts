@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { inviteDaysLeft, inviteDeadline, nextStage, vendorRequirements, VENDOR_STAGES } from "./tbarVendors";
+import { inviteClockRunning, inviteDaysLeft, inviteDeadline, nextStage, vendorRequirements, VENDOR_STAGES, TRACKER_CIRCLES } from "./tbarVendors";
 
 describe("T-BAR vendor workflow", () => {
-  it("runs request, review, OUAA, invite, registration, then agreement and purchase order", () => {
-    expect(VENDOR_STAGES.map((s) => s.key)).toEqual(["requested", "reviewing", "sent_to_ouaa", "invited", "registered", "contracted"]);
+  it("follows Ohio University's six PaymentWorks tracker circles between committee review and the agreement", () => {
+    expect(VENDOR_STAGES.map((s) => s.key)).toEqual(["requested", "reviewing", "initiated", "invited", "received", "submitted", "approved", "onboarded", "contracted"]);
+    expect(VENDOR_STAGES.filter((s) => s.circle).map((s) => s.circle)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(TRACKER_CIRCLES).toHaveLength(6);
     expect(nextStage("requested")).toBe("reviewing");
-    expect(nextStage("sent_to_ouaa")).toBe("invited");
+    expect(nextStage("onboarded")).toBe("contracted");
     expect(nextStage("contracted")).toBeNull();
     expect(nextStage("declined")).toBeNull();
+  });
+  it("sends a returned registration back to submitted and keeps the invite clock running", () => {
+    expect(nextStage("returned")).toBe("submitted");
+    expect(inviteClockRunning("returned")).toBe(true);
+    expect(inviteClockRunning("invited")).toBe(true);
+    expect(inviteClockRunning("submitted")).toBe(false);
   });
   it("gives 35 days to finish PaymentWorks after the invitation", () => {
     expect(inviteDeadline("2027-01-01")).toBe("2027-02-05");

@@ -351,6 +351,13 @@
       "when": 1794927484909,
       "tag": "0049_tbar_vendor_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794932364579,
+      "tag": "0050_vendor_stages_paymentworks_tracker",
+      "breakpoints": true
     }
   ]
 }

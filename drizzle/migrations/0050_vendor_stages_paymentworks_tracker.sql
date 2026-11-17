@@ -1,0 +1,3 @@
+ALTER TABLE public.ebn_tbar_vendor_requests DROP CONSTRAINT ebn_tbar_vendor_requests_stage_check;
+UPDATE public.ebn_tbar_vendor_requests SET stage = CASE stage WHEN 'sent_to_ouaa' THEN 'initiated' WHEN 'registered' THEN 'approved' ELSE stage END;
+ALTER TABLE public.ebn_tbar_vendor_requests ADD CONSTRAINT ebn_tbar_vendor_requests_stage_check CHECK (stage = ANY (ARRAY['requested','reviewing','initiated','invited','received','submitted','returned','approved','onboarded','contracted','declined']));

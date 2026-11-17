@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { EBN_THEME } from "@/lib/ebnLinks";
-import { INSURANCE_MATRIX_URL, INVITE_WINDOW_DAYS, inviteDaysLeft, inviteDeadline, nextStage, PAYMENTWORKS_URL, stageLabel, VENDOR_STAGES, vendorRequirements, type VendorStage, type VendorType } from "@/lib/tbarVendors";
+import { INSURANCE_MATRIX_URL, INVITE_WINDOW_DAYS, inviteClockRunning, inviteDaysLeft, SIDE_STAGES, TRACKER_CIRCLES, TRACKER_HOLDUPS, TRACKER_URL, inviteDeadline, nextStage, PAYMENTWORKS_URL, stageLabel, VENDOR_STAGES, vendorRequirements, type VendorStage, type VendorType } from "@/lib/tbarVendors";
 
 const { GOLD, DARK, CARD } = EBN_THEME;
 const input = "mt-1 w-full rounded-md border border-emerald-700 bg-emerald-950/60 px-3 py-2 text-sm text-white placeholder:text-emerald-500 focus:border-emerald-400 focus:outline-none";
@@ -84,10 +84,23 @@ export default function TbarVendors() {
         {VENDOR_STAGES.map((s, i) => (
           <li key={s.key} className="flex gap-3 rounded-lg border border-emerald-800 p-3" style={{ backgroundColor: CARD }}>
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold" style={{ backgroundColor: GOLD, color: DARK }}>{i + 1}</span>
-            <span className="text-sm"><b>{s.label}</b> <span className="text-emerald-300">({s.who})</span><br /><span className="text-emerald-100">{s.step}</span></span>
+            <span className="text-sm"><b>{s.label}</b> <span className="text-emerald-300">({s.who})</span>{s.circle && <span className="ml-2 rounded-full border border-emerald-600 px-2 py-0.5 text-xs text-emerald-200">OU tracker circle {s.circle}</span>}<br /><span className="text-emerald-100">{s.step}</span></span>
           </li>
         ))}
       </ol>
+      <h3 className="mt-6 text-lg font-bold">Reading your PaymentWorks tracker</h3>
+      <p className="mt-1 text-sm text-emerald-100">Once you are invited, PaymentWorks shows your progress as six circles. Here is what each one means.</p>
+      <div className="mt-2 grid gap-2 md:grid-cols-2">
+        {TRACKER_CIRCLES.map((c) => (
+          <div key={c.n} className="flex gap-3 rounded-lg border border-emerald-800 p-3 text-sm" style={{ backgroundColor: CARD }}>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold" style={{ borderColor: GOLD, color: GOLD }}>{c.n}</span>
+            <span><b>{c.name}</b><br /><span className="text-emerald-100">{c.means}</span></span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-sm font-bold" style={{ color: GOLD }}>If your tracker seems stuck</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-emerald-100">{TRACKER_HOLDUPS.map((h) => <li key={h}>{h}</li>)}</ul>
+      <p className="mt-2 text-xs text-emerald-300">From Ohio University's <a className="underline" href={TRACKER_URL} target="_blank" rel="noreferrer">PaymentWorks Onboarding Tracker steps and statuses</a>.</p>
       <h3 className="mt-6 text-lg font-bold">What you will need</h3>
       <div className="mt-2 flex flex-wrap gap-3 text-sm">
         <label>I am a
@@ -124,21 +137,21 @@ export function TbarVendorPipeline() {
     setTimeout(() => setMsg(""), 1500);
   };
   const today = new Date().toISOString().slice(0, 10);
-  const counts = VENDOR_STAGES.map((s) => [s.label, rows.filter((r) => r.stage === s.key).length] as const);
+  const counts = [...VENDOR_STAGES, SIDE_STAGES[0]].map((s) => [s.label, rows.filter((r) => r.stage === s.key).length] as const);
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm text-emerald-200">Vendor Services reviews each request, then sends the shared email to the Alumni Association to request the PaymentWorks invitation. Record the invite date to track the {INVITE_WINDOW_DAYS}-day deadline.</p>
+        <p className="text-sm text-emerald-200">Vendor Services reviews each request, then sends the shared email to the Alumni Association to start the PaymentWorks invitation. Steps 3 to 8 match the six circles on Ohio University's PaymentWorks tracker. Record the invite date to track the {INVITE_WINDOW_DAYS}-day deadline.</p>
         {msg && <span className="text-xs text-emerald-300" role="status">{msg}</span>}
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center md:grid-cols-6">
+      <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-5">
         {counts.map(([l, n]) => <div key={l} className="rounded-lg border border-emerald-700 p-2"><p className="text-xl font-extrabold" style={{ color: GOLD }}>{n}</p><p className="text-xs text-emerald-200">{l}</p></div>)}
       </div>
       {rows.length === 0 && <p className="mt-3 text-sm text-emerald-300">No vendor requests yet.</p>}
       <div className="mt-3 space-y-3">
         {rows.map((r) => {
           const next = nextStage(r.stage);
-          const left = r.stage === "invited" && r.invited_on ? inviteDaysLeft(r.invited_on, today) : null;
+          const left = inviteClockRunning(r.stage) && r.invited_on ? inviteDaysLeft(r.invited_on, today) : null;
           return (
             <details key={r.id} className="rounded-xl border border-emerald-700 p-3">
               <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
@@ -160,7 +173,7 @@ export function TbarVendorPipeline() {
                   <label className="block">Step
                     <select className={input} value={r.stage} onChange={(e) => save(r.id, { stage: e.target.value as VendorStage })}>
                       {VENDOR_STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                      <option value="declined">Declined</option>
+                      {SIDE_STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
                     </select></label>
                   <label className="block">PaymentWorks invite sent on
                     <input type="date" className={input} value={r.invited_on ?? ""} onChange={(e) => save(r.id, { invited_on: e.target.value || null })} /></label>
