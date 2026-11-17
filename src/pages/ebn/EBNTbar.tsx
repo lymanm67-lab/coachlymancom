@@ -120,14 +120,14 @@ const ROLE_DUTIES: Record<string, string[]> = {
     "Keeps payment approval separate from requests and reconciliation",
   ],
   "Chair, Vendor Services": [
-    "Recruits food trucks, alumni-owned businesses, merchandise and service vendors for the tailgate, receptions and campus events",
-    "Runs the vendor application, approval list and welcome packet, giving Bobcat and alumni-owned businesses first look",
-    "Checks which vendors the university already approves and helps new alumni vendors get approved in time",
-    "Plans the vendor area with Logistics: booth map, power, water, load-in times, parking and teardown",
-    "Is the day-of contact for every vendor: check-in, setup, questions and problems during the event",
-    "Hands agreements, fees and payments to Vendor Contracts (April Hart, Esq.), so contracts and money stay with Vendor Contracts",
+    "Builds the vendor fair interest list: food trucks, alumni-owned businesses, merchandise and service vendors, giving Bobcat businesses first look",
+    "Shares the interest list with the Ohio University Alumni Association (OUAA) once our Level 2 event request is approved",
+    "Supports the OUAA, which invites, reviews and approves every on-campus vendor and manages vendor fees and university policy",
+    "Works with OUAA staff and Logistics on the vendor fair area: booth map, power, water, load-in times, parking and teardown",
+    "Answers vendors' questions about the reunion and sends fee and policy questions to the OUAA",
+    "Helps OUAA staff on event day with vendor check-in, setup and questions",
     "Collects vendor feedback after each event and shares lessons with the committee",
-    "First task: build a list of vendors to invite and a draft vendor application for committee review",
+    "First task: start the vendor fair interest list so it is ready when the Level 2 event request is approved",
   ],
   "Chair, Student Engagement": [
     "Connects current Ohio University students with T-BAR events and alumni",
@@ -694,7 +694,7 @@ export default function EBNTbar() {
       </Section>
 
       <Section id="vendors" eyebrow="Vendors" title="Become a Vendor"
-        summary="By invitation only. Request an invitation, and we will ask Ohio University to send one if you are a fit."
+        summary="T-BAR plans a vendor fair. The Ohio University Alumni Association invites and approves vendors. Share your interest now."
         open={vendorsOpen} onToggle={() => setVendorsOpen((v) => !v)}>
         <TbarVendors />
       </Section>
@@ -1068,8 +1068,8 @@ export default function EBNTbar() {
         <TbarPastReunions />
       </Section>
 
-      <Section id="vendor-requests" eyebrow="Committee only" title="Vendor invitation requests"
-        summary="Vendor Services moves each request from review to OUAA, invitation, registration and purchase order."
+      <Section id="vendor-requests" eyebrow="Committee only" title="Vendor fair interest list"
+        summary="Vendor Services keeps the list and shares it with the Alumni Association after our Level 2 event request is approved."
         open={vendorListOpen} onToggle={() => setVendorListOpen((v) => !v)}>
         <TbarVendorPipeline />
       </Section>
