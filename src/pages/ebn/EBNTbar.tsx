@@ -1049,6 +1049,7 @@ export default function EBNTbar() {
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
+          <a href="https://www.ohio.edu/alumni/volunteers/forms/sponsored-event-support-application" target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">OUAA Level 2 Event Support Application (Ohio University)</a>
         </div>
       </Section>
 
