@@ -176,14 +176,17 @@ export default function EBNTbarSurvey() {
     if (problem) return setError(problem);
     setBusy(true);
     const t = (v: string) => v.trim() || null;
+    const id = crypto.randomUUID();
     const { error: err } = await supabase.from("ebn_tbar_surveys").insert({
-      connection: a.connection!, attended: a.attended!, memorable: a.memorable, change_note: t(a.change_note),
+      id, connection: a.connection!, attended: a.attended!, memorable: a.memorable, change_note: t(a.change_note),
       daytime: a.daytime!, greek: a.greek!, party: a.party!, lodging: a.lodging!,
       basic_view: a.basic_view!, all_access_view: a.all_access_view!, vip_view: a.vip_view!, payment_plan: a.payment_plan!, recognition: a.recognition!,
       name: t(a.name), email: t(a.email), phone: t(a.phone), volunteer: a.volunteer, committees: a.volunteer ? a.committees : [], sponsor: a.sponsor, text_opt_in: a.text_opt_in && !!t(a.phone),
     });
     setBusy(false);
     if (err) return setError("We could not save your answers. Please try again.");
+    // Volunteers get a committee invite and Lyman is told; failures never block the thank-you.
+    if (a.volunteer && t(a.email)) supabase.functions.invoke("ebn-survey-invite", { body: { action: "submitted", id } }).catch(() => {});
     localStorage.setItem(DONE_KEY, "1");
     setDone(true);
   };

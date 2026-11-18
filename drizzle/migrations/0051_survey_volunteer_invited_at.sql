@@ -1,0 +1,1 @@
+ALTER TABLE public.ebn_tbar_surveys ADD COLUMN IF NOT EXISTS committee_invited_at timestamptz;
