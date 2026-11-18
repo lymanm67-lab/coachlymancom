@@ -495,9 +495,15 @@ const GLANCE: { big: string; label: string; sub: string; to: JumpTarget }[] = [
   { big: `From ${usd0(SPONSOR_TIERS[0].price)}`, label: "Sponsorships", sub: "Four levels", to: "sponsors" },
 ];
 
-const JUMPS: [string, JumpTarget][] = [
-  ["Survey Results", "survey-results"], ["Tickets", "tickets"], ["Scholarship", "scholarship"], ["Sponsors", "sponsors"], ["Vendors", "vendors"], ["Hotels", "hotels"], ["FAQ", "faq"], ["Story", "story"], ["Plan", "plan"], ["Committee", "committee"], ["Get Involved", "help-tbar"],
+// Streamlined jump pills: each opens its paired sections and scrolls to the first.
+const JUMPS: [string, JumpTarget, JumpTarget[]][] = [
+  ["Survey Results", "survey-results", []],
+  ["Tickets & Hotels", "tickets", ["hotels", "faq"]],
+  ["Sponsors & Vendors", "sponsors", ["vendors", "scholarship"]],
+  ["Our Story & Plan", "story", ["plan"]],
+  ["Committee & Get Involved", "committee", []],
 ];
+const HASH_TARGETS: JumpTarget[] = ["tickets", "scholarship", "sponsors", "hotels", "faq", "story", "plan", "calculator", "committee", "help-tbar", "survey-results", "vendors"];
 
 
 export default function EBNTbar() {
@@ -589,18 +595,18 @@ export default function EBNTbar() {
     supabase.from("ebn_albums").select("id,title").eq("published", true).then(({ data }) =>
       setAlbums((data ?? []).filter((a) => /\b(T-)?BAR\b|Black Alumni Reunion|Templeton-Blackburn/.test(a.title ?? ""))));
   }, []);
-  const jump = (to: JumpTarget) => {
+  const jump = (to: JumpTarget, also: JumpTarget[] = []) => {
     const openers: Partial<Record<JumpTarget, (v: boolean) => void>> = {
       story: setTimelineOpen, plan: setProposalOpen, tickets: setTicketsOpen, scholarship: setScholarOpen, sponsors: setSponsorsOpen,
       hotels: setHotelsOpen, faq: setFaqOpen, calculator: setBudgetOpen, committee: setCommitteeOpen, "survey-results": setSurveyOpen, vendors: setVendorsOpen,
     };
-    openers[to]?.(true);
+    [to, ...also].forEach((t) => openers[t]?.(true));
     setTimeout(() => document.getElementById(to)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
   };
   useEffect(() => {
     const go = () => {
       const h = window.location.hash.slice(1);
-      if (JUMPS.some(([, t]) => t === h)) jump(h as JumpTarget);
+      if (HASH_TARGETS.includes(h as JumpTarget)) jump(h as JumpTarget);
     };
     go();
     window.addEventListener("hashchange", go);
@@ -649,10 +655,10 @@ export default function EBNTbar() {
           ))}
         </div>
         <nav aria-label="Jump to a part of this page" className="mt-4 flex flex-wrap gap-2">
-          {JUMPS.map(([label, to]) => (
-            <button key={to} type="button" onClick={() => jump(to)}
+          {JUMPS.map(([label, to, also]) => (
+            <button key={to} type="button" onClick={() => jump(to, also)}
               className="rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-semibold transition-colors hover:bg-emerald-900/40"
-              style={to === "help-tbar" ? { backgroundColor: GOLD, color: DARK, borderColor: GOLD } : undefined}>
+              style={to === "committee" ? { backgroundColor: GOLD, color: DARK, borderColor: GOLD } : undefined}>
               {label}
             </button>
           ))}
