@@ -10,7 +10,7 @@ export const FRICTION_AREAS: FrictionArea[] = [
     words: /hotel|lodging|housing|accommodation|price hike|room/i,
     actions: ["Lock negotiated room blocks early.", "Add hotel blocks in nearby towns with a shuttle.", "Publish hotel rates as soon as they are set."] },
   { key: "location", title: "Feelings about Athens and OU", owner: "Program & Legacy",
-    words: /athens|kicked us out|taken advantage|begging|embarrass|ridiculous/i,
+    words: /athens|kicked us out|taken advantage|begging|embarrass|ridiculous|ohio university|\bou\b|cancel/i,
     actions: ["Say it plainly: this is a Committee-led reunion, not an OU-led one. OU handles space, registrations and payment processing; the Committee decides.", "Share what OU provides (space, registration and payment processing) and what the Committee controls (program, events and decisions).", "Center the weekend on honoring John Newton Templeton and Martha Jane Hunley Blackburn, the first Black graduates of OU, in a meaningful way."] },
   { key: "greek", title: "Too centered on Greek life", owner: "Program & Legacy",
     words: /greek|non greek|non-greek|separating|individual groups|inclusive/i,
@@ -30,6 +30,14 @@ export const FRICTION_AREAS: FrictionArea[] = [
   { key: "fun", title: "Not enough to do in the evenings", owner: "Entertainment",
     words: /entertainment|concert|talent show|step show|dj|comedy|party|mixer|things to do|evening/i,
     actions: ["Book one headline act (concert, comedy or step show) and announce it early.", "Add an adults-only evening mixer with a DJ.", "Publish the full schedule so no two events compete."] },
+];
+
+/**
+ * Comments sent to the committee outside the survey (email, messages), shown in the
+ * frustrations section without names. Kept here so they never inflate the survey totals.
+ */
+export const EXTRA_FRICTION_COMMENTS: string[] = [
+  "I have attended every Black Alumni Reunion since graduating in 1989. I will forever cherish the beautiful memories and bonds formed at OU and those reunions - not to mention what we were able to accomplish in building a strong Black alumni base and a scholarship endowment. My love for my fellow Black alums remains but, unless and until Ohio University accounts for its cancellation of the 2025 reunion and its failure to stand up for Black students and alums, it is dead to me. Claiming that its actions were mandated by SB 1 is woefully insufficient and a rouse. Has there been such an accounting? Why are we now able to hold a reunion? The fact that the name is being changed and that it is being scheduled for the summer only reinforces my belief that OU stands firm in its decision and does not truly value us or our contributions to the university. I have no interest in sitting at a table where only crumbs are being served.",
 ];
 
 /** Groups comments under each frustration area; one comment can fall in several. Empty areas are left out. */
