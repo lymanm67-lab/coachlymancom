@@ -15,6 +15,7 @@ const json = (b: unknown, status = 200) =>
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("submitted"), id: z.string().uuid() }),
   z.object({ action: z.literal("sweep") }),
+  z.object({ action: z.literal("test") }),
 ]);
 
 type Row = { id: string; name: string | null; email: string | null; phone: string | null; committees: string[] };
@@ -45,9 +46,16 @@ Deno.serve(async (req) => {
   try {
     const parsed = schema.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) return json({ error: "Bad request" }, 400);
-    if (parsed.data.action === "sweep") {
+    if (parsed.data.action !== "submitted") {
       const fail = authenticateCronRequest(req);
       if (fail) return fail;
+    }
+    // "test" sends Lyman a sample of both emails; no survey rows are touched.
+    if (parsed.data.action === "test") {
+      const sample: Row = { id: "test", name: "Sample Volunteer", email: OWNER, phone: "330-555-0100", committees: ["Event Setup & Decor", "Registration and Attendee Services"] };
+      await sendViaGmail({ to: OWNER, subject: "[TEST] Thank you for volunteering: join a T-BAR committee", html: inviteHtml(sample), replyTo: "ebnakroncanton@gmail.com" });
+      await sendViaGmail({ to: OWNER, subject: "[TEST] New T-BAR survey volunteer: Sample Volunteer", html: wrap(`<p>These survey volunteers were just sent a committee invite:</p><ul style="line-height:1.7">${line(sample)}</ul><p><a href="${SITE}/ebn/tbar#survey-results">See survey leads</a></p>`) });
+      return json({ ok: true, test: true });
     }
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
