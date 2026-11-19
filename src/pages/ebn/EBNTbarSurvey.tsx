@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, Clock, Copy, Facebook, GraduationCap, ListChecks, Mail, MessageSquare, Table2, UserX } from "lucide-react";
@@ -159,6 +159,8 @@ export default function EBNTbarSurvey() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Volunteers who picked no committee get one reminder before the survey sends.
+  const [remindCommittee, setRemindCommittee] = useState(false);
   const [done, setDone] = useState(() => typeof window !== "undefined" && localStorage.getItem(DONE_KEY) === "1");
 
   const s = STEPS[step];
@@ -171,9 +173,23 @@ export default function EBNTbarSurvey() {
     if (!last) setTimeout(() => go(1), 250);
   };
 
+  // Leaving the page after ticking "help on a committee" with no committee picked gets the browser's are-you-sure prompt.
+  useEffect(() => {
+    if (done || !a.volunteer || a.committees.length > 0) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [done, a.volunteer, a.committees.length]);
+
   const submit = async () => {
     const problem = contactProblem(a);
     if (problem) return setError(problem);
+    if (a.volunteer && a.committees.length === 0 && !remindCommittee) {
+      setRemindCommittee(true);
+      setError("Pick at least one committee so we can place you. Not sure yet? Tap Submit again and we will email you the list.");
+      document.getElementById("committee-picks")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     setBusy(true);
     const t = (v: string) => v.trim() || null;
     const id = crypto.randomUUID();
@@ -377,8 +393,11 @@ export default function EBNTbarSurvey() {
                         I would like to help on a planning committee
                       </label>
                       {a.volunteer && (
-                        <fieldset className="ml-7 rounded-xl border border-emerald-800 bg-black/20 p-3">
+                        <fieldset id="committee-picks" className={`ml-7 rounded-xl border bg-black/20 p-3 ${remindCommittee && a.committees.length === 0 ? "border-amber-400 ring-2 ring-amber-400/60" : "border-emerald-800"}`}>
                           <legend className="px-1 text-xs font-semibold text-emerald-300">Which committees interest you? Pick any.</legend>
+                          {remindCommittee && a.committees.length === 0 && (
+                            <p role="alert" className="mb-2 text-sm font-semibold text-amber-300">Please pick at least one committee before you submit.</p>
+                          )}
                           <div className="grid gap-2 sm:grid-cols-2">
                             {TBAR_COMMITTEES.map((c) => (
                               <label key={c.name} className="flex items-start gap-2 text-sm">

@@ -1,5 +1,10 @@
 # Roadmap
 
+## T-BAR committee (Nov 19)
+- [x] Public committee tally with daily join-request count
+- [x] Survey volunteer email lists every committee with one-click sign-up links
+- [x] Survey reminds volunteers to pick a committee before submitting or leaving
+
 ## WebinarOS (Nov 19)
 - [x] I WILL challenge Dec 3 to 5 (back to back), DODD Jan 7 2027 11 AM ET: dates, landing copy, 70 A/B social post drafts
 - [ ] Upload recordings (I WILL by Dec 1, DODD by Jan 5) and publish so sign-ups open (waiting on user)

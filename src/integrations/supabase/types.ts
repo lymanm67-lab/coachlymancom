@@ -16371,6 +16371,13 @@ export type Database = {
         }[]
       }
       ebn_tbar_change_comments: { Args: never; Returns: string[] }
+      ebn_tbar_committee_daily: {
+        Args: never
+        Returns: {
+          day: string
+          requests: number
+        }[]
+      }
       ebn_tbar_filled_chair_names: { Args: never; Returns: string[] }
       ebn_tbar_public_history: { Args: never; Returns: Json }
       ebn_tbar_survey_summary: { Args: never; Returns: Json }

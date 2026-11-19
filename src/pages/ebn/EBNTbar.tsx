@@ -6,6 +6,7 @@ import { Check, ChevronDown } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { TbarPublicCalculator, type HistoryInfo } from "@/components/ebn/TbarCalculator";
 import TbarHelpCta from "@/components/ebn/TbarHelpCta";
+import TbarCommitteeTally from "@/components/ebn/TbarCommitteeTally";
 import TempletonBlackburnHistory from "@/components/ebn/TempletonBlackburnHistory";
 import TbarApprovalBanner from "@/components/ebn/TbarApprovalBanner";
 import { TbarSurveyDashboard, useTbarSurveySummary } from "@/components/ebn/TbarSurveyResults";
@@ -944,6 +945,7 @@ export default function EBNTbar() {
       <Chapter n={5} title="The people" sub="Meet the committee and find your way to help" />
 
       <Section id="committee" mt="mt-6" title="T-BAR Committee" summary="The people planning the reunion, and those who have been invited to join." open={committeeOpen} onToggle={() => setCommitteeOpen((v) => !v)}>
+        <TbarCommitteeTally onCommittee={committee.filter((m) => m.status !== "pending").length} pending={committee.filter((m) => m.status === "pending").length} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-start">
           {committeeShown.filter((m) => m.status === "officer").map((m) => (
             <div key={m.name} className="rounded-xl border border-emerald-700 p-4" style={{ backgroundColor: CARD }}>

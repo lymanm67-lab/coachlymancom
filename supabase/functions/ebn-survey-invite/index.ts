@@ -4,6 +4,7 @@ import { z } from "npm:zod@3";
 import { sendViaGmail } from "../_shared/gmailSend.ts";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { escapeHtml as esc } from "../_shared/escapeHtml.ts";
+import { TBAR_COMMITTEES } from "../_shared/tbarCommittees.ts";
 
 // Survey volunteers get one T-BAR committee invite. "submitted" runs right after a survey
 // is sent (one row, once); "sweep" is the daily cron that catches anyone missed.
@@ -26,10 +27,16 @@ const wrap = (b: string) =>
 function inviteHtml(r: Row) {
   const first = (r.name ?? "").trim().split(/\s+/)[0];
   const picks = r.committees?.length ? `<p>You said these areas interest you: <b>${r.committees.map(esc).join(", ")}</b>.</p>` : "";
+  const join = (c: string) => `${SITE}/ebn/tbar-committee?committee=${encodeURIComponent(c)}${r.name ? `&name=${encodeURIComponent(r.name)}` : ""}${r.email ? `&email=${encodeURIComponent(r.email)}` : ""}`;
+  // Every committee, picks first, each with its own one-click sign-up link.
+  const ordered = [...TBAR_COMMITTEES].sort((a, b) => Number(r.committees?.includes(b.name)) - Number(r.committees?.includes(a.name)));
+  const list = `<p style="margin-top:20px"><b>Committees you can join</b></p><ul style="padding-left:18px;line-height:1.5">${ordered.map((c) =>
+    `<li style="margin-bottom:10px"><a href="${join(c.name)}" style="color:#04231b;font-weight:bold">${esc(c.name)}</a>${r.committees?.includes(c.name) ? ' <span style="color:#b8860b">(you picked this)</span>' : ""}<br/><span style="font-size:13px;color:#445">${esc(c.description.split(/(?<=\.)\s/)[0])}</span></li>`).join("")}</ul>`;
   return wrap(`<p>Dear ${first ? esc(first) : "Bobcat"},</p>
 <p>Thank you for taking the T-BAR interest survey and for raising your hand to help. We would love to have you on the planning committee for the 2028 Templeton-Blackburn Alumni Reunion.</p>${picks}
-<p>It takes about 30 seconds to confirm your spot and pick your committee:</p>
+<p>It takes about 30 seconds to confirm your spot. Tap a committee below, or use this button:</p>
 <p><a href="${SITE}/ebn/tbar-committee" style="display:inline-block;background:#d4a017;color:#04231b;padding:12px 22px;border-radius:24px;font-weight:bold;text-decoration:none">Join a committee</a></p>
+${list}
 <p>You can see the full plan here: <a href="${SITE}/ebn/tbar">${SITE}/ebn/tbar</a></p>
 <p>With Bobcat pride,<br/>The T-BAR Planning Committee</p>`);
 }
