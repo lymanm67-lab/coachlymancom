@@ -55,7 +55,7 @@ import vincentPhotoSrc from "@/assets/ebn-tbar/vincent_briley_white.jpg";
 import jillianPhotoSrc from "@/assets/ebn-tbar/jillian_causey_white.jpg";
 import lymanPhotoSrc from "@/assets/ebn-tbar/lyman_montgomery_white.jpg";
 import kateriPhotoSrc from "@/assets/ebn-tbar/kateri_hargrove_white.jpg";
-import joshPhotoAsset from "@/assets/ebn-tbar/joshua_cosper_portrait.jpg.asset.json";
+import joshPhotoAsset from "@/assets/ebn-tbar/joshua_cosper_white.jpg.asset.json";
 const joshPhotoSrc = new URL(joshPhotoAsset.url, "https://hub.akroncantonbobcats.com").href;
 import danaPhotoSrc from "@/assets/ebn-tbar/dana_roberts_white.jpg";
 import armanaPhotoSrc from "@/assets/ebn-tbar/armana_milbry_white.jpg";
@@ -67,7 +67,7 @@ import tracyPhotoSrc from "@/assets/ebn-tbar/tracy_carter_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 import angelaPhotoSrc from "@/assets/ebn-tbar/angela_taylor.jpg";
 import deniseAsset from "@/assets/ebn-tbar/denise_jenkins_agurs_white.jpg.asset.json";
-import jeffAsset from "@/assets/ebn-tbar/jeff_roberson_white.jpg.asset.json";
+import jeffAsset from "@/assets/ebn-tbar/jeff_roberson_closeup.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string; id?: string; letter?: string[]; commentary?: string };
