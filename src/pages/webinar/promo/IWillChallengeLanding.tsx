@@ -1,8 +1,9 @@
 import { PromoLanding, type PromoConfig } from "./PromoLanding";
 import poster from "@/assets/webinar-promo/iwill-poster.jpg";
+import promo from "@/assets/videos/iwill_challenge_promo.mp4.asset.json";
 
 const c: PromoConfig = {
-  path: "/i-will-challenge", signupSlug: "i-will-day-1", poster,
+  path: "/i-will-challenge", signupSlug: "i-will-day-1", poster, videoUrl: promo.url,
   seoTitle: "Free From I CAN'T to I WILL 3 Day Challenge",
   seoDescription: "Three free sessions that move you from doubt to daily action. Name your I CAN'T, build your I WILL plan and keep the momentum.",
   eyebrow: "Free 3 day challenge", h1: "From I CAN'T to I WILL 3 Day Challenge",
