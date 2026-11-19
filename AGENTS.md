@@ -37,3 +37,4 @@
 
 - T-BAR survey volunteers get one committee invite from ebn-survey-invite: the survey calls it right after submit, and a daily cron sweep catches the rest; ebn_tbar_surveys.committee_invited_at plus a check of ebn_volunteer_signups keeps anyone from being invited twice, and Lyman gets a notice listing who was invited.
 - T-BAR timeline phases (History to 2025, 2026 Milestones, Roadmap), year chips, search and "Jump to latest" come from src/lib/tbarTimeline.ts (tested) reading each entry's date label, so new TIMELINE entries sort themselves with no extra setup.
+- WebinarOS: session times and live/replay windows come only from src/lib/webinarSchedule.ts (tested); visitors register via security-definer register_webinar and watch through the webinar-room function, which signs private webinar-videos links only during the session window, so videos and registrant lists stay admin-only.

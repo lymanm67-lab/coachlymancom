@@ -15229,6 +15229,50 @@ export type Database = {
         }
         Relationships: []
       }
+      webinar_registrants: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          joined_at: string | null
+          name: string
+          phone: string | null
+          room_token: string
+          session_start: string
+          webinar_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          joined_at?: string | null
+          name: string
+          phone?: string | null
+          room_token?: string
+          session_start: string
+          webinar_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          joined_at?: string | null
+          name?: string
+          phone?: string | null
+          room_token?: string
+          session_start?: string
+          webinar_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_registrants_webinar_id_fkey"
+            columns: ["webinar_id"]
+            isOneToOne: false
+            referencedRelation: "webinars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webinar_registrations: {
         Row: {
           agency_name: string
@@ -15265,6 +15309,75 @@ export type Database = {
           last_name?: string
           phone?: string
           revenue_range?: string
+        }
+        Relationships: []
+      }
+      webinars: {
+        Row: {
+          created_at: string
+          daily_times: string[]
+          description: string | null
+          duration_minutes: number
+          fixed_times: string[]
+          id: string
+          jit_interval_minutes: number
+          offer_at_minute: number | null
+          offer_title: string | null
+          offer_url: string | null
+          presenter: string | null
+          published: boolean
+          replay_hours: number
+          schedule_type: string
+          slug: string
+          subtitle: string | null
+          timezone: string
+          title: string
+          updated_at: string
+          video_path: string | null
+        }
+        Insert: {
+          created_at?: string
+          daily_times?: string[]
+          description?: string | null
+          duration_minutes?: number
+          fixed_times?: string[]
+          id?: string
+          jit_interval_minutes?: number
+          offer_at_minute?: number | null
+          offer_title?: string | null
+          offer_url?: string | null
+          presenter?: string | null
+          published?: boolean
+          replay_hours?: number
+          schedule_type?: string
+          slug: string
+          subtitle?: string | null
+          timezone?: string
+          title: string
+          updated_at?: string
+          video_path?: string | null
+        }
+        Update: {
+          created_at?: string
+          daily_times?: string[]
+          description?: string | null
+          duration_minutes?: number
+          fixed_times?: string[]
+          id?: string
+          jit_interval_minutes?: number
+          offer_at_minute?: number | null
+          offer_title?: string | null
+          offer_url?: string | null
+          presenter?: string | null
+          published?: boolean
+          replay_hours?: number
+          schedule_type?: string
+          slug?: string
+          subtitle?: string | null
+          timezone?: string
+          title?: string
+          updated_at?: string
+          video_path?: string | null
         }
         Relationships: []
       }
@@ -16038,6 +16151,7 @@ export type Database = {
           youtube_channel_url: string
         }[]
       }
+      get_public_webinar: { Args: { _slug: string }; Returns: Json }
       get_quick_send_video_by_slug: {
         Args: { _slug: string }
         Returns: {
@@ -16122,6 +16236,16 @@ export type Database = {
       record_deck_view: {
         Args: { _session_id: string; _slug: string }
         Returns: undefined
+      }
+      register_webinar: {
+        Args: {
+          _email: string
+          _name: string
+          _phone: string
+          _session_start: string
+          _slug: string
+        }
+        Returns: string
       }
       set_social_group_approval: {
         Args: {
