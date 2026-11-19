@@ -85,6 +85,7 @@ const resourcesNav = [
 const appsNav = [
   { title: "ERP", url: "/admin/erp", icon: LayoutDashboard, color: iconColors.admin },
   { title: "ScreenDrop", url: "/admin/quick-send", icon: Video, color: "text-pink-400" },
+  { title: "WebinarOS", url: "/admin/webinaros", icon: Presentation, color: iconColors.apps },
   { title: "FocusOS", url: "/focusos-app", icon: Target, color: iconColors.apps },
   { title: "FocusOS HR", url: "/focusos-hr", icon: ShieldCheck, color: iconColors.apps },
   { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: iconColors.apps },
