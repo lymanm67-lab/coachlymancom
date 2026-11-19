@@ -1,6 +1,6 @@
 // November 2026 Akron/Canton EBN newsletter: copy, A/B openings, segments and the Dec 1 send rows.
 // Only EBN-tagged contacts receive it. Out-of-state members are excluded from the local send so nobody gets two copies.
-import pfpVolunteers from "@/assets/ebn-newsletter/pfp_volunteers.jpg.asset.json";
+import pfpGroup from "@/assets/ebn-newsletter/pfp_akron_canton_group.jpg.asset.json";
 import pfpGroceries from "@/assets/ebn-newsletter/pfp_groceries.jpg.asset.json";
 import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
@@ -159,8 +159,8 @@ export function buildNovemberHtml(seg: NlSegment, variant: NlVariant, stats: NlS
 
       ${h2("November recap: Thanksgiving with People Feeding People")}
       ${p("Ohio University Alumni Akron/Canton Ebony Bobcats and friends gave back at the Akron Urban League with People Feeding People, part of our food insecurity initiative. We bagged groceries, packed boxes and sent families home with food for the holiday. People Feeding People is a great resource for the Akron area, so get involved if you can.")}
-      ${img(abs(pfpVolunteers.url), "Ebony Bobcat volunteers and friends together at the People Feeding People distribution", 420)}
-      ${caption("Bobcats and friends at the Akron Urban League, Thanksgiving 2026")}
+      ${img(abs(pfpGroup.url), "The Akron/Canton Ebony Bobcats together at the People Feeding People distribution")}
+      ${caption("Akron/Canton Bobcats at People Feeding People, including Tracy Carter, Dr. Lyman Montgomery, Kateri Hargrove Montgomery and Josh Cosper")}
       <div style="height:14px;"></div>
       ${img(abs(pfpGroceries.url), "Volunteers beside tables of groceries ready for families")}
       ${caption("Groceries lined up and ready for Akron families")}
