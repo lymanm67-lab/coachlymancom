@@ -22,6 +22,7 @@ import { useEbnMember } from "@/hooks/useEbnMember";
 import { DEADLINE_MESSAGE, GOALS, SPONSOR_TIERS, TICKETS } from "@/lib/tbar2028";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
+import { TIMELINE_PHASES, latestTimelineIndex, timelineMatches, timelinePhase, timelineYear, type TimelinePhase } from "@/lib/tbarTimeline";
 
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
@@ -531,6 +532,9 @@ export default function EBNTbar() {
   const [albums, setAlbums] = useState<any[]>([]);
   const [closedSteps, setClosedSteps] = useState<Record<string, boolean>>({});
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [tlPhase, setTlPhase] = useState<TimelinePhase>("active");
+  const [tlYear, setTlYear] = useState<number | null>(null);
+  const [tlQuery, setTlQuery] = useState("");
   const [openDuties, setOpenDuties] = useState<Record<string, boolean>>({});
   const [committeeOpen, setCommitteeOpen] = useState(false);
   const [openPositionsOpen, setOpenPositionsOpen] = useState(false);
@@ -609,6 +613,23 @@ export default function EBNTbar() {
     });
   }, []);
   const toggleStep = (title: string) => setClosedSteps((prev) => ({ ...prev, [title]: !prev[title] }));
+  const tlLatest = useMemo(() => latestTimelineIndex(TIMELINE, new Date()), []);
+  const stepId = (step: TimelineStep, i: number) => step.id ?? `timeline-${i}`;
+  const tlSearching = tlQuery.trim() !== "";
+  const tlYears = useMemo(
+    () => [...new Set(TIMELINE.filter((s) => timelinePhase(s.date) === tlPhase).map((s) => timelineYear(s.date)).filter((y): y is number => y !== null))],
+    [tlPhase],
+  );
+  const tlShown = TIMELINE.map((step, i) => ({ step, i })).filter(({ step }) =>
+    P || (tlSearching ? timelineMatches(step, tlQuery) : timelinePhase(step.date) === tlPhase && (tlYear === null || timelineYear(step.date) === tlYear)),
+  );
+  const showTimelineStep = (i: number) => {
+    const step = TIMELINE[i];
+    if (!step) return;
+    setTlQuery(""); setTlYear(null); setTlPhase(timelinePhase(step.date)); setTimelineOpen(true);
+    setClosedSteps((prev) => ({ ...prev, [step.title]: false }));
+    setTimeout(() => document.getElementById(stepId(step, i))?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+  };
   useEffect(() => {
     supabase.from("ebn_tbar_updates").select("*").eq("published", true).order("posted_at", { ascending: false }).then(({ data }) => setUpdates(data ?? []));
     // Reunion albums: past Black Alumni Reunion (BAR) photos now, T-BAR after August 2028.
@@ -626,7 +647,7 @@ export default function EBNTbar() {
   useEffect(() => {
     const go = () => {
       const h = window.location.hash.slice(1);
-      if (h === "president-letter") { setTimelineOpen(true); setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300); return; }
+      if (h === "president-letter") { showTimelineStep(TIMELINE.findIndex((s) => s.id === h)); return; }
       if (HASH_TARGETS.includes(h as JumpTarget)) jump(h as JumpTarget);
     };
     go();
@@ -745,13 +766,63 @@ export default function EBNTbar() {
         <TempletonBlackburnHistory />
       </Section>
 
-      <Section id="story" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Select a step to fold its details away." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
+      <Section id="story" title="How we got to T-BAR" summary="From a paused reunion to an alumni led celebration. Pick a phase or year, or search, to find a date fast." open={timelineOpen} onToggle={() => setTimelineOpen((v) => !v)}>
+        {!P && (
+          <div className="mb-5 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {TIMELINE_PHASES.map((ph) => {
+                const count = TIMELINE.filter((s) => timelinePhase(s.date) === ph.key).length;
+                const on = !tlSearching && tlPhase === ph.key;
+                return (
+                  <button key={ph.key} type="button" aria-pressed={on} onClick={() => { setTlQuery(""); setTlYear(null); setTlPhase(ph.key); }}
+                    className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${on ? "" : "border-emerald-700 text-emerald-100 hover:bg-emerald-900/50"}`}
+                    style={on ? { backgroundColor: GOLD, borderColor: GOLD, color: DARK } : undefined}>
+                    {ph.label} <span className="font-semibold opacity-80">({ph.range}, {count})</span>
+                  </button>
+                );
+              })}
+              {tlLatest >= 0 && (
+                <button type="button" onClick={() => showTimelineStep(tlLatest)}
+                  className="rounded-full border px-4 py-2 text-sm font-bold transition-colors hover:bg-emerald-900/50" style={{ borderColor: GOLD, color: GOLD }}>
+                  Jump to latest ({TIMELINE[tlLatest].date})
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!tlSearching && tlYears.length > 1 && (
+                <>
+                  <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">Year</span>
+                  {[null, ...tlYears].map((y) => {
+                    const on = tlYear === y;
+                    return (
+                      <button key={y ?? "all"} type="button" aria-pressed={on} onClick={() => setTlYear(y)}
+                        className={`rounded-full border px-3 py-1 text-xs font-bold ${on ? "" : "border-emerald-700 text-emerald-100 hover:bg-emerald-900/50"}`}
+                        style={on ? { backgroundColor: GOLD, borderColor: GOLD, color: DARK } : undefined}>
+                        {y ?? "All"}
+                      </button>
+                    );
+                  })}
+                </>
+              )}
+              <input type="search" value={tlQuery} onChange={(e) => setTlQuery(e.target.value)} aria-label="Search the timeline"
+                placeholder="Search the timeline, for example President, Level 2 or Kent"
+                className="min-w-[14rem] flex-1 rounded-lg border border-emerald-700 bg-emerald-950/60 px-3 py-2 text-sm text-emerald-50 placeholder:text-emerald-300/60 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            {tlSearching && (
+              <p className="text-sm text-emerald-200">
+                {tlShown.length} {tlShown.length === 1 ? "match" : "matches"} across all phases.{" "}
+                <button type="button" onClick={() => setTlQuery("")} className="font-bold underline" style={{ color: GOLD }}>Clear search</button>
+              </p>
+            )}
+          </div>
+        )}
+        {tlShown.length === 0 && <p className="text-sm text-emerald-200">No timeline entries match that search.</p>}
         <ol className="space-y-2 border-l-2 pl-6" style={{ borderColor: GOLD }}>
-          {TIMELINE.map((step) => {
+          {tlShown.map(({ step, i }) => {
             const isOpen = P || !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
             return (
-              <li key={step.title} id={step.id} className="relative scroll-mt-24">
+              <li key={step.title} id={stepId(step, i)} className="relative scroll-mt-24">
                 <span className="absolute -left-[33px] top-3 h-4 w-4 rounded-full border-2" style={{ backgroundColor: DARK, borderColor: GOLD }} />
                 {hasDetail ? (
                   <button
@@ -761,7 +832,7 @@ export default function EBNTbar() {
                     className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-emerald-900/40"
                   >
                     <span>
-                      <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{step.date}</span>
+                      <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{step.date}{i === tlLatest && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px]" style={{ backgroundColor: GOLD, color: DARK }}>Latest</span>}</span>
                       <span className="mt-0.5 block font-bold">{step.title}</span>
                     </span>
                     <ChevronDown className={`mt-1 h-5 w-5 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} style={{ color: GOLD }} />
