@@ -170,7 +170,7 @@ export function buildNovemberHtml(seg: NlSegment, variant: NlVariant, stats: NlS
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
         ${[
           ["Nov 3", "OU vs. Akron Zips tailgate. Bobcats came out to cheer on the Green and White in our backyard."],
-          ["Nov 17", "We supported our Cleveland Affiliate's first Bobcat Spotlight, featuring Nadra Tyus, DrPH, MPH."],
+          ["Nov 17", "We supported our Cleveland Affiliate's first Bobcat Spotlight, featuring Nadra Tyus, DrPH, MPH, by sharing it on our site. Due to schedules, we were not able to attend in person."],
           ["Nov 19", "The EBN Alumni Board Service and Awards Committee (ABSAC) showed members how to nominate a Bobcat for an Ohio University Alumni Association award or board seat. Know someone? Start a nomination now."],
         ]
           .map(([d, t], i) => `<tr><td width="20%" style="padding:10px 10px 10px 0;vertical-align:top;font-size:13px;font-weight:800;color:${GREEN};${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(d)}</td><td style="padding:10px 0;font-size:15px;line-height:1.6;color:#334155;${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(t)}</td></tr>`)

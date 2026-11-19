@@ -206,3 +206,4 @@
 ## Our Story + Dec 1 newsletter (Nov 19)
 - [x] Group Our Story buttons into three categories
 - [ ] Leaders version of Dec 1 newsletter for national board, affiliate presidents (Nov 11 list) and Kelly Davidson, OUAA (waiting on "go")
+- [x] Newsletter: Cleveland Spotlight line says we shared it online, couldn't attend in person
