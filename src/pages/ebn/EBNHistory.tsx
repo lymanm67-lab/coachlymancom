@@ -246,14 +246,22 @@ function PhotoGrid({ photos, cols = "sm:grid-cols-2 lg:grid-cols-4" }: { photos:
 type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; short: string; summary: string };
 
 const SECTIONS: SectionDef[] = [
+  { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "Templeton and Blackburn: read their history", short: "Their history", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
   { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
   { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
   { id: "spotlight", icon: Star, eyebrow: "Member stories", title: "Bobcat Spotlight: our member stories", short: "Spotlight", summary: "The Akron/Canton series that celebrates our members, plus the 2026 highlights for Tracy Carter and Dr. Lyman Montgomery." },
   { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, national recognition, signature programs in pictures, and leadership of the T-BAR 2028 effort." },
-  { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "Templeton and Blackburn: read their history", short: "Their history", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
   { id: "service", icon: HandHeart, eyebrow: "Giving back", title: "Service in our community", short: "Service", summary: "Food drives and beautification projects across Akron, with photos from the work." },
   { id: "membership", icon: UserCheck, eyebrow: "For members", title: "Being an Akron/Canton member", short: "Membership", summary: "How meetings work, what we ask of members, ways to get involved, and how to stay connected." },
+];
+
+/** Our Story menu groups: three clear categories instead of one long row of buttons. */
+const SECTION_GROUPS: { label: string; blurb: string; ids: string[] }[] = [
+  { label: "Our roots", blurb: "Where it all started", ids: ["namesakes", "origins", "affiliate"] },
+  { label: "Our people", blurb: "Who leads and inspires us", ids: ["leadership", "spotlight"] },
+  { label: "Our work and you", blurb: "What we do and how to join in", ids: ["impact", "service", "membership"] },
+
 ];
 
 function StorySection({ def, step, open: openProp, onToggle, children }: {
@@ -662,31 +670,40 @@ export default function EBNHistory() {
           It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
           It grew into a network of Black Bobcats around the world, including our Akron/Canton affiliate.
         </p>
-        <nav aria-label="Our story sections" className="mt-7 flex snap-x gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-6 md:gap-3 md:overflow-visible md:pb-0">
-          {SECTIONS.map((s, i) => {
-            const Icon = s.icon;
-            const on = !!open[s.id];
-            return (
-              <motion.button key={s.id} type="button" onClick={() => jumpTo(s.id)} aria-pressed={on}
-                initial={reduce ? false : { opacity: 0, y: 14 }}
-                animate={reduce ? undefined : { opacity: 1, y: 0 }}
-                transition={{ type: "spring", stiffness: 240, damping: 20, delay: 0.3 + i * 0.06 }}
-                whileHover={reduce ? undefined : { y: -3 }}
-                whileTap={reduce ? undefined : { scale: 0.95 }}
-                className="flex min-w-[7.5rem] shrink-0 snap-start flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 text-center shadow-md transition-[background,border-color,box-shadow] duration-300 md:min-w-0"
-                style={{
-                  borderColor: on ? GOLD : `${GOLD}44`,
-                  background: on ? GOLD : `linear-gradient(145deg, ${CARD}ee, ${DARK}cc)`,
-                  color: on ? DARK : undefined,
-                  boxShadow: on ? `0 10px 32px -10px ${GOLD}aa` : undefined,
-                }}>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: on ? DARK : `${GOLD}22`, color: GOLD }}>
-                  <Icon style={{ width: 18, height: 18 }} />
-                </span>
-                <span className="text-xs font-extrabold leading-tight md:text-sm">{s.short}</span>
-              </motion.button>
-            );
-          })}
+        <nav aria-label="Our story sections" className="mt-7 grid gap-3 md:grid-cols-3 md:gap-4">
+          {SECTION_GROUPS.map((g, gi) => (
+            <motion.div key={g.label}
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={reduce ? undefined : { opacity: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 240, damping: 22, delay: 0.3 + gi * 0.1 }}
+              className="rounded-2xl border p-4" style={{ borderColor: `${GOLD}44`, background: `linear-gradient(145deg, ${CARD}ee, ${DARK}cc)` }}>
+              <p className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: GOLD }}>{g.label}</p>
+              <p className="mt-0.5 text-sm text-emerald-100">{g.blurb}</p>
+              <div className="mt-3 flex flex-col gap-2">
+                {g.ids.map((id) => {
+                  const s = SECTIONS.find((x) => x.id === id)!;
+                  const Icon = s.icon;
+                  const on = !!open[s.id];
+                  return (
+                    <motion.button key={s.id} type="button" onClick={() => jumpTo(s.id)} aria-pressed={on}
+                      whileHover={reduce ? undefined : { x: 3 }}
+                      whileTap={reduce ? undefined : { scale: 0.97 }}
+                      className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-[background,border-color] duration-300"
+                      style={{
+                        borderColor: on ? GOLD : `${GOLD}33`,
+                        background: on ? GOLD : `${DARK}99`,
+                        color: on ? DARK : undefined,
+                      }}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: on ? DARK : `${GOLD}22`, color: GOLD }}>
+                        <Icon style={{ width: 16, height: 16 }} />
+                      </span>
+                      <span className="text-sm font-extrabold leading-tight">{s.short}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          ))}
         </nav>
       </motion.section>
 

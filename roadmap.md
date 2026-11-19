@@ -202,3 +202,7 @@
 ## Community events (Nov 19)
 - [x] AI flyer / Facebook post import in Bobcat Hub events editor
 - [x] Add 8 People Feeding People photos + caption to the Thanksgiving community event
+
+## Our Story + Dec 1 newsletter (Nov 19)
+- [x] Group Our Story buttons into three categories
+- [ ] Leaders version of Dec 1 newsletter for national board, affiliate presidents (Nov 11 list) and Kelly Davidson, OUAA (waiting on "go")
