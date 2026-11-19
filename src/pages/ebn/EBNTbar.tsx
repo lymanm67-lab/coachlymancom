@@ -67,7 +67,7 @@ import tracyPhotoSrc from "@/assets/ebn-tbar/tracy_carter_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 import angelaPhotoSrc from "@/assets/ebn-tbar/angela_taylor.jpg";
 import deniseAsset from "@/assets/ebn-tbar/denise_jenkins_agurs_white.jpg.asset.json";
-import jeffAsset from "@/assets/ebn-tbar/jeff_roberson_closeup.jpg.asset.json";
+import jeffAsset from "@/assets/ebn-tbar/jeff_roberson_headshot.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string; id?: string; letter?: string[]; commentary?: string };
