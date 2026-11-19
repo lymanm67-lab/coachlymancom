@@ -66,7 +66,19 @@ import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 import angelaPhotoSrc from "@/assets/ebn-tbar/angela_taylor.jpg";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
-type TimelineStep = { date: string; title: string; summary: string; body: string };
+type TimelineStep = { date: string; title: string; summary: string; body: string; id?: string; letter?: string[]; commentary?: string };
+
+const GONZALEZ_LETTER = [
+  "Dear Ohio University Black Alumni Community,",
+  "Thank you for your March 14 letter regarding the decision to pause this year's Black Alumni Reunion. I want to express my deep appreciation to each of you for taking the time to share your reflections, your history with the University, and your strong sense of commitment to Ohio University's values.",
+  "The legacy of Black alumni at OHIO is not only respected, it is foundational. From John Newton Templeton to generations of trailblazing scholars, educators, artists, entrepreneurs, and community leaders, Black Bobcats have contributed immeasurably to the growth and impact of this institution. The Black Alumni Reunion is a visible, vibrant celebration of that legacy, one that fosters mentorship, belonging, and pride in ways that are deeply meaningful to so many across our campuses and our community.",
+  "Like many institutions across the state, and nation, we are navigating a moment of uncertainty. Please know that the University did not make the decision to pause planning for BAR lightly. In the face of new federal guidance and state law, we have been working tirelessly to carefully interpret our legal obligations and ensure that all university-sponsored events and activities are in full compliance with the law.",
+  "We are extremely proud of our diverse alumni body and the many ways your leadership and presence have shaped Ohio University's identity. We also know that more changes will likely need to be made, and we want to ensure those changes reflect an accurate interpretation of the law. As we learn more, we will communicate with transparency, with you, and with our entire University community.",
+  "We are also truly glad to see that, despite this period of uncertainty, you persevered to organize a successful reunion weekend. Your efforts reflect the strength, resilience, and unity of our Black alumni community, and the importance of traditions like BAR in continuing to build and sustain meaningful connections across generations.",
+  "We value the perspectives you've shared and the vision of unity and excellence you champion. As President, I want to affirm clearly that remain I fully committed to a future where all members of the OHIO community, past, present, and future, feel seen, valued, and celebrated.",
+  "Thank you again for your advocacy and your enduring connection to Ohio University. I look forward to continued dialogue and to working together toward a future that honors both our values and our shared history.",
+  "Sincerely,\nLori Stewart Gonzalez, President",
+];
 
 
 // Draft role descriptions, pending committee approval.
@@ -290,6 +302,11 @@ const TIMELINE: TimelineStep[] = [
   { date: "April 10 to 13, 2025", title: "“You can’t cancel what you didn’t create”",
     summary: "Alumni, students, the City of Athens and local businesses hosted their own Black Alumni Weekend on the original dates, from student networking to the Variety Show.",
     body: "Alumni, students, the City of Athens and local businesses hosted Black Alumni Weekend themselves on the original dates: student networking at Baker Center, Mt. Zion Heritage Square tours, Black Wall Street Athens, Bobcats Helping Bobcats and the Variety Show. The merch said it all: “We got it from here.”" },
+  { date: "April 27, 2025", title: "President Gonzalez answers by private email", id: "president-letter",
+    summary: "President Lori Stewart Gonzalez answered the March alumni letter in an email to Kyle Bowser and Bill Kent, citing federal guidance and state law for the pause.",
+    body: "Her email said the university paused BAR to comply with new federal guidance and state law, praised alumni for holding their own reunion weekend, and warned that more changes would likely be needed. She promised to communicate with transparency with alumni and the whole university community.",
+    letter: GONZALEZ_LETTER,
+    commentary: "Dr. Lyman Montgomery: This response would have meant more if it had been shared on the university's social media or delivered to all Black alumni, instead of answering one or two individuals. Akron-Canton alumni leaders also sent the President a letter and have received no response. Ebony Bobcats are still asking for accountability and answers." },
   { date: "2025", title: "Alumni Attitude Study",
     summary: "Only 4% of the 2,354 alumni who responded were Black, and many said they feel disconnected and want engagement beyond donation requests.",
     body: "Of 2,354 alumni who responded, only 4% were Black, and just 58% of all alumni said they feel connected to OHIO. Alumni asked for engagement beyond donation requests." },
@@ -606,6 +623,7 @@ export default function EBNTbar() {
   useEffect(() => {
     const go = () => {
       const h = window.location.hash.slice(1);
+      if (h === "president-letter") { setTimelineOpen(true); setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300); return; }
       if (HASH_TARGETS.includes(h as JumpTarget)) jump(h as JumpTarget);
     };
     go();
@@ -730,7 +748,7 @@ export default function EBNTbar() {
             const isOpen = P || !closedSteps[step.title];
             const hasDetail = step.body.trim() !== step.summary.trim();
             return (
-              <li key={step.title} className="relative">
+              <li key={step.title} id={step.id} className="relative scroll-mt-24">
                 <span className="absolute -left-[33px] top-3 h-4 w-4 rounded-full border-2" style={{ backgroundColor: DARK, borderColor: GOLD }} />
                 {hasDetail ? (
                   <button
@@ -754,6 +772,15 @@ export default function EBNTbar() {
                 <p className="px-3 pb-2 text-sm text-emerald-100">{step.summary}</p>
                 {hasDetail && isOpen && (
                   <p className="mx-3 mb-3 rounded-lg border-l-2 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-200" style={{ borderColor: GOLD }}>{step.body}</p>
+                )}
+                {isOpen && step.commentary && (
+                  <p className="mx-3 mb-3 rounded-lg border-l-2 bg-amber-950/40 px-3 py-2 text-sm font-semibold text-amber-100" style={{ borderColor: GOLD }}>{step.commentary}</p>
+                )}
+                {isOpen && step.letter && (
+                  <details className="mx-3 mb-3 rounded-lg border border-emerald-800 px-3 py-2 text-sm" open={P}>
+                    <summary className="cursor-pointer font-bold" style={{ color: GOLD }}>Read President Gonzalez's full letter</summary>
+                    <div className="mt-2 space-y-2 whitespace-pre-line text-emerald-100">{step.letter.map((l, i) => <p key={i}>{l}</p>)}</div>
+                  </details>
                 )}
               </li>
             );
