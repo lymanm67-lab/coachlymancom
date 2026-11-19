@@ -2,7 +2,7 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Award, BookOpen, CalendarDays, ChevronDown, HandHeart, Landmark, Mail, MapPin, Sparkles, UserCheck, Users, Video, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, Star, CalendarDays, ChevronDown, HandHeart, Landmark, Mail, MapPin, Sparkles, UserCheck, Users, Video, type LucideIcon } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import TempletonBlackburnHistory from "@/components/ebn/TempletonBlackburnHistory";
 import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
@@ -15,6 +15,7 @@ import kateriAvatar from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import tracyAvatar from "@/assets/ebn-history/tracy-avatar.png.asset.json";
 import eboniAvatar from "@/assets/ebn-history/eboni-avatar.png.asset.json";
 import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
+import childsAward from "@/assets/ebn-spot/winning_dr._francine_childs_legacy_award_at_natinal_ebn_conference._2.jpg.asset.json";
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
 import toxicFlyer from "@/assets/ebn-story/toxic_film_flyer.jpg.asset.json";
 import sojournerFlyer from "@/assets/ebn-story/sojourner_truth_flyer.jpg.asset.json";
@@ -119,6 +120,11 @@ const PAST_OFFICERS: Officer[] = [
     bio: "Senior Vice President of Student Life at Kent State University, overseeing 25 departments. She earned her bachelor's degree in speech and hearing from Ohio University and her master's and Ph.D. from Kent State, where she has served for more than 25 years and received the 2023 Outstanding First-Year Student Advocate Award.",
     img: eboniAvatar,
   },
+];
+
+const SPOTLIGHT_FEATURED = [
+  "Dr. Lyman Montgomery", "Dr. Eboni Pringle", "Tracy Carter", "Kateri Hargrove-Montgomery",
+  "Myra Snipes", "Lori Roberts Alamin", "Joshua Cosper", "Marlon Primes",
 ];
 
 const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] = [
@@ -243,6 +249,7 @@ const SECTIONS: SectionDef[] = [
   { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
   { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
+  { id: "spotlight", icon: Star, eyebrow: "Member stories", title: "Bobcat Spotlight: our member stories", short: "Spotlight", summary: "The Akron/Canton series that celebrates our members, plus the 2026 highlights for Tracy Carter and Dr. Lyman Montgomery." },
   { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, national recognition, signature programs in pictures, and leadership of the T-BAR 2028 effort." },
   { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "Templeton and Blackburn: read their history", short: "Their history", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
   { id: "service", icon: HandHeart, eyebrow: "Giving back", title: "Service in our community", short: "Service", summary: "Food drives and beautification projects across Akron, with photos from the work." },
@@ -425,11 +432,52 @@ export default function EBNHistory() {
             </div>
           ))}
         </div>
-        <article className="mt-8 overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-emerald-100">
+          Officers serve alongside the T-BAR 2028 Committee and the volunteers who keep chapter meetings,
+          service projects and events running.
+        </p>
+      </>
+    ),
+    spotlight: (
+      <>
+        <div className="grid gap-6 md:grid-cols-5 md:items-start">
+          <div className="md:col-span-3">
+            <p className="text-lg leading-relaxed text-emerald-50">
+              EBN Akron/Canton created the Bobcat Spotlight series, Linked by Legacy, Driven by Purpose, to celebrate
+              the journeys of our members and the impact Ohio University has had on their lives.
+            </p>
+            <p className="mt-3 leading-relaxed text-emerald-100">
+              Each Spotlight shares why a Bobcat joined the affiliate, a cherished OU memory, and why others should get
+              involved. The series began with our founders and officers and now includes members, community leaders and
+              Bobcats making news.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link to="/ebn#member-spotlight" className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
+                style={{ backgroundColor: GOLD, color: DARK }}>
+                Read the Spotlight stories <span aria-hidden>→</span>
+              </Link>
+              <Link to="/ebn/share" className="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-bold transition hover:-translate-y-0.5"
+                style={{ borderColor: GOLD, color: GOLD }}>
+                Nominate a Bobcat
+              </Link>
+            </div>
+          </div>
+          <div className="rounded-2xl p-5 md:col-span-2" style={{ backgroundColor: `${GOLD}14` }}>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Featured so far</p>
+            <ul className="mt-3 grid gap-2">
+              {SPOTLIGHT_FEATURED.map((n) => (
+                <li key={n} className="rounded-xl px-4 py-2 font-semibold" style={{ backgroundColor: `${DARK}cc` }}>{n}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <h3 className="mt-10 text-lg font-extrabold md:text-xl">2026 Spotlight highlights</h3>
+        <div className="mt-5 space-y-6">
+        <article className="overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
           <div className="grid gap-0 md:grid-cols-5">
             <img src={tracyHeadshot.url} alt="Tracy Carter" loading="lazy" className="h-72 w-full object-cover object-top md:col-span-2 md:h-full" />
             <div className="p-6 md:col-span-3 md:p-8">
-              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ Bobcat highlight</p>
+              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ 2026 Spotlight highlight</p>
               <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">Tracy Carter marks Trailhead's first year</h3>
               <p className="mt-3 leading-relaxed text-emerald-100">
                 Our founding president, Tracy Carter, now leads the Trailhead Community Health Foundation of Greater Akron
@@ -450,10 +498,27 @@ export default function EBNHistory() {
             </div>
           </div>
         </article>
-        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-emerald-100">
-          Officers serve alongside the T-BAR 2028 Committee and the volunteers who keep chapter meetings,
-          service projects and events running.
-        </p>
+        <article className="overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+          <div className="grid gap-0 md:grid-cols-5">
+            <img src={childsAward.url} alt="Dr. Lyman Montgomery receives the Dr. Francine Childs Legacy Award at the National EBN Conference" loading="lazy" className="h-72 w-full object-cover md:col-span-2 md:h-full" />
+            <div className="p-6 md:col-span-3 md:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ 2026 Spotlight highlight</p>
+              <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">Dr. Lyman Montgomery receives the Dr. Francine Childs Legacy Award</h3>
+              <p className="mt-3 leading-relaxed text-emerald-100">
+                Our chapter president, Dr. Lyman A. Montgomery, III, was honored with the Dr. Francine Childs Legacy Award
+                at the 2026 National Ebony Bobcat Network Conference in Washington, DC. The award carries the name of
+                Dr. Francine "Mama" Childs, the Ohio University professor who inspired him as a student to not just
+                witness history, but to make it.
+              </p>
+              <p className="mt-3 leading-relaxed text-emerald-100">
+                While in Washington, he visited the National Museum of African American History and Culture, gave copies
+                of his book, Focused Driven Lifestyle, to eight Ohio University students attending the conference, and
+                connected a fellow Bobcat from the class of 2017 with the DMV affiliate.
+              </p>
+            </div>
+          </div>
+        </article>
+        </div>
       </>
     ),
     impact: (
