@@ -14,6 +14,8 @@ import joshAvatar from "@/assets/ebn-history/josh-avatar.png.asset.json";
 import kateriAvatar from "@/assets/ebn-history/kateri-avatar.png.asset.json";
 import tracyAvatar from "@/assets/ebn-history/tracy-avatar.png.asset.json";
 import eboniAvatar from "@/assets/ebn-history/eboni-avatar.png.asset.json";
+import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
+import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
 import toxicFlyer from "@/assets/ebn-story/toxic_film_flyer.jpg.asset.json";
 import sojournerFlyer from "@/assets/ebn-story/sojourner_truth_flyer.jpg.asset.json";
 import bluJazz from "@/assets/ebn-story/urban_jazz_blu_jazz.jpg.asset.json";
@@ -423,6 +425,31 @@ export default function EBNHistory() {
             </div>
           ))}
         </div>
+        <article className="mt-8 overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+          <div className="grid gap-0 md:grid-cols-5">
+            <img src={tracyHeadshot.url} alt="Tracy Carter" loading="lazy" className="h-72 w-full object-cover object-top md:col-span-2 md:h-full" />
+            <div className="p-6 md:col-span-3 md:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ Bobcat highlight</p>
+              <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">Tracy Carter marks Trailhead's first year</h3>
+              <p className="mt-3 leading-relaxed text-emerald-100">
+                Our founding president, Tracy Carter, now leads the Trailhead Community Health Foundation of Greater Akron
+                as President and CEO. In November 2026 she celebrated the foundation's successful first year and shared
+                its first community report.
+              </p>
+              <blockquote className="mt-5 rounded-xl border-l-4 p-4 leading-relaxed text-emerald-50" style={{ borderColor: GOLD, backgroundColor: `${GOLD}14` }}>
+                "To close out the evening, we addressed an urgent community need regarding food insecurity and hunger.
+                We presented a $250,000 crisis gift to Katie Carver, executive vice president of the Akron Canton Regional
+                Foodbank. Our gift will help individuals and families access food to stay well and thrive."
+                <span className="mt-2 block text-sm font-bold" style={{ color: GOLD }}>Trailhead Community Health Foundation</span>
+              </blockquote>
+              <figure className="mt-5">
+                <img src={trailheadGift.url} alt="Trailhead Community Health Foundation presents a $250,000 check to the Akron Canton Regional Foodbank" loading="lazy" className="w-full rounded-xl object-cover" />
+                <figcaption className="mt-2 text-xs text-emerald-200">A $250,000 crisis gift to the Akron Canton Regional Foodbank, November 2026.</figcaption>
+              </figure>
+              <p className="mt-4 text-sm font-semibold" style={{ color: GOLD }}>#trailhead #trailheadfoundation #akroncantonregionalfoodbank</p>
+            </div>
+          </div>
+        </article>
         <p className="mt-6 max-w-3xl text-sm leading-relaxed text-emerald-100">
           Officers serve alongside the T-BAR 2028 Committee and the volunteers who keep chapter meetings,
           service projects and events running.
