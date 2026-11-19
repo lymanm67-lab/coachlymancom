@@ -170,3 +170,6 @@
 ## Frustrations card (Nov 16)
 - [x] Comments show as text only, no names, emails or phone numbers
 - [x] Label action steps as proposed, not final (chairs confirm Dec 1)
+
+## All Apps grid (Nov 19)
+- [x] Add main missing tools to the ERP All Apps grid: WebinarOS, Live Engagement, Flipbooks, Proposals, Agreements, Newsletter Studio, PASS, Clip Studio

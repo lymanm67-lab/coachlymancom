@@ -8,6 +8,7 @@ import {
   Users, Bot, Wrench, Heart, Shield, FileText, Compass, Layers,
   Globe, DollarSign, Plane, ShoppingBag, Clapperboard, Building,
   Church, Monitor, UserCheck, Podcast,
+  Presentation, Radio, Images, FileSignature, Handshake, Mail, Mic, Scissors,
 } from "lucide-react";
 
 type AppItem = { name: string; path: string; description: string; type: "app" | "admin" | "public" | "tool" };
@@ -34,6 +35,9 @@ const categories: Category[] = [
       { name: "Clients", path: "/clients", description: "Client management", type: "admin" },
       { name: "Invoices", path: "/invoices", description: "Billing", type: "admin" },
       { name: "Documents", path: "/admin/documents", description: "All documents", type: "admin" },
+      { name: "Proposals", path: "/admin/proposals", description: "Create and send proposals", type: "admin" },
+      { name: "Agreements", path: "/admin/agreements", description: "Contracts and e-sign", type: "admin" },
+      { name: "PASS", path: "/admin/pass", description: "Speaking gig pipeline, reports and branding audit", type: "admin" },
       { name: "Products", path: "/products", description: "Product catalog", type: "public" },
       { name: "Price Sheet", path: "/price-sheet", description: "Pricing", type: "public" },
     ],
@@ -45,6 +49,7 @@ const categories: Category[] = [
       { name: "Social Scheduler", path: "/admin/scheduler", description: "Social media calendar", type: "admin" },
       { name: "Viral Lab", path: "/admin/viral-lab", description: "Hook templates + AI reel coach", type: "admin" },
       { name: "SEO Dashboard", path: "/seo-dashboard", description: "SEO tracking", type: "admin" },
+      { name: "Newsletter Studio", path: "/admin/newsletter", description: "Compose, templates and previews", type: "admin" },
       { name: "Broadcasts", path: "/admin/broadcasts", description: "Email & SMS", type: "admin" },
       { name: "YouTube Growth", path: "/admin/marketing/creation?tab=outliers", description: "Outliers, niches, thumbnails, channel tracker, title score", type: "admin" },
       { name: "A/B Testing", path: "/admin/ab-testing", description: "Split tests", type: "admin" },
@@ -68,6 +73,8 @@ const categories: Category[] = [
     id: "content", label: "Content & Media", icon: BookOpen, colorClass: "text-violet-400",
     apps: [
       { name: "Content Studio", path: "/content-admin", description: "Content workflow", type: "admin" },
+      { name: "Clip Studio", path: "/clip-studio", description: "Cut short clips from long video", type: "tool" },
+      { name: "Flipbooks", path: "/admin/flipbooks", description: "Page-turn readers from PDFs", type: "admin" },
       { name: "PodcastOS Studio", path: "/podcastos", description: "Transcript editing, AI producer, shows and RSS", type: "admin" },
       { name: "Blog", path: "/blog", description: "Published articles", type: "public" },
       { name: "Audio Library", path: "/audio-library", description: "Audio hub", type: "public" },
@@ -96,6 +103,13 @@ const categories: Category[] = [
       { name: "Tracks Catalog", path: "/tracks", description: "Public learning track catalog", type: "public" },
       { name: "Events", path: "/admin/events", description: "Event management", type: "admin" },
       { name: "Affiliates", path: "/admin/affiliates", description: "Partner management", type: "admin" },
+    ],
+  },
+  {
+    id: "live", label: "Live & Webinars", icon: Radio, colorClass: "text-orange-400",
+    apps: [
+      { name: "WebinarOS", path: "/admin/webinaros", description: "Simulated-live webinars, reminders, replay", type: "admin" },
+      { name: "Live Engagement", path: "/admin/engagement", description: "Live polls, Q&A and QR join", type: "admin" },
     ],
   },
 ];
