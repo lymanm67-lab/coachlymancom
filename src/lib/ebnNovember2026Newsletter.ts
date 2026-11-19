@@ -1,6 +1,7 @@
 // November 2026 Akron/Canton EBN newsletter: copy, A/B openings, segments and the Dec 1 send rows.
 // Only EBN-tagged contacts receive it. Out-of-state members are excluded from the local send so nobody gets two copies.
-import pfpGroup from "@/assets/ebn-newsletter/pfp_akron_canton_group.jpg.asset.json";
+import pfpGroup from "@/assets/ebn-newsletter/pfp_thanksgiving_group.jpg.asset.json";
+import welcomeThumb from "@/assets/ebn-newsletter/hub_welcome_video_thumb.jpg.asset.json";
 import pfpGroceries from "@/assets/ebn-newsletter/pfp_groceries.jpg.asset.json";
 import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
@@ -33,6 +34,8 @@ export const NEWSLETTER_LINKS = {
   nominate: `${HUB}/ebn/share`,
   donate: "https://www.givecampus.com/campaigns/47567/donations/new?designation=ebonybobcatnetworkurbanscholarshipen",
   facebook: "https://www.facebook.com/EBN330",
+  hub: HUB,
+  welcomeVideo: "https://youtu.be/6w32U2nSgv4",
 };
 
 export type NlSegment = "local" | "outofstate";
@@ -165,6 +168,12 @@ export function buildNovemberHtml(seg: NlSegment, variant: NlVariant, stats: NlS
       ${img(abs(pfpGroceries.url), "Volunteers beside tables of groceries ready for families")}
       ${caption("Groceries lined up and ready for Akron families")}
       <div style="margin:12px 0 0;">${btn("See all the photos", L.photos, "#0f172a")}</div>
+
+      ${h2("Now live: our new Bobcat Hub website")}
+      ${p("Our chapter has a new home online. The Akron/Canton Bobcat Hub brings our meeting agendas, recordings, events calendar, photo albums, Bobcat Spotlight stories and T-BAR 2028 updates together in one place. Watch the short welcome video for a quick tour, then take a look around.")}
+      <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Akron/Canton Bobcat Hub")}</a>
+      ${caption("Tap to watch the welcome and a quick tour of the Bobcat Hub")}
+      <div style="margin:12px 0 0;">${btn("Watch the welcome video", L.welcomeVideo)}${btn("Visit the Bobcat Hub", L.hub, "#0f172a")}</div>
 
       ${h2("Also this month")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
