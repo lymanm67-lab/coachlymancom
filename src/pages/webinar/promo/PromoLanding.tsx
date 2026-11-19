@@ -22,7 +22,7 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
     <Button size="lg" disabled className="text-base px-8">{live === null ? "Loading..." : "Coming soon"}</Button>
   );
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
         <title>{c.seoTitle}</title>
         <meta name="description" content={c.seoDescription} />
@@ -41,22 +41,22 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
         <div className="space-y-5">
           <p className="text-sm uppercase tracking-widest text-primary font-semibold">{c.eyebrow}</p>
           <h1 className="text-4xl md:text-5xl font-bold leading-tight">{c.h1}</h1>
-          <p className="text-lg text-muted-foreground">{c.hook}</p>
-          <p className="font-medium">{c.schedule}</p>
+          <p className="text-lg text-white/70">{c.hook}</p>
+          <p className="font-medium text-white/90">{c.schedule}</p>
           {cta}
         </div>
         {c.videoUrl ? (
-          <video src={c.videoUrl} poster={c.poster} controls playsInline className="w-full rounded-2xl border shadow-lg aspect-[9/16] bg-card" aria-label={`${c.h1} preview video`} />
-        ) : c.poster ? <img src={c.poster} alt={`Presenter for ${c.h1}`} className="w-full rounded-2xl border shadow-lg aspect-[9/16] object-cover" /> : null}
+          <video src={c.videoUrl} poster={c.poster} controls playsInline className="w-full rounded-2xl border border-white/10 shadow-2xl aspect-[9/16] bg-black/40" aria-label={`${c.h1} preview video`} />
+        ) : c.poster ? <img src={c.poster} alt={`Presenter for ${c.h1}`} className="w-full rounded-2xl border border-white/10 shadow-2xl aspect-[9/16] object-cover" /> : null}
       </section>
       {c.sections.map((s) => (
         <section key={s.title} className="mx-auto max-w-6xl px-6 py-10">
           <h2 className="text-2xl md:text-3xl font-bold mb-6">{s.title}</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {s.items.map((i) => (
-              <article key={i.title} className="rounded-xl border bg-card p-5">
-                <h3 className="font-semibold text-lg">{i.title}</h3>
-                <p className="mt-2 text-muted-foreground">{i.body}</p>
+              <article key={i.title} className="rounded-xl border border-white/10 bg-white/5 p-5">
+                <h3 className="font-semibold text-lg text-white">{i.title}</h3>
+                <p className="mt-2 text-white/65">{i.body}</p>
               </article>
             ))}
           </div>
@@ -64,12 +64,12 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
       ))}
       <section className="mx-auto max-w-6xl px-6 py-10">
         <h2 className="text-2xl md:text-3xl font-bold mb-4">Who this is for</h2>
-        <ul className="grid gap-2 md:grid-cols-2 text-muted-foreground list-disc pl-5">{c.whoFor.map((w) => <li key={w}>{w}</li>)}</ul>
+        <ul className="grid gap-2 md:grid-cols-2 text-white/70 list-disc pl-5">{c.whoFor.map((w) => <li key={w}>{w}</li>)}</ul>
       </section>
       <section className="mx-auto max-w-6xl px-6 py-10">
-        <div className="rounded-2xl border bg-card p-8 grid gap-4 md:grid-cols-[1fr_auto] items-center">
-          <div><h2 className="text-2xl font-bold">{c.offer.title}</h2><p className="mt-2 text-muted-foreground">{c.offer.body}</p></div>
-          <Button asChild variant="outline" size="lg"><a href={c.offer.href}>{c.offer.label}</a></Button>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 grid gap-4 md:grid-cols-[1fr_auto] items-center">
+          <div><h2 className="text-2xl font-bold text-white">{c.offer.title}</h2><p className="mt-2 text-white/65">{c.offer.body}</p></div>
+          <Button asChild variant="outline" size="lg" className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"><a href={c.offer.href}>{c.offer.label}</a></Button>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-6 py-14 text-center space-y-4">
