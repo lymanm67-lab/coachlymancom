@@ -1,5 +1,10 @@
 # Roadmap
 
+## November EBN newsletter (Nov 19)
+- [x] Newsletter for Dec 1, 9 AM Eastern: Akron/Canton and out-of-state versions, A/B subject + opening, GroupMe link
+- [x] Tracy Carter Spotlight with link to the Spotlight page to nominate someone
+- [ ] Lyman reviews preview + test copy, then approves to schedule (waiting on user)
+
 ## T-BAR committee (Nov 19)
 - [x] Public committee tally with daily join-request count
 - [x] Survey volunteer email lists every committee with one-click sign-up links

@@ -90,6 +90,7 @@ const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
 const WeeklyNewsletterPreview = lazy(() => import("@/pages/WeeklyNewsletterPreview"));
 const EBNNewsletterPreview = lazy(() => import("@/pages/EBNNewsletterPreview"));
+const EBNNovemberNewsletter = lazy(() => import("@/pages/admin/EBNNovemberNewsletter"));
 const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
 const JamieEnfieldPreview = lazy(() => import("@/pages/admin/JamieEnfieldPreview"));
 const EiteljorgResults = lazy(() => import("@/pages/admin/EiteljorgResults"));
@@ -186,6 +187,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/newsletter/template", element: <P><IWillNewsletterTemplatePage /></P> },
   { path: "/admin/newsletter/weekly-preview", element: <P><WeeklyNewsletterPreview /></P> },
   { path: "/admin/newsletter/ebn-preview", element: <P><EBNNewsletterPreview /></P> },
+  { path: "/admin/newsletter/ebn-november", element: <P><EBNNovemberNewsletter /></P> },
   { path: "/admin/ebn/agenda-opens", element: <P><EBNAgendaOpens /></P> },
   { path: "/admin/ebn/members", element: <P><EBNMembers /></P> },
   { path: "/admin/ebn/content", element: <P><EBNContent /></P> },
