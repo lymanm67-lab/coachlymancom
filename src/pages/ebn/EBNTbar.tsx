@@ -66,6 +66,8 @@ import veronPhotoSrc from "@/assets/ebn-tbar/veron_sykes_white.jpg";
 import tracyPhotoSrc from "@/assets/ebn-tbar/tracy_carter_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
 import angelaPhotoSrc from "@/assets/ebn-tbar/angela_taylor.jpg";
+import deniseAsset from "@/assets/ebn-tbar/denise_jenkins_agurs.jpg.asset.json";
+import jeffAsset from "@/assets/ebn-tbar/jeff_roberson.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
 
 type TimelineStep = { date: string; title: string; summary: string; body: string; id?: string; letter?: string[]; commentary?: string };
@@ -215,7 +217,8 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Dr. Lyman Montgomery", role: "Co-Chair, Planning Committee and University Liaison", status: "officer", photo: lymanPhotoSrc },
   { name: "April Hart, Esq.", role: "Co-Chair, Planning Committee and Vendor Contracts", status: "officer", photo: aprilPhotoSrc },
   { name: "Danita Cornute", role: "Chair, Events", status: "officer", photo: danitaPhotoSrc },
-  { name: "Denise Jenkins-Agurs", role: "Chair, Vendor Services", status: "officer", committee: "Vendor Services" },
+  { name: "Denise Jenkins-Agurs", role: "Chair, Vendor Services", status: "officer", committee: "Vendor Services", photo: deniseAsset.url },
+  { name: "Jeff Roberson", role: "Chair, Entertainment", status: "officer", committee: "Entertainment", photo: jeffAsset.url },
   { name: "Dr. Lillian Williams", role: "Chair, Logistics", status: "officer", photo: lillianPhotoSrc },
   { name: "Kenyetta Borden", role: "Chair, Student Engagement", status: "officer", photo: kenyettaPhotoSrc },
   { name: "Joshua Cosper", role: "Chair, Program & Legacy", status: "officer", photo: joshPhotoSrc },
