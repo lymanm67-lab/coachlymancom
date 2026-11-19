@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEbnMedia } from "@/components/ebn/EBNShell";
-import { ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink, Sparkles, Trash2 } from "lucide-react";
 import { ApprovalQueue, MembersAdmin } from "@/components/ebn/EBNMemberPanels";
 import { EBN_HOSTS } from "@/lib/ebnCalendar";
 
@@ -159,6 +159,49 @@ function Editor({ table, fields, blank, rows, load, toRow, fromRow, label, view 
 const F = ({ label, children }: { label: string; children: React.ReactNode }) => <div><Label>{label}</Label><div className="mt-1">{children}</div></div>;
 const local = (iso?: string) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
 
+async function blobToDataUrl(b: Blob): Promise<string> {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
+}
+
+/** Reads an affiliate flyer or pasted Facebook post with AI and fills the event form as a hidden draft. */
+function FlyerImport({ set }: { set: (k: string, v: any) => void }) {
+  const [open, setOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    if (!file && !text.trim()) return toast.error("Add a flyer image or paste the post text.");
+    setBusy(true);
+    try {
+      const blob = file ? await resizeImage(file, 1600) : null;
+      const [ai, cover] = await Promise.all([
+        supabase.functions.invoke("ebn-flyer-import", { body: { image: blob ? await blobToDataUrl(blob) : null, text } }),
+        blob ? (async () => { const path = `events/${crypto.randomUUID()}.jpg`; const { error } = await supabase.storage.from("ebn-media").upload(path, blob, { contentType: "image/jpeg" }); if (error) throw error; return path; })() : Promise.resolve(null),
+      ]);
+      const err = (ai.data as any)?.error ?? (ai.error ? await (ai.error as any).context?.json?.().then((j: any) => j?.error).catch(() => null) ?? ai.error.message : null);
+      if (err) throw new Error(err);
+      const e = (ai.data as any).event;
+      set("title", e.title); set("starts_at", local(e.starts_at || undefined)); set("ends_at", local(e.ends_at || undefined));
+      set("location", e.location); set("online_url", e.online_url); set("description", e.description); set("host", e.host);
+      if (cover) set("cover_path", cover);
+      set("published", false);
+      toast.success(e.missing?.length ? `Filled in. Please add the ${e.missing.join(" and ")}; the flyer didn't show it.` : "Filled in from the flyer. Check the details, then Save.");
+      setOpen(false); setFile(null); setText("");
+    } catch (e: any) { toast.error(e.message || "Couldn't read the flyer"); }
+    setBusy(false);
+  };
+  if (!open) return <Button type="button" variant="outline" className="w-full" onClick={() => setOpen(true)}><Sparkles className="mr-2 h-4 w-4" />Import from flyer or Facebook post</Button>;
+  return (
+    <div className="space-y-2 rounded-lg border border-dashed p-3">
+      <p className="text-sm font-semibold">Import from flyer or Facebook post</p>
+      <F label="Flyer or screenshot"><Input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></F>
+      <F label="Or paste the post text"><Textarea rows={4} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} placeholder="Paste the Facebook post here..." /></F>
+      <p className="text-xs text-muted-foreground">AI reads it and fills the form below as a hidden draft. Nothing shows on the hub until you turn it on and save. Uses one AI call (same flyer again is free).</p>
+      <div className="flex gap-2"><Button type="button" onClick={run} disabled={busy}>{busy ? "Reading..." : "Read flyer"}</Button><Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button></div>
+    </div>
+  );
+}
+
 function Photos({ albums }: { albums: any[] }) {
   const [albumId, setAlbumId] = useState("");
   const [photos, setPhotos] = useState<any[]>([]);
@@ -252,6 +295,7 @@ export default function EBNContent() {
             fromRow={({ created_at, ...r }) => ({ ...r, starts_at: local(r.starts_at), ends_at: local(r.ends_at) })}
             toRow={(r) => ({ ...r, starts_at: r.starts_at ? new Date(r.starts_at).toISOString() : null, ends_at: r.ends_at ? new Date(r.ends_at).toISOString() : null, album_id: r.album_id || null })}
             fields={(f, set) => <>
+              {!f.id && <FlyerImport set={set} />}
               <F label="Title"><Input value={f.title} onChange={(e) => set("title", e.target.value)} /></F>
               <div className="grid grid-cols-2 gap-2">
                 <F label="Starts"><Input type="datetime-local" value={f.starts_at} onChange={(e) => set("starts_at", e.target.value)} /></F>
