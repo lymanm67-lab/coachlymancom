@@ -33,6 +33,7 @@ export default function WebinarRegister() {
     const { data, error } = await supabase.rpc("register_webinar", { _slug: slug, _name: form.name, _email: form.email, _phone: form.phone, _session_start: pick });
     setBusy(false);
     if (error || !data) return setErr(error?.message.includes("email") ? "Please enter a valid email." : "Could not save your seat. Please try again.");
+    void supabase.functions.invoke("webinar-reminders", { body: { action: "confirm", token: data } });
     nav(`/webinar/room/${data}`);
   };
 

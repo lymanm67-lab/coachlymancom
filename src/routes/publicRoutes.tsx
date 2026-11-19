@@ -8,6 +8,7 @@ import Index from "@/pages/Index";
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
 const WebinarRegister = lazy(() => import("@/pages/webinar/WebinarRegister"));
 const WebinarRoom = lazy(() => import("@/pages/webinar/WebinarRoom"));
+const ChallengeHub = lazy(() => import("@/pages/webinar/ChallengeHub"));
 const EBNVideo = lazy(() => import("@/pages/EBNVideo"));
 const EBNPortal = lazy(() => import("@/pages/EBNPortal"));
 const EBNAgendas = lazy(() => import("@/pages/ebn/EBNAgendas"));
@@ -164,6 +165,7 @@ export interface RouteConfig {
 export const publicRoutes: RouteConfig[] = [
   { path: "/", element: <P><HomeRoute /></P> },
   { path: "/webinar/room/:token", element: <P><WebinarRoom /></P> },
+  { path: "/webinar/challenge/:slug", element: <P><ChallengeHub /></P> },
   { path: "/webinar/:slug", element: <P><WebinarRegister /></P> },
   { path: "/credentials", element: <P><Credentials /></P> },
   { path: "/clarity-score", element: <P><ClarityScore /></P> },

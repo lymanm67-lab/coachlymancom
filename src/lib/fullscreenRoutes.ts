@@ -20,6 +20,7 @@ export const FULLSCREEN_PREFIXES = [
   "/podcastos",
   "/ebn/",
   "/rejection-advantage",
+  "/webinar/room/",
 ];
 
 export const isFullscreenPath = (pathname: string) =>

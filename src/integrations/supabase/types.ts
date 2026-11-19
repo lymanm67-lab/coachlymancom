@@ -15229,38 +15229,312 @@ export type Database = {
         }
         Relationships: []
       }
-      webinar_registrants: {
+      webinar_challenges: {
         Row: {
           created_at: string
-          email: string
+          description: string | null
           id: string
-          joined_at: string | null
+          published: boolean
+          slug: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          published?: boolean
+          slug: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          published?: boolean
+          slug?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      webinar_chat: {
+        Row: {
+          created_at: string
+          hidden: boolean
+          id: string
+          is_host: boolean
+          message: string
           name: string
-          phone: string | null
-          room_token: string
+          registrant_id: string | null
           session_start: string
           webinar_id: string
         }
         Insert: {
           created_at?: string
-          email: string
+          hidden?: boolean
           id?: string
-          joined_at?: string | null
+          is_host?: boolean
+          message: string
           name: string
-          phone?: string | null
-          room_token?: string
+          registrant_id?: string | null
           session_start: string
           webinar_id: string
         }
         Update: {
           created_at?: string
+          hidden?: boolean
+          id?: string
+          is_host?: boolean
+          message?: string
+          name?: string
+          registrant_id?: string | null
+          session_start?: string
+          webinar_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_chat_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: false
+            referencedRelation: "webinar_registrants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webinar_chat_webinar_id_fkey"
+            columns: ["webinar_id"]
+            isOneToOne: false
+            referencedRelation: "webinars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webinar_messages: {
+        Row: {
+          channel: string
+          error: string | null
+          id: string
+          kind: string
+          registrant_id: string
+          sent_at: string
+          variant: string | null
+        }
+        Insert: {
+          channel?: string
+          error?: string | null
+          id?: string
+          kind: string
+          registrant_id: string
+          sent_at?: string
+          variant?: string | null
+        }
+        Update: {
+          channel?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          registrant_id?: string
+          sent_at?: string
+          variant?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_messages_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: false
+            referencedRelation: "webinar_registrants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webinar_moments: {
+        Row: {
+          at_second: number
+          author: string | null
+          body: string | null
+          countdown_minutes: number | null
+          created_at: string
+          id: string
+          kind: string
+          options: string[]
+          title: string | null
+          url: string | null
+          webinar_id: string
+        }
+        Insert: {
+          at_second?: number
+          author?: string | null
+          body?: string | null
+          countdown_minutes?: number | null
+          created_at?: string
+          id?: string
+          kind: string
+          options?: string[]
+          title?: string | null
+          url?: string | null
+          webinar_id: string
+        }
+        Update: {
+          at_second?: number
+          author?: string | null
+          body?: string | null
+          countdown_minutes?: number | null
+          created_at?: string
+          id?: string
+          kind?: string
+          options?: string[]
+          title?: string | null
+          url?: string | null
+          webinar_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_moments_webinar_id_fkey"
+            columns: ["webinar_id"]
+            isOneToOne: false
+            referencedRelation: "webinars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webinar_poll_votes: {
+        Row: {
+          choice: number
+          created_at: string
+          id: string
+          moment_id: string
+          registrant_id: string
+        }
+        Insert: {
+          choice: number
+          created_at?: string
+          id?: string
+          moment_id: string
+          registrant_id: string
+        }
+        Update: {
+          choice?: number
+          created_at?: string
+          id?: string
+          moment_id?: string
+          registrant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_poll_votes_moment_id_fkey"
+            columns: ["moment_id"]
+            isOneToOne: false
+            referencedRelation: "webinar_moments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webinar_poll_votes_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: false
+            referencedRelation: "webinar_registrants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webinar_questions: {
+        Row: {
+          answer: string | null
+          created_at: string
+          id: string
+          question: string
+          registrant_id: string | null
+          webinar_id: string
+        }
+        Insert: {
+          answer?: string | null
+          created_at?: string
+          id?: string
+          question: string
+          registrant_id?: string | null
+          webinar_id: string
+        }
+        Update: {
+          answer?: string | null
+          created_at?: string
+          id?: string
+          question?: string
+          registrant_id?: string | null
+          webinar_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_questions_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: false
+            referencedRelation: "webinar_registrants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webinar_questions_webinar_id_fkey"
+            columns: ["webinar_id"]
+            isOneToOne: false
+            referencedRelation: "webinars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webinar_registrants: {
+        Row: {
+          ab_variant: string
+          ai_count: number
+          ai_day: string | null
+          created_at: string
+          email: string
+          id: string
+          joined_at: string | null
+          last_seen_at: string | null
+          max_position: number
+          name: string
+          offer_clicked_at: string | null
+          phone: string | null
+          purchased_at: string | null
+          reminders_stopped: boolean
+          room_token: string
+          session_start: string
+          watch_seconds: number
+          webinar_id: string
+        }
+        Insert: {
+          ab_variant?: string
+          ai_count?: number
+          ai_day?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          joined_at?: string | null
+          last_seen_at?: string | null
+          max_position?: number
+          name: string
+          offer_clicked_at?: string | null
+          phone?: string | null
+          purchased_at?: string | null
+          reminders_stopped?: boolean
+          room_token?: string
+          session_start: string
+          watch_seconds?: number
+          webinar_id: string
+        }
+        Update: {
+          ab_variant?: string
+          ai_count?: number
+          ai_day?: string | null
+          created_at?: string
           email?: string
           id?: string
           joined_at?: string | null
+          last_seen_at?: string | null
+          max_position?: number
           name?: string
+          offer_clicked_at?: string | null
           phone?: string | null
+          purchased_at?: string | null
+          reminders_stopped?: boolean
           room_token?: string
           session_start?: string
+          watch_seconds?: number
           webinar_id?: string
         }
         Relationships: [
@@ -15314,6 +15588,9 @@ export type Database = {
       }
       webinars: {
         Row: {
+          ai_notes: string | null
+          challenge_day: number | null
+          challenge_id: string | null
           created_at: string
           daily_times: string[]
           description: string | null
@@ -15326,9 +15603,11 @@ export type Database = {
           offer_url: string | null
           presenter: string | null
           published: boolean
+          reminders_enabled: boolean
           replay_hours: number
           schedule_type: string
           slug: string
+          sms_enabled: boolean
           subtitle: string | null
           timezone: string
           title: string
@@ -15336,6 +15615,9 @@ export type Database = {
           video_path: string | null
         }
         Insert: {
+          ai_notes?: string | null
+          challenge_day?: number | null
+          challenge_id?: string | null
           created_at?: string
           daily_times?: string[]
           description?: string | null
@@ -15348,9 +15630,11 @@ export type Database = {
           offer_url?: string | null
           presenter?: string | null
           published?: boolean
+          reminders_enabled?: boolean
           replay_hours?: number
           schedule_type?: string
           slug: string
+          sms_enabled?: boolean
           subtitle?: string | null
           timezone?: string
           title: string
@@ -15358,6 +15642,9 @@ export type Database = {
           video_path?: string | null
         }
         Update: {
+          ai_notes?: string | null
+          challenge_day?: number | null
+          challenge_id?: string | null
           created_at?: string
           daily_times?: string[]
           description?: string | null
@@ -15370,16 +15657,26 @@ export type Database = {
           offer_url?: string | null
           presenter?: string | null
           published?: boolean
+          reminders_enabled?: boolean
           replay_hours?: number
           schedule_type?: string
           slug?: string
+          sms_enabled?: boolean
           subtitle?: string | null
           timezone?: string
           title?: string
           updated_at?: string
           video_path?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "webinars_challenge_fk"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "webinar_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       weekly_content_reports: {
         Row: {
@@ -16132,6 +16429,7 @@ export type Database = {
       }
       get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
       get_proposal_by_token: { Args: { _token: string }; Returns: Json }
+      get_public_challenge: { Args: { _slug: string }; Returns: Json }
       get_public_deck: { Args: { _slug: string }; Returns: Json }
       get_public_podcast_settings: {
         Args: never
