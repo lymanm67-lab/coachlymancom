@@ -176,6 +176,8 @@ serve(async (req) => {
     const sitePages = [
       "https://www.coachlyman.com",
       "https://www.coachlyman.com/start",
+      "https://www.coachlyman.com/i-will-challenge",
+      "https://www.coachlyman.com/dodd-webinar",
       "https://www.coachlyman.com/sacred-greeks",
       "https://www.coachlyman.com/books",
       "https://www.coachlyman.com/books/focused-driven-millionaire",

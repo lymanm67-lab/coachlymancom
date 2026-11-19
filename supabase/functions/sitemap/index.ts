@@ -12,6 +12,8 @@ const JELLYPOD_URL = "https://sacredgreeks.jellypod.com";
 const STATIC_PAGES = [
   { loc: "/", priority: "1.0", changefreq: "weekly" },
   { loc: "/start", priority: "0.9", changefreq: "weekly" },
+  { loc: "/i-will-challenge", priority: "0.8", changefreq: "weekly" },
+  { loc: "/dodd-webinar", priority: "0.8", changefreq: "weekly" },
   { loc: "/blog", priority: "0.9", changefreq: "daily" },
   { loc: "/products", priority: "0.9", changefreq: "weekly" },
   { loc: "/training", priority: "0.9", changefreq: "weekly" },

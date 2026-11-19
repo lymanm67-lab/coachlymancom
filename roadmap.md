@@ -179,3 +179,5 @@
 ## All Apps grid (Nov 19)
 - [x] Add main missing tools to the ERP All Apps grid: WebinarOS, Live Engagement, Flipbooks, Proposals, Agreements, Newsletter Studio, PASS, Clip Studio
 - [x] Add WebinarOS to the main sidebar Apps menu, right under ScreenDrop
+- [x] I WILL challenge + DODD landing pages
+- [ ] Promo videos (waiting on image approval)
