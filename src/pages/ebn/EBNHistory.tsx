@@ -251,15 +251,22 @@ const SECTIONS: SectionDef[] = [
   { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
   { id: "spotlight", icon: Star, eyebrow: "Member stories", title: "Bobcat Spotlight: our member stories", short: "Spotlight", summary: "The Akron/Canton series that celebrates our members, plus the 2026 highlights for Tracy Carter and Dr. Lyman Montgomery." },
+  { id: "committees", icon: Users, eyebrow: "Getting it done", title: "Our chapter committees", short: "Committees", summary: "The committees that carry our work between meetings, the chairs who lead them, and how to join one." },
   { id: "impact", icon: Sparkles, eyebrow: "2020 to today", title: "What we have done since our launch", short: "Our work", summary: "Dads of Distinction, national recognition, signature programs in pictures, and leadership of the T-BAR 2028 effort." },
   { id: "service", icon: HandHeart, eyebrow: "Giving back", title: "Service in our community", short: "Service", summary: "Food drives and beautification projects across Akron, with photos from the work." },
   { id: "membership", icon: UserCheck, eyebrow: "For members", title: "Being an Akron/Canton member", short: "Membership", summary: "How meetings work, what we ask of members, ways to get involved, and how to stay connected." },
 ];
 
 /** Our Story menu groups: three clear categories instead of one long row of buttons. */
+const CHAPTER_COMMITTEES = [
+  { name: "DAD's Program", chair: "Tracy Carter", about: "Leads the chapter's DAD's Program and the volunteers who make it happen." },
+  { name: "Membership Drive", chair: "Ebony Porter", about: "Welcomes new Bobcats, invites alumni back into the room, and helps members stay active and connected." },
+  { name: "Community Engagement", chair: "Kateri Hargrove-Montgomery", about: "Makes sure we take part in required Ohio University Alumni Association programs, finds community service projects, and connects us with local organizations where members can volunteer." },
+];
+
 const SECTION_GROUPS: { label: string; blurb: string; ids: string[] }[] = [
   { label: "Our roots", blurb: "Where it all started", ids: ["namesakes", "origins", "affiliate"] },
-  { label: "Our people", blurb: "Who leads and inspires us", ids: ["leadership", "spotlight"] },
+  { label: "Our people", blurb: "Who leads and inspires us", ids: ["leadership", "spotlight", "committees"] },
   { label: "Our work and you", blurb: "What we do and how to join in", ids: ["impact", "service", "membership"] },
 
 ];
@@ -527,6 +534,27 @@ export default function EBNHistory() {
           </div>
         </article>
         </div>
+      </>
+    ),
+    committees: (
+      <>
+        <p className="max-w-3xl text-lg leading-relaxed text-emerald-50">
+          Our committees carry the chapter's work between monthly meetings. Each chair reports on their committee
+          during the What's Going On part of every chapter meeting.
+        </p>
+        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {CHAPTER_COMMITTEES.map((c) => (
+            <div key={c.name} className="rounded-2xl border border-emerald-800 p-6 transition hover:-translate-y-1"
+              style={{ backgroundColor: `${DARK}cc` }}>
+              <h4 className="text-lg font-bold leading-snug">{c.name}</h4>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Chair: {c.chair}</p>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-100">{c.about}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-emerald-100">
+          Want to help? Tell a chair at the next chapter meeting, or say so in GroupMe and we will connect you.
+        </p>
       </>
     ),
     impact: (
