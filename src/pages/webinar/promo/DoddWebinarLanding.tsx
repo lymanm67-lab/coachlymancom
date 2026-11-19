@@ -1,8 +1,9 @@
 import { PromoLanding, type PromoConfig } from "./PromoLanding";
 import poster from "@/assets/webinar-promo/dodd-poster.jpg";
+import promo from "@/assets/videos/dodd_webinar_promo.mp4.asset.json";
 
 const c: PromoConfig = {
-  path: "/dodd-webinar", signupSlug: "dodd-compliance-webinar", poster,
+  path: "/dodd-webinar", signupSlug: "dodd-compliance-webinar", poster, videoUrl: promo.url,
   seoTitle: "Free DODD Compliance Webinar for Ohio Providers",
   seoDescription: "Free training for Ohio provider owners: top DODD citation risks, what reviewers look for and a monthly checklist to stay review ready.",
   eyebrow: "Free training for Ohio providers", h1: "DODD Compliance Made Simple",
