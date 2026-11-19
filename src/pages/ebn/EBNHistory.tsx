@@ -17,6 +17,7 @@ import eboniAvatar from "@/assets/ebn-history/eboni-avatar.png.asset.json";
 import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
 import childsAward from "@/assets/ebn-spot/winning_dr._francine_childs_legacy_award_at_natinal_ebn_conference._2.jpg.asset.json";
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
+import lillianWilliams from "@/assets/ebn-history/lillian_williams_portrait.jpg.asset.json";
 import toxicFlyer from "@/assets/ebn-story/toxic_film_flyer.jpg.asset.json";
 import sojournerFlyer from "@/assets/ebn-story/sojourner_truth_flyer.jpg.asset.json";
 import bluJazz from "@/assets/ebn-story/urban_jazz_blu_jazz.jpg.asset.json";
@@ -529,6 +530,25 @@ export default function EBNHistory() {
                 While in Washington, he visited the National Museum of African American History and Culture, gave copies
                 of his book, Focused Driven Lifestyle, to eight Ohio University students attending the conference, and
                 connected a fellow Bobcat from the class of 2017 with the DMV affiliate.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article className="overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
+          <div className="grid gap-0 md:grid-cols-5">
+            <img src={lillianWilliams.url} alt="Dr. Lillian D. Williams" loading="lazy" className="h-72 w-full object-cover object-top md:col-span-2 md:h-full" />
+            <div className="p-6 md:col-span-3 md:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ 2026 Spotlight highlight</p>
+              <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">Dr. Lillian Williams named a 2026 Woman To Watch</h3>
+              <p className="mt-3 leading-relaxed text-emerald-100">
+                Congratulations to Dr. Lillian Williams, DHA, MHHS, ACHE, a Black Leaders Worldwide™ 2026 Women To Watch
+                Awards honoree. She joins a global list of phenomenal leaders who are innovative, inspiring and impactful.
+                We celebrate her presence, perseverance and purpose.
+              </p>
+              <p className="mt-3 leading-relaxed text-emerald-100">
+                The Women To Watch Awards honor the best and brightest leaders in the world. Dr. Williams' recognition
+                puts her among leaders making a difference far beyond our chapter, and we are proud to call her one of
+                our own.
               </p>
             </div>
           </div>

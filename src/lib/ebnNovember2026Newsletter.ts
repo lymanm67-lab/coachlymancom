@@ -6,6 +6,7 @@ import pfpGroceries from "@/assets/ebn-newsletter/pfp_groceries.jpg.asset.json";
 import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
 import childsAward from "@/assets/ebn-spot/winning_dr._francine_childs_legacy_award_at_natinal_ebn_conference._2.jpg.asset.json";
+import lillianWilliams from "@/assets/ebn-history/lillian_williams_women_to_watch.jpg.asset.json";
 import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 
 export const ISSUE_KEY = "ebn-2026-11";
@@ -187,7 +188,7 @@ export function buildNovemberHtml(seg: NlSegment, variant: NlVariant, stats: NlS
       </table>
 
       ${h2("Bobcat Spotlight: 2026 highlights")}
-      ${p("Our Bobcat Spotlight series began in 2025 under former Akron/Canton EBN President Ebony Porter. It started with our founders and officers and now celebrates members, community leaders and Bobcats making news. Two stories made us proud this year.")}
+      ${p("Our Bobcat Spotlight series began in 2025 under former Akron/Canton EBN President Ebony Porter. It started with our founders and officers and now celebrates members, community leaders and Bobcats making news. Three stories made us proud this year.")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid ${GOLD};border-radius:12px;margin:0 0 16px;"><tr><td style="padding:18px;">
         <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>
           <td width="34%" style="vertical-align:top;padding:0 14px 0 0;">${img(abs(tracyHeadshot.url), "Tracy Carter", 170)}</td>
@@ -207,6 +208,12 @@ export function buildNovemberHtml(seg: NlSegment, variant: NlVariant, stats: NlS
         ${caption("2026 National EBN Conference, Washington, DC")}
         <p style="margin:14px 0 6px;font-size:18px;font-weight:800;color:#0f172a;">Dr. Francine Childs Legacy Award</p>
         <p style="margin:0;font-size:15px;line-height:1.6;color:#334155;">Our chapter president received the Dr. Francine Childs Legacy Award at the National EBN Conference. It is named for Dr. Francine "Mama" Childs, the Ohio University professor who taught so many of us to not just witness history, but to make it.</p>
+      </td></tr></table>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid ${GOLD};border-radius:12px;margin:0 0 12px;"><tr><td style="padding:18px;">
+        ${img(abs(lillianWilliams.url), "Dr. Lillian D. Williams, Black Leaders Worldwide 2026 Women To Watch Awards honoree", 504)}
+        ${caption("Black Leaders Worldwide 2026 Women To Watch Awards")}
+        <p style="margin:14px 0 6px;font-size:18px;font-weight:800;color:#0f172a;">Dr. Lillian Williams named a 2026 Woman To Watch</p>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#334155;">Congratulations to Dr. Lillian Williams, DHA, MHHS, ACHE, a Black Leaders Worldwide 2026 Women To Watch Awards honoree. She joins a global list of phenomenal leaders who are innovative, inspiring and impactful. We celebrate her presence, perseverance and purpose.</p>
       </td></tr></table>
       <div>${btn("Read the Spotlight stories", L.spotlight)}${btn("Nominate a Bobcat", L.nominate, "#0f172a")}</div>
 
