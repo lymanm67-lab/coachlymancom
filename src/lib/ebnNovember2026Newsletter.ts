@@ -1,4 +1,4 @@
-// November 2026 Akron/Canton EBN newsletter: copy, A/B openings, segments and the Dec 1 send rows.
+// November 2026 Akron/Canton EBN newsletter: copy, segments and the Dec 1 send rows. One version per group, no A/B test.
 // Only EBN-tagged contacts receive it. Out-of-state members are excluded from the local send so nobody gets two copies.
 import pfpGroup from "@/assets/ebn-newsletter/pfp_thanksgiving_group.jpg.asset.json";
 import welcomeThumb from "@/assets/ebn-newsletter/hub_welcome_video_thumb.jpg.asset.json";
@@ -40,34 +40,21 @@ export const NEWSLETTER_LINKS = {
 };
 
 export type NlSegment = "local" | "outofstate";
-export type NlVariant = "A" | "B";
 
 export const NL_SEGMENTS: Record<NlSegment, { label: string; kicker: string; tags: string[]; excludeTags: string[] }> = {
   local: { label: "Akron/Canton members", kicker: "For our Akron and Canton Bobcats", tags: ["ebn-akron-canton"], excludeTags: ["ebn-out-of-state"] },
   outofstate: { label: "Out-of-state members", kicker: "For Bobcats connected from out of state", tags: ["ebn-out-of-state"], excludeTags: [] },
 };
 
-/** A/B test: only the subject line and the opening line change. */
-export const NL_COPY: Record<NlSegment, Record<NlVariant, { subject: string; opening: string }>> = {
+/** One subject and opening per group. No A/B test for this issue. */
+export const NL_COPY: Record<NlSegment, { subject: string; opening: string }> = {
   local: {
-    A: {
-      subject: "November with the Akron/Canton Bobcats: what we did and what is next",
-      opening: "November reminded me why this chapter matters. We showed up for Akron families, cheered on fellow Bobcats, and pushed T-BAR 2028 forward.",
-    },
-    B: {
-      subject: "You helped feed Akron families this Thanksgiving. Here is what comes next.",
-      opening: "If you stood behind a table at the Akron Urban League this Thanksgiving, thank you. If you could not make it, this letter is your seat at the table.",
-    },
+    subject: "November with the Akron/Canton Bobcats: what we did and what is next",
+    opening: "November reminded me why this chapter matters. We showed up for Akron families, cheered on fellow Bobcats, and pushed T-BAR 2028 forward.",
   },
   outofstate: {
-    A: {
-      subject: "From Akron to wherever you are: your November Bobcat update",
-      opening: "You may be miles from Akron and Canton, but this month proved that distance does not keep a Bobcat out of the work.",
-    },
-    B: {
-      subject: "Far from Ohio, still part of the plan: T-BAR 2028 news inside",
-      opening: "Wherever this email finds you, your Akron/Canton Bobcat family has news, and there is a place for you in it.",
-    },
+    subject: "From Akron to wherever you are: your November Bobcat update",
+    opening: "You may be miles from Akron and Canton, but this month proved that distance does not keep a Bobcat out of the work.",
   },
 };
 
@@ -121,9 +108,9 @@ function surveyRows(s: NlStats) {
     .join("")}</table>`;
 }
 
-export function buildNovemberHtml(seg: NlSegment, variant: NlVariant, stats: NlStats = FALLBACK_STATS) {
+export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STATS) {
   const cfg = NL_SEGMENTS[seg];
-  const copy = NL_COPY[seg][variant];
+  const copy = NL_COPY[seg];
   const L = NEWSLETTER_LINKS;
   const local = seg === "local";
 
@@ -284,33 +271,28 @@ export type CampaignRow = {
   segment_filter: Record<string, unknown>;
 };
 
-/** Four sends: each segment split 50/50 between subject and opening A and B. Drafts until approved. */
+/** Two sends: one version per group. Drafts until approved. */
 export function novemberCampaignRows(stats: NlStats, approved = false): CampaignRow[] {
   const rows: CampaignRow[] = [];
   for (const seg of ["local", "outofstate"] as NlSegment[]) {
-    for (const v of ["A", "B"] as NlVariant[]) {
-      const cfg = NL_SEGMENTS[seg];
-      rows.push({
-        name: `EBN November 2026 Newsletter | ${cfg.label} | Version ${v}`,
-        subject: NL_COPY[seg][v].subject,
-        html_body: buildNovemberHtml(seg, v, stats),
-        brand: "EBN Akron/Canton",
-        campaign_type: "newsletter",
-        status: approved ? "scheduled" : "draft",
-        scheduled_at: approved ? SEND_AT_ISO : null,
-        segment_filter: {
-          issue_key: ISSUE_KEY,
-          segment: seg,
-          tags: cfg.tags,
-          exclude_tags: cfg.excludeTags,
-          from_name: "Akron/Canton Ebony Bobcat Network",
-          resend_campaign_tag: seg === "local" ? "ebn-akron-canton" : "ebn-out-of-state",
-          ab_test_id: `${ISSUE_KEY}-${seg}`,
-          ab_group: v,
-          ab_split: 50,
-        },
-      });
-    }
+    const cfg = NL_SEGMENTS[seg];
+    rows.push({
+      name: `EBN November 2026 Newsletter | ${cfg.label}`,
+      subject: NL_COPY[seg].subject,
+      html_body: buildNovemberHtml(seg, stats),
+      brand: "EBN Akron/Canton",
+      campaign_type: "newsletter",
+      status: approved ? "scheduled" : "draft",
+      scheduled_at: approved ? SEND_AT_ISO : null,
+      segment_filter: {
+        issue_key: ISSUE_KEY,
+        segment: seg,
+        tags: cfg.tags,
+        exclude_tags: cfg.excludeTags,
+        from_name: "Akron/Canton Ebony Bobcat Network",
+        resend_campaign_tag: seg === "local" ? "ebn-akron-canton" : "ebn-out-of-state",
+      },
+    });
   }
   return rows;
 }

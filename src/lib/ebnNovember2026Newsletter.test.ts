@@ -23,21 +23,14 @@ describe("November 2026 EBN newsletter", () => {
     expect(out.every((r) => JSON.stringify(r.segment_filter.tags) === '["ebn-out-of-state"]')).toBe(true);
   });
 
-  it("A/B tests two versions per group, split 50/50", () => {
-    expect(rows).toHaveLength(4);
+  it("sends one version per group, no A/B test", () => {
+    expect(rows).toHaveLength(2);
     for (const seg of ["local", "outofstate"]) {
-      const pair = rows.filter((r) => r.segment_filter.segment === seg);
-      expect(pair.map((r) => r.segment_filter.ab_group).sort()).toEqual(["A", "B"]);
-      expect(new Set(pair.map((r) => r.segment_filter.ab_test_id)).size).toBe(1);
-      expect(pair.every((r) => r.segment_filter.ab_split === 50)).toBe(true);
-      expect(pair[0].subject).not.toBe(pair[1].subject);
+      const single = rows.filter((r) => r.segment_filter.segment === seg);
+      expect(single).toHaveLength(1);
+      expect(single[0].subject).toBe(NL_COPY[seg as "local" | "outofstate"].subject);
+      expect(single[0].segment_filter.ab_group).toBeUndefined();
     }
-  });
-
-  it("only the subject and opening line differ between versions", () => {
-    const strip = (seg: "local" | "outofstate", v: "A" | "B") => buildNovemberHtml(seg, v).split(NL_COPY[seg][v].opening).join("");
-    expect(strip("local", "A")).toBe(strip("local", "B"));
-    expect(strip("outofstate", "A")).toBe(strip("outofstate", "B"));
   });
 
   it("leaves out the confidential Nov 18 meeting and the internal OUAA check-in", () => {

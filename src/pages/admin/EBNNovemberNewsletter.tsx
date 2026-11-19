@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   buildNovemberHtml, novemberCampaignRows, FALLBACK_STATS, NL_COPY, NL_SEGMENTS, SEND_AT_ISO, TEST_RECIPIENT,
-  type NlSegment, type NlStats, type NlVariant,
+  type NlSegment, type NlStats,
 } from "@/lib/ebnNovember2026Newsletter";
 import { surveyKeyNumbers, type SurveySummary } from "@/lib/tbarSurvey";
 
@@ -21,7 +21,6 @@ const sendLabel = new Date(SEND_AT_ISO).toLocaleString("en-US", {
 export default function EBNNovemberNewsletter() {
   const { checking, isAdmin } = useRequireAdmin();
   const [seg, setSeg] = useState<NlSegment>("local");
-  const [variant, setVariant] = useState<NlVariant>("A");
   const [stats, setStats] = useState<NlStats>(FALLBACK_STATS);
   const [saved, setSaved] = useState<Saved[]>([]);
   const [counts, setCounts] = useState<{ local: number; out: number } | null>(null);
@@ -59,14 +58,20 @@ export default function EBNNovemberNewsletter() {
     })();
   }, [isAdmin, loadSaved]);
 
-  const html = useMemo(() => buildNovemberHtml(seg, variant, stats), [seg, variant, stats]);
-  const scheduled = saved.length === 4 && saved.every((s) => s.status === "scheduled");
+  const html = useMemo(() => buildNovemberHtml(seg, stats), [seg, stats]);
+  const scheduled = saved.length === 2 && saved.every((s) => s.status === "scheduled");
   const sent = saved.some((s) => ["sending", "sent", "completed"].includes(s.status));
 
-  /** Writes all four versions with the latest numbers; returns ids keyed by name. */
+  /** Writes both versions with the latest numbers and removes stale A/B rows; returns ids keyed by name. */
   async function saveRows(approved: boolean) {
     const rows = novemberCampaignRows(stats, approved);
     const { data: auth } = await supabase.auth.getUser();
+    const keep = new Set(rows.map((r) => r.name));
+    const stale = saved.filter((s) => !keep.has(s.name));
+    if (stale.length) {
+      const { error } = await supabase.from("broadcast_campaigns").delete().in("id", stale.map((s) => s.id));
+      if (error) throw error;
+    }
     const ids: Record<string, string> = {};
     for (const r of rows) {
       const existing = saved.find((s) => s.name === r.name);
@@ -88,7 +93,7 @@ export default function EBNNovemberNewsletter() {
     setBusy(which);
     try {
       const { rows, ids } = await saveRows(scheduled);
-      const pick = rows.filter((r) => which === "all" || (r.segment_filter.segment === seg && r.segment_filter.ab_group === variant));
+      const pick = rows.filter((r) => which === "all" || r.segment_filter.segment === seg);
       for (const r of pick) {
         const { data, error } = await supabase.functions.invoke("broadcast-send", {
           body: { action: "send_campaign", campaign_id: ids[r.name], test_recipients: [TEST_RECIPIENT] },
@@ -106,7 +111,7 @@ export default function EBNNovemberNewsletter() {
   }
 
   async function approve() {
-    if (!window.confirm(`Schedule all four versions for ${sendLabel} Eastern?`)) return;
+    if (!window.confirm(`Schedule both versions for ${sendLabel} Eastern?`)) return;
     setBusy("approve");
     try {
       await saveRows(true);
@@ -137,7 +142,7 @@ export default function EBNNovemberNewsletter() {
     return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
 
-  const copy = NL_COPY[seg][variant];
+  const copy = NL_COPY[seg];
   return (
     <div className="min-h-screen bg-muted/30 py-8">
       <Helmet>
@@ -148,7 +153,7 @@ export default function EBNNovemberNewsletter() {
         <div>
           <h1 className="font-heading text-2xl font-bold">November 2026 EBN Newsletter</h1>
           <p className="text-sm text-muted-foreground">
-            Goes to EBN members only on {sendLabel} Eastern, after you approve. Each group is split in half between two subject lines and opening lines.
+            Goes to EBN members only on {sendLabel} Eastern, after you approve. One version per group, no A/B test.
           </p>
         </div>
 
@@ -162,10 +167,6 @@ export default function EBNNovemberNewsletter() {
           {(Object.keys(NL_SEGMENTS) as NlSegment[]).map((k) => (
             <Button key={k} size="sm" variant={seg === k ? "default" : "outline"} onClick={() => setSeg(k)}>{NL_SEGMENTS[k].label}</Button>
           ))}
-          <span className="mx-2 border-l" />
-          {(["A", "B"] as NlVariant[]).map((v) => (
-            <Button key={v} size="sm" variant={variant === v ? "default" : "outline"} onClick={() => setVariant(v)}>Version {v}</Button>
-          ))}
         </div>
 
         <div className="rounded-xl border bg-card p-4 text-sm">
@@ -173,7 +174,7 @@ export default function EBNNovemberNewsletter() {
           <p className="mt-1"><span className="font-semibold">Opening line:</span> {copy.opening}</p>
         </div>
 
-        <iframe title={`November newsletter ${seg} version ${variant}`} srcDoc={html} className="h-[75vh] w-full rounded-xl border bg-white" />
+        <iframe title={`November newsletter ${seg}`} srcDoc={html} className="h-[75vh] w-full rounded-xl border bg-white" />
 
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" disabled={!!busy || sent} onClick={() => sendTest("this")}>
@@ -182,7 +183,7 @@ export default function EBNNovemberNewsletter() {
           </Button>
           <Button variant="outline" disabled={!!busy || sent} onClick={() => sendTest("all")}>
             {busy === "all" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
-            Send me all 4 versions
+            Send me both versions
           </Button>
           {scheduled ? (
             <Button variant="secondary" disabled={!!busy} onClick={unschedule}>
