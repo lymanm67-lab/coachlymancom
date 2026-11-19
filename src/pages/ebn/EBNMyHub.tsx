@@ -81,6 +81,9 @@ export default function EBNMyHub() {
         </HubGroup>
         <HubGroup title="Chapter" sub="Agendas, events, documents and shared reports">
           <LinkRow links={[["Agendas", "/ebn/agendas"], ["Events and calendar", "/ebn/events"], ["Documents", "/ebn/documents"], ["Photos", "/ebn/photos"], ["Videos", "/ebn/videos"]]} />
+          {rank >= 5 && (
+            <Link to="/admin/ebn/content?tab=events" className="inline-flex rounded-full px-4 py-1.5 text-sm font-bold text-stone-900" style={{ background: GOLD }}>Manage and add events</Link>
+          )}
           {rank >= 4 && <GroupMePanel group="chapter" />}
           <SharedReports />
         </HubGroup>
