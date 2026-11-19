@@ -448,8 +448,8 @@ export default function EBNHistory() {
             </p>
             <p className="mt-3 leading-relaxed text-emerald-100">
               Each Spotlight shares why a Bobcat joined the affiliate, a cherished OU memory, and why others should get
-              involved. The series began with our founders and officers and now includes members, community leaders and
-              Bobcats making news.
+              involved. The series began in 2025 under former Akron/Canton EBN President Ebony Porter. It started with
+              our founders and officers and now includes members, community leaders and Bobcats making news.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link to="/ebn#member-spotlight" className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
