@@ -181,4 +181,6 @@
 - [x] Add WebinarOS to the main sidebar Apps menu, right under ScreenDrop
 - [x] I WILL challenge + DODD landing pages
 - [x] I WILL promo video
-- [ ] DODD promo video (needs about 28 more credits)
+- [x] DODD promo video
+
+- [ ] Promo landing waitlist (I WILL + DODD): form while "Coming soon", saved sign-ups, WebinarOS admin panel + CSV, email alert to info@focuseddriven.com per sign-up (waiting on "go")
