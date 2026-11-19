@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { WaitlistForm } from "./WaitlistForm";
 
 export type PromoConfig = {
   path: string; seoTitle: string; seoDescription: string; eyebrow: string; h1: string; hook: string;
@@ -16,11 +17,11 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
   const [live, setLive] = useState<boolean | null>(null);
   useEffect(() => { supabase.rpc("get_public_webinar", { _slug: c.signupSlug }).then(({ data }) => setLive(!!data)); }, [c.signupSlug]);
   const url = `https://www.coachlyman.com${c.path}`;
-  const cta = live ? (
+  const cta = (where: string) => live ? (
     <Button asChild size="lg" className="text-base px-8"><Link to={`/webinar/${c.signupSlug}`}>{c.ctaLabel}</Link></Button>
-  ) : (
-    <Button size="lg" disabled className="text-base px-8">{live === null ? "Loading..." : "Coming soon"}</Button>
-  );
+  ) : live === null ? (
+    <Button size="lg" disabled className="text-base px-8">Loading...</Button>
+  ) : <WaitlistForm slug={c.signupSlug} id={where} />;
   return (
     <main className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
@@ -43,7 +44,7 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
           <h1 className="text-4xl md:text-5xl font-bold leading-tight">{c.h1}</h1>
           <p className="text-lg text-white/70">{c.hook}</p>
           <p className="font-medium text-white/90">{c.schedule}</p>
-          {cta}
+          {cta("top")}
         </div>
         {c.videoUrl ? (
           <video src={c.videoUrl} poster={c.poster} controls playsInline className="w-full rounded-2xl border border-white/10 shadow-2xl aspect-[9/16] bg-black/40" aria-label={`${c.h1} preview video`} />
@@ -73,8 +74,8 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-6 py-14 text-center space-y-4">
-        <h2 className="text-3xl font-bold">Your seat is free. Save it now.</h2>
-        {cta}
+        <h2 className="text-3xl font-bold">{live === false ? "Your seat will be free. Get on the list." : "Your seat is free. Save it now."}</h2>
+        <div className="flex justify-center text-left">{cta("bottom")}</div>
       </section>
     </main>
   );

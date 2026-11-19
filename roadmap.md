@@ -1,6 +1,7 @@
 # Roadmap
 
 ## WebinarOS (Nov 19)
+- [x] Waitlist on /i-will-challenge and /dodd-webinar while Coming soon, saved and listed in WebinarOS, email alert for each new sign-up
 - [x] Phase 2: confirmation, 24h, 1h, live, missed-it and replay-ending emails (A/B), optional texts, stop link, test sends
 - [x] Phase 3: live chat with host replies, scripted chat, timed offers with countdown, polls, handouts, AI Ask tab with price hidden until offer
 - [x] Phase 4: watch tracking, tags, results report with drop-off chart and A/B show-up, CSV, tag sync to email contacts, multi-day challenge pages

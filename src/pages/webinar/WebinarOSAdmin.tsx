@@ -11,6 +11,7 @@ import { HostPanel } from "./admin/HostPanel";
 import { ReportPanel } from "./admin/ReportPanel";
 import { ChallengesPanel } from "./admin/ChallengesPanel";
 import { SetupGuide } from "./admin/SetupGuide";
+import { WaitlistPanel } from "./admin/WaitlistPanel";
 
 const blank = { id: "", slug: "", title: "", subtitle: "", description: "", presenter: "", video_path: "", duration_minutes: 60,
   schedule_type: "jit", jit_interval_minutes: 15, daily_times: "19:00", fixed_times: "", replay_hours: 48,
@@ -110,6 +111,11 @@ export default function WebinarOSAdmin() {
             </Tabs>
           </div>
         )}
+        <div className="rounded-xl border bg-card p-4">
+          <p className="font-semibold mb-1">Waitlist</p>
+          <p className="text-sm text-muted-foreground mb-3">People who joined from the landing pages while a webinar was coming soon.</p>
+          <WaitlistPanel webinars={list} />
+        </div>
         <div className="rounded-xl border bg-card p-4">
           <p className="font-semibold mb-3">Multi-day challenges</p>
           <ChallengesPanel webinars={list} onChange={load} />

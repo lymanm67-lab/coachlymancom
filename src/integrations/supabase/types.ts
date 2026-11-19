@@ -15586,6 +15586,33 @@ export type Database = {
         }
         Relationships: []
       }
+      webinar_waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          notified_at: string | null
+          webinar_slug: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          notified_at?: string | null
+          webinar_slug: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          notified_at?: string | null
+          webinar_slug?: string
+        }
+        Relationships: []
+      }
       webinars: {
         Row: {
           ai_notes: string | null
