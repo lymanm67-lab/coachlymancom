@@ -10,6 +10,7 @@ import { MomentsEditor } from "./admin/MomentsEditor";
 import { HostPanel } from "./admin/HostPanel";
 import { ReportPanel } from "./admin/ReportPanel";
 import { ChallengesPanel } from "./admin/ChallengesPanel";
+import { SetupGuide } from "./admin/SetupGuide";
 
 const blank = { id: "", slug: "", title: "", subtitle: "", description: "", presenter: "", video_path: "", duration_minutes: 60,
   schedule_type: "jit", jit_interval_minutes: 15, daily_times: "19:00", fixed_times: "", replay_hours: 48,
@@ -78,6 +79,7 @@ export default function WebinarOSAdmin() {
       <section className="space-y-4">
         <h1 className="text-3xl font-bold">WebinarOS™</h1>
         <p className="text-muted-foreground">Automated webinars that run like live events.</p>
+        <SetupGuide />
         {list.map((w) => (
           <div key={w.id} className="rounded-xl border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
