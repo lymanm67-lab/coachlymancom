@@ -193,3 +193,7 @@
 - [x] DODD promo video
 
 - [ ] Promo landing waitlist (I WILL + DODD): form while "Coming soon", saved sign-ups, WebinarOS admin panel + CSV, email alert to info@focuseddriven.com per sign-up (waiting on "go")
+
+## Community events (Nov 19)
+- [x] AI flyer / Facebook post import in Bobcat Hub events editor
+- [x] Add 8 People Feeding People photos + caption to the Thanksgiving community event
