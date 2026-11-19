@@ -393,6 +393,13 @@
       "when": 1795116040977,
       "tag": "0055_webinar_waitlist",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795116789903,
+      "tag": "0056_webinar_waitlist_invited",
+      "breakpoints": true
     }
   ]
 }

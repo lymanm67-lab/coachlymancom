@@ -15592,6 +15592,8 @@ export type Database = {
           email: string
           first_name: string
           id: string
+          invite_variant: string | null
+          invited_at: string | null
           notified_at: string | null
           webinar_slug: string
         }
@@ -15600,6 +15602,8 @@ export type Database = {
           email: string
           first_name: string
           id?: string
+          invite_variant?: string | null
+          invited_at?: string | null
           notified_at?: string | null
           webinar_slug: string
         }
@@ -15608,6 +15612,8 @@ export type Database = {
           email?: string
           first_name?: string
           id?: string
+          invite_variant?: string | null
+          invited_at?: string | null
           notified_at?: string | null
           webinar_slug?: string
         }

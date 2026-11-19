@@ -1,0 +1,1 @@
+ALTER TABLE public.webinar_waitlist ADD COLUMN invited_at timestamptz, ADD COLUMN invite_variant text;

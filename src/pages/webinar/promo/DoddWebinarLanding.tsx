@@ -8,7 +8,8 @@ const c: PromoConfig = {
   seoDescription: "Free training for Ohio provider owners: top DODD citation risks, what reviewers look for and a monthly checklist to stay review ready.",
   eyebrow: "Free training for Ohio providers", h1: "DODD Compliance Made Simple",
   hook: "If you run an Ohio provider agency, one review can put everything you built at risk. Walk into your next one with confidence.",
-  schedule: "A new session starts every 15 minutes. Replays stay open 48 hours.", ctaLabel: "Save my free seat",
+  schedule: "Thursday, January 7, 2027 at 11:00 AM Eastern. Start the year review ready. Replay stays open 48 hours.",
+  startDate: "2027-01-07T11:00:00-05:00", endDate: "2027-01-07T11:55:00-05:00", ctaLabel: "Save my free seat",
   sections: [{ title: "What you will learn", items: [
     { title: "The most common citation risks", body: "See where agencies most often get cited and how to close those gaps." },
     { title: "What reviewers look for", body: "Know which records, notes and staff files matter most during a review." },

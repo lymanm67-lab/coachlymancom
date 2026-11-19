@@ -7,7 +7,7 @@ import { WaitlistForm } from "./WaitlistForm";
 
 export type PromoConfig = {
   path: string; seoTitle: string; seoDescription: string; eyebrow: string; h1: string; hook: string;
-  videoUrl?: string; poster?: string; signupSlug: string; ctaLabel: string; schedule: string;
+  videoUrl?: string; poster?: string; startDate?: string; endDate?: string; signupSlug: string; ctaLabel: string; schedule: string;
   sections: { title: string; items: { title: string; body: string }[] }[];
   whoFor: string[]; offer: { title: string; body: string; label: string; href: string };
 };
@@ -34,6 +34,7 @@ export function PromoLanding({ c }: { c: PromoConfig }) {
         <meta property="og:url" content={url} />
         <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "Event", name: c.h1, description: c.seoDescription,
+          ...(c.startDate ? { startDate: c.startDate, endDate: c.endDate ?? c.startDate } : {}),
           eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled", isAccessibleForFree: true,
           location: { "@type": "VirtualLocation", url }, organizer: { "@type": "Organization", name: "Coach Lyman", url: "https://www.coachlyman.com" },
           offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url } })}</script>

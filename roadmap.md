@@ -1,6 +1,9 @@
 # Roadmap
 
 ## WebinarOS (Nov 19)
+- [x] I WILL challenge Dec 3 to 5 (back to back), DODD Jan 7 2027 11 AM ET: dates, landing copy, 70 A/B social post drafts
+- [ ] Upload recordings (I WILL by Dec 1, DODD by Jan 5) and publish so sign-ups open (waiting on user)
+- [x] Waitlist: one-time "seats are open" email (A/B) from the Waitlist box once a webinar is published
 - [x] Waitlist on /i-will-challenge and /dodd-webinar while Coming soon, saved and listed in WebinarOS, email alert for each new sign-up
 - [x] Phase 2: confirmation, 24h, 1h, live, missed-it and replay-ending emails (A/B), optional texts, stop link, test sends
 - [x] Phase 3: live chat with host replies, scripted chat, timed offers with countdown, polls, handouts, AI Ask tab with price hidden until offer
