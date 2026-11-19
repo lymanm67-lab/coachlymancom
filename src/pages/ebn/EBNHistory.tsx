@@ -246,7 +246,7 @@ function PhotoGrid({ photos, cols = "sm:grid-cols-2 lg:grid-cols-4" }: { photos:
 type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string; short: string; summary: string };
 
 const SECTIONS: SectionDef[] = [
-  { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "Templeton and Blackburn: read their history", short: "Their history", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
+  { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "The Templeton & Blackburn Legacy", short: "Templeton & Blackburn Legacy", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
   { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
   { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
