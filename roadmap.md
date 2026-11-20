@@ -7,7 +7,7 @@
 
 ## T-BAR committee (Nov 19)
 - [x] Emailed Damon Scott the Dec 1 agenda + committee list (CC Lyman)
-- [ ] Invite Dr. Michael Wells (mwells@pioneerphysicians.com) to T-BAR committee with agenda + President note (draft ready, waiting on user OK)
+- [x] Invited Dr. Michael Wells to T-BAR committee with agenda + President note (CC Lyman, April, Danita)
 - [x] Public committee tally with daily join-request count
 - [x] Survey volunteer email lists every committee with one-click sign-up links
 - [x] Survey reminds volunteers to pick a committee before submitting or leaving
