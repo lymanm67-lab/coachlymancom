@@ -6,6 +6,7 @@
 - [ ] Lyman and Kateri review test copies (sent Nov 19), changes due Wed Nov 25, then Lyman approves to schedule (waiting on user)
 
 ## T-BAR committee (Nov 19)
+- [ ] Email Damon Scott (damonscott67@gmail.com) the Dec 1 agenda + committee list (draft ready, waiting on user OK)
 - [x] Public committee tally with daily join-request count
 - [x] Survey volunteer email lists every committee with one-click sign-up links
 - [x] Survey reminds volunteers to pick a committee before submitting or leaving
