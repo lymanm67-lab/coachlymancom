@@ -2,10 +2,10 @@ import { sendViaGmail } from "../_shared/gmailSend.ts";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 // One-time Athens strategic partner outreach for T-BAR 2028, approved by Lyman on Nov 19, 2026.
-// Fired once by a scheduled job at 9 AM Eastern on Fri Nov 20, 2026. The send window below
+// Sent once at 8:40 AM Eastern on Fri Nov 20, 2026 (moved up at Lyman's request); the schedule is removed. The send window below
 // makes any later or repeat call a no-op, so nobody gets this email twice.
-const WINDOW_START = Date.parse("2026-11-20T14:00:00Z");
-const WINDOW_END = Date.parse("2026-11-20T14:30:00Z");
+const WINDOW_START = Date.parse("2026-11-20T13:38:00Z");
+const WINDOW_END = Date.parse("2026-11-20T13:55:00Z");
 
 const CC = "lymanm67@gmail.com, hartlaw1@sbcglobal.net, dcornute24@gmail.com";
 const SUBJECT = "Partnering for T-BAR 2028: Honoring Ohio University History and Connecting with the Athens Community";
