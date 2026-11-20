@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { mergeApprovedSignups, type CommitteeMember } from "./tbarCommittee";
 
 const roster: CommitteeMember[] = [
@@ -8,6 +9,16 @@ const roster: CommitteeMember[] = [
 ];
 
 describe("approved T-BAR sign-ups", () => {
+  it("lists Dr. Michael Wells as a member pending confirmation", () => {
+    const page = readFileSync("src/pages/ebn/EBNTbar.tsx", "utf8");
+    const rosterSource = page.split("const COMMITTEE: CommitteeMember[] = [")[1]?.split("\n];")[0] ?? "";
+    const entries = [...rosterSource.matchAll(/\{ name: "([^"]+)", role: "([^"]+)", status: "([^"]+)"/g)]
+      .map(([, name, role, status]) => ({ name, role, status }));
+    expect(entries.filter((m) => m.name === "Dr. Michael Wells")).toEqual([
+      { name: "Dr. Michael Wells", role: "Member", status: "pending" },
+    ]);
+  });
+
   it("adds a newly approved person as a member with their committee", () => {
     const out = mergeApprovedSignups(roster, [{ name: "New Person", committee: "Logistics" }]);
     expect(out).toHaveLength(4);
