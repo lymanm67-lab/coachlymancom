@@ -19,6 +19,7 @@ import TbarSponsorship from "@/components/ebn/TbarSponsorship";
 import TbarVendors, { TbarVendorPipeline } from "@/components/ebn/TbarVendors";
 import TbarBudgetDashboard from "@/components/ebn/TbarBudgetDashboard";
 import TbarPastReunions from "@/components/ebn/TbarPastReunions";
+import TbarLevel2Form from "@/components/ebn/TbarLevel2Form";
 import { useEbnMember } from "@/hooks/useEbnMember";
 import { DEADLINE_MESSAGE, GOALS, SPONSOR_TIERS, TICKETS } from "@/lib/tbar2028";
 import { EBN_THEME } from "@/lib/ebnLinks";
@@ -1190,6 +1191,8 @@ export default function EBNTbar() {
         <a href="https://www.ohio.edu/alumni/volunteers/forms/sponsored-event-support-application" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           OUAA Level 2 Event Support Application (Ohio University)
         </a>
+        <p className="mt-4 text-sm text-emerald-100">Fill in the committee copy below. Everyone with committee access sees the same saved answers. When it is final, copy the answers into the university form above.</p>
+        <TbarLevel2Form />
       </Section>
 
       <Section id="vendor-requests" eyebrow="Committee only" title="Vendor fair interest list"

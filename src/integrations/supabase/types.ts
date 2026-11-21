@@ -5796,6 +5796,30 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_level2_application: {
+        Row: {
+          answers: Json
+          id: number
+          updated_at: string
+          updated_by: string | null
+          updated_by_email: string | null
+        }
+        Insert: {
+          answers?: Json
+          id?: number
+          updated_at?: string
+          updated_by?: string | null
+          updated_by_email?: string | null
+        }
+        Update: {
+          answers?: Json
+          id?: number
+          updated_at?: string
+          updated_by?: string | null
+          updated_by_email?: string | null
+        }
+        Relationships: []
+      }
       ebn_tbar_past_reunions: {
         Row: {
           attendance: number | null

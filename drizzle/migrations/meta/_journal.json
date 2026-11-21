@@ -407,6 +407,13 @@
       "when": 1795117383561,
       "tag": "0057_ebn_tbar_committee_daily",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795229146019,
+      "tag": "0058_tbar_level2_application",
+      "breakpoints": true
     }
   ]
 }
