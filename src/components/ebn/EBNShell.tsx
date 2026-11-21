@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
 import { isEBNHubHost } from "@/lib/ebnHost";
 import EBNPrintButton from "@/components/ebn/EBNPrintButton";
+import EBNPageSearch from "@/components/ebn/EBNPageSearch";
 
 const { DARK, GOLD } = EBN_THEME;
 
@@ -378,6 +379,7 @@ export default function EBNShell({ title, children }: { title: string; children:
           <span> · hub.akroncantonbobcats.com{path} · Printed {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
         </div>
         {PRINTABLE.has(path) && <div className="-mt-4 mb-4 flex justify-end"><EBNPrintButton /></div>}
+        <EBNPageSearch />
         {children}
       </main>
       {guided && <NextSteps path={path} />}

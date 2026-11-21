@@ -7,6 +7,8 @@ import { flushSync } from "react-dom";
  * by the browser's own print command (Ctrl+P / Cmd+P).
  */
 let printing = false;
+/** True while the page search box has words in it; opens sections just like printing. */
+let searching = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -50,7 +52,7 @@ export function useEbnPrintMode() {
   wire();
   return useSyncExternalStore(
     (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
-    () => printing,
+    () => printing || searching,
     () => false,
   );
 }
@@ -67,4 +69,13 @@ export async function printEbnPage() {
     new Promise((r) => setTimeout(r, 2500)),
   ]);
   window.print();
+}
+
+/** The page search turns this on so every collapsed section opens and can be searched. */
+export function setEbnSearchOpen(v: boolean) {
+  wire();
+  if (searching === v) return;
+  searching = v;
+  flushSync(emit);
+  if (v) prepareDom(); else if (!printing) restoreDom();
 }

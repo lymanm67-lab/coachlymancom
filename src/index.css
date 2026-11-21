@@ -542,3 +542,7 @@
   .ebn-shell .ebn-print-only { display: block !important; }
   .ebn-shell .ebn-print-header { margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #999; font-size: 10pt; }
 }
+
+/* Bobcat Hub page search matches */
+::highlight(ebn-search) { background-color: hsl(45 90% 55% / 0.45); color: inherit; }
+::highlight(ebn-search-current) { background-color: hsl(30 95% 55%); color: hsl(0 0% 5%); }
