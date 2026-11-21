@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LEVEL2_SECTIONS, answerText, mergeAnswers, type Answers, type Field } from "@/lib/tbarLevel2";
+import { LEVEL2_FIELDS, LEVEL2_SECTIONS, answerText, fillBlanks, mergeAnswers, type Answers, type Field } from "@/lib/tbarLevel2";
+import { readUploadedDocument } from "@/lib/readUploadedDocument";
 
 const inputCls = "mt-1 w-full rounded-md border border-emerald-700 bg-white px-3 py-2 text-sm text-slate-900";
 
@@ -11,6 +12,35 @@ export default function TbarLevel2Form() {
   const [a, setA] = useState<Answers>(mergeAnswers(null));
   const [meta, setMeta] = useState<{ by?: string | null; at?: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [justFilled, setJustFilled] = useState<string[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const aRef = useRef(a);
+  aRef.current = a;
+
+  async function importDoc(file: File) {
+    setReading(true);
+    try {
+      const doc = await readUploadedDocument(file);
+      const { data, error } = await supabase.functions.invoke("ebn-level2-import", { body: doc });
+      if (error || data?.error) {
+        let msg = data?.error as string | undefined;
+        try { msg ??= (await (error as any)?.context?.json?.())?.error; } catch { /* ignore */ }
+        throw new Error(msg || "Could not read the document. Please try again.");
+      }
+      const { answers, filled } = fillBlanks(aRef.current, (data?.answers ?? {}) as Answers);
+      setA(answers);
+      setJustFilled(filled);
+      const found = Object.keys(data?.answers ?? {}).length;
+      if (filled.length) toast.success(`Filled ${filled.length} empty question${filled.length === 1 ? "" : "s"}. Review them, then press Save.`);
+      else toast.info(found ? "The document's answers are already in the form, so nothing changed." : "The document didn't answer any of the questions.");
+    } catch (e: any) {
+      toast.error(e?.message || "Could not read the document.");
+    } finally {
+      setReading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   useEffect(() => {
     supabase.from("ebn_tbar_level2_application").select("*").eq("id", 1).maybeSingle().then(({ data }) => {
@@ -79,13 +109,23 @@ export default function TbarLevel2Form() {
         <Button onClick={save} disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
         <Button variant="secondary" onClick={() => window.print()}>Print</Button>
         <Button variant="secondary" onClick={pdf}>Download PDF</Button>
+        <Button variant="outline" disabled={reading} onClick={() => fileRef.current?.click()}>{reading ? "Reading document..." : "Fill from a document"}</Button>
+        <input ref={fileRef} type="file" className="hidden" aria-label="Upload a document to fill the form"
+          accept=".pdf,.docx,.txt,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) importDoc(f); }} />
         {meta?.at && <span className="text-xs text-emerald-200">Last saved {new Date(meta.at).toLocaleString()}{meta.by ? ` by ${meta.by}` : ""}</span>}
       </div>
+      <p className="mt-2 text-xs text-emerald-200 print:hidden">Upload a PDF, Word file or photo and the AI fills only the questions that are still empty. Nothing is saved until you press Save.</p>
+      {justFilled.length > 0 && (
+        <p className="mt-2 rounded-md border border-amber-400 bg-amber-400/10 p-2 text-sm print:hidden">
+          Filled from your document: {justFilled.map((k) => LEVEL2_FIELDS.find((f) => f.key === k)?.label ?? k).join("; ")}. These are outlined in gold below.
+        </p>
+      )}
       <div className="mt-4 space-y-6">
         {LEVEL2_SECTIONS.map((s) => (
           <fieldset key={s.title} className="rounded-lg border border-emerald-800 p-4" style={{ breakInside: "avoid" }}>
             <legend className="px-2 font-bold">{s.title}</legend>
-            <div className="space-y-4">{s.fields.map((f) => <div key={f.key}>{renderField(f)}</div>)}</div>
+            <div className="space-y-4">{s.fields.map((f) => <div key={f.key} className={justFilled.includes(f.key) ? "rounded-md p-2 ring-2 ring-amber-400 print:ring-0" : ""}>{renderField(f)}</div>)}</div>
           </fieldset>
         ))}
       </div>

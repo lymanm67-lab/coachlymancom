@@ -209,3 +209,7 @@
 - [x] Group Our Story buttons into three categories
 - [ ] Leaders version of Dec 1 newsletter for national board, affiliate presidents (Nov 11 list) and Kelly Davidson, OUAA (waiting on "go")
 - [x] Newsletter: Cleveland Spotlight line says we shared it online, couldn't attend in person
+
+## OUAA Level 2 application (Nov 20)
+- [x] Fill the Level 2 form from an uploaded PDF, Word file or photo (empty questions only)
+- [x] Show the Level 2 application on the Events page too (committee only)

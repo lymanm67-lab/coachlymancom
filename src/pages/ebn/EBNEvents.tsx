@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import EBNShell, { useEbnMedia } from "@/components/ebn/EBNShell";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import EBNCalendar from "@/components/ebn/EBNCalendar";
+import TbarLevel2Form from "@/components/ebn/TbarLevel2Form";
+import { useEbnMember } from "@/hooks/useEbnMember";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { CalendarPlus, MapPin, Video, Images, ArrowRight, Sparkles, CalendarDays, History, HeartHandshake, FileDown, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -131,6 +133,8 @@ export default function EBNEvents() {
 
       <KeepAkronBeautiful />
 
+      <Level2Application />
+
       <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
         className="mx-auto mt-14 max-w-3xl rounded-3xl border-2 p-8 text-center" style={{ borderColor: GOLD, backgroundColor: CARD }}>
         <HeartHandshake className="mx-auto h-8 w-8" style={{ color: GOLD }} />
@@ -239,5 +243,27 @@ function NextHero({ e, img }: { e: any; img?: string }) {
         </div>
       </Link>
     </motion.div>
+  );
+}
+
+/** Committee only: the same shared OUAA Level 2 application that sits on the T-BAR page. */
+function Level2Application() {
+  const { rank } = useEbnMember();
+  const [open, setOpen] = useState(false);
+  if (rank < 3) return null;
+  return (
+    <section id="level2" className="mx-auto mt-14 max-w-3xl scroll-mt-24 rounded-3xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full text-left">
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Committee only</p>
+        <h2 className="mt-1 text-2xl font-extrabold">OUAA Level 2 Event Support Application</h2>
+        <p className="mt-1 text-sm text-emerald-200">The Ohio University Alumni Association form for T-BAR 2028. This is the same shared copy as the T-BAR page. {open ? "Tap to close." : "Tap to open."}</p>
+      </button>
+      {open && <>
+        <a href="https://www.ohio.edu/alumni/volunteers/forms/sponsored-event-support-application" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
+          OUAA Level 2 Event Support Application (Ohio University)
+        </a>
+        <TbarLevel2Form />
+      </>}
+    </section>
   );
 }
