@@ -5868,6 +5868,51 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_tbar_public_comments: {
+        Row: {
+          comment: string
+          created_at: string | null
+          survey_id: string
+        }
+        Insert: {
+          comment: string
+          created_at?: string | null
+          survey_id: string
+        }
+        Update: {
+          comment?: string
+          created_at?: string | null
+          survey_id?: string
+        }
+        Relationships: []
+      }
+      ebn_tbar_public_members: {
+        Row: {
+          committee: string | null
+          created_at: string | null
+          name: string | null
+          reviewed_at: string | null
+          role: string
+          signup_id: string
+        }
+        Insert: {
+          committee?: string | null
+          created_at?: string | null
+          name?: string | null
+          reviewed_at?: string | null
+          role?: string
+          signup_id: string
+        }
+        Update: {
+          committee?: string | null
+          created_at?: string | null
+          name?: string | null
+          reviewed_at?: string | null
+          role?: string
+          signup_id?: string
+        }
+        Relationships: []
+      }
       ebn_tbar_settings: {
         Row: {
           count_signed_in_projection: boolean
@@ -10233,6 +10278,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      podcast_public_settings: {
+        Row: {
+          apple_show_url: string | null
+          author: string | null
+          cover_url: string | null
+          default_riverside_studio_url: string | null
+          description: string | null
+          id: number
+          recording_day_of_week: number | null
+          recording_end_time: string | null
+          recording_start_time: string | null
+          recording_timezone: string | null
+          site_url: string | null
+          spotify_show_url: string | null
+          title: string | null
+          youtube_channel_url: string | null
+        }
+        Insert: {
+          apple_show_url?: string | null
+          author?: string | null
+          cover_url?: string | null
+          default_riverside_studio_url?: string | null
+          description?: string | null
+          id: number
+          recording_day_of_week?: number | null
+          recording_end_time?: string | null
+          recording_start_time?: string | null
+          recording_timezone?: string | null
+          site_url?: string | null
+          spotify_show_url?: string | null
+          title?: string | null
+          youtube_channel_url?: string | null
+        }
+        Update: {
+          apple_show_url?: string | null
+          author?: string | null
+          cover_url?: string | null
+          default_riverside_studio_url?: string | null
+          description?: string | null
+          id?: number
+          recording_day_of_week?: number | null
+          recording_end_time?: string | null
+          recording_start_time?: string | null
+          recording_timezone?: string | null
+          site_url?: string | null
+          spotify_show_url?: string | null
+          title?: string | null
+          youtube_channel_url?: string | null
+        }
+        Relationships: []
       }
       podcast_reminders: {
         Row: {
@@ -16404,6 +16500,7 @@ export type Database = {
       }
       ebn_tbar_filled_chair_names: { Args: never; Returns: string[] }
       ebn_tbar_public_history: { Args: never; Returns: Json }
+      ebn_tbar_redact_comment: { Args: { _t: string }; Returns: string }
       ebn_tbar_survey_summary: { Args: never; Returns: Json }
       get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
