@@ -281,6 +281,10 @@ export default function EBNTbarSurvey() {
         ))}
       </section>
       <p className="mt-3 text-center text-sm text-emerald-300">They are the Templeton and the Blackburn in the reunion's name.</p>
+      <blockquote className="mx-auto mt-5 max-w-3xl rounded-2xl border-l-4 border-emerald-800 p-5 text-sm italic text-emerald-50" style={{ borderLeftColor: GOLD, backgroundColor: CARD }}>
+        Dr. Patricia Akerman, a founding member of the Ebony Bobcat Network, asked Lyn Charles to ensure that President Robert G. Wilson is also recognized for his role and legacy while President of Ohio University and for sponsoring John Newton Templeton. T-BAR 2028 will include a special tribute to President Wilson.
+        <footer className="mt-2 not-italic text-xs font-bold" style={{ color: GOLD }}>Comment from Dr. Patricia Akerman, EBN Founding Member</footer>
+      </blockquote>
 
       <div id="survey" className="mx-auto mt-10 max-w-2xl scroll-mt-24">
         <div className="relative rounded-3xl border border-emerald-700 p-6 shadow-2xl md:p-8" style={{ backgroundColor: CARD, boxShadow: `0 30px 60px -30px ${GOLD}55` }}>

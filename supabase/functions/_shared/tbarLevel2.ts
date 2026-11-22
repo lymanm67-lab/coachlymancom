@@ -78,7 +78,7 @@ export const LEVEL2_DEFAULTS: Answers = {
   event_name: "Templeton-Blackburn Alumni Reunion (T-BAR 2028)",
   event_style: "In-person",
   event_type: "Alumni reunion weekend",
-  event_description: "A Fall 2028 reunion weekend in Athens honoring the 200th anniversary of John Newton Templeton's 1828 graduation, Ohio University's first Black graduate, and Martha Jane Hunley Blackburn (Class of 1916), OHIO's first Black woman graduate. Exact dates to be set by the reunion committee.",
+  event_description: "A Fall 2028 reunion weekend in Athens honoring the 200th anniversary of John Newton Templeton's 1828 graduation, Ohio University's first Black graduate, and Martha Jane Hunley Blackburn (Class of 1916), OHIO's first Black woman graduate. The weekend will include a special tribute to Ohio University President Robert G. Wilson, who sponsored Templeton when he entered in 1824, as suggested by EBN Founding Member Dr. Patricia Akerman. Exact dates to be set by the reunion committee.",
   venue_address: "Athens, Ohio",
   attendees: "600 to 1,000",
   partnership: "Yes",
