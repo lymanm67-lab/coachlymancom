@@ -421,6 +421,13 @@
       "when": 1795229480557,
       "tag": "0059_public_safe_copies_for_public_lookups",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795321762176,
+      "tag": "0060_restrict_tbar_public_comments",
+      "breakpoints": true
     }
   ]
 }
