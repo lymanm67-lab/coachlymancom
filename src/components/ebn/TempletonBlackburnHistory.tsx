@@ -65,10 +65,6 @@ export default function TempletonBlackburnHistory() {
         <p className="mt-3 text-sm leading-relaxed text-emerald-100">T-BAR 2028 will honor John Newton Templeton and Martha Jane Hunley Blackburn for their scholarship, academic accomplishments, and dedication to completing their degrees at Ohio University. The weekend will mark the 200th anniversary of Templeton's graduation.</p>
         <p className="mt-3 text-sm leading-relaxed text-emerald-100"><strong>Student production (proposed):</strong> A student-led production will bring both graduates' academic journeys to the stage, giving alumni, students, and guests an opportunity to reflect on the perseverance each brought to their studies and the legacy of their achievements.</p>
         <p className="mt-3 text-sm leading-relaxed text-emerald-100"><strong>Tribute to President Robert G. Wilson:</strong> The weekend will also give special recognition to Ohio University President Robert G. Wilson for his role in Templeton's educational journey. Templeton entered Ohio University in 1824 during Wilson's presidency and lived and worked in Wilson's home while attending classes. The tribute will recognize Wilson's place in that history while honoring the dedication and academic work through which Templeton earned his degree.</p>
-        <blockquote className="mt-4 border-l-4 pl-4 text-sm italic text-emerald-50" style={{ borderColor: GOLD }}>
-          A founding member of the Ebony Bobcat Network asked that we ensure that President Robert G. Wilson is also recognized for his role and legacy while President of Ohio University and for sponsoring John Newton Templeton.
-          <footer className="mt-2 not-italic text-xs font-bold" style={{ color: GOLD }}>Comment from an EBN Founding Member</footer>
-        </blockquote>
       </section>
       <p className="mt-4 text-sm text-emerald-100">
         In 1993 Ohio University's Memorial Auditorium was renamed the Templeton-Blackburn Alumni Memorial Auditorium in their honor.
