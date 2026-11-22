@@ -33,6 +33,7 @@ const EBNVolunteer = lazy(() => import("@/pages/ebn/EBNVolunteer"));
 const EBNShare = lazy(() => import("@/pages/ebn/EBNShare"));
 const EBNTbarCommittee = lazy(() => import("@/pages/ebn/EBNTbarCommittee"));
 const EBNHeadshot = lazy(() => import("@/pages/ebn/EBNHeadshot"));
+const EBNMeetingRsvp = lazy(() => import("@/pages/ebn/EBNMeetingRsvp"));
 const EBNTbarSurvey = lazy(() => import("@/pages/ebn/EBNTbarSurvey"));
 const EBNJoinSplash = lazy(() => import("@/pages/ebn/EBNJoinSplash"));
 const EBNStart = lazy(() => import("@/pages/ebn/EBNStart"));
@@ -227,6 +228,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/ebn/share", element: <P><EBNShare /></P> },
   { path: "/ebn/tbar-committee", element: <P><EBNTbarCommittee /></P> },
   { path: "/ebn/headshot", element: <P><EBNHeadshot /></P> },
+  { path: "/ebn/rsvp/:token", element: <P><EBNMeetingRsvp /></P> },
   { path: "/ebn/tbar/survey", element: <P><EBNTbarSurvey /></P> },
   { path: "/ebn/join", element: <P><EBNJoinSplash /></P> },
   { path: "/ebn/start", element: <P><EBNStart /></P> },

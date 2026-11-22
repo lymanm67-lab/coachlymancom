@@ -28,6 +28,7 @@ import { TIMELINE_PHASES, latestTimelineIndex, timelineMatches, timelinePhase, t
 
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
+import TbarMeetingReplies from "@/components/ebn/TbarMeetingReplies";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
 import revisedProposal from "@/assets/ebn-docs/tbar_revised_proposal.docx.asset.json";
@@ -654,6 +655,7 @@ export default function EBNTbar() {
     const go = () => {
       const h = window.location.hash.slice(1);
       if (h === "president-letter") { showTimelineStep(TIMELINE.findIndex((s) => s.id === h)); return; }
+      if (h === "dec1-replies") { setServeOpen(true); setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: "smooth", block: "start" }), 800); return; }
       if (HASH_TARGETS.includes(h as JumpTarget)) jump(h as JumpTarget);
     };
     go();
@@ -1165,6 +1167,7 @@ export default function EBNTbar() {
           <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
         </div>
+        <TbarMeetingReplies />
       </Section>
 
       <TbarHelpCta />

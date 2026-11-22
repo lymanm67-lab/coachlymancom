@@ -24,6 +24,7 @@ Disallow: /affiliate/dashboard
 Disallow: /seo-dashboard
 Disallow: /email/preferences
 Disallow: /ebn/headshot
+Disallow: /ebn/rsvp/
 Disallow: /payment-success
 Disallow: /payment-canceled
 Disallow: /sacredgreeks-site

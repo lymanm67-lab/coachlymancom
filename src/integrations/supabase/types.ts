@@ -5482,6 +5482,45 @@ export type Database = {
         }
         Relationships: []
       }
+      ebn_meeting_rsvps: {
+        Row: {
+          attending: string | null
+          created_at: string
+          email: string
+          id: string
+          meeting_key: string
+          name: string | null
+          questions: string | null
+          responded_at: string | null
+          sent_steps: string[]
+          token: string
+        }
+        Insert: {
+          attending?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          meeting_key: string
+          name?: string | null
+          questions?: string | null
+          responded_at?: string | null
+          sent_steps?: string[]
+          token?: string
+        }
+        Update: {
+          attending?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          meeting_key?: string
+          name?: string | null
+          questions?: string | null
+          responded_at?: string | null
+          sent_steps?: string[]
+          token?: string
+        }
+        Relationships: []
+      }
       ebn_member_contacts: {
         Row: {
           cell_phone: string | null
