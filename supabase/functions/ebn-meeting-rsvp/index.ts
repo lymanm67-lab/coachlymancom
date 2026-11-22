@@ -57,6 +57,7 @@ const LEADER_LEADS: Record<StepKey, string> = {
   dec1: "Our T-BAR 2028 planning meeting is tonight. Here is your Zoom link and the agenda. We would be glad to have you with us, and questions are open until one hour before we start.",
 };
 const leaderGreet = new Map(LEADERS.map((l) => [l.email, l.greet]));
+const FOUNDERS = new Set(["chalkinc@aol.com", "lmcwhite2008@gmail.com"]);
 
 function emailHtml(step: StepKey, name: string | null, token: string, items: { time?: string; title: string }[], answered: string | null, leader = false, email = "") {
   const first = leader ? (leaderGreet.get(email) ?? "EBN Leader") : (name ?? "").trim().split(/\s+/)[0];
@@ -69,7 +70,8 @@ function emailHtml(step: StepKey, name: string | null, token: string, items: { t
   const status = answered ? `<p style="background:#f3f7f4;padding:10px 14px;border-radius:8px">Thank you for confirming: <b>${esc(answered)}</b>. You can still change your answer or add questions with the same link.</p>` : "";
   return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#14271f;line-height:1.55">
 <p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Templeton-Blackburn Alumni Reunion 2028</p>
-<p>Dear ${first ? esc(first) : "Bobcat"},</p>
+<p>Dear ${first ? esc(first) : "Bobcat"}${FOUNDERS.has(email) ? ", Founding Member, Ebony Bobcat Network" : ""},</p>
+${FOUNDERS.has(email) ? "<p>As a Founding Member of the Ebony Bobcat Network, your vision built the foundation we stand on today, and it would mean a great deal to have you with us.</p>" : ""}
 <p>${(leader ? LEADER_LEADS : LEADS)[step]}</p>
 <p style="font-size:17px"><b>${MEETING.title}</b><br/>${MEETING.whenLabel}<br/>Virtual on Zoom</p>
 ${status}
