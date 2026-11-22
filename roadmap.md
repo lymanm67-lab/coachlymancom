@@ -214,4 +214,4 @@
 - [x] Fill the Level 2 form from an uploaded PDF, Word file or photo (empty questions only)
 - [x] Show the Level 2 application on the Events page too (committee only)
 
-- [ ] Dec 1 T-BAR meeting reminders (RSVP + questions by Nov 29, agenda attached) to T-BAR committee + volunteers: waiting on send days and Plan Mode/"go"
+- [ ] Dec 1 T-BAR meeting reminders (RSVP + questions by Nov 29, agenda attached) to T-BAR committee + volunteers: sends Nov 23, Nov 30, Dec 1 at 9 AM ET; waiting on "go"
