@@ -75,7 +75,7 @@ export const LEADERS: { email: string; name: string | null; greet: string | null
 ];
 
 /** Leaders are added to the sends only after Lyman approves their test copy. */
-export const LEADERS_ON = false;
+export const LEADERS_ON = true;
 
 /** Committee and volunteer contacts first, then leaders not already on those lists. */
 export function withLeaders(committee: { email: string; name: string | null }[], on = LEADERS_ON) {
