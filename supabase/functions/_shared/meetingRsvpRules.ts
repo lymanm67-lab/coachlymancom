@@ -48,3 +48,38 @@ export function dedupeRecipients(rows: { email?: string | null; name?: string | 
   }
   return [...out.values()];
 }
+
+/** EBN national board members and affiliate presidents (Nov 11 list, confirmed complete) plus Dr. Patricia Akerman.
+ * They get the leaders wording. Anyone also on the committee lists gets the committee wording instead. */
+export const LEADERS: { email: string; name: string | null; greet: string | null }[] = [
+  { email: "chalkinc@aol.com", name: "Dr. Patricia Akerman", greet: "Dr. Akerman" },
+  { email: "mitchellcrr@gmail.com", name: "Ty Carr", greet: "Ty" },
+  { email: "lecharles319@gmail.com", name: null, greet: null },
+  { email: "hartlaw1@sbcglobal.net", name: null, greet: null },
+  { email: "tavilac@msn.com", name: null, greet: null },
+  { email: "sbiggshill@aol.com", name: "Valerie Hill", greet: "Valerie" },
+  { email: "jcosper2@gmail.com", name: "Josh Cosper", greet: "Josh" },
+  { email: "clarisio@sbcglobal.net", name: "Clarence Harris III", greet: "Clarence" },
+  { email: "fziglar@ferneway.com", name: "Ferne A. Ziglar", greet: "Ferne" },
+  { email: "trebornotron@sbcglobal.net", name: null, greet: null },
+  { email: "stellaantwine@yahoo.com", name: "Stella Antwine", greet: "Stella" },
+  { email: "dcornute24@gmail.com", name: "Danita Cornute", greet: "Danita" },
+  { email: "lmcwhite2008@gmail.com", name: "LaWanna White", greet: "LaWanna" },
+  { email: "bordenk612@gmail.com", name: null, greet: null },
+  { email: "a.milbry@yahoo.com", name: "Armana Milbry", greet: "Armana" },
+  { email: "indyactingcoach@gmail.com", name: "Edan Evans", greet: "Edan" },
+  { email: "imani.d.edwards@gmail.com", name: "Imani Edwards", greet: "Imani" },
+  { email: "tkhines@gmail.com", name: null, greet: null },
+  { email: "georgehwilson@flash.net", name: "George Wilson", greet: "George" },
+  { email: "wblaws@gmail.com", name: "Wil Laws", greet: "Wil" },
+];
+
+/** Leaders are added to the sends only after Lyman approves their test copy. */
+export const LEADERS_ON = false;
+
+/** Committee and volunteer contacts first, then leaders not already on those lists. */
+export function withLeaders(committee: { email: string; name: string | null }[], on = LEADERS_ON) {
+  const all = dedupeRecipients(on ? [...committee, ...LEADERS] : committee);
+  const committeeSet = new Set(dedupeRecipients(committee).map((r) => r.email));
+  return all.map((r) => ({ ...r, leader: !committeeSet.has(r.email) }));
+}

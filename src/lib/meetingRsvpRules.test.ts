@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STEPS, dedupeRecipients, dueStep, questionsOpen } from "./meetingRsvpRules";
+import { LEADERS, STEPS, dedupeRecipients, dueStep, questionsOpen, withLeaders } from "./meetingRsvpRules";
 
 const ny = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -18,5 +18,17 @@ describe("December 1 meeting reminders", () => {
   });
   it("sends each person one copy", () => {
     expect(dedupeRecipients([{ email: " A@x.com ", name: "" }, { email: "a@x.com", name: "Ann" }, { email: "bad" }])).toEqual([{ email: "a@x.com", name: "Ann" }]);
+  });
+  it("invites Dr. Patricia Akerman with the board and affiliate presidents", () => {
+    expect(LEADERS.find((l) => l.email === "chalkinc@aol.com")?.greet).toBe("Dr. Akerman");
+    expect(LEADERS.some((l) => l.email === "lymanm67@gmail.com")).toBe(false);
+  });
+  it("gives leaders already on the committee one copy, in committee wording", () => {
+    const out = withLeaders([{ email: "jcosper2@gmail.com", name: "Josh" }], true);
+    expect(out.filter((r) => r.email === "jcosper2@gmail.com")).toEqual([{ email: "jcosper2@gmail.com", name: "Josh", leader: false }]);
+    expect(out.find((r) => r.email === "chalkinc@aol.com")?.leader).toBe(true);
+  });
+  it("leaves leaders out until approved", () => {
+    expect(withLeaders([{ email: "a@x.com", name: "Ann" }], false)).toEqual([{ email: "a@x.com", name: "Ann", leader: false }]);
   });
 });

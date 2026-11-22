@@ -5,7 +5,7 @@ import { sendViaGmail } from "../_shared/gmailSend.ts";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { requireAuth } from "../_shared/authGuard.ts";
 import { escapeHtml as esc } from "../_shared/escapeHtml.ts";
-import { ATTENDING, MEETING, QUESTIONS_DEADLINE_LABEL, STEPS, dedupeRecipients, dueStep, questionsOpen, type StepKey } from "../_shared/meetingRsvpRules.ts";
+import { ATTENDING, LEADERS, MEETING, QUESTIONS_DEADLINE_LABEL, STEPS, dedupeRecipients, dueStep, questionsOpen, type StepKey, withLeaders } from "../_shared/meetingRsvpRules.ts";
 
 // December 1 T-BAR meeting reminders with a personal reply link (attendance + questions).
 // get/reply: anyone holding a reply link. send: the 9 AM Eastern schedule (each step once per person).
@@ -20,7 +20,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("get"), token: z.string().uuid() }),
   z.object({ action: z.literal("reply"), token: z.string().uuid(), attending: z.enum(["yes", "maybe", "no"]), questions: z.string().max(2000).optional() }),
   z.object({ action: z.literal("send") }),
-  z.object({ action: z.literal("test") }),
+  z.object({ action: z.literal("test"), audience: z.enum(["committee", "leaders"]).optional() }),
   z.object({ action: z.literal("list") }),
 ]);
 
@@ -50,9 +50,16 @@ const LEADS: Record<StepKey, string> = {
   nov30: "Our T-BAR 2028 planning meeting is tomorrow night. If you have not confirmed yet, it takes ten seconds, and it is a great time to send us your questions so we can cover them.",
   dec1: "Our T-BAR 2028 planning meeting is tonight. Here is your Zoom link and the agenda. Questions are open until one hour before we start.",
 };
+// National board members and affiliate presidents get wording that fits their role.
+const LEADER_LEADS: Record<StepKey, string> = {
+  nov23: "On behalf of the Akron/Canton affiliate, I would be honored to have you join our T-BAR 2028 planning meeting. As we build the Templeton-Blackburn Alumni Reunion for every Bobcat, the experience and reach of our national board and affiliate presidents matter. Please join us, share your ideas and help us carry the word to your members.",
+  nov30: "Our T-BAR 2028 planning meeting is tomorrow night, and your voice as an EBN leader would mean a great deal. Please confirm and send any questions you would like us to cover.",
+  dec1: "Our T-BAR 2028 planning meeting is tonight. Here is your Zoom link and the agenda. We would be glad to have you with us, and questions are open until one hour before we start.",
+};
+const leaderGreet = new Map(LEADERS.map((l) => [l.email, l.greet]));
 
-function emailHtml(step: StepKey, name: string | null, token: string, items: { time?: string; title: string }[], answered: string | null) {
-  const first = (name ?? "").trim().split(/\s+/)[0];
+function emailHtml(step: StepKey, name: string | null, token: string, items: { time?: string; title: string }[], answered: string | null, leader = false, email = "") {
+  const first = leader ? (leaderGreet.get(email) ?? "EBN Leader") : (name ?? "").trim().split(/\s+/)[0];
   const link = `${SITE}/ebn/rsvp/${token}`;
   const btn = (href: string, label: string, gold = true) =>
     `<a href="${href}" style="display:inline-block;margin:4px 8px 4px 0;background:${gold ? "#d4a017" : "#04231b"};color:${gold ? "#04231b" : "#ffffff"};padding:12px 22px;border-radius:24px;font-weight:bold;text-decoration:none">${label}</a>`;
@@ -63,7 +70,7 @@ function emailHtml(step: StepKey, name: string | null, token: string, items: { t
   return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#14271f;line-height:1.55">
 <p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Templeton-Blackburn Alumni Reunion 2028</p>
 <p>Dear ${first ? esc(first) : "Bobcat"},</p>
-<p>${LEADS[step]}</p>
+<p>${(leader ? LEADER_LEADS : LEADS)[step]}</p>
 <p style="font-size:17px"><b>${MEETING.title}</b><br/>${MEETING.whenLabel}<br/>Virtual on Zoom</p>
 ${status}
 <p>${btn(link, answered ? "Update my answer or add questions" : "Confirm attendance and ask a question")}${btn(MEETING.zoom, "Join on Zoom", false)}</p>
@@ -71,7 +78,7 @@ ${status}
 ${agenda}
 <p style="margin-top:20px">Learn more about T-BAR 2028: <a href="${SITE}/ebn/tbar" style="color:#04231b;font-weight:bold">${SITE}/ebn/tbar</a></p>
 <p>With Bobcat pride,<br/><b>Dr. Lyman Montgomery</b><br/>President, Akron/Canton Ebony Bobcat Network<br/>Co-Chair, T-BAR 2028 Planning Committee</p>
-<p style="font-size:12px;color:#667">You are receiving this because you joined or volunteered for the T-BAR planning committee. Reply to this email if you would rather not get meeting reminders.</p>
+<p style="font-size:12px;color:#667">${leader ? "You are receiving this as an Ebony Bobcat Network national board member or affiliate president." : "You are receiving this because you joined or volunteered for the T-BAR planning committee."} Reply to this email if you would rather not get meeting reminders.</p>
 </div>`;
 }
 
@@ -81,11 +88,11 @@ async function recipients(c: any) {
     c.from("ebn_member_contacts").select("first_name,last_name,email").eq("t_bar_committee", true),
     c.from("ebn_tbar_surveys").select("name,email").eq("volunteer", true).not("email", "is", null),
   ]);
-  return dedupeRecipients([
+  return withLeaders(dedupeRecipients([
     ...(s.data ?? []),
     ...(m.data ?? []).map((r: any) => ({ email: r.email, name: [r.first_name, r.last_name].filter(Boolean).join(" ") })),
     ...(v.data ?? []),
-  ]);
+  ]));
 }
 
 Deno.serve(async (req) => {
@@ -128,8 +135,9 @@ Deno.serve(async (req) => {
       if (!g.ok) return json({ error: g.error }, g.status);
       const { data: row } = await c.from("ebn_meeting_rsvps").upsert({ meeting_key: "test", email: LYMAN, name: "Lyman Montgomery" }, { onConflict: "meeting_key,email" }).select("token").single();
       const [att, items] = await Promise.all([agendaPdf(), agendaItems(c)]);
+      const leader = p.audience === "leaders";
       for (const s of STEPS) {
-        await sendViaGmail({ to: LYMAN, replyTo: "ebnakroncanton@gmail.com", subject: `[TEST ${s.label}] ${SUBJECTS[s.key]}`, html: emailHtml(s.key, "Lyman Montgomery", row!.token, items, null), attachments: [att] });
+        await sendViaGmail({ to: LYMAN, replyTo: "ebnakroncanton@gmail.com", subject: `[TEST ${leader ? "Leaders " : ""}${s.label}] ${SUBJECTS[s.key]}`, html: emailHtml(s.key, "Lyman Montgomery", row!.token, items, null, leader, leader ? "chalkinc@aol.com" : ""), attachments: [att] });
       }
       return json({ ok: true, sent: STEPS.length });
     }
@@ -141,7 +149,8 @@ Deno.serve(async (req) => {
     if (!step) return json({ sent: 0, skipped: "outside send window" });
 
     const list = await recipients(c);
-    if (list.length) await c.from("ebn_meeting_rsvps").upsert(list.map((r) => ({ meeting_key: MEETING.key, ...r })), { onConflict: "meeting_key,email", ignoreDuplicates: true });
+    const leaders = new Set(list.filter((r) => r.leader).map((r) => r.email));
+    if (list.length) await c.from("ebn_meeting_rsvps").upsert(list.map((r) => ({ meeting_key: MEETING.key, email: r.email, name: r.name })), { onConflict: "meeting_key,email", ignoreDuplicates: true });
     const { data: rows } = await c.from("ebn_meeting_rsvps").select("id,email,name,token,attending,sent_steps").eq("meeting_key", MEETING.key);
     const due = (rows ?? []).filter((r: any) => !r.sent_steps.includes(step) && r.attending !== "no");
     const [att, items] = await Promise.all([agendaPdf(), agendaItems(c)]);
@@ -152,7 +161,7 @@ Deno.serve(async (req) => {
       const { data: claimed } = await c.from("ebn_meeting_rsvps").update({ sent_steps: [...r.sent_steps, step] }).eq("id", r.id).not("sent_steps", "cs", `{${step}}`).select("id");
       if (!claimed?.length) continue;
       try {
-        await sendViaGmail({ to: r.email, replyTo: "ebnakroncanton@gmail.com", subject: SUBJECTS[step], html: emailHtml(step, r.name, r.token, items, r.attending ? ATTENDING[r.attending as keyof typeof ATTENDING] : null), attachments: [att] });
+        await sendViaGmail({ to: r.email, replyTo: "ebnakroncanton@gmail.com", subject: SUBJECTS[step], html: emailHtml(step, r.name, r.token, items, r.attending ? ATTENDING[r.attending as keyof typeof ATTENDING] : null, leaders.has(r.email), r.email), attachments: [att] });
         sent++;
       } catch (e) {
         failed.push((e as Error).message.slice(0, 120));
