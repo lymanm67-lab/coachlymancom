@@ -178,3 +178,20 @@ export function fillBlanks(current: Answers, found: Answers): { answers: Answers
   }
   return { answers, filled };
 }
+
+/**
+ * Three-way merge for the shared copy: questions I changed since loading keep my answer,
+ * everything else takes the latest saved answer, so a co-chair's newer work is never erased.
+ * `conflicts` lists questions both people changed to different answers (mine is kept).
+ */
+export function mergeSaved(base: Answers, mine: Answers, theirs: Answers): { answers: Answers; conflicts: string[] } {
+  const same = (x: unknown, y: unknown) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+  const answers: Answers = { ...theirs };
+  const conflicts: string[] = [];
+  for (const k of new Set([...Object.keys(base), ...Object.keys(mine), ...Object.keys(theirs)])) {
+    if (same(mine[k], base[k])) continue;
+    if (!same(theirs[k], base[k]) && !same(theirs[k], mine[k])) conflicts.push(k);
+    if (mine[k] === undefined) delete answers[k]; else answers[k] = mine[k];
+  }
+  return { answers, conflicts };
+}

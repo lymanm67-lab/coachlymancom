@@ -3,7 +3,7 @@ import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LEVEL2_FIELDS, LEVEL2_SECTIONS, answerText, fillBlanks, mergeAnswers, type Answers, type Field } from "@/lib/tbarLevel2";
+import { LEVEL2_FIELDS, LEVEL2_SECTIONS, answerText, fillBlanks, mergeAnswers, mergeSaved, type Answers, type Field } from "@/lib/tbarLevel2";
 import { readUploadedDocument } from "@/lib/readUploadedDocument";
 
 const inputCls = "mt-1 w-full rounded-md border border-emerald-700 bg-white px-3 py-2 text-sm text-slate-900";
@@ -15,6 +15,8 @@ export default function TbarLevel2Form() {
   const [reading, setReading] = useState(false);
   const [justFilled, setJustFilled] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+  // The stored answers this screen last loaded or saved; Save merges against it.
+  const baseRef = useRef<Answers>(mergeAnswers(null));
   const aRef = useRef(a);
   aRef.current = a;
 
@@ -44,7 +46,7 @@ export default function TbarLevel2Form() {
 
   useEffect(() => {
     supabase.from("ebn_tbar_level2_application").select("*").eq("id", 1).maybeSingle().then(({ data }) => {
-      if (data) { setA(mergeAnswers(data.answers as Answers)); setMeta({ by: data.updated_by_email, at: data.updated_at }); }
+      if (data) { baseRef.current = mergeAnswers(data.answers as Answers); setA(baseRef.current); setMeta({ by: data.updated_by_email, at: data.updated_at }); }
     });
   }, []);
 
@@ -53,11 +55,23 @@ export default function TbarLevel2Form() {
   async function save() {
     setSaving(true);
     const { data: u } = await supabase.auth.getUser();
-    const row = { id: 1, answers: a, updated_by: u.user?.id ?? null, updated_by_email: u.user?.email ?? null, updated_at: new Date().toISOString() };
+    // Reload the shared copy first so a co-chair's newer answers are kept, not overwritten.
+    const { data: cur, error: readErr } = await supabase.from("ebn_tbar_level2_application").select("answers").eq("id", 1).maybeSingle();
+    if (readErr) { setSaving(false); return toast.error(`Could not save: ${readErr.message}`); }
+    const latest = cur ? mergeAnswers(cur.answers as Answers) : baseRef.current;
+    const { answers, conflicts } = mergeSaved(baseRef.current, a, latest);
+    const row = { id: 1, answers, updated_by: u.user?.id ?? null, updated_by_email: u.user?.email ?? null, updated_at: new Date().toISOString() };
     const { error } = await supabase.from("ebn_tbar_level2_application").upsert(row);
     setSaving(false);
     if (error) return toast.error(`Could not save: ${error.message}`);
+    baseRef.current = answers;
+    setA(answers);
     setMeta({ by: row.updated_by_email, at: row.updated_at });
+    if (conflicts.length) {
+      const names = conflicts.map((k) => LEVEL2_FIELDS.find((f) => f.key === k)?.label ?? k).join("; ");
+      toast.warning(`Saved. Someone else also changed: ${names}. Your answer was kept; check with them.`, { duration: 12000 });
+      return;
+    }
     toast.success("Saved for the committee");
   }
 

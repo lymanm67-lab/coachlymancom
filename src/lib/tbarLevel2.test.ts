@@ -40,3 +40,17 @@ describe("OUAA Level 2 application", () => {
     expect(LEVEL2_SCHEMA.required).toHaveLength(all.length);
   });
 });
+
+import { mergeSaved } from "./tbarLevel2";
+describe("saving the shared Level 2 copy", () => {
+  it("keeps a co-chair's newer answer on questions I did not touch", () => {
+    const r = mergeSaved({ q1: "", q2: "" }, { q1: "April", q2: "" }, { q1: "", q2: "Danita" });
+    expect(r.answers).toEqual({ q1: "April", q2: "Danita" });
+    expect(r.conflicts).toEqual([]);
+  });
+  it("flags a question both people changed differently and keeps mine", () => {
+    const r = mergeSaved({ q1: "" }, { q1: "April" }, { q1: "Danita" });
+    expect(r.answers.q1).toBe("April");
+    expect(r.conflicts).toEqual(["q1"]);
+  });
+});
