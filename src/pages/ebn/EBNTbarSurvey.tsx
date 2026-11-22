@@ -11,6 +11,7 @@ import EBNSeo from "@/components/ebn/EBNSeo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { SURVEY_PRICES } from "@/lib/tbarSurvey";
+import { START_BUDGET, TICKETS } from "@/lib/tbar2028";
 import { TBAR_COMMITTEES } from "@/lib/tbarCommittee";
 import {
   MEMORABLE, PRICE_QUESTIONS, SINGLE_QUESTIONS, contactProblem, emptyAnswers, toggleMemorable,
@@ -369,6 +370,23 @@ export default function EBNTbarSurvey() {
                         </div>
                       ))}
                     </div>
+                    <details className="mt-4 rounded-xl border border-emerald-700 p-3" style={{ backgroundColor: CARD }}>
+                      <summary className="cursor-pointer font-extrabold" style={{ color: GOLD }}>See a la carte prices</summary>
+                      <p className="mt-2 text-sm text-emerald-200">Prefer to pick only what you want? Start with General or Student admission, then add events.</p>
+                      <dl className="mt-2 space-y-1 text-sm">
+                        {([
+                          [TICKETS.general.name, `$${TICKETS.general.early}, $${TICKETS.general.late} from July 1, 2028`],
+                          [TICKETS.student.name, `$${TICKETS.student.early}, $${TICKETS.student.late} from July 1, 2028`],
+                          ["Urban Scholars Gala", `$${START_BUDGET.galaPrice}`],
+                          ["Step show", `$${START_BUDGET.stepShowPrice}`],
+                          ["Entertainment event", `$${START_BUDGET.entertainmentPrice}`],
+                          ["Sunday breakfast", `$${START_BUDGET.breakfastPrice}`],
+                        ] as const).map(([l, v]) => (
+                          <div key={l} className="flex justify-between gap-3 border-b border-emerald-800 pb-1"><dt>{l}</dt><dd className="font-semibold">{v}</dd></div>
+                        ))}
+                      </dl>
+                      <p className="mt-2 text-xs text-emerald-300">All prices are proposed.</p>
+                    </details>
                     <PriceComparison open={compareOpen} onOpenChange={setCompareOpen} />
                   </>
                 )}
