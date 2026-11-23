@@ -1,4 +1,4 @@
-import { HUB_DISCLOSURE } from "@/lib/ebnLinks";
+import { HUB_DISCLOSURE, HUB_NONAFFILIATION } from "@/lib/ebnLinks";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { shouldShowFrontDoor, hasEbnVisited, markEbnVisited } from "@/lib/ebnFrontDoor";
 import { useEffect, useState } from "react";
@@ -536,6 +536,9 @@ export default function EBNPortal() {
         <p className="mx-auto mt-3 max-w-2xl text-base md:text-lg" style={{ color: INK }}>
           Independent news, events, and stories for Ohio University alumni and friends everywhere.
         </p>
+        <p className="mx-auto mt-2 max-w-2xl text-xs font-bold uppercase tracking-wider" style={{ color: GREEN }}>
+          {HUB_NONAFFILIATION}
+        </p>
         <WelcomeVideo />
       </section>
 
@@ -569,6 +572,9 @@ export default function EBNPortal() {
             Find alumni stories, public events, and resources for Ohio University graduates and friends everywhere.
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-xs text-emerald-100/90">{HUB_DISCLOSURE}</p>
+          <p className="mx-auto mt-3 max-w-2xl rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white backdrop-blur">
+            {HUB_NONAFFILIATION}
+          </p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
             <div className="mx-auto mt-10 grid max-w-md grid-cols-4 gap-3">
               {(cd.live ? [] : [["Days", cd.days], ["Hours", cd.hours], ["Min", cd.mins], ["Sec", cd.secs]] as const).map(([l, v]) => (
