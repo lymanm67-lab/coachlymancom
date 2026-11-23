@@ -20,13 +20,13 @@ export default function EBNDocuments() {
     <EBNShell title="Bylaws & Meeting Notes">
       <EBNSeo page="documents" />
       <h1 className="text-3xl font-extrabold">Bylaws & Meeting Notes</h1>
-      <p className="mt-2 text-emerald-100">Official documents of the Akron Canton EBN Affiliate.</p>
+      <p className="mt-2 text-emerald-100">Official documents of the Akron-Canton Bobcats.</p>
       <Link to="/ebn/my-hub?submit=report" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: EBN_THEME.DARK }}>Submit a Report or Document</Link>
       <p className="mt-1 text-xs text-emerald-200">Members only. You'll be asked to sign in first.</p>
 
       <section className="mt-8 rounded-2xl border border-emerald-800 p-6" style={{ backgroundColor: CARD }}>
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Governing document</p>
-        <h2 className="mt-1 text-xl font-bold">EBN Bylaws 2026</h2>
+        <h2 className="mt-1 text-xl font-bold">Chapter Bylaws 2026</h2>
         <p className="mt-1 text-sm text-emerald-100">Final version, April 2026 (19 pages).</p>
         <a href={bylaws.url} target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: EBN_THEME.DARK }}>Read the bylaws (PDF)</a>
       </section>

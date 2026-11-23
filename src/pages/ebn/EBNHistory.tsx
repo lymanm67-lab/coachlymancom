@@ -76,7 +76,7 @@ const FOUNDERS = [
 ];
 
 const ACR_MISSION =
-  "EBN Akron/Canton is dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
+  "The Akron-Canton Bobcats are dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
 const NATIONAL_MISSION = [
   "Encourage and support full participation in Ohio University alumni activities.",
@@ -112,7 +112,7 @@ const PAST_OFFICERS: Officer[] = [
   {
     initials: "TC", name: "Tracy Carter", role: "Immediate Past President",
     line: "Helped launch the Akron/Canton affiliate in February 2020.",
-    bio: "A 1993 Ohio University business graduate and President and CEO of the Trailhead Community Health Foundation of Greater Akron, with 35 years in healthcare leadership. She co-founded the EBN Akron/Canton affiliate and served as its inaugural president, and is a trustee of the Akron Community Foundation.",
+    bio: "A 1993 Ohio University business graduate and President and CEO of the Trailhead Community Health Foundation of Greater Akron, with 35 years in healthcare leadership. She co-founded the Akron-Canton Bobcats and served as its inaugural president, and is a trustee of the Akron Community Foundation.",
     img: tracyAvatar,
   },
   {
@@ -177,7 +177,7 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
   {
     tag: "Committee leadership, 2026",
     title: "Leadership of the T-BAR Committee",
-    body: "EBN Akron/Canton leads the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, with Danita Cornute as Chair, Events, overseeing all T-BAR events and reporting to the EBN Events Committee. The Co-Chairs convene the planning committee, name its chairs and guide the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
+    body: "The Akron-Canton Bobcats lead the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, with Danita Cornute as Chair, Events, overseeing all T-BAR events and reporting to the EBN Events Committee. The Co-Chairs convene the planning committee, name its chairs and guide the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
     wide: true,
   },
 ];
@@ -249,7 +249,7 @@ type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string
 const SECTIONS: SectionDef[] = [
   { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "The Templeton & Blackburn Legacy", short: "Templeton & Blackburn Legacy", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
   { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
-  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "EBN Akron/Canton is born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
+  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "The Akron-Canton Bobcats are born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
   { id: "spotlight", icon: Star, eyebrow: "Member stories", title: "Bobcat Spotlight: our member stories", short: "Spotlight", summary: "The Akron/Canton series that celebrates our members, plus the 2026 highlights for Tracy Carter and Dr. Lyman Montgomery." },
   { id: "committees", icon: Users, eyebrow: "Getting it done", title: "Our chapter committees", short: "Committees", summary: "The committees that carry our work between meetings, the chairs who lead them, and how to join one." },
@@ -459,12 +459,12 @@ export default function EBNHistory() {
         <div className="grid gap-6 md:grid-cols-5 md:items-start">
           <div className="md:col-span-3">
             <p className="text-lg leading-relaxed text-emerald-50">
-              EBN Akron/Canton created the Bobcat Spotlight series, Linked by Legacy, Driven by Purpose, to celebrate
+              The Akron-Canton Bobcats created the Bobcat Spotlight series, Linked by Legacy, Driven by Purpose, to celebrate
               the journeys of our members and the impact Ohio University has had on their lives.
             </p>
             <p className="mt-3 leading-relaxed text-emerald-100">
               Each Spotlight shares why a Bobcat joined the affiliate, a cherished OU memory, and why others should get
-              involved. The series began in 2025 under former Akron/Canton EBN President Ebony Porter. It started with
+              involved. The series began in 2025 under former Akron-Canton Bobcats President Ebony Porter. It started with
               our founders and officers and now includes members, community leaders and Bobcats making news.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -694,7 +694,6 @@ export default function EBNHistory() {
           </p>
           <ul className="mt-3 space-y-2 leading-relaxed text-emerald-100">
             <li>Email: <a href="mailto:ebnakroncanton@gmail.com" className="font-bold underline">ebnakroncanton@gmail.com</a></li>
-            <li>National website: <a href={EBN_LINKS.nationalEbn} target="_blank" rel="noopener noreferrer" className="font-bold underline">ebonybobcatnetwork.org</a></li>
             {EBN_SOCIALS.map((x) => (
               <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">{x.label}</a></li>
             ))}
@@ -778,7 +777,7 @@ export default function EBNHistory() {
           <CalendarDays className="h-5 w-5" /> Be part of the next chapter
         </div>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed">
-          The EBN Akron/Canton Affiliate meets the second Wednesday of each month at 7:00 PM EST.
+          The Akron-Canton Bobcats meets the second Wednesday of each month at 7:00 PM EST.
           Meetings are held on Zoom. Click Join on Zoom below to enter the meeting directly.
           Please note: there will be no meetings in July or December.
         </p>

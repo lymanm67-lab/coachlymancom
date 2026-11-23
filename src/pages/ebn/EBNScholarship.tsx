@@ -1,7 +1,7 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, HeartHandshake, Trophy } from "lucide-react";
+import { GraduationCap, Trophy } from "lucide-react";
 import EBNShell from "@/components/ebn/EBNShell";
 import { EBN_LINKS, EBN_THEME } from "@/lib/ebnLinks";
 import urbanScholar from "@/assets/ebn-urban-scholar-teaylis-jackson.jpg.asset.json";
@@ -69,15 +69,6 @@ export default function EBNScholarship() {
           <p className="mt-2 text-sm text-emerald-100">About 82% of the way there. $180,348.32 to go.</p>
         </div>
         <div className="mt-8 flex flex-wrap gap-4">
-          <a
-            href={EBN_LINKS.donate}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
-            style={{ backgroundColor: GOLD, color: DARK }}
-          >
-            <HeartHandshake className="h-5 w-5" /> Give to the endowment
-          </a>
           <Link
             to="/ebn/events"
             className="inline-flex items-center gap-2 rounded-full border border-emerald-400 px-6 py-3 font-semibold text-emerald-50 transition hover:bg-emerald-900"
@@ -156,16 +147,6 @@ export default function EBNScholarship() {
             </motion.div>
           ))}
         </div>
-
-        <a
-          href={EBN_LINKS.donate}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
-          style={{ backgroundColor: GOLD, color: DARK }}
-        >
-          Give to the endowment <span aria-hidden>→</span>
-        </a>
       </motion.section>
 
       <p className="mt-10 text-center text-sm text-emerald-300">

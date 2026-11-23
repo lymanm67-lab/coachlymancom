@@ -7,7 +7,6 @@ import bizBanner from "@/assets/ebn-dads-5.jpg.asset.json";
 import volunteerBanner from "@/assets/ebn-cleanup-3.jpg.asset.json";
 import docsBanner from "@/assets/ebn-tbar/bar_planning_committee_2025_-_800x521.jpg.asset.json";
 import benefitsBanner from "@/assets/ebn-october-IMG_6431-tight.jpg.asset.json";
-import affiliatesBanner from "@/assets/ebn-october-IMG_6424-tight.jpg.asset.json";
 import eventsBanner from "@/assets/ebn-dc-2.jpg.asset.json";
 import photosBanner from "@/assets/ebn-tbar/bar_3.jpg.asset.json";
 import historyBanner from "@/assets/ebn-tbar/reunion_classes_1990s.jpg.asset.json";
@@ -19,7 +18,7 @@ import myHubBanner from "@/assets/ebn-october-IMG_9045-tight.jpg.asset.json";
 import loginBanner from "@/assets/ebn-dads-4.jpg.asset.json";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
-import { EBN_LINKS, EBN_SOCIALS, EBN_THEME } from "@/lib/ebnLinks";
+import { EBN_LINKS, EBN_SOCIALS, EBN_THEME, HUB_DISCLOSURE } from "@/lib/ebnLinks";
 import { isEBNHubHost } from "@/lib/ebnHost";
 import EBNPrintButton from "@/components/ebn/EBNPrintButton";
 import EBNPageSearch from "@/components/ebn/EBNPageSearch";
@@ -84,7 +83,7 @@ export function useEbnMedia(paths: (string | null | undefined)[]) {
 
 type NavItem = { to: string; label: string };
 const GROUPS: { label: string; items: NavItem[] }[] = [
-  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/affiliates", label: "EBN Affiliates" }, { to: "/ebn/faq", label: "FAQ" }] },
+  { label: "About", items: [{ to: "/ebn/history", label: "Our Story" }, { to: "/ebn/benefits", label: "Member Benefits" }, { to: `${ebnHome()}#member-spotlight`, label: "Member Spotlight" }, { to: "/ebn/businesses", label: "Bobcat Businesses" }, { to: "/ebn/scholarship", label: "Scholarship" }, { to: "/ebn/faq", label: "FAQ" }] },
   { label: "Meetings", items: [{ to: "/ebn/agendas", label: "Agendas" }, { to: "/ebn/agendas#replay-room", label: "Replay Room" }, { to: "/ebn/documents", label: "Bylaws & Notes" }, { to: "/ebn/my-hub?submit=report", label: "Upload Reports & Files" }, { to: "/ebn/text-reminders", label: "Text Reminders" }] },
   { label: "Events & Photos", items: [{ to: "/ebn/events", label: "Events" }, { to: "/ebn/photos", label: "Photos" }, { to: "/ebn/videos", label: "Videos" }, { to: "/ebn/volunteer", label: "Volunteer" }, { to: "/ebn/share", label: "Share a post" }] },
   { label: "T-BAR 2028", items: [{ to: "/ebn/tbar", label: "The T-BAR Plan" }, { to: "/ebn/president-letter", label: "OU President Response" }, { to: "/ebn/tbar#calculator", label: "Reunion Calculator" }, { to: "/ebn/tbar/survey", label: "Reunion Interest Survey" }, { to: "/ebn/tbar#vendors", label: "Become a Vendor" }, { to: "/ebn/tbar-committee", label: "Join the Committee" }] },
@@ -138,15 +137,16 @@ export function EBNNav() {
   useHashScroll();
   const { pathname } = useLocation();
   const { joined, signedIn } = useEbnJoined();
-  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : `${ebnHome() === "/" ? "/" : "/ebn"}#join-chapter`;
-  const joinLabel = joined ? "Alumni Portal" : "Join the Chapter";
+  const joinTo = joined ? (signedIn ? "/ebn/my-hub" : "/ebn/login") : `${ebnHome() === "/" ? "/" : "/ebn"}#stay-connected`;
+  const joinLabel = joined ? "Alumni Portal" : "Get Involved";
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [pathname]);
   return (
     <nav className="sticky top-0 z-30 border-b border-emerald-900 backdrop-blur" style={{ backgroundColor: `${DARK}ee` }}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-        <Link to={ebnHome()} className="shrink-0 whitespace-nowrap text-sm font-extrabold uppercase tracking-wider" style={{ color: GOLD }}>
-          Akron Canton EBN Affiliate
+        <Link to={ebnHome()} className="shrink-0 whitespace-nowrap leading-tight" style={{ color: GOLD }}>
+          <span className="block text-sm font-extrabold uppercase tracking-wider">Akron-Canton Bobcats</span>
+          <span className="block text-[10px] font-semibold uppercase tracking-widest text-emerald-200">Independent alumni information site</span>
         </Link>
         <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Open menu"
           className="rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider lg:hidden"
@@ -253,13 +253,12 @@ const BANNERS: Record<string, { img: string; title: string; text: string; countd
   "/ebn/agendas": { img: mixer.url, title: "Meet with us", text: "Second Wednesday of every month, 7 PM on Zoom.", countdown: true },
   "/ebn/documents": { img: docsBanner.url, title: "Our records", text: "Bylaws and the story of every meeting, in one place." },
   "/ebn/faq": { img: faqBanner.url, title: "Questions, answered", text: "Meetings, dues, events, T-BAR and the member hub, all in one place." },
-  "/ebn/businesses": { img: bizBanner.url, title: "Bobcat Businesses", text: "Shop, hire and partner with Ebony Bobcats, starting right here in Akron-Canton." },
+  "/ebn/businesses": { img: bizBanner.url, title: "Bobcat Businesses", text: "Shop, hire and partner with fellow Bobcats, starting right here in Akron-Canton." },
   "/ebn/volunteer": { img: volunteerBanner.url, title: "Lend a hand", text: "Three service events a year. Pick the one you want to help with." },
-  "/ebn/benefits": { img: benefitsBanner.url, title: "More than a membership", text: "Connections, mentoring and a chapter that shows up for you." },
-  "/ebn/affiliates": { img: affiliatesBanner.url, title: "One network, many cities", text: "Meet our fellow affiliates, from Cleveland to D.C. and beyond." },
+  "/ebn/benefits": { img: benefitsBanner.url, title: "More than a membership", text: "Connections, mentoring and a local group that shows up for you." },
   "/ebn/events": { img: eventsBanner.url, title: "See you there", text: "Mixers, service days and reunions with fellow Bobcats." },
   "/ebn/photos": { img: photosBanner.url, title: "Moments we share", text: "Every album tells part of our story." },
-  "/ebn/history": { img: historyBanner.url, title: "Generations of Bobcats", text: "The people and moments that built Akron-Canton E-B-N." },
+  "/ebn/history": { img: historyBanner.url, title: "Generations of Bobcats", text: "The people and moments that built Akron-Canton Bobcats." },
   "/ebn/scholarship": { img: scholarshipBanner.url, title: "Investing in the next class", text: "Our gifts help Black students thrive at Ohio University." },
   "/ebn/tbar-committee": { img: committeeBanner.url, title: "Bring everyone home", text: "Help plan the T-BAR 2028 reunion with a committee that fits you." },
   "/ebn/text-reminders": { img: remindersBanner.url, title: "Never miss a meeting", text: "A friendly text before every chapter meeting." },
@@ -271,12 +270,12 @@ const BANNERS: Record<string, { img: string; title: string; text: string; countd
 type Step = { label: string; to?: string; href?: string };
 const NEXT: Record<string, { lead: string; steps: Step[] }> = {
   "/ebn/history": { lead: "Our story continues with the students we support.", steps: [{ label: "See the Scholarship", to: "/ebn/scholarship" }, { label: "Explore T-BAR 2028", to: "/ebn/tbar" }] },
-  "/ebn/scholarship": { lead: "Now see the reunion that brings us all home.", steps: [{ label: "Explore T-BAR 2028", to: "/ebn/tbar" }, { label: "Pay dues", href: EBN_LINKS.dues }] },
-  "/ebn/tbar": { lead: "Be part of the story. Join the affiliate today.", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Pay dues", href: EBN_LINKS.dues }] },
+  "/ebn/scholarship": { lead: "Now see the reunion that brings us all home.", steps: [{ label: "Explore T-BAR 2028", to: "/ebn/tbar" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
+  "/ebn/tbar": { lead: "Be part of the story.", steps: [{ label: "Join a T-BAR committee", to: "/ebn/tbar-committee" }, { label: "Take the survey", to: "/ebn/tbar/survey" }] },
   "/ebn/events": { lead: "Relive the moments, then join us next time.", steps: [{ label: "See the photos", to: "/ebn/photos" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/photos": { lead: "Want to be in the next album?", steps: [{ label: "Come to the next meeting", to: "/ebn/agendas" }, { label: "Upcoming events", to: "/ebn/events" }] },
   "/ebn/agendas": { lead: "Never miss a meeting.", steps: [{ label: "Join on Zoom", href: EBN_LINKS.zoom }, { label: "Get text reminders", to: "#signup" }] },
-  "/ebn/faq": { lead: "Ready to get involved?", steps: [{ label: "Join the OU Bobcat Network", href: EBN_LINKS.bobcatNetwork }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
+  "/ebn/faq": { lead: "Ready to get involved?", steps: [{ label: "Come to the next meeting", to: "/ebn/agendas" }, { label: "Get text reminders", to: "#signup" }] },
   "/ebn/documents": { lead: "See what we're working on next.", steps: [{ label: "Read the latest agenda", to: "/ebn/agendas" }, { label: "Our story", to: "/ebn/history" }] },
   "/ebn/businesses": { lead: "Own a business? Get it in front of fellow Bobcats.", steps: [{ label: "List your business", to: "/ebn/my-hub" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
   "/ebn/volunteer": { lead: "Bring a friend. Volunteers make these events work.", steps: [{ label: "See all events", to: "/ebn/events" }, { label: "Come to the next meeting", to: "/ebn/agendas" }] },
@@ -311,9 +310,7 @@ function JoinStrip() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4">
         <p className="font-bold">Join the Akron Canton Bobcats</p>
         <div className="flex flex-wrap gap-2">
-          <StepLink s={{ label: "Join", href: EBN_LINKS.bobcatNetwork }} primary />
-          <StepLink s={{ label: "Pay dues", href: EBN_LINKS.dues }} />
-          <StepLink s={{ label: "Donate", href: EBN_LINKS.donate }} />
+          <StepLink s={{ label: "Come to a meeting", to: "/ebn/agendas" }} primary />
           <StepLink s={{ label: "Text reminders", to: "#signup" }} />
         </div>
       </div>
@@ -323,11 +320,6 @@ function JoinStrip() {
 
 export function EBNFooter() {
   const links = [
-    { label: "Pay dues on Joinit", url: EBN_LINKS.dues },
-    { label: "National EBN", url: EBN_LINKS.nationalEbn },
-    { label: "Donate to the Urban Scholarship", url: EBN_LINKS.donate },
-    { label: "Urban Scholarship Endowment", url: EBN_LINKS.scholarship },
-    { label: "OU Bobcat Network group", url: EBN_LINKS.bobcatNetwork },
     ...EBN_SOCIALS,
   ].filter((l) => l.url);
   return (
@@ -341,13 +333,15 @@ export function EBNFooter() {
           ↑ Back to top
         </button>
       </nav>
-      <p className="font-bold" style={{ color: GOLD }}>Akron Canton EBN Affiliate</p>
+      <p className="font-bold" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
+      <p className="text-xs uppercase tracking-widest">Independent alumni information site</p>
       <div className="mt-3 flex flex-wrap justify-center gap-4">
         {links.map((l) => (
           <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-emerald-100">{l.label}</a>
         ))}
       </div>
-      <p className="mt-4 text-xs">Ebony Bobcat Network, Ohio University Alumni Association. Questions? ebnakroncanton@gmail.com</p>
+      <p className="mx-auto mt-4 max-w-2xl text-xs">{HUB_DISCLOSURE}</p>
+      <p className="mt-2 text-xs">Questions? ebnakroncanton@gmail.com</p>
     </footer>
   );
 }
@@ -375,7 +369,7 @@ export default function EBNShell({ title, children }: { title: string; children:
       )}
       <main className="mx-auto max-w-5xl px-4 py-10">
         <div className="ebn-print-only ebn-print-header">
-          <strong>Akron/Canton Ebony Bobcat Network</strong> · {title}
+          <strong>Akron-Canton Bobcats</strong> (independent alumni information site) · {title}
           <span> · hub.akroncantonbobcats.com{path} · Printed {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
         </div>
         {PRINTABLE.has(path) && <div className="-mt-4 mb-4 flex justify-end"><EBNPrintButton /></div>}

@@ -33,13 +33,12 @@ const contact = (label: string) => (
 );
 
 const FAQS: Faq[] = [
-  { topic: "Meetings", q: "When does EBN Akron/Canton meet?", text: "second wednesday 7 pm zoom virtual", a: <>We meet the second Wednesday of each month at 7:00 PM Eastern. Meetings are held virtually on Zoom: {ext(EBN_LINKS.zoom, "Join on Zoom")}. See what is coming up on <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link>.</> },
-  { topic: "Meetings", q: "How do I get the Zoom link?", text: "zoom link join meeting virtual join on zoom meeting id", a: <>Here is the link for every Akron-Canton EBN meeting: {ext(EBN_LINKS.zoom, "Join on Zoom")}. Meeting ID 559 0911 918. The same link works for every meeting, so you never have to ask for it.</> },
+  { topic: "Meetings", q: "When do the Akron-Canton Bobcats meet?", text: "second wednesday 7 pm zoom virtual", a: <>We meet the second Wednesday of each month at 7:00 PM Eastern. Meetings are held virtually on Zoom: {ext(EBN_LINKS.zoom, "Join on Zoom")}. See what is coming up on <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link>.</> },
+  { topic: "Meetings", q: "How do I get the Zoom link?", text: "zoom link join meeting virtual join on zoom meeting id", a: <>Here is the link for every Akron-Canton Bobcats meeting: {ext(EBN_LINKS.zoom, "Join on Zoom")}. Meeting ID 559 0911 918. The same link works for every meeting, so you never have to ask for it.</> },
   { topic: "Meetings", q: "Are there meetings every month?", text: "july december no meetings", a: <>Almost. There are no meetings in July or December. Check <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> for the next date.</> },
   { topic: "Meetings", q: "Where can I read past agendas and notes?", text: "agendas bylaws notes records", a: <>See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/agendas">Agendas</Link> and <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/documents">Bylaws &amp; Notes</Link> under the Meetings menu.</> },
-  { topic: "Membership & Dues", q: "How do I join?", text: "join sign up ou bobcat network group mobile number contact info", a: <>Sign up for our Akron-Canton group on the {ext(EBN_LINKS.bobcatNetwork, "OU Bobcat Network")}, then come to a meeting. While you are here, {contact("add your mobile number")} so we can text you about meetings and events.</> },
-  { topic: "Membership & Dues", q: "How do I pay dues?", text: "dues pay joinit mobile number contact info", a: <>Pay securely through our {ext(EBN_LINKS.dues, "Joinit dues portal")}. You can {contact("add or update your contact info")} in the same place.</> },
-  { topic: "Membership & Dues", q: "Can I get text reminders?", text: "text sms reminders mobile phone update contact information", a: <>Yes. {contact("Add your mobile number")} or update your contact information any time, then turn on text reminders for meetings and events.</> },
+  { topic: "Getting Involved", q: "How do I join?", text: "join sign up mobile number contact info", a: <>Come to a meeting on Zoom: {ext(EBN_LINKS.zoom, "Join on Zoom")}. Everyone is welcome and it is free. While you are here, {contact("add your mobile number")} so we can text you about meetings and events.</> },
+  { topic: "Getting Involved", q: "Can I get text reminders?", text: "text sms reminders mobile phone update contact information", a: <>Yes. {contact("Add your mobile number")} or update your contact information any time, then turn on text reminders for meetings and events.</> },
   { topic: "Events", q: "What events does the affiliate host?", text: "events dads of distinction tailgate cleanup thanksgiving", a: <>Our signature event is Dads of Distinction. We also host tailgates, community cleanups with Keep Akron Beautiful, and People Feeding People at Thanksgiving. See <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/events">Events &amp; Photos</Link>.</> },
   { topic: "Events", q: "Where are the photos?", text: "photos albums gallery", a: <>Each event has its own album. Browse them all on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/photos">Photos</Link> page.</> },
   { topic: "T-BAR", q: "What is T-BAR and when is it?", text: "tbar templeton blackburn alumni reunion august 2028", a: <>T-BAR is the Templeton-Blackburn Alumni Reunion. It is proposed for August 25 to 27, 2028. Details on the <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/tbar">T-BAR page</Link>.</> },
@@ -54,12 +53,12 @@ const FAQS: Faq[] = [
   { topic: "Member Hub", q: "How do I get a member login?", text: "login invite account sign up create", a: <>Anyone can create a free member login. <Link className="font-semibold underline" style={{ color: LINK }} to="/ebn/login">Sign up or sign in here</Link>, then confirm your email. Trouble? Email <a className="font-semibold underline" style={{ color: LINK }} href="mailto:ebnakroncanton@gmail.com?subject=Member%20login">ebnakroncanton@gmail.com</a> to request one.</> },
 ];
 
-const TOPICS = ["All", "Meetings", "Membership & Dues", "Events", "T-BAR", "Member Hub"];
+const TOPICS = ["All", "Meetings", "Getting Involved", "Events", "T-BAR", "Member Hub"];
 
 const TOPIC_ICON: Record<string, typeof Search> = {
   All: Search,
   Meetings: CalendarDays,
-  "Membership & Dues": BadgeCheck,
+  "Getting Involved": BadgeCheck,
   Events: PartyPopper,
   "T-BAR": Landmark,
   "Member Hub": Users,
@@ -89,7 +88,7 @@ export default function EBNFaq() {
         <h1 className="mb-5 text-3xl font-extrabold md:text-4xl" style={{ color: HEAD }}>Frequently Asked Questions</h1>
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: LINK }} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: dues, Zoom, T-BAR..." aria-label="Search questions"
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: Zoom, T-BAR, reminders..." aria-label="Search questions"
             className="w-full rounded-full border-2 py-3 pl-12 pr-4 text-base outline-none placeholder:text-emerald-300/70"
             style={{ borderColor: GREEN, background: CARD, color: HEAD }} />
         </motion.div>
@@ -177,7 +176,7 @@ export default function EBNFaq() {
           className="mt-10 rounded-2xl p-6 text-center" style={{ background: GREEN }}>
           <p className="text-lg font-bold" style={{ color: "#fff" }}>Still have a question?</p>
           <p className="mt-1 text-sm text-emerald-100">We answer every message.</p>
-          <a href="mailto:ebnakroncanton@gmail.com?subject=Question%20for%20EBN%20Akron%2FCanton" className="mt-3 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold" style={{ background: GOLD, color: DARK }}>
+          <a href="mailto:ebnakroncanton@gmail.com?subject=Question%20for%20the%20Akron-Canton%20Bobcats" className="mt-3 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold" style={{ background: GOLD, color: DARK }}>
             <Mail className="h-4 w-4" /> Email us
           </a>
         </motion.div>

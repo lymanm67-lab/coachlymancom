@@ -220,4 +220,5 @@
 ## Remove Danita Cornute from outgoing email (Nov 23)
 - [x] Danita Cornute (dcornute24@gmail.com) off every T-BAR email: Dec 1 meeting reminders (Nov 30 and Dec 1 sends), committee approval notes, partner outreach copy; she stays Chair, Events on the page
 
-- [ ] Akron-Canton Bobcatz independent site (Nov 23 2026): same project; remove EBN logo and EBN/OUAA links, add independence notice, keep survey + committees name: Akron-Canton Bobcats ; replace "Ebony Bobcat Network" wording with site name ; remove Joinit dues/membership buttons from the site, emails may keep them (waiting on "go")
+- [x] Independent Akron-Canton Bobcats site (Nov 23 2026): EBN logo, EBN/OUAA/dues/donation links removed, notice under title and in footer, EBN affiliates page retired, survey + committees kept
+- [ ] Join page and welcome videos still say "Ebony Bobcat Network" aloud (waiting on user: re-record with approved script?)

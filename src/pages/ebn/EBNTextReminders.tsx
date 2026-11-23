@@ -56,7 +56,7 @@ export default function EBNTextReminders() {
             <Input type="tel" placeholder="Cell phone" value={form.cell_phone} onChange={set("cell_phone")} maxLength={30} />
             <label className="flex items-start gap-2 text-sm">
               <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
-              <span>Text me EBN meeting reminders. Message and data rates may apply. Reply STOP to opt out at any time.</span>
+              <span>Text me Akron-Canton Bobcats meeting reminders. Message and data rates may apply. Reply STOP to opt out at any time.</span>
             </label>
             <Button type="submit" disabled={saving} className="w-full">{saving ? "Saving..." : "Sign me up for texts"}</Button>
           </form>

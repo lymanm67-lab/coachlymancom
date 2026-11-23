@@ -11,7 +11,6 @@ import { downloadEbnSummaryPdf, hasSummary } from "@/lib/ebnSummaryPdf";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
 import YouTubeCard from "@/components/ebn/YouTubeCard";
 import { Button } from "@/components/ui/button";
-import ebnLogo from "@/assets/ebn-logo-hd.png";
 import meetingCoverAsset from "@/assets/ebn-meeting-cover-cutler-hall-table.jpg.asset.json";
 import october from "@/assets/ebn-october-IMG_6450-tight.jpg.asset.json";
 import oct2 from "@/assets/ebn-october-IMG_9054-tight.jpg.asset.json";
@@ -94,7 +93,7 @@ function RecordingPlayer({ a }: { a: any }) {
         {!playing ? (
           <div className="text-center">
             <img src={meetingCoverAsset.url} alt="Cutler Hall on Ohio University's Athens campus with a meeting table and open laptop in front" width={1920} height={1088} loading="lazy" className="aspect-video w-full object-contain"
-              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = ebnLogo; }} />
+              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.style.visibility = "hidden"; }} />
             <div className="flex flex-col items-center gap-3 p-5 md:p-6">
             <p className="text-xl font-extrabold text-foreground md:text-3xl">{title}</p>
             <p className="text-sm text-foreground">{fmt(a.meeting_date)}</p>
@@ -452,7 +451,7 @@ function AgendaDetail({ a }: { a: any }) {
       <EBNSeo page="agendas" />
       <style>{`@media print{@page{margin:0.6in}body *{visibility:hidden!important}#ebn-print,#ebn-print *{visibility:visible!important}#ebn-print{display:block!important;position:absolute;left:0;top:0;width:100%}}`}</style>
       <div id="ebn-print" style={{ display: "none", color: "#000", background: "#fff", fontFamily: "Georgia, serif", fontSize: "12pt" }}>
-        <p style={{ fontSize: "10pt", letterSpacing: 2, textTransform: "uppercase", margin: 0 }}>Akron Canton EBN Affiliate &bull; Ebony Bobcat Network</p>
+        <p style={{ fontSize: "10pt", letterSpacing: 2, textTransform: "uppercase", margin: 0 }}>Akron-Canton Bobcats &bull; Independent alumni information site</p>
         <h1 style={{ fontSize: "20pt", margin: "6px 0" }}>{a.title}</h1>
         <p style={{ margin: 0 }}>{fmt(a.meeting_date)} &bull; {a.start_time} to {a.end_time} Eastern</p>
         <p style={{ margin: "4px 0 12px" }}>Zoom: {a.zoom_url || EBN_LINKS.zoom}</p>
@@ -465,7 +464,7 @@ function AgendaDetail({ a }: { a: any }) {
           ))}
         </tbody></table>
         {a.notes && <p style={{ whiteSpace: "pre-line", marginTop: 12 }}>{a.notes}</p>}
-        <p style={{ marginTop: 16, fontSize: "10pt", borderTop: "1px solid #999", paddingTop: 8 }}>Pay dues: {EBN_LINKS.dues}<br />Join our OU Bobcat Network group: {EBN_LINKS.bobcatNetwork}<br />akroncantonbobcats.com &bull; Questions: ebnakroncanton@gmail.com</p>
+        <p style={{ marginTop: 16, fontSize: "10pt", borderTop: "1px solid #999", paddingTop: 8 }}>akroncantonbobcats.com &bull; Questions: ebnakroncanton@gmail.com</p>
       </div>
       <Link to="/ebn/agendas" className="text-sm font-bold underline-offset-4 hover:underline" style={{ color: GOLD }}>&larr; All agendas</Link>
       <section className="relative mt-4 overflow-hidden rounded-3xl">
@@ -544,10 +543,10 @@ function AgendaDetail({ a }: { a: any }) {
       <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
         className="mt-12 rounded-3xl p-8 text-center" style={{ background: `linear-gradient(135deg, ${EBN_THEME.GREEN}, ${DARK})` }}>
         <h2 className="text-2xl font-extrabold">Be part of it</h2>
-        <p className="mt-1 text-emerald-100">Stay in good standing and connect with Akron-Canton Bobcats.</p>
+        <p className="mt-1 text-emerald-100">Come to the next meeting and connect with Akron-Canton Bobcats.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <a href={EBN_LINKS.dues} target="_blank" rel="noopener noreferrer" className="rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>Pay dues on Joinit</a>
-          <a href={EBN_LINKS.bobcatNetwork} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">Join our OU Bobcat Network group</a>
+          <a href={EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer" className="rounded-full px-5 py-2.5 font-bold transition hover:scale-105" style={{ backgroundColor: GOLD, color: DARK }}>Join on Zoom</a>
+          <Link to="/ebn/text-reminders" className="rounded-full border border-white/30 px-5 py-2.5 font-bold transition hover:bg-white/10">Get text reminders</Link>
         </div>
       </motion.div>
     </EBNShell>

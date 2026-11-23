@@ -1,4 +1,4 @@
-import { EBN_LINKS } from "@/lib/ebnLinks";
+import { HUB_DISCLOSURE } from "@/lib/ebnLinks";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { shouldShowFrontDoor, hasEbnVisited, markEbnVisited } from "@/lib/ebnFrontDoor";
 import { useEffect, useState } from "react";
@@ -12,8 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarPlus, Video, Users, CreditCard, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight, ClipboardList } from "lucide-react";
-import ebnLogoHd from "@/assets/ebn-logo-hd.png";
+import { CalendarPlus, Video, Users, MessageSquare, CheckCircle2, Sparkles, GraduationCap, ChevronLeft, ChevronRight, ClipboardList } from "lucide-react";
 import mixer from "@/assets/ebn-mixer-1.jpg.asset.json";
 import cleanup from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import dadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
@@ -60,19 +59,19 @@ const SPOTLIGHTS: Spot[] = [
   { img: spLyman, name: "Dr. Lyman Montgomery", role: "Affiliate President · Advocate and speaker",
     quote: "This network is more than an alumni group. It's a movement.",
     story: [
-      { h: "Why EBN Akron/Canton?", t: "As a proud Ohio University alumnus, my journey has always been about advocacy, empowerment and impact. I joined EBN Akron/Canton to give back, uplift and continue the fight for equity and opportunity. My passion for civil rights started at OHIO: leading protests, speaking out against injustice and helping bring BET to campus. I was inspired by Dr. Francine \"Mama\" Childs, who taught us not just to witness history, but to make it." },
+      { h: "Why the Akron-Canton Bobcats?", t: "As a proud Ohio University alumnus, my journey has always been about advocacy, empowerment and impact. I joined the Akron-Canton Bobcats to give back, uplift and continue the fight for equity and opportunity. My passion for civil rights started at OHIO: leading protests, speaking out against injustice and helping bring BET to campus. I was inspired by Dr. Francine \"Mama\" Childs, who taught us not just to witness history, but to make it." },
       { h: "Cherished OU memory", t: "Seeing Kateri, 35 years ago, on the line for Zeta Phi Beta Sorority, Inc. She took my breath away then, and now she's my wife and life partner." },
       { h: "Why join?", t: "Beyond graduation, my mission has expanded globally, speaking to over 35,000 people about education and empowerment. If you're looking to make an impact, build a legacy and stay connected to a powerful community, this is where you belong. Join us. Let's make history together." },
     ] },
-  { img: spEbony, name: "Dr. Eboni Pringle", role: "Vice President, EBN Akron/Canton",
+  { img: spEbony, name: "Dr. Eboni Pringle", role: "Vice President, Akron-Canton Bobcats",
     quote: "Ebony Bobcats are successful, kind, generous, and fun!",
     story: [
-      { h: "Why EBN Akron/Canton?", t: "The opportunity to connect with fellow Bobcats and support future Ebony Bobcats interested in attending OU." },
+      { h: "Why the Akron-Canton Bobcats?", t: "The opportunity to connect with fellow Bobcats and support future Ebony Bobcats interested in attending OU." },
       { h: "Cherished OU memory", t: "One of my most unforgettable moments was being recognized as a John Newton Templeton Senior Leader of the Year. During my time at OU, I served as president of multiple organizations, and receiving this honor was truly meaningful." },
-      { h: "Why join?", t: "It's an honor to work alongside fellow alumni to support future Ebony Bobcats. In these uncertain times, the fellowship and collective efforts of our EBN family have been incredibly rewarding." },
+      { h: "Why join?", t: "It's an honor to work alongside fellow alumni to support future Ebony Bobcats. In these uncertain times, the fellowship and collective efforts of our Bobcat family have been incredibly rewarding." },
     ] },
   { img: spTracy, name: "Tracy Carter", role: "Founding President",
-    quote: "If you loved your OU journey, consider joining an EBN Affiliate!",
+    quote: "If you loved your OU journey, consider joining a local Bobcat alumni group!",
     story: [
       { h: "What inspired you?", t: "I attended the 2019 BAR breakfast and was inspired by former OU President Dr. McDavis' call for alumni to support the EBN mission. After returning home, I connected with fellow alumni Myra Snipes, Dr. Greg Hill and Dr. Eboni Pringle, and in February 2020, the Akron/Canton Affiliate was officially launched." },
       { h: "Cherished OU memory", t: "Meeting my roommate, Dr. Tyjaun Lee. We quickly became sisters and bonded with another roommate pair, Nia Posey and Dr. Eboni Pringle. To this day, we travel together twice a year, including Seattle, where we saw Lauryn Hill on her 25th Anniversary Tour." },
@@ -87,23 +86,23 @@ const SPOTLIGHTS: Spot[] = [
   { img: spMyra, name: "Myra Snipes", role: "Founding Member · Former Vice President",
     quote: "Reconnect with fellow OU Bobcats and share your wisdom, knowledge, and expertise.",
     story: [
-      { h: "Why EBN Akron/Canton?", t: "In 2019, Tracy Carter invited me to attend meetings about starting an Akron/Canton affiliate chapter. Being part of those inaugural discussions led to the birth of our chapter, and I was honored to be elected Vice President by my peers." },
+      { h: "Why the Akron-Canton Bobcats?", t: "In 2019, Tracy Carter invited me to attend meetings about starting an Akron/Canton affiliate chapter. Being part of those inaugural discussions led to the birth of our chapter, and I was honored to be elected Vice President by my peers." },
       { h: "Cherished OU memory", t: "Studying hard Sunday through Thursday, then enjoying Fridays with my peers, whether it was a party at the Lindley Center, an event at Baker Center or grabbing a meal uptown. Sundays were special too: church with friends and dinner at Ponderosa with my Delta sorority sisters." },
-      { h: "Why join?", t: "Our Leadership Team is amazing and welcomes ideas to inspire others. Join EBN Akron/Canton today!" },
+      { h: "Why join?", t: "Our Leadership Team is amazing and welcomes ideas to inspire others. Join the Akron-Canton Bobcats today!" },
     ] },
-  { img: spLori, name: "Lori Roberts Alamin", role: "Member, EBN Akron/Canton",
+  { img: spLori, name: "Lori Roberts Alamin", role: "Member, Akron-Canton Bobcats",
     quote: "A minimal commitment with maximum rewards.",
     story: [
-      { h: "Why EBN Akron/Canton?", t: "Lori joined at the invitation of her longtime friend and sorority sister, Tracy Carter. What started as a simple \"yes\" turned into a fulfilling journey of reconnecting with fellow Bobcats, giving back and making a real impact." },
+      { h: "Why the Akron-Canton Bobcats?", t: "Lori joined at the invitation of her longtime friend and sorority sister, Tracy Carter. What started as a simple \"yes\" turned into a fulfilling journey of reconnecting with fellow Bobcats, giving back and making a real impact." },
       { h: "Cherished OU memory", t: "Being part of the Health Careers Opportunity Program (HCOP), which let her arrive six weeks early, explore health administration and build lifelong friendships. It made Ohio University her home for six amazing years." },
       { h: "Why join?", t: "Membership is about giving and receiving. It's a chance to uplift future Bobcats, create lasting connections and continue the legacy of excellence." },
     ] },
-  { img: spJosh, name: "Joshua Cosper", role: "Member, EBN Akron/Canton",
+  { img: spJosh, name: "Joshua Cosper", role: "Member, Akron-Canton Bobcats",
     quote: "If service is important to you, this is the organization for you!",
     story: [
-      { h: "Why EBN Akron/Canton?", t: "I wanted to get involved with an alumni association, and Tracy Carter reached out to me about joining. Once I joined Akron/Canton and met the members, it was great to be surrounded by like-minded people who share the same love for our alma mater." },
+      { h: "Why the Akron-Canton Bobcats?", t: "I wanted to get involved with an alumni association, and Tracy Carter reached out to me about joining. Once I joined Akron/Canton and met the members, it was great to be surrounded by like-minded people who share the same love for our alma mater." },
       { h: "Cherished OU memory", t: "It's not just one memory, it's the people. I met my wife at OU, gained lifelong brothers through my fraternity and built friendships that will last forever." },
-      { h: "Why join?", t: "EBN is an amazing way to stay connected with fellow alumni, support current students and give back to the Akron/Canton community." },
+      { h: "Why join?", t: "This group is an amazing way to stay connected with fellow alumni, support current students and give back to the Akron/Canton community." },
     ] },
   { img: spPrimes, name: "Marlon Primes", role: "Akron Bobcat · Attorney and community leader",
     quote: "It's so important for students to take advantage of the opportunities to learn outside of the classroom that are available at Ohio University.",
@@ -188,7 +187,7 @@ function Spotlight() {
               {SPOTLIGHTS[open].story.map((b) => (
                 <div key={b.h} className="mt-5"><h4 className="font-bold" style={{ color: GREEN }}>{b.h}</h4><p className="mt-1 leading-relaxed text-stone-700">{b.t}</p></div>
               ))}
-              <a href={EBN_LINKS.dues} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full px-6 py-3 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Join EBN Akron/Canton</a>
+              <a href="#stay-connected" onClick={() => setOpen(null)} className="mt-6 inline-block rounded-full px-6 py-3 font-bold" style={{ backgroundColor: GOLD, color: "#1a1a1a" }}>Get meeting reminders</a>
             </div>
           </motion.div>
         </div>
@@ -376,10 +375,7 @@ const GOLD = "#f0c14b";
 const CARD = "#062e23";
 
 const ZOOM = "https://us06web.zoom.us/j/5590911918?pwd=0rafTI5b2OvJGRjHi1z3lzZePsGGnh.1";
-const BOBCAT_NETWORK = "https://bobcatnetwork.ohio.edu/groups/189/feed";
-const DUES = "https://app.joinit.com/o/ebony-bobcat-network-1/";
 const HUB = "https://akroncantonbobcats.com";
-const SCHOLARSHIP = "https://www.ebonybobcatnetwork.org/scholarship";
 
 const MEETING = {
   label: "Wednesday, November 11, 2026",
@@ -389,7 +385,7 @@ const MEETING = {
 
 const CAL_URL =
   "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-  `&text=${encodeURIComponent("Akron/Canton EBN Monthly Meeting")}` +
+  `&text=${encodeURIComponent("Akron-Canton Bobcats Monthly Meeting")}` +
   `&dates=${MEETING.start}/${MEETING.end}&ctz=America/New_York` +
   `&details=${encodeURIComponent(`Every 2nd Wednesday, 7 to 8 PM Eastern.\nJoin Zoom: ${ZOOM}\nMeeting ID: 559 0911 918`)}` +
   `&location=${encodeURIComponent(ZOOM)}` +
@@ -399,10 +395,10 @@ const CAL_URL =
 const ICS_URL =
   "data:text/calendar;charset=utf-8," +
   encodeURIComponent(
-    ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Akron Canton EBN//EN", "BEGIN:VEVENT",
+    ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Akron-Canton Bobcats//EN", "BEGIN:VEVENT",
       "UID:ebn-monthly-meeting@akroncantonbobcats.com",
       `DTSTART;TZID=America/New_York:${MEETING.start}`, `DTEND;TZID=America/New_York:${MEETING.end}`,
-      "RRULE:FREQ=MONTHLY;BYDAY=2WE", "SUMMARY:Akron/Canton EBN Monthly Meeting",
+      "RRULE:FREQ=MONTHLY;BYDAY=2WE", "SUMMARY:Akron-Canton Bobcats Monthly Meeting",
       `LOCATION:${ZOOM}`, `DESCRIPTION:Join Zoom: ${ZOOM}\\nMeeting ID: 559 0911 918`,
       "END:VEVENT", "END:VCALENDAR"].join("\r\n"),
   );
@@ -426,8 +422,8 @@ type AgendaItem = {
 
 const AGENDA: AgendaItem[] = [
   { time: "7:00", title: "Call to Order and Welcome", body: "A warm welcome to local Akron/Canton members and out of state Bobcats.", photo: null },
-  { time: "7:05", title: "President's Report", body: "Updates from the Ohio University Alumni Association and the Presidents Circle.", photo: october },
-  { time: "7:11", title: "Membership Standing and Dues", body: "Renew your dues on Joinit and join our official Bobcat Network group live on the call.", photo: null, links: true },
+  { time: "7:05", title: "President's Report", body: "Updates on chapter news, upcoming events and community partners.", photo: october },
+  { time: "7:11", title: "Member Roll Call", body: "Say hello, share your news and meet the Bobcats who are new this month.", photo: null },
   {
     time: "7:18",
     title: "Our New Website: The Bobcat Hub",
@@ -447,10 +443,10 @@ const AGENDA: AgendaItem[] = [
     photo: urbanScholar,
     quote: {
       text: "[Winning this scholarship] means everything to me. I was so worried about going to college and not being able to afford it. Then this scholarship came, and I get to do what I want. I get to make a difference by being the first person awarded the scholarship.",
-      who: "Te'aylis Jackson, inaugural EBN Urban Scholar",
+      who: "Te'aylis Jackson, inaugural Urban Scholar",
     },
-    url: SCHOLARSHIP,
-    urlLabel: "See the Urban Scholarship Endowment",
+    url: "/ebn/scholarship",
+    urlLabel: "Read about the Urban Scholarship",
   },
   { time: "7:56", title: "Open Floor and Adjournment", body: "Member shout outs, celebrations, and we close at 8:00 PM sharp.", photo: null },
 ];
@@ -552,19 +548,24 @@ export default function EBNPortal() {
         <div className="relative mx-auto max-w-4xl px-6 py-24">
           <motion.div className="relative mx-auto w-fit" initial={{ opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", duration: 1.2 }}>
             <div className="absolute inset-0 -z-0 scale-150 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${GOLD}66 0%, transparent 65%)` }} />
-            <motion.img src={ebnLogoHd} alt="Ebony Bobcat Network" className="relative h-32 w-auto object-contain md:h-40"
-              style={{ filter: "drop-shadow(0 12px 28px rgba(0,0,0,.55))" }}
-              animate={{ y: [0, -8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              whileHover={{ scale: 1.06, rotate: -2 }} />
+            <motion.div aria-hidden className="relative flex h-28 w-28 items-center justify-center rounded-full border-4 text-4xl font-extrabold tracking-tight md:h-32 md:w-32 md:text-5xl"
+              style={{ borderColor: GOLD, color: GOLD, backgroundColor: `${DARK}cc`, filter: "drop-shadow(0 12px 28px rgba(0,0,0,.55))" }}
+              animate={{ y: [0, -8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
+              AC
+            </motion.div>
           </motion.div>
           <motion.p className="mt-6 text-xs font-bold uppercase tracking-[0.35em]" style={{ color: GOLD }}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Akron Canton EBN Affiliate</motion.p>
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Independent alumni information site</motion.p>
           <h1 className="mt-4 text-5xl font-extrabold leading-tight md:text-7xl" style={{ textShadow: "0 4px 24px rgba(0,0,0,.5)" }}>
-            {"Akron-Canton Bobcat Hub".split(" ").map((w, i) => (
+            {"Akron-Canton Bobcats".split(" ").map((w, i) => (
               <motion.span key={w} className="mr-3 inline-block" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 + i * 0.15, duration: 0.6 }}>{w}</motion.span>
             ))}
           </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-emerald-50" style={{ textShadow: "0 2px 10px rgba(0,0,0,.6)" }}>
+            Find local alumni stories, public events, and resources for Ohio University graduates and friends in the Akron-Canton area.
+          </p>
+          <p className="mx-auto mt-3 max-w-2xl text-xs text-emerald-100/90">{HUB_DISCLOSURE}</p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
             <div className="mx-auto mt-10 grid max-w-md grid-cols-4 gap-3">
               {(cd.live ? [] : [["Days", cd.days], ["Hours", cd.hours], ["Min", cd.mins], ["Sec", cd.secs]] as const).map(([l, v]) => (
@@ -622,7 +623,7 @@ export default function EBNPortal() {
             <p className="mx-auto mt-4 max-w-3xl text-2xl font-extrabold italic md:text-3xl" style={{ color: GREEN }}>Honoring OUr Legacy, Fighting for OUr Future</p>
             <blockquote className="mx-auto mt-8 max-w-3xl rounded-3xl bg-white p-8 text-left shadow-lg ring-1 ring-black/5" style={{ borderLeft: `6px solid ${GOLD}` }}>
               <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>My promise to all Bobcat members</p>
-              <p className="mt-3 text-lg leading-relaxed">I promise to lead the Akron-Canton Ebony Bobcat Affiliate into a new season of courageous alum engagement by rebuilding trust, reconnecting our members, expanding our outreach, and advocating for the legacy of Black students and alums at Ohio University. Through alignment, activism, agitation, and achievement, we will honor OUr legacy, fight for OUr future, and build an affiliate where every Ebony Bobcat knows their voice matters.</p>
+              <p className="mt-3 text-lg leading-relaxed">I promise to lead the Akron-Canton Bobcats into a new season of courageous alum engagement by rebuilding trust, reconnecting our members, expanding our outreach, and advocating for the legacy of Black students and alums at Ohio University. Through alignment, activism, agitation, and achievement, we will honor OUr legacy, fight for OUr future, and build an affiliate where every Ebony Bobcat knows their voice matters.</p>
               <p className="mt-4 font-bold">Dr. Lyman Montgomery</p>
             </blockquote>
             <p className="mx-auto mt-8 max-w-2xl opacity-80">Every letter is an objective we work toward together.</p>
@@ -661,11 +662,11 @@ export default function EBNPortal() {
           </motion.div>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {[
-              { icon: CreditCard, title: "Pay or renew dues", body: "Keep your standing active and fund scholarships.", href: DUES, cta: "Pay dues on Joinit" },
-              { icon: Users, title: "Join our Bobcat Network group", body: "Our own Akron-Canton page on Ohio University's network.", href: BOBCAT_NETWORK, cta: "Join the group" },
+              { icon: Video, title: "Come to a meeting", body: "Second Wednesday of every month, 7 PM on Zoom.", href: "/ebn/agendas", cta: "See the agenda" },
+              { icon: Users, title: "Help plan T-BAR 2028", body: "Pick a committee and help bring every decade home.", href: "/ebn/tbar-committee", cta: "Join a committee" },
               { icon: MessageSquare, title: "Get text reminders", body: "Never miss a meeting or event again.", href: "#stay-connected", cta: "Sign me up" },
             ].map((c, i) => (
-              <motion.a key={c.title} href={c.href} target={c.href.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer"
+              <motion.a key={c.title} href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
                 {...fade} transition={{ ...fade.transition, delay: i * 0.12 }} whileHover={{ y: -8 }}
                 className="group rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-2xl">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl transition group-hover:rotate-6" style={{ backgroundColor: GREEN }}>
@@ -709,13 +710,9 @@ export default function EBNPortal() {
                 ))}
               </div>
               <div className="mt-8 flex flex-wrap gap-4">
-                <a href={SCHOLARSHIP} target="_blank" rel="noopener noreferrer"
+                <a href="/ebn/scholarship"
                   className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold transition hover:-translate-y-0.5"
                   style={{ backgroundColor: GOLD, color: DARK }}>
-                  Give to the endowment <span aria-hidden>→</span>
-                </a>
-                <a href="/ebn/scholarship"
-                  className="inline-flex items-center gap-2 rounded-full border border-emerald-300 px-6 py-3 font-semibold text-emerald-50 transition hover:bg-emerald-900">
                   Read the full story
                 </a>
               </div>
@@ -772,15 +769,9 @@ export default function EBNPortal() {
                         <footer className="mt-2 text-sm font-bold" style={{ color: INK }}>{a.quote.who}</footer>
                       </blockquote>
                     )}
-                    {a.links && (
-                      <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                        <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">Pay dues</a>
-                        <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">Join Bobcat Network group</a>
-                      </div>
-                    )}
                     {a.url && (
                       <div className="mt-4 text-sm">
-                        <a className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-bold" style={{ backgroundColor: GREEN, color: GOLD }} href={a.url} target="_blank" rel="noopener noreferrer">
+                        <a className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-bold" style={{ backgroundColor: GREEN, color: GOLD }} href={a.url} target={a.url.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
                           {a.urlLabel || a.url} <span aria-hidden>→</span>
                         </a>
                       </div>
@@ -792,27 +783,12 @@ export default function EBNPortal() {
           </ol>
         </section>
 
-        {/* Join the Chapter (Joinit embedded) */}
-        <motion.section {...fade} id="join-chapter" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
-          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Join the Chapter</p>
-          <h2 className="mt-3 text-4xl font-extrabold">Become a member, right here</h2>
-          <p className="mt-3 max-w-2xl text-stone-600">Pay your dues below without leaving this page. Full membership unlocks the Akron-Canton Directory, member benefits and voting rights. If the form does not load, <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">open Joinit in a new tab</a>.</p>
-          <div className="mt-8 overflow-hidden rounded-2xl ring-1 ring-black/10">
-            <iframe
-              src={DUES}
-              title="Join the Ebony Bobcat Network on Joinit"
-              className="h-[900px] w-full bg-white"
-              loading="lazy"
-              allow="payment"
-            />
-          </div>
-        </motion.section>
 
         {/* Contact capture */}
         <motion.section {...fade} id="stay-connected" className="scroll-mt-20 rounded-[2rem] bg-white p-8 shadow-xl ring-1 ring-black/5 md:p-14">
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Free Meeting & SMS Updates</p>
           <h2 className="mt-3 text-4xl font-extrabold">Get meeting reminders, free</h2>
-          <p className="mt-3 max-w-2xl text-stone-600">Want full chapter membership with the directory, member benefits and voting rights? <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">Join the chapter and pay dues on Joinit</a>.</p>
+          <p className="mt-3 max-w-2xl text-stone-600">Leave your name and we will send the Zoom link and a reminder before each monthly meeting.</p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {PERKS.map((p) => (
               <div key={p.title} className="rounded-2xl p-5" style={{ backgroundColor: CREAM }}>
@@ -841,7 +817,6 @@ export default function EBNPortal() {
                 </a>
               </div>
               <p className="max-w-md text-sm text-stone-600"><b>Your directory profile:</b> Lyman or Kateri will email you an Alumni Portal invite so you can list yourself in the Akron-Canton Directory.</p>
-              <p className="text-stone-600">While you're here, <a className="font-bold underline" style={{ color: GREEN }} href={DUES} target="_blank" rel="noopener noreferrer">renew your dues</a> and <a className="font-bold underline" style={{ color: GREEN }} href={BOBCAT_NETWORK} target="_blank" rel="noopener noreferrer">join our Bobcat Network group</a>.</p>
             </motion.div>
           ) : (
             <form onSubmit={submit} className="mt-10 grid gap-5 md:grid-cols-2">
@@ -858,7 +833,7 @@ export default function EBNPortal() {
               <div className="space-y-3 md:col-span-2">
                 <label className="flex items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: CREAM }}>
                   <Checkbox checked={sms} onCheckedChange={(v) => setSms(v === true)} className="mt-0.5" />
-                  <span className="text-sm"><b>Yes, text me reminders</b> about upcoming EBN meetings and events. Message and data rates may apply. Reply STOP anytime.</span>
+                  <span className="text-sm"><b>Yes, text me reminders</b> about upcoming Akron-Canton Bobcats meetings and events. Message and data rates may apply. Reply STOP anytime.</span>
                 </label>
                 <label className="flex items-center gap-3 text-sm">
                   <Checkbox checked={outOfState} onCheckedChange={(v) => setOutOfState(v === true)} />

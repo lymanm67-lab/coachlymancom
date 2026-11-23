@@ -39,11 +39,11 @@ const PATHS: Path[] = [
     steps: [{ label: "Join on Zoom", href: EBN_LINKS.zoom }, { label: "See agendas", to: "/ebn/agendas" }, { label: "Text reminders", to: "/ebn/text-reminders" }],
   },
   {
-    id: "dues", icon: CreditCard, photo: membersPhoto.url, tag: "Members", short: "Pay dues",
-    title: "Pay chapter dues",
-    who: "Ready to commit? Dues unlock full member benefits.",
-    how: ["Use the Join the Chapter button in the top menu. The Joinit form opens right on this site.", "After you pay, sign in to the Alumni Portal for the member directory and benefits."],
-    steps: [{ label: "Join the Chapter", to: "/ebn/join" }, { label: "Member benefits", to: "/ebn/benefits" }],
+    id: "portal", icon: CreditCard, photo: membersPhoto.url, tag: "Members", short: "Alumni Portal",
+    title: "Get your Alumni Portal",
+    who: "Free for anyone who wants to share news and photos.",
+    how: ["Use the Get Involved button in the top menu and leave your name and email.", "Lyman or Kateri will email you an Alumni Portal invite so you can share news, photos and reports."],
+    steps: [{ label: "Get involved", to: "/ebn#stay-connected" }, { label: "Member login", to: "/ebn/login" }],
   },
   {
     id: "tbar", icon: Users, photo: tbarPhoto.url, tag: "2028", short: "T-BAR 2028",
@@ -100,7 +100,7 @@ export default function EBNStart() {
       <section className="relative -mt-4 overflow-hidden rounded-[2rem] border shadow-2xl" style={{ borderColor: `${GOLD}66` }}>
         <motion.img
           src={headerPhoto.url}
-          alt="Akron-Canton Ebony Bobcat Network members together at a chapter event"
+          alt="Akron-Canton Bobcats members together at a chapter event"
           className="absolute inset-0 h-full w-full object-cover"
           initial={reduce ? false : { scale: 1.12 }}
           animate={reduce ? undefined : { scale: 1 }}

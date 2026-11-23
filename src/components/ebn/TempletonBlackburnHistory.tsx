@@ -35,7 +35,6 @@ export const NAMESAKE_ARTICLES: Article[] = [
   },
 ];
 
-const HERITAGE_WALL = "https://www.ohio.edu/alumni/support/african-american-alumni-heritage-wall";
 
 export default function TempletonBlackburnHistory() {
   return (
@@ -68,10 +67,7 @@ export default function TempletonBlackburnHistory() {
       </section>
       <p className="mt-4 text-sm text-emerald-100">
         In 1993 Ohio University's Memorial Auditorium was renamed the Templeton-Blackburn Alumni Memorial Auditorium in their honor.
-        Read both stories together on the{" "}
-        <a href={HERITAGE_WALL} target="_blank" rel="noopener noreferrer" className="font-bold underline" style={{ color: GOLD }}>
-          African American Alumni Heritage Wall
-        </a>.
+        Both stories also appear on Ohio University's African American Alumni Heritage Wall.
       </p>
     </div>
   );

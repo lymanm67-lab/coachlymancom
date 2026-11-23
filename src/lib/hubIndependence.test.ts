@@ -1,0 +1,38 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { HUB_DISCLOSURE } from "./ebnLinks";
+
+// Public Bobcat Hub pages must read as an independent site: no EBN logo,
+// no links to EBN, OUAA, dues or donation pages. Member emails are not covered here.
+const dirs = ["src/pages/ebn", "src/components/ebn"];
+const files = [
+  ...dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".tsx")).map((f) => join(d, f))),
+  "src/pages/EBNPortal.tsx",
+  "src/pages/EBNVideo.tsx",
+  "public/ebn/video.html",
+];
+const src = files.map((f) => ({ f, s: readFileSync(f, "utf8") }));
+
+describe("Bobcat Hub independence", () => {
+  it("never links to EBN, Joinit dues, the OU Bobcat Network group or donations", () => {
+    const banned = /ebonybobcatnetwork\.org|joinit\.com|givecampus\.com|bobcatnetwork\.ohio\.edu|EBN_LINKS\.(dues|bobcatNetwork|nationalEbn|scholarship|donate)/;
+    expect(src.filter(({ s }) => banned.test(s)).map(({ f }) => f)).toEqual([]);
+  });
+
+  it("links to OUAA pages only for the committee-only Level 2 form", () => {
+    const hits = src.flatMap(({ f, s }) =>
+      s.split("\n").filter((l) => /ohio\.edu\/alumni/.test(l) && !l.includes("sponsored-event-support-application")).map(() => f));
+    expect(hits).toEqual([]);
+  });
+
+  it("never shows the EBN logo", () => {
+    expect(src.filter(({ s }) => /ebn-logo|ebn-center-logo/.test(s)).map(({ f }) => f)).toEqual([]);
+  });
+
+  it("states it is not affiliated with Ohio University, OUAA or EBN", () => {
+    expect(HUB_DISCLOSURE).toBe(
+      "This website is independently operated. It is not affiliated with, sponsored by, or endorsed by Ohio University, the Ohio University Alumni Association, or the Ebony Bobcat Network.",
+    );
+  });
+});

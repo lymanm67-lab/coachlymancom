@@ -1,7 +1,7 @@
 import EBNSeo from "@/components/ebn/EBNSeo";
 import ebnVideo from "@/assets/ebn-newsletter-60s.mp4.asset.json";
 import ebnVideoPoster from "@/assets/ebn-video-poster.jpg.asset.json";
-import ebnLogo from "@/assets/ebn-logo.png.asset.json";
+import { HUB_DISCLOSURE } from "@/lib/ebnLinks";
 
 const EBN_GREEN = "#00694e";
 
@@ -11,22 +11,15 @@ export default function EBNVideo() {
       <EBNSeo page="video" />
 
       <header className="w-full py-6 text-center" style={{ backgroundColor: EBN_GREEN }}>
-        <img
-          src={ebnLogo.url}
-          alt="Ebony Bobcat Network"
-          className="mx-auto h-20 w-auto object-contain"
-        />
-        <p className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">
-          Akron / Canton Affiliate
-        </p>
-        <p className="mt-1 text-xs text-emerald-200">
-          An affiliate of the Ohio University Alumni Association
+        <p className="text-2xl font-extrabold tracking-tight text-white">Akron-Canton Bobcats</p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">
+          Independent alumni information site
         </p>
       </header>
 
       <main className="container mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-heading text-2xl md:text-3xl font-bold text-white text-center">
-          Ebony Bobcat Network, Akron Canton Affiliate
+          Akron-Canton Bobcats
         </h1>
         <p className="mt-2 text-center text-sm text-emerald-100/80">
           A 60 second look at where we are and where we are going.
@@ -43,19 +36,20 @@ export default function EBNVideo() {
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="https://www.ebonybobcatnetwork.org/connect"
+            href="/ebn/text-reminders"
             className="inline-block rounded-xl px-6 py-3 font-semibold text-white"
             style={{ backgroundColor: EBN_GREEN }}
           >
-            Connect with EBN
+            Get meeting reminders
           </a>
           <a
-            href="https://www.ebonybobcatnetwork.org/ebnakroncanton"
+            href="/ebn"
             className="inline-block rounded-xl border border-white/25 px-6 py-3 font-semibold text-white"
           >
-            Akron / Canton chapter page
+            Visit the Akron-Canton Bobcats
           </a>
         </div>
+        <p className="mt-8 text-center text-xs text-emerald-100/70">{HUB_DISCLOSURE}</p>
       </main>
 
       <footer className="pb-12 text-center text-xs text-emerald-100/60">

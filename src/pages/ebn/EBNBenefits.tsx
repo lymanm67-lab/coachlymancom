@@ -8,7 +8,7 @@ const BENEFITS = [
   { title: "Mentoring", body: "Mark yourself open to mentoring or looking for a mentor, then connect directly through the directory.", to: "/ebn/my-hub", cta: "Set my mentoring status" },
   { title: "Bobcat Businesses", body: "Support and get discovered through our directory of Black-owned businesses led by Ohio University alumni in Akron and Canton.", to: "/ebn/businesses", cta: "Browse businesses" },
   { title: "Monthly meetings", body: "Network every second Wednesday at 7 PM Eastern on Zoom, with no meetings in July or December.", to: "/ebn/agendas", cta: "See agendas" },
-  { title: "Scholarship impact", body: "Your dues and gifts support the Urban Scholars endowment for students from our region.", to: "/ebn/scholarship", cta: "Learn more" },
+  { title: "Scholarship impact", body: "Learn about the Urban Scholars endowment for students from our region.", to: "/ebn/scholarship", cta: "Learn more" },
   { title: "Events and T-BAR", body: "Member access to local events, volunteer roles and the T-BAR reunion.", to: "/ebn/events", cta: "View events" },
 ];
 
@@ -17,7 +17,7 @@ export default function EBNBenefits() {
     <EBNShell title="Member Benefits">
       <EBNSeo page="benefits" />
       <h1 className="text-3xl font-extrabold">Member Benefits</h1>
-      <p className="mt-2 max-w-2xl text-emerald-100">Everything you get as an Akron/Canton Ebony Bobcat Network member.</p>
+      <p className="mt-2 max-w-2xl text-emerald-100">Everything you get as an Akron-Canton Bobcats member.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {BENEFITS.map((b) => (
           <div key={b.title} className="flex flex-col rounded-2xl border border-emerald-800 bg-emerald-950/60 p-5">
@@ -28,8 +28,8 @@ export default function EBNBenefits() {
         ))}
       </div>
       <div className="mt-8 flex flex-wrap gap-4">
-        <a href={EBN_LINKS.bobcatNetwork} target="_blank" rel="noopener noreferrer" className="underline">Join the OU Bobcat Network</a>
-        <a href={EBN_LINKS.dues} target="_blank" rel="noopener noreferrer" className="underline">Pay dues</a>
+        <a href={EBN_LINKS.zoom} target="_blank" rel="noopener noreferrer" className="underline">Join the next meeting on Zoom</a>
+        <Link to="/ebn/text-reminders" className="underline">Get meeting reminders</Link>
       </div>
     </EBNShell>
   );

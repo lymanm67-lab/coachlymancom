@@ -390,7 +390,7 @@ export function TbarPrintReport({ inputs, r, base, baseLabel, adjusted, cuts, br
   return createPortal(
     <div className="tbar-print-root">
       <header className="border-b-2 pb-3" style={{ borderColor: PRINT.line }}>
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: PRINT.line }}>Akron-Canton Ebony Bobcat Network</p>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: PRINT.line }}>Akron-Canton Bobcats</p>
         <h1 className="mt-1 text-2xl font-extrabold">T-BAR 2028 Scenario Report</h1>
         <p className="text-sm">Templeton-Blackburn Alumni Reunion, proposed August 25 to 27, 2028</p>
         <p className="mt-2 text-sm"><b>Scenario:</b> {baseLabel}{adjusted ? " (adjusted)" : ""} · <b>Prepared:</b> {today}</p>
