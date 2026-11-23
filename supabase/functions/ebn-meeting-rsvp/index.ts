@@ -52,7 +52,7 @@ const LEADS: Record<StepKey, string> = {
 };
 // National board members and affiliate presidents get wording that fits their role.
 const LEADER_LEADS: Record<StepKey, string> = {
-  nov23: "On behalf of the Akron/Canton affiliate, I would be honored to have you join our T-BAR 2028 planning meeting. As we build the Templeton-Blackburn Alumni Reunion for every Bobcat, the experience and reach of our national board and affiliate presidents matter. Please join us, share your ideas and help us carry the word to your members.",
+  nov23: "On behalf of the Akron/Canton affiliate, I would be honored to have you join our T-BAR 2028 planning meeting. As we build the Templeton-Blackburn Alumni Reunion for every alum, the experience and reach of our national board and affiliate presidents matter. Please join us, share your ideas and help us carry the word to your members.",
   nov30: "Our T-BAR 2028 planning meeting is tomorrow night, and your voice as an EBN leader would mean a great deal. Please confirm and send any questions you would like us to cover.",
   dec1: "Our T-BAR 2028 planning meeting is tonight. Here is your Zoom link and the agenda. We would be glad to have you with us, and questions are open until one hour before we start.",
 };
@@ -70,8 +70,8 @@ function emailHtml(step: StepKey, name: string | null, token: string, items: { t
   const status = answered ? `<p style="background:#f3f7f4;padding:10px 14px;border-radius:8px">Thank you for confirming: <b>${esc(answered)}</b>. You can still change your answer or add questions with the same link.</p>` : "";
   return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#14271f;line-height:1.55">
 <p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Templeton-Blackburn Alumni Reunion 2028</p>
-<p>Dear ${first ? esc(first) : "Bobcat"}${FOUNDERS.has(email) ? ", Founding Member, Ebony Bobcat Network" : ""},</p>
-${FOUNDERS.has(email) ? "<p>As a Founding Member of the Ebony Bobcat Network, your vision built the foundation we stand on today, and it would mean a great deal to have you with us.</p>" : ""}
+<p>Dear ${first ? esc(first) : "friend"}${FOUNDERS.has(email) ? ", Founding Member, EBN" : ""},</p>
+${FOUNDERS.has(email) ? "<p>As a Founding Member of EBN, your vision built the foundation we stand on today, and it would mean a great deal to have you with us.</p>" : ""}
 <p>${(leader ? LEADER_LEADS : LEADS)[step]}</p>
 <p style="font-size:17px"><b>${MEETING.title}</b><br/>${MEETING.whenLabel}<br/>Virtual on Zoom</p>
 ${status}
@@ -79,8 +79,8 @@ ${status}
 <p><b>Have a question for the committee?</b> Add it on your reply page by <b>${QUESTIONS_DEADLINE_LABEL}</b>, one hour before the meeting, so we can work it into the discussion.</p>
 ${agenda}
 <p style="margin-top:20px">Learn more about T-BAR 2028: <a href="${SITE}/ebn/tbar" style="color:#04231b;font-weight:bold">${SITE}/ebn/tbar</a></p>
-<p>With Bobcat pride,<br/><b>Dr. Lyman Montgomery</b><br/>President, Akron/Canton Ebony Bobcat Network<br/>Co-Chair, T-BAR 2028 Planning Committee</p>
-<p style="font-size:12px;color:#667">${leader ? "You are receiving this as an Ebony Bobcat Network national board member or affiliate president." : "You are receiving this because you joined or volunteered for the T-BAR planning committee."} Reply to this email if you would rather not get meeting reminders.</p>
+<p>With gratitude,<br/><b>Dr. Lyman Montgomery</b><br/>President, Akron/Canton Chapter<br/>Co-Chair, T-BAR 2028 Planning Committee</p>
+<p style="font-size:12px;color:#667">${leader ? "You are receiving this as an EBN national board member or affiliate president." : "You are receiving this because you joined or volunteered for the T-BAR planning committee."} Reply to this email if you would rather not get meeting reminders.</p>
 </div>`;
 }
 

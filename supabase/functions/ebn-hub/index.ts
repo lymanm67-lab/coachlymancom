@@ -50,7 +50,7 @@ async function sendEmail(to: string[], subject: string, html: string) {
 }
 const DAILY_INVITE_CAP = 150;
 const wrap = (body: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667">Akron-Canton Bobcat Hub &middot; ${HUB}</p></div>`;
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667"><a href="${HUB}" style="color:#667">Akron-Canton Alumni Bulletin</a></p></div>`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -104,20 +104,20 @@ Deno.serve(async (req) => {
       const from = inviter?.full_name || (me.user_metadata as Record<string, unknown>)?.full_name || "the Akron-Canton chapter";
       const senderName = inviter?.full_name || (me.user_metadata as Record<string, unknown>)?.full_name
         || (me.email?.toLowerCase() === OWNER_EMAIL ? OWNER_NAME : "") || "the Akron-Canton chapter";
-      const greet = p.data.name && emails.length === 1 ? `Hi ${esc(p.data.name)},` : "Hi Bobcat,";
+      const greet = p.data.name && emails.length === 1 ? `Hi ${esc(p.data.name)},` : "Hi friend,";
       const note = p.data.note ? `<p style="border-left:3px solid #f0c14b;padding:8px 12px;background:#f7f4ea">${esc(p.data.note).replace(/\n/g, "<br>")}</p>` : "";
       const btn = (href: string, label: string) => `<p><a href="${href}" style="display:inline-block;background:#00694e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${label}</a></p>`;
       let subject: string, html: string;
       if (p.data.type === "tbar") {
         subject = "You're invited to serve on the T-BAR 2028 Committee";
-        const dear = p.data.name && emails.length === 1 ? `Dear ${esc(p.data.name)},` : "Dear Fellow Bobcat and Friend,";
+        const dear = p.data.name && emails.length === 1 ? `Dear ${esc(p.data.name)},` : "Dear Fellow Alum and Friend,";
         const qs = new URLSearchParams({ invite: "1" });
         if (p.data.name && emails.length === 1) qs.set("name", p.data.name);
         if (emails.length === 1) qs.set("email", emails[0]);
         const link = `${HUB}/ebn/tbar-committee?${qs.toString()}`;
         html = wrap(`<p>${dear}</p>
-<p>Think back to the people who helped you find your footing at Ohio University. For many of us, a conversation, an introduction, or a word of encouragement made all the difference. T-BAR 2028 is an opportunity to reconnect with those who helped shape our experience and offer that same support to today's students. Whether or not you are a member of the Ebony Bobcat Network, you are welcome to be part of this work.</p>
-<p>I'm inviting you to serve on the Templeton-Blackburn Alumni Reunion (T-BAR) Committee. The Ebony Bobcat Network authorized a special committee to develop recommendations for the proposed 2028 reunion. Our first job is to bring EBN a plan it can review and act on, covering the program, student involvement, alumni outreach, partnerships, budget, and event logistics.</p>
+<p>Think back to the people who helped you find your footing at Ohio University. For many of us, a conversation, an introduction, or a word of encouragement made all the difference. T-BAR 2028 is an opportunity to reconnect with those who helped shape our experience and offer that same support to today's students. Whether or not you are a member of EBN, you are welcome to be part of this work.</p>
+<p>I'm inviting you to serve on the Templeton-Blackburn Alumni Reunion (T-BAR) Committee. EBN authorized a special committee to develop recommendations for the proposed 2028 reunion. Our first job is to bring EBN a plan it can review and act on, covering the program, student involvement, alumni outreach, partnerships, budget, and event logistics.</p>
 <p>Our goal for T-BAR 2028 is to shape an alumni-led reunion that students help plan. We want to mark 200 years since John Newton Templeton graduated from Ohio University, honor the legacy of Martha Jane Hunley Blackburn, and share the stories of Black alumni across generations. We also want the connections made during the reunion to continue through mentoring, stronger EBN affiliates, and fundraising to support the Urban Scholars program. The current proposal sets a target of 800 paid registrations for EBN's consideration.</p>
 <p>If you enjoy bringing people together, telling our history, mentoring students, building partnerships, or handling the details that make an event run well, there's a place for your skills in this work.</p>${note}
 <p>To express interest, click <b>Count me in</b> below and choose the area you'd most like to help with. It takes about 30 seconds, and I'll follow up with the proposed roles, time commitment, and next steps.</p>
@@ -127,7 +127,7 @@ ${btn(link, "Count me in")}
       } else {
         const when = nextMeetingLabel();
         subject = "You're invited to our next Akron-Canton EBN meeting";
-        html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to the <b>Akron-Canton Ebony Bobcat Network</b> monthly meeting. You don't need to pay dues to come. Join us, meet fellow Bobcats, and see what we're about.</p>${note}<p><b>Next meeting:</b> ${when}, 7 PM Eastern on Zoom</p>${btn(ZOOM_JOIN, "Join the meeting on Zoom")}<p>We meet the 2nd Wednesday of every month (no meetings in July or December).</p><p><a href="${HUB}/ebn/events">See upcoming events</a> &middot; <a href="${HUB}/ebn/text-reminders">Get free text reminders</a></p>`);
+        html = wrap(`<p>${greet}</p><p>${esc(from)} invited you to the <b>Akron-Canton EBN</b> monthly meeting. You don't need to pay dues to come. Join us, meet fellow alumni, and see what we're about.</p>${note}<p><b>Next meeting:</b> ${when}, 7 PM Eastern on Zoom</p>${btn(ZOOM_JOIN, "Join the meeting on Zoom")}<p>We meet the 2nd Wednesday of every month (no meetings in July or December).</p><p><a href="${HUB}/ebn/events">See upcoming events</a> &middot; <a href="${HUB}/ebn/text-reminders">Get free text reminders</a></p>`);
       }
       const sent: string[] = [], failed: string[] = [];
       for (const email of fresh) {
@@ -162,7 +162,7 @@ ${btn(link, "Count me in")}
       const sent: string[] = [];
       const failed: { email: string; reason: string }[] = [];
       for (const person of p.data.recipients) {
-        const first = (person.name ?? "").split(" ")[0] || "Bobcat";
+        const first = (person.name ?? "").split(" ")[0] || "friend";
         try {
           await sendViaGmail({
             to: person.email,
@@ -280,8 +280,8 @@ ${btn(link, "Count me in")}
         }
         existing = true;
         if (!userId) return json({ error: inv.error?.message ?? "Could not send invite." }, 400);
-        await sendEmail([email], "You now have access to the Akron-Canton Bobcat Hub",
-          wrap(`<p>You've been given <b>${esc(p.data.level)}</b> access to the Bobcat Hub.</p><p><a href="${origin}/ebn/login">Sign in here</a> with your existing account. Use "Forgot password" if you need a new one.</p>`));
+        await sendEmail([email], "You now have access to the Akron-Canton Alumni Bulletin",
+          wrap(`<p>You've been given <b>${esc(p.data.level)}</b> access to the Akron-Canton Alumni Bulletin.</p><p><a href="${origin}/ebn/login">Sign in here</a> with your existing account. Use "Forgot password" if you need a new one.</p>`));
       }
       const { error } = await db.from("ebn_member_roles").upsert({ user_id: userId, email, full_name: p.data.name ?? null, level: p.data.level, invited_by: me.id });
       if (error) return json({ error: error.message }, 400);
@@ -306,7 +306,7 @@ ${btn(link, "Count me in")}
       if (!s) return json({ error: "not found" }, 404);
       const { data: approvers } = await db.from("ebn_member_roles").select("email").in("level", ["approver", "webmaster"]);
       const to = [...new Set([OWNER_EMAIL, ...(approvers ?? []).map((a: any) => a.email)])];
-      await sendEmail(to, `New Bobcat Hub ${s.kind} to review: ${s.title}`,
+      await sendEmail(to, `New Alumni Bulletin ${s.kind} to review: ${s.title}`,
         wrap(`<p><b>${esc(me.email)}</b> sent in a ${esc(s.kind)}: <b>${esc(s.title)}</b>.</p><p><a href="${HUB}/ebn/my-hub">Review it in the approval queue</a></p>`));
       return json({ ok: true });
     }
@@ -390,7 +390,7 @@ ${btn(link, "Count me in")}
       if (ownerEmail) {
         const ok = p.data.decision === "approve";
         await sendEmail([ownerEmail], ok ? `Approved: ${title}` : `Not approved: ${title}`,
-          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "photo" || s.kind === "event" || s.kind === "video" ? " and is now on the Bobcat Hub" : ""}.</p>`
+          wrap(ok ? `<p>Good news! Your ${esc(s.kind)} <b>${esc(title)}</b> was approved${s.kind === "photo" || s.kind === "event" || s.kind === "video" ? " and is now on the Alumni Bulletin" : ""}.</p>`
                   : `<p>Your ${esc(s.kind)} <b>${esc(title)}</b> was not approved.</p>${p.data.note ? `<p>Note: ${esc(p.data.note)}</p>` : ""}`)
           + "");
       }

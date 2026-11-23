@@ -76,3 +76,32 @@ describe("member email sender name", () => {
     expect(gmail + broadcast).not.toMatch(/Bobcat/i);
   });
 });
+
+describe("no Bobcat wording in member emails", () => {
+  // Web addresses (akroncantonbobcats.com, bobcatnetwork.ohio.edu, Joinit) can't change; only words readers see.
+  const visible = (html: string) =>
+    html.replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, " ");
+  it("newsletter subjects and text never say Bobcat", () => {
+    for (const r of rows) {
+      expect(r.subject).not.toMatch(/bobcat/i);
+      expect(visible(r.html_body)).not.toMatch(/bobcat/i);
+    }
+  });
+  it("meeting reminders, invites and committee emails never say Bobcat", () => {
+    const files = [
+      "supabase/functions/ebn-meeting-rsvp/index.ts",
+      "supabase/functions/ebn-hub/index.ts",
+      "supabase/functions/ebn-hub/tbarApproval.ts",
+      "supabase/functions/ebn-survey-invite/index.ts",
+      "supabase/functions/ebn-headshots/emails.ts",
+      "supabase/functions/ebn-volunteer-signup/index.ts",
+      "supabase/functions/ebn-public-submit/index.ts",
+    ];
+    for (const f of files) {
+      const words = readFileSync(f, "utf8")
+        .split("\n").filter((l) => !l.trim().startsWith("//")).join("\n")
+        .replace(/akroncantonbobcats\\?\.com/gi, "");
+      expect(words, f).not.toMatch(/bobcat/i);
+    }
+  });
+});

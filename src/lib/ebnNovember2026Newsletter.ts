@@ -7,7 +7,6 @@ import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
 import childsAward from "@/assets/ebn-spot/winning_dr._francine_childs_legacy_award_at_natinal_ebn_conference._2.jpg.asset.json";
 import lillianWilliams from "@/assets/ebn-history/lillian_williams_women_to_watch.jpg.asset.json";
-import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 
 export const ISSUE_KEY = "ebn-2026-11";
 /** Tuesday, December 1, 2026 at 9:00 AM Eastern (EST, UTC-5). */
@@ -45,19 +44,19 @@ export type NlSegment = "local" | "outofstate";
 export const NL_OPT_OUT_TAG = "ebn-no-newsletter";
 
 export const NL_SEGMENTS: Record<NlSegment, { label: string; kicker: string; tags: string[]; excludeTags: string[] }> = {
-  local: { label: "Akron/Canton members", kicker: "For our Akron and Canton Bobcats", tags: ["ebn-akron-canton"], excludeTags: ["ebn-out-of-state", NL_OPT_OUT_TAG] },
-  outofstate: { label: "Out-of-state members", kicker: "For Bobcats connected from out of state", tags: ["ebn-out-of-state"], excludeTags: [NL_OPT_OUT_TAG] },
+  local: { label: "Akron/Canton members", kicker: "For our Akron and Canton alumni and friends", tags: ["ebn-akron-canton"], excludeTags: ["ebn-out-of-state", NL_OPT_OUT_TAG] },
+  outofstate: { label: "Out-of-state members", kicker: "For alumni and friends connected from out of state", tags: ["ebn-out-of-state"], excludeTags: [NL_OPT_OUT_TAG] },
 };
 
 /** One subject and opening per group. No A/B test for this issue. */
 export const NL_COPY: Record<NlSegment, { subject: string; opening: string }> = {
   local: {
-    subject: "November with the Akron/Canton Bobcats: what we did and what is next",
-    opening: "November reminded me why this chapter matters. We showed up for Akron families, cheered on fellow Bobcats, and pushed T-BAR 2028 forward.",
+    subject: "November with Akron/Canton alumni and friends: what we did and what is next",
+    opening: "November reminded me why this chapter matters. We showed up for Akron families, cheered on fellow alumni, and pushed T-BAR 2028 forward.",
   },
   outofstate: {
-    subject: "From Akron to wherever you are: your November Bobcat update",
-    opening: "You may be miles from Akron and Canton, but this month proved that distance does not keep a Bobcat out of the work.",
+    subject: "From Akron to wherever you are: your November alumni update",
+    opening: "You may be miles from Akron and Canton, but this month proved that distance does not keep you out of the work.",
   },
 };
 
@@ -121,9 +120,9 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
     ? `${h2("Close to home")}
       <div style="border-left:3px solid ${GREEN};padding-left:14px;">
         ${p("Hunger in Summit and Stark counties does not take a holiday after Thanksgiving. Our food insecurity work continues into the new year, and the next service date will go out on GroupMe first, so join the group if you want to be on the next shift.", "#475569")}
-        ${p("Bring one Bobcat to the December 2 special meeting who has not been in the room in a while. A personal invite from you is still the best way this chapter grows.", "#475569")}
+        ${p("Bring one fellow alum to the December 2 special meeting who has not been in the room in a while. A personal invite from you is still the best way this chapter grows.", "#475569")}
       </div>`
-    : `${h2("Bobcats beyond Ohio")}
+    : `${h2("Alumni beyond Ohio")}
       <div style="border-left:3px solid ${GREEN};padding-left:14px;">
         ${p("You do not have to live in Akron or Canton to belong here. Every meeting is on Zoom, every update lands in GroupMe, and several T-BAR committees do their work entirely online, from sponsorship outreach to media relations.", "#475569")}
         ${p("If you are thinking about coming home to Athens for T-BAR 2028, tell us on the survey. Your answers on travel, lodging and pricing shape the plan for alumni coming from out of state.", "#475569")}
@@ -133,8 +132,7 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(copy.opening)}</div>
   <div style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;box-sizing:border-box;">
     <div style="background:${GREEN};padding:22px 28px;text-align:center;">
-      <img src="${esc(abs(ebnLogo.url))}" alt="Ebony Bobcat Network" width="140" style="display:block;margin:0 auto 10px;width:140px;max-width:70%;height:auto;border:0;" />
-      <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d1fae5;font-weight:700;">${esc(cfg.kicker)}</p>
+            <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d1fae5;font-weight:700;">${esc(cfg.kicker)}</p>
       <p style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">Alumni & Friends Updates</p>
       <p style="margin:4px 0 0;font-size:12px;color:#a7f3d0;">November 2026 Newsletter | An affiliate of the Ohio University Alumni Association</p>
     </div>
@@ -152,33 +150,33 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
       </tr></table>
 
       ${h2("November recap: Thanksgiving with People Feeding People")}
-      ${p("Ohio University Alumni Akron/Canton Ebony Bobcats and friends gave back at the Akron Urban League with People Feeding People, part of our food insecurity initiative. We bagged groceries, packed boxes and sent families home with food for the holiday. People Feeding People is a great resource for the Akron area, so get involved if you can.")}
-      ${img(abs(pfpGroup.url), "The Akron/Canton Ebony Bobcats together at the People Feeding People distribution")}
-      ${caption("Akron/Canton Bobcats at People Feeding People, including Tracy Carter, Dr. Lyman Montgomery, Kateri Hargrove Montgomery and Josh Cosper")}
+      ${p("Ohio University alumni and friends from Akron and Canton gave back at the Akron Urban League with People Feeding People, part of our food insecurity initiative. We bagged groceries, packed boxes and sent families home with food for the holiday. People Feeding People is a great resource for the Akron area, so get involved if you can.")}
+      ${img(abs(pfpGroup.url), "Akron/Canton alumni and friends together at the People Feeding People distribution")}
+      ${caption("Akron/Canton alumni at People Feeding People, including Tracy Carter, Dr. Lyman Montgomery, Kateri Hargrove Montgomery and Josh Cosper")}
       <div style="height:14px;"></div>
       ${img(abs(pfpGroceries.url), "Volunteers beside tables of groceries ready for families")}
       ${caption("Groceries lined up and ready for Akron families")}
       <div style="margin:12px 0 0;">${btn("See all the photos", L.photos, "#0f172a")}</div>
 
-      ${h2("Now live: our new Bobcat Hub website")}
-      ${p("Our chapter has a new home online. The Akron/Canton Bobcat Hub brings our meeting agendas, recordings, events calendar, photo albums, Bobcat Spotlight stories and T-BAR 2028 updates together in one place. Watch the short welcome video for a quick tour, then take a look around.")}
-      <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Akron/Canton Bobcat Hub")}</a>
-      ${caption("Tap to watch the welcome and a quick tour of the Bobcat Hub")}
-      <div style="margin:12px 0 0;">${btn("Watch the welcome video", L.welcomeVideo)}${btn("Visit the Bobcat Hub", L.hub, "#0f172a")}</div>
+      ${h2("Now live: our new website, the Akron-Canton Alumni Bulletin")}
+      ${p("Our chapter has a new home online. The Akron-Canton Alumni Bulletin brings our meeting agendas, recordings, events calendar, photo albums, Spotlight stories and T-BAR 2028 updates together in one place. Watch the short welcome video for a quick tour, then take a look around.")}
+      <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Akron-Canton Alumni Bulletin")}</a>
+      ${caption("Tap to watch the welcome and a quick tour of the website")}
+      <div style="margin:12px 0 0;">${btn("Watch the welcome video", L.welcomeVideo)}${btn("Visit the website", L.hub, "#0f172a")}</div>
 
       ${h2("Also this month")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
         ${[
-          ["Nov 3", "OU vs. Akron Zips tailgate. Bobcats came out to cheer on the Green and White in our backyard."],
-          ["Nov 17", "We supported our Cleveland Affiliate's first Bobcat Spotlight, featuring Nadra Tyus, DrPH, MPH, by sharing it on our site. Due to schedules, we were not able to attend in person."],
-          ["Nov 19", "The EBN Alumni Board Service and Awards Committee (ABSAC) showed members how to nominate a Bobcat for an Ohio University Alumni Association award or board seat. Know someone? Start a nomination now."],
+          ["Nov 3", "OU vs. Akron Zips tailgate. Alumni came out to cheer on the Green and White in our backyard."],
+          ["Nov 17", "We supported our Cleveland Affiliate's first Spotlight, featuring Nadra Tyus, DrPH, MPH, by sharing it on our site. Due to schedules, we were not able to attend in person."],
+          ["Nov 19", "The EBN Alumni Board Service and Awards Committee (ABSAC) showed members how to nominate a fellow alum for an Ohio University Alumni Association award or board seat. Know someone? Start a nomination now."],
         ]
           .map(([d, t], i) => `<tr><td width="20%" style="padding:10px 10px 10px 0;vertical-align:top;font-size:13px;font-weight:800;color:${GREEN};${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(d)}</td><td style="padding:10px 0;font-size:15px;line-height:1.6;color:#334155;${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(t)}</td></tr>`)
           .join("")}
       </table>
 
-      ${h2("Bobcat Spotlight: 2026 highlights")}
-      ${p("Our Bobcat Spotlight series began in 2025 under former Akron/Canton EBN President Ebony Porter. It started with our founders and officers and now celebrates members, community leaders and Bobcats making news. Three stories made us proud this year.")}
+      ${h2("Alumni Spotlight: 2026 highlights")}
+      ${p("Our Spotlight series began in 2025 under former Akron/Canton EBN President Ebony Porter. It started with our founders and officers and now celebrates members, community leaders and alumni making news. Three stories made us proud this year.")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid ${GOLD};border-radius:12px;margin:0 0 16px;"><tr><td style="padding:18px;">
         <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>
           <td width="34%" style="vertical-align:top;padding:0 14px 0 0;">${img(abs(tracyHeadshot.url), "Tracy Carter", 170)}</td>
@@ -190,8 +188,8 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
         <p style="margin:14px 0 12px;font-size:15px;line-height:1.6;color:#334155;font-style:italic;">"To close out the evening, we addressed an urgent community need regarding food insecurity and hunger. We presented a $250,000 crisis gift to Katie Carver, executive vice president of the Akron Canton Regional Foodbank."</p>
         ${img(abs(trailheadGift.url), "Trailhead Community Health Foundation presents a $250,000 check to the Akron Canton Regional Foodbank", 504)}
         ${caption("A $250,000 crisis gift to the Akron Canton Regional Foodbank")}
-        <p style="margin:14px 0 8px;font-size:15px;line-height:1.6;color:#334155;">Know a Bobcat whose story should be next? Read Tracy's full Spotlight and nominate someone on our Spotlight page.</p>
-        <div>${btn("Read Tracy's Spotlight", L.spotlight, GOLD)}${btn("Nominate a Bobcat", L.nominate, "#0f172a")}</div>
+        <p style="margin:14px 0 8px;font-size:15px;line-height:1.6;color:#334155;">Know a fellow alum whose story should be next? Read Tracy's full Spotlight and nominate someone on our Spotlight page.</p>
+        <div>${btn("Read Tracy's Spotlight", L.spotlight, GOLD)}${btn("Nominate someone", L.nominate, "#0f172a")}</div>
       </td></tr></table>
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid ${GOLD};border-radius:12px;margin:0 0 12px;"><tr><td style="padding:18px;">
         ${img(abs(childsAward.url), "Dr. Lyman Montgomery receives the Dr. Francine Childs Legacy Award", 504)}
@@ -205,7 +203,7 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
         <p style="margin:14px 0 6px;font-size:18px;font-weight:800;color:#0f172a;">Dr. Lillian Williams named a 2026 Woman To Watch</p>
         <p style="margin:0;font-size:15px;line-height:1.6;color:#334155;">Congratulations to Dr. Lillian Williams, DHA, MHHS, ACHE, a Black Leaders Worldwide 2026 Women To Watch Awards honoree. She joins a global list of phenomenal leaders who are innovative, inspiring and impactful. We celebrate her presence, perseverance and purpose.</p>
       </td></tr></table>
-      <div>${btn("Read the Spotlight stories", L.spotlight)}${btn("Nominate a Bobcat", L.nominate, "#0f172a")}</div>
+      <div>${btn("Read the Spotlight stories", L.spotlight)}${btn("Nominate someone", L.nominate, "#0f172a")}</div>
 
       ${h2("T-BAR 2028 update")}
       ${p("The Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR), is proposed for August 25 to 27, 2028 in Athens. Akron/Canton chairs the planning committee, and the plan is still a proposal, not final.")}
@@ -230,7 +228,7 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
           ["Join a T-BAR committee", "Pick the committee that fits your gifts. Every seat helps.", L.committee, "Join a committee"],
           ["Join us on GroupMe", "Meeting reminders, service dates and quick news, right on your phone.", L.groupMe, "Join our GroupMe"],
           ["Pay or renew your EBN dues", "Dues keep our affiliate in good standing and fund local programs.", L.dues, "Pay dues on Joinit"],
-          ["Join the OU Bobcat Network group", "Our Akron-Canton group on Ohio University's official alumni platform.", L.bobcatNetwork, "Join the group"],
+          ["Join our Ohio University alumni group", "Our Akron-Canton group on Ohio University's official alumni platform.", L.bobcatNetwork, "Join the group"],
           ["Give to the Urban Scholarship", "The EBN Urban Scholarship endowment stands at $819,651.68 as of November 11, 2026, on the way to $1,000,000.", L.donate, "Give now"],
         ]
           .map(([t, d, u, b]) => `<p style="margin:0 0 4px;font-size:16px;font-weight:800;color:#14532d;">${esc(t)}</p><p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#166534;">${esc(d)}</p><div style="margin:0 0 16px;">${btn(b, u)}</div>`)
@@ -246,16 +244,16 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
       ${p("There is no regular meeting in December. Our next monthly meeting is Wednesday, January 13, 2027 at 7:00 PM Eastern, on the same Zoom link. We meet the second Wednesday of every month, except July and December.")}
 
       ${h2("Tell us what you want next")}
-      ${p("This newsletter belongs to the members. Reply to this email with a story, a Bobcat to spotlight, or the one thing you want this chapter to do in 2027.")}
+      ${p("This newsletter belongs to the members. Reply to this email with a story, a fellow alum to spotlight, or the one thing you want this chapter to do in 2027.")}
 
-      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Forever a Bobcat,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">President, Akron/Canton Ebony Bobcat Network</span></p>
+      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">With gratitude,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">President, Akron/Canton Chapter</span></p>
     </div>
 
     <div style="padding:22px 28px 28px;">
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 12px;"/>
       <p style="margin:0;font-size:11px;line-height:1.6;color:#94a3b8;">
         You are receiving this because you are on the Alumni & Friends Updates mailing list.<br/>
-        <a href="${HUB}" style="color:#94a3b8;">akroncantonbobcats.com</a> &nbsp;|&nbsp; <a href="${L.facebook}" style="color:#94a3b8;">facebook.com/EBN330</a><br/>
+        <a href="${HUB}" style="color:#94a3b8;">Our website</a> &nbsp;|&nbsp; <a href="${L.facebook}" style="color:#94a3b8;">facebook.com/EBN330</a><br/>
         <a href="{{unsubscribe_url}}" style="color:#94a3b8;">Unsubscribe</a>
       </p>
     </div>

@@ -34,8 +34,8 @@ export function headshotEmail(stage: 1 | 2 | 3, name: string, token: string) {
 <p><strong>What works best:</strong> a clear photo of your face and shoulders, facing the camera, in good light. A phone photo is fine.</p>
 <p style="text-align:center;margin:24px 0"><a href="${link}" style="background:#00694E;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold">Upload my photo</a></p>
 <p>Your photo appears on the T-BAR page only after Dr. Montgomery reviews it.</p>
-<p>Go Bobcats!<br/>Dr. Lyman Montgomery<br/>Co-Chair, T-BAR 2028 Planning Committee</p>
-<p style="font-size:12px;color:#667">Akron-Canton Bobcat Hub &middot; ${HUB}/ebn/tbar</p>
+<p>With gratitude,<br/>Dr. Lyman Montgomery<br/>Co-Chair, T-BAR 2028 Planning Committee</p>
+<p style="font-size:12px;color:#667"><a href="${HUB}/ebn/tbar" style="color:#667">Akron-Canton Alumni Bulletin</a></p>
 </div>`;
   return { subject: SUBJECTS[stage], html };
 }

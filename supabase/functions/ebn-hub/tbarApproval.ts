@@ -33,11 +33,11 @@ export const TBAR_CHAIRS: Record<string, { name: string; email: string }> = {
 };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const first = (n: string) => n.trim().split(/\s+/)[0] || "Bobcat";
+const first = (n: string) => n.trim().split(/\s+/)[0] || "friend";
 const btn = (href: string, label: string) =>
   `<a href="${href}" style="display:inline-block;background:#0b3d24;color:#ffffff;padding:11px 18px;border-radius:6px;text-decoration:none;font-weight:700;margin:4px 6px 4px 0">${label}</a>`;
 const wrap = (body: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">T-BAR 2028 Planning Committee</p>${body}<p style="margin-top:22px">Go Bobcats!<br/>Akron/Canton Ebony Bobcat Network</p></div>`;
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">T-BAR 2028 Planning Committee</p>${body}<p style="margin-top:22px">With gratitude,<br/>Alumni & Friends Updates</p></div>`;
 
 export type Meeting = { date: string; time: string; zoom: string } | null;
 export type Approval = { name: string; email?: string; committee: string; role: "member" | "chair"; meeting: Meeting };

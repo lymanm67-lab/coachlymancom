@@ -22,7 +22,7 @@ const schema = z.discriminatedUnion("action", [
 type Row = { id: string; name: string | null; email: string | null; phone: string | null; committees: string[] };
 
 const wrap = (b: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Templeton-Blackburn Alumni Reunion 2028</p>${b}<p style="font-size:12px;color:#667">Akron/Canton Ebony Bobcat Network &middot; ${SITE}/ebn/tbar</p></div>`;
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Templeton-Blackburn Alumni Reunion 2028</p>${b}<p style="font-size:12px;color:#667"><a href="${SITE}/ebn/tbar" style="color:#667">Alumni & Friends Updates</a></p></div>`;
 
 function inviteHtml(r: Row) {
   const first = (r.name ?? "").trim().split(/\s+/)[0];
@@ -32,13 +32,13 @@ function inviteHtml(r: Row) {
   const ordered = [...TBAR_COMMITTEES].sort((a, b) => Number(r.committees?.includes(b.name)) - Number(r.committees?.includes(a.name)));
   const list = `<p style="margin-top:20px"><b>Committees you can join</b></p><ul style="padding-left:18px;line-height:1.5">${ordered.map((c) =>
     `<li style="margin-bottom:10px"><a href="${join(c.name)}" style="color:#04231b;font-weight:bold">${esc(c.name)}</a>${r.committees?.includes(c.name) ? ' <span style="color:#b8860b">(you picked this)</span>' : ""}<br/><span style="font-size:13px;color:#445">${esc(c.description.split(/(?<=\.)\s/)[0])}</span></li>`).join("")}</ul>`;
-  return wrap(`<p>Dear ${first ? esc(first) : "Bobcat"},</p>
+  return wrap(`<p>Dear ${first ? esc(first) : "friend"},</p>
 <p>Thank you for taking the T-BAR interest survey and for raising your hand to help. We would love to have you on the planning committee for the 2028 Templeton-Blackburn Alumni Reunion.</p>${picks}
 <p>It takes about 30 seconds to confirm your spot. Tap a committee below, or use this button:</p>
 <p><a href="${SITE}/ebn/tbar-committee" style="display:inline-block;background:#d4a017;color:#04231b;padding:12px 22px;border-radius:24px;font-weight:bold;text-decoration:none">Join a committee</a></p>
 ${list}
 <p>You can see the full plan here: <a href="${SITE}/ebn/tbar">${SITE}/ebn/tbar</a></p>
-<p>With Bobcat pride,<br/>The T-BAR Planning Committee</p>`);
+<p>With gratitude,<br/>The T-BAR Planning Committee</p>`);
 }
 
 async function invite(db: any, r: Row) {
