@@ -532,7 +532,10 @@ export default function EBNPortal() {
       {/* Welcome video first */}
       <section className="mx-auto max-w-5xl px-6 pb-16 pt-12 text-center">
         <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>A welcome from Dr. Lyman Montgomery</p>
-        <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Welcome to the Bobcat Hub</h2>
+        <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Akron-Canton Alumni Bulletin</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-base md:text-lg" style={{ color: INK }}>
+          Independent news, events, and stories for Ohio University alumni and friends in Northeast Ohio.
+        </p>
         <WelcomeVideo />
       </section>
 

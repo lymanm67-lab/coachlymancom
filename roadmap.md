@@ -222,3 +222,9 @@
 
 - [x] Independent Akron-Canton Bobcats site (Nov 23 2026): EBN logo, EBN/OUAA/dues/donation links removed, notice under title and in footer, EBN affiliates page retired, survey + committees kept
 - [ ] Join page and welcome videos still say "Ebony Bobcat Network" aloud (waiting on user: re-record with approved script?)
+
+## Akron-Canton Alumni Bulletin brief (Nov 23)
+- [x] Home page title changed from "Welcome to the Bobcat Hub" to "Akron-Canton Alumni Bulletin" with the brief's tagline underneath
+- [ ] Decide whether "Akron-Canton Alumni Bulletin" replaces "Akron-Canton Bobcats" sitewide: hero banner, browser tab title, share preview, footer (waiting on user)
+- [ ] Domain: option A keep akroncantonbobcats.com, or option B connect akroncantonalumni.com as primary (user must confirm registration and pick before any DNS or primary change) (waiting on user)
+- [ ] Brief's navigation (Home, Community News, Events, Alumni Spotlight, Resources, Contact) vs current hub nav (waiting on user)
