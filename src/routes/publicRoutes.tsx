@@ -11,6 +11,7 @@ const WebinarRoom = lazy(() => import("@/pages/webinar/WebinarRoom"));
 const ChallengeHub = lazy(() => import("@/pages/webinar/ChallengeHub"));
 const IWillChallengeLanding = lazy(() => import("@/pages/webinar/promo/IWillChallengeLanding"));
 const DoddWebinarLanding = lazy(() => import("@/pages/webinar/promo/DoddWebinarLanding"));
+const MembersOnly = lazy(() => import("@/components/ebn/EBNMembersOnly"));
 const EBNVideo = lazy(() => import("@/pages/EBNVideo"));
 const EBNPortal = lazy(() => import("@/pages/EBNPortal"));
 const EBNAgendas = lazy(() => import("@/pages/ebn/EBNAgendas"));
@@ -157,7 +158,7 @@ const SocialGroupApproval = lazy(() => import("@/pages/SocialGroupApproval"));
 const P = PageTransition;
 
 // On the Bobcat Hub's own web address, the home page IS the hub.
-const HomeRoute = () => (isEBNHubHost() ? <EBNPortal /> : <Index />);
+const HomeRoute = () => (isEBNHubHost() ? <MembersOnly><EBNPortal /></MembersOnly> : <Index />);
 
 export interface RouteConfig {
   path: string;
@@ -202,34 +203,34 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/press", element: <P><Press /></P> },
   { path: "/books", element: <P><Books /></P> },
   { path: "/preorder-i-will", element: <P><IWillPreorder /></P> },
-  { path: "/ebn/video", element: <P><EBNVideo /></P> },
-  { path: "/ebn", element: <P><EBNPortal /></P> },
-  { path: "/ebn/agendas", element: <P><EBNAgendas /></P> },
-  { path: "/ebn/agendas/:id", element: <P><EBNAgendas /></P> },
-  { path: "/ebn/events", element: <P><EBNEvents /></P> },
-  { path: "/ebn/events/:id", element: <P><EBNEvents /></P> },
-  { path: "/ebn/photos", element: <P><EBNPhotos /></P> },
-  { path: "/ebn/videos", element: <P><EBNVideos /></P> },
-  { path: "/ebn/photos/:id", element: <P><EBNPhotos /></P> },
-  { path: "/ebn/tbar", element: <P><EBNTbar /></P> },
-  { path: "/ebn/faq", element: <P><EBNFaq /></P> },
-  { path: "/ebn/businesses", element: <P><EBNBusinesses /></P> },
-  { path: "/ebn/scholarship", element: <P><EBNScholarship /></P> },
-  { path: "/ebn/benefits", element: <P><EBNBenefits /></P> },
-  { path: "/ebn/text-reminders", element: <P><EBNTextReminders /></P> },
-  { path: "/ebn/history", element: <P><EBNHistory /></P> },
-  { path: "/ebn/documents", element: <P><EBNDocuments /></P> },
-  { path: "/ebn/login", element: <P><EBNLogin /></P> },
-  { path: "/ebn/set-password", element: <P><EBNSetPassword /></P> },
-  { path: "/ebn/my-hub", element: <P><EBNMyHub /></P> },
-  { path: "/ebn/volunteer", element: <P><EBNVolunteer /></P> },
-  { path: "/ebn/share", element: <P><EBNShare /></P> },
-  { path: "/ebn/tbar-committee", element: <P><EBNTbarCommittee /></P> },
-  { path: "/ebn/headshot", element: <P><EBNHeadshot /></P> },
-  { path: "/ebn/rsvp/:token", element: <P><EBNMeetingRsvp /></P> },
-  { path: "/ebn/tbar/survey", element: <P><EBNTbarSurvey /></P> },
-  { path: "/ebn/join", element: <P><EBNJoinSplash /></P> },
-  { path: "/ebn/start", element: <P><EBNStart /></P> },
+  { path: "/ebn/video", element: <P><MembersOnly><EBNVideo /></MembersOnly></P> },
+  { path: "/ebn", element: <P><MembersOnly><EBNPortal /></MembersOnly></P> },
+  { path: "/ebn/agendas", element: <P><MembersOnly><EBNAgendas /></MembersOnly></P> },
+  { path: "/ebn/agendas/:id", element: <P><MembersOnly><EBNAgendas /></MembersOnly></P> },
+  { path: "/ebn/events", element: <P><MembersOnly><EBNEvents /></MembersOnly></P> },
+  { path: "/ebn/events/:id", element: <P><MembersOnly><EBNEvents /></MembersOnly></P> },
+  { path: "/ebn/photos", element: <P><MembersOnly><EBNPhotos /></MembersOnly></P> },
+  { path: "/ebn/videos", element: <P><MembersOnly><EBNVideos /></MembersOnly></P> },
+  { path: "/ebn/photos/:id", element: <P><MembersOnly><EBNPhotos /></MembersOnly></P> },
+  { path: "/ebn/tbar", element: <P><MembersOnly><EBNTbar /></MembersOnly></P> },
+  { path: "/ebn/faq", element: <P><MembersOnly><EBNFaq /></MembersOnly></P> },
+  { path: "/ebn/businesses", element: <P><MembersOnly><EBNBusinesses /></MembersOnly></P> },
+  { path: "/ebn/scholarship", element: <P><MembersOnly><EBNScholarship /></MembersOnly></P> },
+  { path: "/ebn/benefits", element: <P><MembersOnly><EBNBenefits /></MembersOnly></P> },
+  { path: "/ebn/text-reminders", element: <P><MembersOnly><EBNTextReminders /></MembersOnly></P> },
+  { path: "/ebn/history", element: <P><MembersOnly><EBNHistory /></MembersOnly></P> },
+  { path: "/ebn/documents", element: <P><MembersOnly><EBNDocuments /></MembersOnly></P> },
+  { path: "/ebn/login", element: <P><MembersOnly><EBNLogin /></MembersOnly></P> },
+  { path: "/ebn/set-password", element: <P><MembersOnly><EBNSetPassword /></MembersOnly></P> },
+  { path: "/ebn/my-hub", element: <P><MembersOnly><EBNMyHub /></MembersOnly></P> },
+  { path: "/ebn/volunteer", element: <P><MembersOnly><EBNVolunteer /></MembersOnly></P> },
+  { path: "/ebn/share", element: <P><MembersOnly><EBNShare /></MembersOnly></P> },
+  { path: "/ebn/tbar-committee", element: <P><MembersOnly><EBNTbarCommittee /></MembersOnly></P> },
+  { path: "/ebn/headshot", element: <P><MembersOnly><EBNHeadshot /></MembersOnly></P> },
+  { path: "/ebn/rsvp/:token", element: <P><MembersOnly><EBNMeetingRsvp /></MembersOnly></P> },
+  { path: "/ebn/tbar/survey", element: <P><MembersOnly><EBNTbarSurvey /></MembersOnly></P> },
+  { path: "/ebn/join", element: <P><MembersOnly><EBNJoinSplash /></MembersOnly></P> },
+  { path: "/ebn/start", element: <P><MembersOnly><EBNStart /></MembersOnly></P> },
   { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
   { path: "/training", element: <P><Training /></P> },
   { path: "/price-sheet", element: <P><PriceSheet /></P> },

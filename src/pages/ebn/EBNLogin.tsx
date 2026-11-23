@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import EBNShell from "@/components/ebn/EBNShell";
+import { safeEbnNext } from "@/lib/ebnMembersOnly";
 
 type Mode = "signin" | "signup" | "forgot";
 
 export default function EBNLogin() {
   const nav = useNavigate();
   const [params] = useSearchParams();
-  const afterLogin = params.get("next") === "report" ? "/ebn/my-hub?submit=report" : "/ebn/my-hub";
+  const afterLogin = safeEbnNext(params.get("next")) ?? (params.get("next") === "report" ? "/ebn/my-hub?submit=report" : "/ebn/my-hub");
   const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -59,7 +60,7 @@ export default function EBNLogin() {
         {sentTo ? (
           <div>
             <h1 className="text-2xl font-extrabold">Check your email</h1>
-            <p className="mt-3 text-emerald-200">We sent a confirmation link to <b>{sentTo}</b>. Tap it to finish signing up, then you can upload reports, photos and more.</p>
+            <p className="mt-3 text-emerald-200">We sent a confirmation link to <b>{sentTo}</b>. Tap it to finish signing up. Your membership then waits for approval, and we will email you once you are in.</p>
             <p className="mt-3 text-sm text-emerald-300">Don't see it? Check your spam or promotions folder.</p>
             <Button variant="outline" className="mt-6 w-full bg-white text-stone-900" onClick={() => { setSentTo(null); setMode("signin"); }}>Back to sign in</Button>
           </div>
@@ -68,7 +69,7 @@ export default function EBNLogin() {
             <h1 className="text-2xl font-extrabold">{heading}</h1>
             <p className="mt-1 text-sm text-emerald-300">
               {mode === "signup"
-                ? "Free for every Bobcat. Once you confirm your email you can upload reports, photos and event news. Everything is reviewed before it goes live."
+                ? "The Alumni Bulletin is members only. Create your account and confirm your email, then a chapter leader will approve your membership. You will get an email once you are in."
                 : mode === "forgot" ? "Enter your email and we'll send you a reset link." : "Welcome back, Bobcat."}
             </p>
             <form onSubmit={submit} className="mt-6 space-y-4">

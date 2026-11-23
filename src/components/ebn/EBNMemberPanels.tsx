@@ -575,3 +575,44 @@ export function HeadshotsPanel() {
     </div>
   );
 }
+
+/* ---------- Member requests (approvers only) ---------- */
+export function JoinRequestsPanel() {
+  const [rows, setRows] = useState<{ user_id: string; email: string; full_name: string | null; created_at: string }[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const load = useCallback(() => {
+    call({ action: "join_requests" }).then((r) => setRows(r.rows ?? [])).catch((e) => { toast.error(e.message); setRows([]); });
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const review = async (user_id: string, decision: "approve" | "decline", who: string) => {
+    if (decision === "decline" && !confirm(`Decline ${who}? They will not be able to see the Alumni Bulletin.`)) return;
+    setBusy(user_id);
+    try {
+      await call({ action: "join_review", user_id, decision });
+      toast.success(decision === "approve" ? `${who} is approved and was emailed.` : `${who} was declined.`);
+      load();
+    } catch (e: any) { toast.error(e.message); } finally { setBusy(null); }
+  };
+  return (
+    <div id="join-requests" className={`${card} space-y-3`}>
+      <h2 className="text-xl font-bold">Member requests</h2>
+      <p className="text-sm opacity-80">The site is members only. Approved people can see every page and send photos and reports for review.</p>
+      {rows === null ? <p className="text-sm opacity-70">Loading...</p> : !rows.length ? <p className="text-sm opacity-70">Nobody is waiting right now.</p> : (
+        <ul className="space-y-2">
+          {rows.map((r) => {
+            const who = r.full_name || r.email;
+            return (
+              <li key={r.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-800 px-3 py-2 text-sm">
+                <span><b>{who}</b>{r.full_name && <span className="opacity-70"> · {r.email}</span>}<span className="block text-xs opacity-70">Asked {new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
+                <span className="flex gap-2">
+                  <Button size="sm" disabled={busy === r.user_id} onClick={() => review(r.user_id, "approve", who)}>Approve</Button>
+                  <Button size="sm" variant="outline" className="bg-white text-stone-900" disabled={busy === r.user_id} onClick={() => review(r.user_id, "decline", who)}>Decline</Button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

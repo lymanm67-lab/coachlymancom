@@ -11,7 +11,7 @@ import TbarSurveyResults from "@/components/ebn/TbarSurveyResults";
 import { ChevronDown } from "lucide-react";
 import { EBN_THEME } from "@/lib/ebnLinks";
 import { useEbnPrintMode } from "@/lib/ebnPrint";
-import { ApprovalQueue, GroupMePanel, HeadshotsPanel, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
+import { ApprovalQueue, GroupMePanel, JoinRequestsPanel, HeadshotsPanel, InvitationsPanel, MembersAdmin, MySubmissions, SharedReports, SubmitForms } from "@/components/ebn/EBNMemberPanels";
 
 export default function EBNMyHub() {
   const nav = useNavigate();
@@ -68,6 +68,7 @@ export default function EBNMyHub() {
       {rank >= 3 && (
         <div className="mt-8 space-y-6">
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Start here</p>
+          {rank >= 4 && <HubGroup title="Member requests" sub="Approve or decline people asking to join" defaultOpen><JoinRequestsPanel /></HubGroup>}
           {rank >= 4 && <HubGroup title="Approval queue" sub="Review member submissions" defaultOpen><ApprovalQueue /></HubGroup>}
           <HubGroup title="T-BAR survey results" sub="Totals, charts and comments"><TbarSurveyResults /></HubGroup>
           <HubGroup title="T-BAR cash plan and simulator" sub="Budget, tickets and sponsors"><TbarCommitteePlanner /></HubGroup>

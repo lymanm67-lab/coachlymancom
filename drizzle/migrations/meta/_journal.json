@@ -449,6 +449,13 @@
       "when": 1795454030574,
       "tag": "0063_live_poll_votes_private_participant",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795467068259,
+      "tag": "0064_alumni_bulletin_members_only",
+      "breakpoints": true
     }
   ]
 }

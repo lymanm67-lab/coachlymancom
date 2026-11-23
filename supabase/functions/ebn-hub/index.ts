@@ -49,6 +49,8 @@ async function sendEmail(to: string[], subject: string, html: string) {
   return ok;
 }
 const DAILY_INVITE_CAP = 150;
+const plainWrap = (body: string) =>
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Alumni Bulletin</p>${body}</div>`;
 const wrap = (body: string) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667"><a href="${HUB}" style="color:#667">Alumni Bulletin</a></p></div>`;
 
@@ -67,15 +69,53 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action ?? "");
 
-    // Open sign-up: a confirmed account with no level becomes a contributor
-    // (can only send items to the approval queue). Never changes an existing level.
+    // Members-only site: a confirmed account with no level asks to join. Lyman or
+    // Kateri approve it in My Hub; nobody gets in on their own. Never changes a level.
     if (action === "self_join") {
-      if (rank > 0) return json({ ok: true, joined: false });
+      if (rank > 0) return json({ ok: true, joined: false, status: "member" });
       if (!me.email || !me.email_confirmed_at) return json({ error: "Please confirm your email first." }, 403);
+      const { data: prev } = await db.from("ebn_join_requests").select("status").eq("user_id", me.id).maybeSingle();
+      if (prev) return json({ ok: true, joined: false, status: prev.status });
       const name = String((me.user_metadata as Record<string, unknown>)?.full_name ?? "").slice(0, 120) || null;
-      const { error } = await db.from("ebn_member_roles").insert({ user_id: me.id, email: me.email.toLowerCase(), full_name: name, level: "contributor", invited_by: null });
+      const { error } = await db.from("ebn_join_requests").insert({ user_id: me.id, email: me.email.toLowerCase(), full_name: name });
       if (error && !String(error.message).includes("duplicate")) return json({ error: error.message }, 400);
-      return json({ ok: true, joined: true });
+      if (!error) {
+        const { data: approvers } = await db.from("ebn_member_roles").select("email").in("level", ["approver", "webmaster"]);
+        const to = [...new Set([OWNER_EMAIL, ...(approvers ?? []).map((a: any) => String(a.email).toLowerCase())])];
+        await sendEmail(to, "New Alumni Bulletin member request",
+          plainWrap(`<p><b>${esc(name ?? "Someone")}</b> (${esc(me.email)}) asked to join the Alumni Bulletin.</p><p><a href="${HUB}/ebn/my-hub#join-requests">Approve or decline in My Hub</a></p>`));
+      }
+      return json({ ok: true, joined: false, status: "pending" });
+    }
+
+    // Approvers see who is waiting to get in.
+    if (action === "join_requests") {
+      if (rank < 4) return json({ error: "Only Lyman or Kateri can review member requests." }, 403);
+      const { data } = await db.from("ebn_join_requests").select("user_id,email,full_name,status,created_at")
+        .eq("status", "pending").order("created_at").limit(500);
+      return json({ ok: true, rows: data ?? [] });
+    }
+
+    // Approve (becomes a contributor: can view and send items for review) or decline.
+    if (action === "join_review") {
+      if (rank < 4) return json({ error: "Only Lyman or Kateri can review member requests." }, 403);
+      const p = z.object({ user_id: z.string().uuid(), decision: z.enum(["approve", "decline"]) }).safeParse(body);
+      if (!p.success) return json({ error: "bad request" }, 400);
+      const { data: r } = await db.from("ebn_join_requests").select("*").eq("user_id", p.data.user_id).maybeSingle();
+      if (!r) return json({ error: "Request not found." }, 404);
+      if (p.data.decision === "approve") {
+        const { data: has } = await db.from("ebn_member_roles").select("user_id").eq("user_id", r.user_id).maybeSingle();
+        if (!has) {
+          const { error } = await db.from("ebn_member_roles").insert({ user_id: r.user_id, email: r.email, full_name: r.full_name, level: "contributor", invited_by: me.id });
+          if (error) return json({ error: error.message }, 400);
+        }
+      }
+      await db.from("ebn_join_requests").update({ status: p.data.decision === "approve" ? "approved" : "declined", reviewed_by: me.id, reviewed_at: new Date().toISOString() }).eq("user_id", r.user_id);
+      if (p.data.decision === "approve") {
+        await sendEmail([r.email], "You're approved for the Alumni Bulletin",
+          plainWrap(`<p>Hi ${esc(r.full_name ?? "there")},</p><p>Your Alumni Bulletin membership is approved. <a href="${HUB}/ebn/login">Sign in here</a> to see meetings, events, photos and T-BAR news.</p>`));
+      }
+      return json({ ok: true });
     }
 
     // Personal invitations to the T-BAR Committee or to monthly meetings and events.
@@ -285,6 +325,7 @@ ${btn(link, "Count me in")}
       }
       const { error } = await db.from("ebn_member_roles").upsert({ user_id: userId, email, full_name: p.data.name ?? null, level: p.data.level, invited_by: me.id });
       if (error) return json({ error: error.message }, 400);
+      await db.from("ebn_join_requests").update({ status: "approved", reviewed_by: me.id, reviewed_at: new Date().toISOString() }).eq("user_id", userId);
       return json({ ok: true, existing });
     }
 
