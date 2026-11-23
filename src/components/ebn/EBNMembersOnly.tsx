@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,15 +11,22 @@ import { EBN_THEME } from "@/lib/ebnLinks";
 /** Shows Hub pages only to signed-in, approved members; open pages pass straight through. */
 export default function EBNMembersOnly({ children }: { children: ReactNode }) {
   const loc = useLocation();
-  if (isEbnOpenPath(loc.pathname)) return <>{children}</>;
-  return <Gate>{children}</Gate>;
+  // Pages load on demand; this boundary keeps that wait inside the page so the page fade-in
+  // above is never hidden mid-animation (which left signed-in members on a blank screen).
+  const page = <Suspense fallback={<Loading />}>{children}</Suspense>;
+  if (isEbnOpenPath(loc.pathname)) return page;
+  return <Gate>{page}</Gate>;
+}
+
+function Loading() {
+  return <EBNShell title="Alumni Bulletin"><p className="py-16 text-center">Loading...</p></EBNShell>;
 }
 
 function Gate({ children }: { children: ReactNode }) {
   const loc = useLocation();
   const nav = useNavigate();
   const { user, rank, loading, joinStatus } = useEbnMember();
-  if (loading) return <EBNShell title="Alumni Bulletin"><p className="py-16 text-center">Loading...</p></EBNShell>;
+  if (loading) return <Loading />;
   if (user && rank >= 1) return <>{children}</>;
 
   const next = encodeURIComponent(loc.pathname + loc.search + loc.hash);
