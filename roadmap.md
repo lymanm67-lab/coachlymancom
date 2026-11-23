@@ -220,4 +220,4 @@
 ## Remove Danita Cornute from outgoing email (Nov 23)
 - [x] Danita Cornute (dcornute24@gmail.com) off every T-BAR email: Dec 1 meeting reminders (Nov 30 and Dec 1 sends), committee approval notes, partner outreach copy; she stays Chair, Events on the page
 
-- [ ] Akron-Canton Bobcatz independent site (Nov 23 2026): same project; remove EBN logo and EBN/OUAA links, add independence notice, keep survey + committees (waiting on name, EBN wording and dues-link answers, then "go")
+- [ ] Akron-Canton Bobcatz independent site (Nov 23 2026): same project; remove EBN logo and EBN/OUAA links, add independence notice, keep survey + committees name: Akron-Canton Bobcats (waiting on EBN wording and dues-link answers, then "go")
