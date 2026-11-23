@@ -65,3 +65,14 @@ describe("Spotlight", () => {
     }
   });
 });
+
+import { readFileSync } from "node:fs";
+describe("member email sender name", () => {
+  it("member emails come from Alumni & Friends Updates, never a Bobcat name", () => {
+    const gmail = readFileSync("supabase/functions/_shared/gmailSend.ts", "utf8");
+    const broadcast = readFileSync("supabase/functions/broadcast-send/index.ts", "utf8");
+    expect(gmail).toContain(`EBN_FROM = '"Alumni & Friends Updates" <ebnakroncanton@gmail.com>'`);
+    expect(broadcast).toContain(`EBN_FROM = "Alumni & Friends Updates <ebn@coachlyman.com>"`);
+    expect(gmail + broadcast).not.toMatch(/Bobcat/i);
+  });
+});

@@ -4,7 +4,7 @@
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_mail/gmail/v1/users/me/messages/send";
 
-export const EBN_FROM = '"Akron/Canton Ebony Bobcat Network" <ebnakroncanton@gmail.com>';
+export const EBN_FROM = '"Alumni & Friends Updates" <ebnakroncanton@gmail.com>';
 
 function b64url(s: string): string {
   const bytes = new TextEncoder().encode(s);

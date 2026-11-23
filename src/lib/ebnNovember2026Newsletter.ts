@@ -135,7 +135,7 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
     <div style="background:${GREEN};padding:22px 28px;text-align:center;">
       <img src="${esc(abs(ebnLogo.url))}" alt="Ebony Bobcat Network" width="140" style="display:block;margin:0 auto 10px;width:140px;max-width:70%;height:auto;border:0;" />
       <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d1fae5;font-weight:700;">${esc(cfg.kicker)}</p>
-      <p style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">Akron/Canton Ebony Bobcat Network</p>
+      <p style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">Alumni & Friends Updates</p>
       <p style="margin:4px 0 0;font-size:12px;color:#a7f3d0;">November 2026 Newsletter | An affiliate of the Ohio University Alumni Association</p>
     </div>
 
@@ -254,7 +254,7 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
     <div style="padding:22px 28px 28px;">
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 12px;"/>
       <p style="margin:0;font-size:11px;line-height:1.6;color:#94a3b8;">
-        You are receiving this because you are on the membership roster for the Akron/Canton Ebony Bobcat Network affiliate.<br/>
+        You are receiving this because you are on the Alumni & Friends Updates mailing list.<br/>
         <a href="${HUB}" style="color:#94a3b8;">akroncantonbobcats.com</a> &nbsp;|&nbsp; <a href="${L.facebook}" style="color:#94a3b8;">facebook.com/EBN330</a><br/>
         <a href="{{unsubscribe_url}}" style="color:#94a3b8;">Unsubscribe</a>
       </p>
@@ -292,7 +292,7 @@ export function novemberCampaignRows(stats: NlStats, approved = false): Campaign
         segment: seg,
         tags: cfg.tags,
         exclude_tags: cfg.excludeTags,
-        from_name: "Akron/Canton Ebony Bobcat Network",
+        from_name: "Alumni & Friends Updates",
         resend_campaign_tag: seg === "local" ? "ebn-akron-canton" : "ebn-out-of-state",
       },
     });

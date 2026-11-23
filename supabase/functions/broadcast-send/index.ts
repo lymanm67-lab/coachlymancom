@@ -141,7 +141,7 @@ serve(async (req) => {
       const filterTags = Array.isArray(filter.tags) ? filter.tags.map(String) : [];
       const isEbn = filterTags.some((t) => EBN_TAGS.includes(t)) ||
         String(filter.resend_campaign_tag || "").includes("ebn");
-      const EBN_FROM = "Akron/Canton Ebony Bobcat Network <ebn@coachlyman.com>";
+      const EBN_FROM = "Alumni & Friends Updates <ebn@coachlyman.com>";
       const EBN_REPLY_TO = "ebnakroncanton@gmail.com";
       const from = isEbn
         ? EBN_FROM

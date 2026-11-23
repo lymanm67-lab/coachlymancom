@@ -74,10 +74,10 @@ export const EBN_SEGMENTS: Record<EbnSegmentKey, {
   local: {
     label: "Akron / Canton members",
     kicker: "Akron and Canton chapter members",
-    audience: "the Akron/Canton Ebony Bobcat Network affiliate",
+    audience: "the Alumni & Friends Updates mailing list",
     segment: {
       tags: ["ebn-akron-canton"],
-      from_name: "Akron/Canton Ebony Bobcat Network",
+      from_name: "Alumni & Friends Updates",
       from_email: "hello@coachlyman.com",
       reply_to: "hello@coachlyman.com",
       resend_campaign_tag: "ebn-akron-canton",
@@ -86,10 +86,10 @@ export const EBN_SEGMENTS: Record<EbnSegmentKey, {
   outofstate: {
     label: "Out of state members",
     kicker: "Bobcats connected from out of state",
-    audience: "the Akron/Canton Ebony Bobcat Network affiliate",
+    audience: "the Alumni & Friends Updates mailing list",
     segment: {
       tags: ["ebn-out-of-state"],
-      from_name: "Akron/Canton Ebony Bobcat Network",
+      from_name: "Alumni & Friends Updates",
       from_email: "hello@coachlyman.com",
       reply_to: "hello@coachlyman.com",
       resend_campaign_tag: "ebn-out-of-state",
@@ -100,7 +100,7 @@ export const EBN_SEGMENTS: Record<EbnSegmentKey, {
 export const EBN_DEFAULTS = {
   issueTitle: "Honoring OUr Legacy, Fighting for OUr Future",
   intro:
-    "Welcome to the first issue of the Akron/Canton Ebony Bobcat Network newsletter. We are an affiliate of the Ohio University Alumni Association, and this letter exists to keep every Black Bobcat in our region informed, connected, and organized.",
+    "Welcome to the first issue of the Alumni & Friends Updates newsletter. We are an affiliate of the Ohio University Alumni Association, and this letter exists to keep every Black Bobcat in our region informed, connected, and organized.",
   localFocus:
     "Akron and Canton sit close enough to move as one affiliate and far enough apart that we have to be intentional about it. Expect meetups that rotate between both cities, service projects tied to local schools, and clear ways to plug in without needing a title.",
   outFocus:
@@ -561,7 +561,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       </table>
 
 
-      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Forever a Bobcat,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Akron/Canton Ebony Bobcat Network</span></p>
+      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Forever a Bobcat,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Alumni & Friends Updates</span></p>
 
       ${h2("Stay connected")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f1f5f9;border-radius:12px;">
@@ -578,7 +578,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
     <div style="padding:22px 28px 28px;">
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 12px;"/>
       <p style="margin:0;font-size:11px;line-height:1.6;color:#94a3b8;">
-        You are receiving this because you are on the membership roster for ${esc(cfg.audience)}.<br/>
+        You are receiving this because you are on ${esc(cfg.audience)}.<br/>
         <a href="${EBN_SITE}" style="color:#94a3b8;">ebonybobcatnetwork.org/ebnakroncanton</a> &nbsp;|&nbsp;
         <a href="${EBN_FACEBOOK}" style="color:#94a3b8;">facebook.com/EBN330</a><br/>
         <a href="{{unsubscribe_url}}" style="color:#94a3b8;">Unsubscribe</a>
