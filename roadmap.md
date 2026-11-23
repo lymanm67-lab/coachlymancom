@@ -5,7 +5,7 @@
 - [x] Site name is Alumni Bulletin everywhere, new link preview picture
 - [x] Dropped "Northeast Ohio" and "Akron-Canton area" from taglines ("friends everywhere")
 - [ ] Member emails, the welcome video narration, a Spotlight series picture and the Level 2 application still name EBN; three old agendas still link to dues (waiting on user)
-- [ ] Lock the Alumni Bulletin so only approved members can view it; Lyman or Kateri approve new sign-ups ; RSVP replies, survey, committee sign-up and headshot upload stay open (waiting on user: Plan Mode approval)
+- [x] Locked the Alumni Bulletin to approved members; Lyman or Kateri approve new sign-ups in My Hub; RSVP replies, survey, committee sign-up, headshot upload and sign-in stay open
 
 ## November EBN newsletter (Nov 19)
 - [x] Newsletter for Dec 1, 9 AM Eastern: Akron/Canton and out-of-state versions, A/B subject + opening, GroupMe link
