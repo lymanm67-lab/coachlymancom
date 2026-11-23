@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Members-only site (Nov 23)
+- [ ] Remove every EBN and Affiliates mention readers see on the site
+- [ ] Change the title to Alumni Bulletin
 - [ ] Lock the Alumni Bulletin so only approved members can view it; Lyman or Kateri approve new sign-ups ; RSVP replies, survey, committee sign-up and headshot upload stay open (waiting on user: Plan Mode approval)
 
 ## November EBN newsletter (Nov 19)
