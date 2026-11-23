@@ -99,7 +99,7 @@ export default function EBNEvents() {
     <EBNShell title="Events">
       <EBNSeo page="events" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Alumni Bulletin</p>
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Where Bobcats Gather</h1>
         <p className="mx-auto mt-3 max-w-xl text-emerald-200">Meetings, service, celebrations and reunions. Show up, give back, and reconnect.</p>
       </motion.div>

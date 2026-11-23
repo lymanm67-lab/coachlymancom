@@ -343,7 +343,7 @@ export function MembersAdmin({ light = false }: { light?: boolean }) {
     try { await call({ action: "set_level", user_id, level }); toast.success("Access updated."); load(); } catch (e: any) { toast.error(e.message); }
   };
   const remove = async (user_id: string, email: string) => {
-    if (!confirm(`Remove ${email} from the Bobcat Hub?`)) return;
+    if (!confirm(`Remove ${email} from the Akron-Canton Alumni Bulletin?`)) return;
     try { await call({ action: "remove", user_id }); toast.success("Removed."); load(); } catch (e: any) { toast.error(e.message); }
   };
   const sel = `rounded-md border p-2 ${inputCls}`;

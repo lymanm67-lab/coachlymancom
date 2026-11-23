@@ -257,7 +257,7 @@ export default function EBNContent() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Bobcat Hub Content</h1>
+        <h1 className="text-2xl font-bold">Alumni Bulletin Content</h1>
         <a className="text-sm underline" href="/ebn" target="_blank" rel="noreferrer">Open the hub</a>
       </div>
       <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") || "agendas"} className="mt-4">

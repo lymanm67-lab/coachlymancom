@@ -68,10 +68,10 @@ const linkGroups: { title: string; links: { to: string; label: string; icon: Rea
   { title: "Marketing", links: [
     { to: "/admin/content-editor", label: "Content Editor", icon: PenSquare },
     { to: "/admin/social-composer", label: "Social Composer", icon: Share2 },
-    { to: "/ebn", label: "Bobcat Hub", icon: ExternalLink, external: true },
+    { to: "/ebn", label: "Alumni Bulletin", icon: ExternalLink, external: true },
     { to: "/admin/ebn/agenda-opens", label: "EBN Agenda Opens", icon: MailOpen },
     { to: "/admin/ebn/members", label: "EBN Member Contacts", icon: MailOpen },
-    { to: "/admin/ebn/content", label: "Bobcat Hub Content", icon: MailOpen },
+    { to: "/admin/ebn/content", label: "Alumni Bulletin Content", icon: MailOpen },
     { to: "/admin/email-templates", label: "Email Templates", icon: Mail },
     { to: "/admin/utm-builder", label: "UTM Builder", icon: Link2 },
     { to: "/admin/social-proof", label: "Social Proof", icon: ThumbsUp },

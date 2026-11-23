@@ -24,7 +24,7 @@ export default function EBNJoinSplash() {
     <EBNShell title="Join">
       <EBNSeo page="join" />
       <div className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Alumni Bulletin</p>
         <h1 className="mt-3 text-4xl font-extrabold md:text-5xl">Two ways to get involved</h1>
         <p className="mx-auto mt-3 max-w-2xl text-emerald-100">Pick the path that fits you. You can do both.</p>
       </div>

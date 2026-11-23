@@ -96,7 +96,7 @@ export default function EBNVolunteer() {
     <EBNShell title="Volunteer">
       <EBNSeo page="volunteer" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Alumni Bulletin</p>
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Pick your event</h1>
         <p className="mx-auto mt-3 max-w-xl text-emerald-200">
           Three events a year, all in Akron. Pick the one you want to help with and tell us how.

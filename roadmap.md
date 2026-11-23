@@ -225,6 +225,7 @@
 
 ## Akron-Canton Alumni Bulletin brief (Nov 23)
 - [x] Home page title changed from "Welcome to the Bobcat Hub" to "Akron-Canton Alumni Bulletin" with the brief's tagline underneath
-- [ ] Decide whether "Akron-Canton Alumni Bulletin" replaces "Akron-Canton Bobcats" sitewide: hero banner, browser tab title, share preview, footer (waiting on user)
+- [x] "Akron-Canton Alumni Bulletin" replaces "Akron-Canton Bobcats" sitewide: hero banner, nav, footer, print header, browser tab, page titles, share preview image, admin/ERP labels; chapter wording kept where it names the chapter (member quotes, bios, history, meeting/volunteer copy, GroupMe name)
+- [ ] Chapter wording still says "Akron-Canton Bobcats" in member emails, the Dec 1 newsletter, agenda titles in the database and the recorded videos (waiting on user: change any of these?)
 - [ ] Domain: option A keep akroncantonbobcats.com, or option B connect akroncantonalumni.com as primary (user must confirm registration and pick before any DNS or primary change) (waiting on user)
 - [ ] Brief's navigation (Home, Community News, Events, Alumni Spotlight, Resources, Contact) vs current hub nav (waiting on user)

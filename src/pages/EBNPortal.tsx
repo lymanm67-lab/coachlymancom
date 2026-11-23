@@ -284,7 +284,7 @@ function WelcomeVideo() {
         <div className="relative aspect-video w-full overflow-hidden rounded-[calc(2rem-3px)] bg-black">
           {playing ? (
             <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-              title="Welcome to the Akron-Canton Bobcat Hub"
+              title="Welcome to the Akron-Canton Alumni Bulletin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen />
           ) : (
@@ -294,7 +294,7 @@ function WelcomeVideo() {
               <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}f2 0%, ${DARK}99 45%, ${DARK}26 100%)` }} />
               <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 py-2 backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: GOLD }} />
-                <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-white md:text-xs">Akron-Canton Bobcat Hub</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-white md:text-xs">Akron-Canton Alumni Bulletin</span>
               </span>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                 <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
@@ -306,7 +306,7 @@ function WelcomeVideo() {
                 <span>
                   <span className="hidden text-xs font-bold uppercase tracking-[0.3em] md:block" style={{ color: GOLD }}>Watch the welcome</span>
                   <span className="mt-1 block text-lg font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
-                  <span className="mt-1 block text-sm text-white/75">A quick tour of the Bobcat Hub</span>
+                  <span className="mt-1 block text-sm text-white/75">A quick tour of the Akron-Canton Alumni Bulletin</span>
                 </span>
                 <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
               </span>
@@ -426,7 +426,7 @@ const AGENDA: AgendaItem[] = [
   { time: "7:11", title: "Member Roll Call", body: "Say hello, share your news and meet the Bobcats who are new this month.", photo: null },
   {
     time: "7:18",
-    title: "Our New Website: The Bobcat Hub",
+    title: "Our New Website: Akron-Canton Alumni Bulletin",
     body: "akroncantonbobcats.com is live. Agendas, events, photo galleries, T-BAR updates, bylaws and meeting notes all live in one place. Bookmark it, sign up for text reminders, and tell another Bobcat.",
     photo: members2,
     url: HUB,
@@ -560,7 +560,7 @@ export default function EBNPortal() {
           <motion.p className="mt-6 text-xs font-bold uppercase tracking-[0.35em]" style={{ color: GOLD }}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Independent alumni information site</motion.p>
           <h1 className="mt-4 text-5xl font-extrabold leading-tight md:text-7xl" style={{ textShadow: "0 4px 24px rgba(0,0,0,.5)" }}>
-            {"Akron-Canton Bobcats".split(" ").map((w, i) => (
+            {"Akron-Canton Alumni Bulletin".split(" ").map((w, i) => (
               <motion.span key={w} className="mr-3 inline-block" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 + i * 0.15, duration: 0.6 }}>{w}</motion.span>
             ))}

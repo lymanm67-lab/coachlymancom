@@ -145,7 +145,7 @@ export function EBNNav() {
     <nav className="sticky top-0 z-30 border-b border-emerald-900 backdrop-blur" style={{ backgroundColor: `${DARK}ee` }}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <Link to={ebnHome()} className="shrink-0 whitespace-nowrap leading-tight" style={{ color: GOLD }}>
-          <span className="block text-sm font-extrabold uppercase tracking-wider">Akron-Canton Bobcats</span>
+          <span className="block text-sm font-extrabold uppercase tracking-wider">Akron-Canton Alumni Bulletin</span>
           <span className="block text-[10px] font-semibold uppercase tracking-widest text-emerald-200">Independent alumni information site</span>
         </Link>
         <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Open menu"
@@ -262,7 +262,7 @@ const BANNERS: Record<string, { img: string; title: string; text: string; countd
   "/ebn/scholarship": { img: scholarshipBanner.url, title: "Investing in the next class", text: "Our gifts help Black students thrive at Ohio University." },
   "/ebn/tbar-committee": { img: committeeBanner.url, title: "Bring everyone home", text: "Help plan the T-BAR 2028 reunion with a committee that fits you." },
   "/ebn/text-reminders": { img: remindersBanner.url, title: "Never miss a meeting", text: "A friendly text before every chapter meeting." },
-  "/ebn/share": { img: shareBanner.url, title: "Share your news", text: "Wins, photos and updates for the Bobcat Hub." },
+  "/ebn/share": { img: shareBanner.url, title: "Share your news", text: "Wins, photos and updates for the Akron-Canton Alumni Bulletin." },
   "/ebn/my-hub": { img: myHubBanner.url, title: "Your chapter home", text: "Your profile, your submissions and your member tools." },
   "/ebn/login": { img: loginBanner.url, title: "Welcome back, Bobcat", text: "Sign in to your Alumni Portal." },
 };
@@ -333,7 +333,7 @@ export function EBNFooter() {
           ↑ Back to top
         </button>
       </nav>
-      <p className="font-bold" style={{ color: GOLD }}>Akron-Canton Bobcats</p>
+      <p className="font-bold" style={{ color: GOLD }}>Akron-Canton Alumni Bulletin</p>
       <p className="text-xs uppercase tracking-widest">Independent alumni information site</p>
       <div className="mt-3 flex flex-wrap justify-center gap-4">
         {links.map((l) => (
@@ -369,7 +369,7 @@ export default function EBNShell({ title, children }: { title: string; children:
       )}
       <main className="mx-auto max-w-5xl px-4 py-10">
         <div className="ebn-print-only ebn-print-header">
-          <strong>Akron-Canton Bobcats</strong> (independent alumni information site) · {title}
+          <strong>Akron-Canton Alumni Bulletin</strong> (independent alumni information site) · {title}
           <span> · hub.akroncantonbobcats.com{path} · Printed {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
         </div>
         {PRINTABLE.has(path) && <div className="-mt-4 mb-4 flex justify-end"><EBNPrintButton /></div>}
