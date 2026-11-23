@@ -216,3 +216,6 @@
 
 - [ ] Dec 1 T-BAR meeting reminders (RSVP + questions until Dec 1 6 PM ET (1 hour before), agenda attached) to T-BAR committee + volunteers: sends Nov 23, Nov 30, Dec 1 at 9 AM ET; built, test copy sent; schedule waits on Lyman approval
 - [x] Dec 1 meeting invite + reminders to EBN national board, affiliate presidents and Dr. Patricia Akerman (chalkinc@aol.com), leaders wording; approved, on for Nov 23
+
+## Remove Danita Cornute from outgoing email (Nov 23)
+- [ ] Danita Cornute (dcornute24@gmail.com) removed from the emails Lyman names; waiting on which emails (Dec 1 meeting emails / committee approval notes / Nov newsletter / chapter broadcasts)
