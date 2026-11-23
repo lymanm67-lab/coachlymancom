@@ -45,4 +45,3 @@
 - The public T-BAR committee tally reads daily join-request counts only through security-definer ebn_tbar_committee_daily (numbers, New York dates) shaped by src/lib/tbarCommitteeTally.ts (tested), so sign-up names and contacts stay editor-only.
 - Flyer import: admin-only ebn-flyer-import (aiGuard) only returns fields per _shared/flyerRules.ts (tested); the events editor fills a hidden draft, so nothing goes public unsaved.
 - Private columns stay hidden via *_public_* copies or column grants; select named columns, not `*`.
-- Public Bobcat Hub pages are an independent site: name and HUB_DISCLOSURE live in src/lib/ebnLinks.ts, and hub pages never show the EBN logo or link to EBN, OUAA, Joinit dues, the OU Bobcat Network group or donations (committee-only Level 2 form link excepted); src/lib/hubIndependence.test.ts enforces it, while member emails may still use those links.
