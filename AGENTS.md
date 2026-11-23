@@ -44,4 +44,4 @@
 - T-BAR committee list data (TBAR_COMMITTEES) lives in supabase/functions/_shared/tbarCommittees.ts and is re-exported by src/lib/tbarCommittee.ts, so the survey, sign-up form and volunteer invite email list the same committees.
 - The public T-BAR committee tally reads daily join-request counts only through security-definer ebn_tbar_committee_daily (numbers, New York dates) shaped by src/lib/tbarCommitteeTally.ts (tested), so sign-up names and contacts stay editor-only.
 - Flyer import: admin-only ebn-flyer-import (aiGuard) only returns fields per _shared/flyerRules.ts (tested); the events editor fills a hidden draft, so nothing goes public unsaved.
-- Private columns never go public: RPCs read trigger-filled *_public_* copies; likes, comments and poll votes use column SELECT grants (select named columns, never `*`).
+- Private columns stay hidden via *_public_* copies or column grants; select named columns, not `*`.
