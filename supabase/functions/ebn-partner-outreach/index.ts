@@ -7,7 +7,7 @@ import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 const WINDOW_START = Date.parse("2026-11-20T13:38:00Z");
 const WINDOW_END = Date.parse("2026-11-20T13:55:00Z");
 
-const CC = "lymanm67@gmail.com, hartlaw1@sbcglobal.net, dcornute24@gmail.com";
+const CC = "lymanm67@gmail.com, hartlaw1@sbcglobal.net";
 const SUBJECT = "Partnering for T-BAR 2028: Honoring Ohio University History and Connecting with the Athens Community";
 const RECIPIENTS = [
   "mmccarey@ci.athens.oh.us", "mccarey@ohio.edu",

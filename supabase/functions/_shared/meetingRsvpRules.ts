@@ -63,7 +63,6 @@ export const LEADERS: { email: string; name: string | null; greet: string | null
   { email: "fziglar@ferneway.com", name: "Ferne A. Ziglar", greet: "Ferne" },
   { email: "trebornotron@sbcglobal.net", name: null, greet: null },
   { email: "stellaantwine@yahoo.com", name: "Stella Antwine", greet: "Stella" },
-  { email: "dcornute24@gmail.com", name: "Danita Cornute", greet: "Danita" },
   { email: "lmcwhite2008@gmail.com", name: "LaWanna White", greet: "LaWanna" },
   { email: "bordenk612@gmail.com", name: null, greet: null },
   { email: "a.milbry@yahoo.com", name: "Armana Milbry", greet: "Armana" },
@@ -77,9 +76,12 @@ export const LEADERS: { email: string; name: string | null; greet: string | null
 /** Leaders are added to the sends only after Lyman approves their test copy. */
 export const LEADERS_ON = true;
 
+/** People Lyman took off T-BAR email on Nov 23, 2026. They keep their committee role; no meeting reminder goes to them. */
+export const NO_TBAR_EMAIL = new Set(["dcornute24@gmail.com"]);
+
 /** Committee and volunteer contacts first, then leaders not already on those lists. */
 export function withLeaders(committee: { email: string; name: string | null }[], on = LEADERS_ON) {
-  const all = dedupeRecipients(on ? [...committee, ...LEADERS] : committee);
+  const all = dedupeRecipients(on ? [...committee, ...LEADERS] : committee).filter((r) => !NO_TBAR_EMAIL.has(r.email));
   const committeeSet = new Set(dedupeRecipients(committee).map((r) => r.email));
   return all.map((r) => ({ ...r, leader: !committeeSet.has(r.email) }));
 }

@@ -151,7 +151,7 @@ ${btn(link, "Count me in")}
         })).min(1).max(60),
         subject: z.string().trim().min(1).max(200),
         html: z.string().min(1).max(60000),
-        // One address, or up to 5 (for example Lyman, April and Danita on committee notes).
+        // One address, or up to 5 (for example Lyman and April on committee notes).
         cc: z.union([
           z.string().trim().toLowerCase().email().max(255),
           z.array(z.string().trim().toLowerCase().email().max(255)).min(1).max(5),

@@ -218,4 +218,4 @@
 - [x] Dec 1 meeting invite + reminders to EBN national board, affiliate presidents and Dr. Patricia Akerman (chalkinc@aol.com), leaders wording; approved, on for Nov 23
 
 ## Remove Danita Cornute from outgoing email (Nov 23)
-- [ ] Danita Cornute (dcornute24@gmail.com) removed from the emails Lyman names; waiting on which emails (Dec 1 meeting emails / committee approval notes / Nov newsletter / chapter broadcasts)
+- [x] Danita Cornute (dcornute24@gmail.com) off every T-BAR email: Dec 1 meeting reminders (Nov 30 and Dec 1 sends), committee approval notes, partner outreach copy; she stays Chair, Events on the page

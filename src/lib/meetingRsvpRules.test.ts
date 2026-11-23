@@ -31,4 +31,10 @@ describe("December 1 meeting reminders", () => {
   it("leaves leaders out until approved", () => {
     expect(withLeaders([{ email: "a@x.com", name: "Ann" }], false)).toEqual([{ email: "a@x.com", name: "Ann", leader: false }]);
   });
+  it("keeps Danita Cornute out of the December 1 meeting emails", () => {
+    expect(LEADERS.some((l) => l.email === "dcornute24@gmail.com")).toBe(false);
+    const out = withLeaders([{ email: "dcornute24@gmail.com", name: "Danita Cornute" }, { email: "a@x.com", name: "Ann" }], true);
+    expect(out.some((r) => r.email === "dcornute24@gmail.com")).toBe(false);
+    expect(out.some((r) => r.email === "a@x.com")).toBe(true);
+  });
 });

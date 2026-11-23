@@ -4,6 +4,9 @@
 export const LYMAN = "lymanm67@gmail.com";
 export const APRIL = "hartlaw1@sbcglobal.net";
 export const DANITA = "dcornute24@gmail.com";
+
+/** People Lyman took off T-BAR email on Nov 23, 2026. They keep their committee role on the page; no T-BAR email goes to them. */
+export const NO_TBAR_EMAIL = new Set([DANITA]);
 export const TBAR_PAGE = "https://hub.akroncantonbobcats.com/ebn/tbar";
 
 /** Starting vacant seats; ebn_tbar_filled_chairs rows are subtracted at approval time. */
@@ -45,12 +48,16 @@ const meetingBlock = (m: Meeting) => m
 
 export function welcomeEmail(a: Approval) {
   const chair = TBAR_CHAIRS[a.committee];
+  // A chair taken off T-BAR email is still the chair, but the co-chairs make the introduction.
+  const chairReachesOut = chair && !NO_TBAR_EMAIL.has(chair.email);
   const isChair = a.role === "chair";
   const subject = isChair ? `You're the new T-BAR ${a.committee} chair` : `Welcome to the T-BAR ${a.committee} committee`;
   const seat = isChair
     ? `<p>You're approved as <strong>Chair of the ${esc(a.committee)} committee</strong>. Thank you for stepping up to lead this team. Dr. Lyman Montgomery and April Hart, Esq., Planning Committee Co-Chairs, will follow up with your next steps.</p>`
     : `<p>You're approved as a <strong>member of the ${esc(a.committee)} committee</strong>.</p>` + (chair
-      ? `<p>Your committee chair is <strong>${esc(chair.name)}</strong>, who will reach out to you soon.</p>`
+      ? chairReachesOut
+        ? `<p>Your committee chair is <strong>${esc(chair.name)}</strong>, who will reach out to you soon.</p>`
+        : `<p>Your committee chair is <strong>${esc(chair.name)}</strong>. Dr. Lyman Montgomery and April Hart, Esq., Planning Committee Co-Chairs, will connect you with the team.</p>`
       : `<p>This committee's chair seat is still open, so Dr. Lyman Montgomery and April Hart, Esq., Planning Committee Co-Chairs, are your contacts for now.</p>`);
   const html = wrap(`<p>Hi ${esc(first(a.name))},</p>
 <p>Thank you for joining the planning team for the Templeton-Blackburn Alumni Reunion (T-BAR) 2028 at Ohio University.</p>
@@ -61,13 +68,15 @@ ${meetingBlock(a.meeting)}
   return { subject, html };
 }
 
-/** Note to the committee chair (or the co-chairs when the seat is open), CC Lyman, April and Danita. */
+/** Note to the committee chair (or the co-chairs when the seat is open), CC Lyman and April. */
 export function chairNote(a: Approval) {
   const chair = TBAR_CHAIRS[a.committee];
   const isChair = a.role === "chair";
-  const to = chair && !isChair ? chair.email : LYMAN;
-  const cc = [LYMAN, APRIL, DANITA].filter((e) => e !== to).join(", ");
-  const hello = chair && !isChair ? first(chair.name) : "Lyman, April and Danita";
+  // Lyman took Danita off T-BAR email on Nov 23, 2026: she stays Chair, Events on the page, but no note goes to her.
+  const notify = chair && !isChair && !NO_TBAR_EMAIL.has(chair.email) ? chair : null;
+  const to = notify ? notify.email : LYMAN;
+  const cc = [LYMAN, APRIL].filter((e) => e !== to).join(", ");
+  const hello = notify ? first(notify.name) : "Lyman and April";
   const subject = isChair ? `New T-BAR chair: ${a.name}, ${a.committee}` : `New T-BAR member: ${a.name} joined ${a.committee}`;
   const what = isChair
     ? `<p><strong>${esc(a.name)}</strong> was approved as <strong>Chair of ${esc(a.committee)}</strong>. That chair seat is now closed on the T-BAR page.</p>`

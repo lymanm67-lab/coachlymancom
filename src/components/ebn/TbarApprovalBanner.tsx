@@ -47,7 +47,7 @@ export default function TbarApprovalBanner({ onChange }: { onChange: () => void 
           {rows.length} new committee sign-up{rows.length === 1 ? "" : "s"} waiting for your approval
         </p>
       </div>
-      <p className="mt-1 text-xs text-emerald-200">Only Hub approvers see this. Approve adds the person to the Members list on this page. Approving a chair request closes that chair seat. The person gets a welcome email, and their chair, Lyman, April and Danita get a note.</p>
+      <p className="mt-1 text-xs text-emerald-200">Only Hub approvers see this. Approve adds the person to the Members list on this page. Approving a chair request closes that chair seat. The person gets a welcome email, and their chair, Lyman and April get a note.</p>
       <ul className="mt-3 space-y-2">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black/20 p-3">
