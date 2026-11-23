@@ -219,3 +219,5 @@
 
 ## Remove Danita Cornute from outgoing email (Nov 23)
 - [x] Danita Cornute (dcornute24@gmail.com) off every T-BAR email: Dec 1 meeting reminders (Nov 30 and Dec 1 sends), committee approval notes, partner outreach copy; she stays Chair, Events on the page
+
+- [ ] Akron-Canton Bobcatz independent alumni site (uploaded brief, Nov 23 2026): waiting on where it lives (new site vs replace Hub) and Plan Mode approval
