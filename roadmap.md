@@ -229,3 +229,6 @@
 - [ ] Chapter wording still says "Akron-Canton Bobcats" in member emails, the Dec 1 newsletter, agenda titles in the database and the recorded videos (waiting on user: change any of these?)
 - [ ] Domain: option A keep akroncantonbobcats.com, or option B connect akroncantonalumni.com as primary (user must confirm registration and pick before any DNS or primary change) (waiting on user)
 - [ ] Brief's navigation (Home, Community News, Events, Alumni Spotlight, Resources, Contact) vs current hub nav (waiting on user)
+- [ ] Move the Bulletin to akroncantonalumni.com (not registered yet: user must buy it), then forward akroncantonbobcats.com addresses to it without setting a primary domain
+- [ ] New top menu: Home, Community News, Events, Alumni Spotlight, Resources, Contact (waiting on "go")
+- [ ] Home page agenda item "Our New Website": change to new address or remove (waiting on user)
