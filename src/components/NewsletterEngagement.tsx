@@ -10,7 +10,6 @@ type ReactionKind = "like" | "heart";
 
 interface Comment {
   id: string;
-  user_id: string;
   display_name: string;
   body: string;
   created_at: string;
@@ -36,6 +35,7 @@ export default function NewsletterEngagement({ slug }: { slug: string }) {
   const [counts, setCounts] = useState<Record<ReactionKind, number>>({ like: 0, heart: 0 });
   const [mine, setMine] = useState<Record<ReactionKind, boolean>>({ like: false, heart: false });
   const [comments, setComments] = useState<Comment[]>([]);
+  const [myCommentIds, setMyCommentIds] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("");
   const [body, setBody] = useState("");
@@ -83,19 +83,27 @@ export default function NewsletterEngagement({ slug }: { slug: string }) {
   }
 
   async function loadComments() {
+    // Author account IDs stay private; "mine" comes from a lookup scoped to the signed-in reader.
     const { data } = await supabase
       .from("newsletter_comments")
-      .select("id,user_id,display_name,body,created_at")
+      .select("id,display_name,body,created_at")
       .eq("slug", slug)
       .order("created_at", { ascending: false });
     setComments((data as Comment[]) ?? []);
+    const { data: session } = await supabase.auth.getSession();
+    if (session.session) {
+      const { data: ids } = await supabase.rpc("my_newsletter_comment_ids" as any, { _slug: slug });
+      setMyCommentIds(new Set(((ids as string[] | null) ?? []).map(String)));
+    } else {
+      setMyCommentIds(new Set());
+    }
   }
 
   useEffect(() => {
     loadReactions();
     loadComments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  }, [slug, userId]);
 
   async function toggleReaction(kind: ReactionKind) {
     if (mine[kind]) {
@@ -243,7 +251,7 @@ export default function NewsletterEngagement({ slug }: { slug: string }) {
                     </span>
                   </div>
                   <p className="font-body text-sm whitespace-pre-wrap text-foreground/90">{c.body}</p>
-                  {userId === c.user_id && (
+                  {myCommentIds.has(c.id) && (
                     <button
                       type="button"
                       onClick={() => deleteComment(c.id)}

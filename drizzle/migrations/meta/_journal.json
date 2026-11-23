@@ -435,6 +435,13 @@
       "when": 1795322546591,
       "tag": "0061_ebn_meeting_rsvps",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795452779096,
+      "tag": "0062_newsletter_engagement_private_columns",
+      "breakpoints": true
     }
   ]
 }

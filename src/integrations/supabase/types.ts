@@ -16722,6 +16722,7 @@ export type Database = {
       is_free_published_event: { Args: { _event_id: string }; Returns: boolean }
       lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
+      my_newsletter_comment_ids: { Args: { _slug: string }; Returns: string[] }
       my_newsletter_reactions: {
         Args: { _fingerprint: string; _slug: string }
         Returns: string[]
