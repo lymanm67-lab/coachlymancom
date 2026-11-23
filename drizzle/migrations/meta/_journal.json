@@ -442,6 +442,13 @@
       "when": 1795452779096,
       "tag": "0062_newsletter_engagement_private_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795454030574,
+      "tag": "0063_live_poll_votes_private_participant",
+      "breakpoints": true
     }
   ]
 }

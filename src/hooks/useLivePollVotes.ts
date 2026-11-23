@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 export interface PollVote {
   id: string;
   poll_id: string;
-  participant_id: string;
   answer: any;
   created_at: string;
 }
@@ -25,7 +24,7 @@ export function useLivePollVotes(pollId: string | null | undefined) {
 
     supabase
       .from("live_poll_votes")
-      .select("*")
+      .select("id, poll_id, answer, created_at")
       .eq("poll_id", pollId)
       .then(({ data }) => {
         if (active && data) setVotes(data as PollVote[]);

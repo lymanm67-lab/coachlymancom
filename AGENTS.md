@@ -45,3 +45,4 @@
 - The public T-BAR committee tally reads daily join-request counts only through security-definer ebn_tbar_committee_daily (numbers, New York dates) shaped by src/lib/tbarCommitteeTally.ts (tested), so sign-up names and contacts stay editor-only.
 - Flyer import: admin-only ebn-flyer-import (aiGuard) only returns fields per _shared/flyerRules.ts (tested); the events editor fills a hidden draft, so nothing goes public unsaved.
 - Public RPCs read trigger-filled *_public_* copies as the caller, so private columns never leak.
+- Public likes, comments and poll votes use column-level SELECT grants that leave out voter codes and account IDs, so browsers must select named columns, never `*`.
