@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Members-only site (Nov 23)
-- [ ] Lock the Alumni Bulletin so only approved members can view it; Lyman or Kateri approve new sign-ups (waiting on user: which pages stay open, and Plan Mode approval)
+- [ ] Lock the Alumni Bulletin so only approved members can view it; Lyman or Kateri approve new sign-ups ; RSVP replies, survey, committee sign-up and headshot upload stay open (waiting on user: Plan Mode approval)
 
 ## November EBN newsletter (Nov 19)
 - [x] Newsletter for Dec 1, 9 AM Eastern: Akron/Canton and out-of-state versions, A/B subject + opening, GroupMe link
