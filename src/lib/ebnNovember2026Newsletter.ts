@@ -158,9 +158,9 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
       ${caption("Groceries lined up and ready for Akron families")}
       <div style="margin:12px 0 0;">${btn("See all the photos", L.photos, "#0f172a")}</div>
 
-      ${h2("Now live: our new website, the Akron-Canton Alumni Bulletin")}
-      ${p("Our chapter has a new home online. The Akron-Canton Alumni Bulletin brings our meeting agendas, recordings, events calendar, photo albums, Spotlight stories and T-BAR 2028 updates together in one place. Watch the short welcome video for a quick tour, then take a look around.")}
-      <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Akron-Canton Alumni Bulletin")}</a>
+      ${h2("Now live: our new website, the Alumni Bulletin")}
+      ${p("Our chapter has a new home online. The Alumni Bulletin brings our meeting agendas, recordings, events calendar, photo albums, Spotlight stories and T-BAR 2028 updates together in one place. Watch the short welcome video for a quick tour, then take a look around.")}
+      <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Alumni Bulletin")}</a>
       ${caption("Tap to watch the welcome and a quick tour of the website")}
       <div style="margin:12px 0 0;">${btn("Watch the welcome video", L.welcomeVideo)}${btn("Visit the website", L.hub, "#0f172a")}</div>
 

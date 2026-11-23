@@ -1,8 +1,10 @@
 # Roadmap
 
 ## Members-only site (Nov 23)
-- [ ] Remove every EBN and Affiliates mention readers see on the site
-- [ ] Change the title to Alumni Bulletin
+- [x] Removed every EBN and Affiliates mention on the site (reworded, Our Story included, saved meeting/event/album text too; backup kept)
+- [x] Site name is Alumni Bulletin everywhere, new link preview picture
+- [x] Dropped "Northeast Ohio" and "Akron-Canton area" from taglines ("friends everywhere")
+- [ ] Member emails, the welcome video narration, a Spotlight series picture and the Level 2 application still name EBN; three old agendas still link to dues (waiting on user)
 - [ ] Lock the Alumni Bulletin so only approved members can view it; Lyman or Kateri approve new sign-ups ; RSVP replies, survey, committee sign-up and headshot upload stay open (waiting on user: Plan Mode approval)
 
 ## November EBN newsletter (Nov 19)

@@ -246,7 +246,7 @@ function AttendanceScenarios() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven affiliate gifts, with every ticket at early bird. The committee reports sponsors are signed.</p>
+      <p className="mt-2 text-xs text-emerald-300">All three keep 14 Corporate and 2 Diamond sponsors, 20 vendors and the seven chapter gifts, with every ticket at early bird. The committee reports sponsors are signed.</p>
     </div>
   );
 }
@@ -273,7 +273,7 @@ function HistoryCompare({ inputs, info }: { inputs: TbarInputs; info: HistoryInf
       </div>
       <p className="mt-2 text-xs text-emerald-300">
         Average historical loss: {money(-info.average_loss)}.
-        {info.verified ? ` Source: ${info.source}. Years: ${info.years}. Basis: ${info.basis}.` : ""} Past figures are listed revenue less expenses, not amounts EBN owed.
+        {info.verified ? ` Source: ${info.source}. Years: ${info.years}. Basis: ${info.basis}.` : ""} Past figures are listed revenue less expenses, not amounts the alumni network owed.
       </p>
     </div>
   );
@@ -540,8 +540,8 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             <div className="mt-4 space-y-5">
               <Control label="All Access share of paid registrations" value={Math.round(inputs.allAccessShare * 100)} min={0} max={100} step={5} suffix="%"
                 onChange={(v) => set({ allAccessShare: v / 100 })} hint={`${r.basic} Basic and ${r.allAccess} All Access. Start: 60% Basic, 40% All Access.`} />
-              <Control label="Affiliates giving" value={inputs.affiliateGifts} min={0} max={C.affiliates.count} step={1} onChange={(v) => set({ affiliateGifts: v })} hint="Start: all seven." />
-              <Control label="Gift per affiliate" value={inputs.affiliateGift} min={0} max={1000} step={50} prefix="$" onChange={(v) => set({ affiliateGift: v })} hint="Start: $400." />
+              <Control label="Chapters giving" value={inputs.affiliateGifts} min={0} max={C.affiliates.count} step={1} onChange={(v) => set({ affiliateGifts: v })} hint="Start: all seven." />
+              <Control label="Gift per chapter" value={inputs.affiliateGift} min={0} max={1000} step={50} prefix="$" onChange={(v) => set({ affiliateGift: v })} hint="Start: $400." />
               <Control label="In-kind offsets (campus space or services)" value={inputs.inKindOffset} min={0} max={30000} step={500} prefix="$" onChange={(v) => set({ inKindOffset: v })}
                 hint="Counts only when it replaces a budgeted shared cost. Never added to revenue." />
               <Control label="Direct cost per All Access package" value={inputs.allAccessCost} min={60} max={250} step={5} prefix="$" onChange={(v) => set({ allAccessCost: v })} hint="Start: $130." />
@@ -580,7 +580,7 @@ export function TbarScenarioExplorer({ mode, corporateReceived = 0, history = nu
             </p>
           )}
           <p className="text-xs text-emerald-300">
-            Break-even uses the funding, ticket mix and costs set here. The committee reports sponsors are signed. Affiliate gifts are still planning assumptions.
+            Break-even uses the funding, ticket mix and costs set here. The committee reports sponsors are signed. Chapter gifts are still planning assumptions.
           </p>
           <Breakdown r={r} base={baseR} baseLabel={baseLabel} />
           <ChartCard title="Break-even curve" sub="Surplus or deficit at every crowd size, with your other settings held where they are.">

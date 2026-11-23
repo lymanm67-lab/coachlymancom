@@ -470,7 +470,7 @@ export function stressTests(i: TbarInputs, cuts: ScopeCut[] = REDUCED_SCOPE_CUTS
     { label: "All Access costs $20 more", detail: "Per package, including sponsor passes", net: computeTbar({ ...i, allAccessCost: i.allAccessCost + 20 }).net },
     { label: "Shared costs $10,000 over", detail: "Venue, talent, AV and the rest", net: computeTbar({ ...i, sharedCap: i.sharedCap + 10000 }).net },
     { label: "Reduced scope", detail: "Illustrative cuts applied", net: computeTbar(applyScopeCuts(i, cuts)).net },
-    { label: "No sponsors or vendors", detail: "Affiliate gifts kept", net: computeTbar({ ...i, corporate: 0, diamond: 0, vendors: 0, foodTrucks: 0, merchTents: 0 }).net },
+    { label: "No sponsors or vendors", detail: "Chapter gifts kept", net: computeTbar({ ...i, corporate: 0, diamond: 0, vendors: 0, foodTrucks: 0, merchTents: 0 }).net },
   ];
 }
 

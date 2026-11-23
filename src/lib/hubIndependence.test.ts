@@ -32,7 +32,20 @@ describe("Bobcat Hub independence", () => {
 
   it("states it is not affiliated with Ohio University, OUAA or EBN", () => {
     expect(HUB_DISCLOSURE).toBe(
-      "Akron-Canton Alumni Bulletin is independently operated and has no affiliation with or endorsement from Ohio University, the Ohio University Alumni Association, or the Ebony Bobcat Network.",
+      "Alumni Bulletin is independently operated and has no affiliation with or endorsement from Ohio University, the Ohio University Alumni Association, or any national alumni network.",
     );
+  });
+
+  it("never names EBN or the Ebony Bobcat Network in page text", () => {
+    const hits = src.flatMap(({ f, s }) =>
+      s.split("\n")
+        .filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l))
+        .filter((l) => /\bEBN\b|Ebony Bobcat Network/.test(l))
+        .map((l) => `${f}: ${l.trim().slice(0, 80)}`));
+    expect(hits).toEqual([]);
+  });
+
+  it("uses the site name Alumni Bulletin, not the old Akron-Canton name", () => {
+    expect(src.filter(({ s }) => s.includes("Akron-Canton Alumni Bulletin")).map(({ f }) => f)).toEqual([]);
   });
 });

@@ -96,7 +96,7 @@ export default function EBNVolunteer() {
     <EBNShell title="Volunteer">
       <EBNSeo page="volunteer" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Alumni Bulletin</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Alumni Bulletin</p>
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Pick your event</h1>
         <p className="mx-auto mt-3 max-w-xl text-emerald-200">
           Three events a year, all in Akron. Pick the one you want to help with and tell us how.
@@ -159,7 +159,7 @@ export default function EBNVolunteer() {
           <CheckCircle2 className="mx-auto h-12 w-12" style={{ color: GOLD }} />
           <h2 className="mt-4 text-2xl font-extrabold">Thank you, you're on the list</h2>
           <p className="mt-3 text-emerald-100">
-            We have your name down for <b>{done}</b>. Someone from the affiliate will follow up with the details.
+            We have your name down for <b>{done}</b>. Someone from our chapter will follow up with the details.
             {form.text_reminders && form.phone ? " We'll text you reminders too." : ""}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -230,7 +230,7 @@ export default function EBNVolunteer() {
             {busy ? "Sending..." : <><Send className="h-4 w-4" />{picked ? `Sign up for ${ev?.title}` : "Pick an event above first"}</>}
           </button>
           <p className="mt-3 flex items-center justify-center gap-2 text-xs text-emerald-300">
-            <Users className="h-3 w-3" />Your details go straight to the affiliate team. Questions? <Mail className="h-3 w-3" />ebnakroncanton@gmail.com
+            <Users className="h-3 w-3" />Your details go straight to our chapter team. Questions? <Mail className="h-3 w-3" />ebnakroncanton@gmail.com
           </p>
         </motion.div>
       )}

@@ -56,7 +56,7 @@ const SLIDES = [hubB, members1, mixer, childsAward, cleanup, greekLife, dadsAwar
 
 type Spot = { img: { url: string }; name: string; role: string; quote: string; story: { h: string; t: string }[] };
 const SPOTLIGHTS: Spot[] = [
-  { img: spLyman, name: "Dr. Lyman Montgomery", role: "Affiliate President · Advocate and speaker",
+  { img: spLyman, name: "Dr. Lyman Montgomery", role: "Chapter President · Advocate and speaker",
     quote: "This network is more than an alumni group. It's a movement.",
     story: [
       { h: "Why the Akron-Canton Bobcats?", t: "As a proud Ohio University alumnus, my journey has always been about advocacy, empowerment and impact. I joined the Akron-Canton Bobcats to give back, uplift and continue the fight for equity and opportunity. My passion for civil rights started at OHIO: leading protests, speaking out against injustice and helping bring BET to campus. I was inspired by Dr. Francine \"Mama\" Childs, who taught us not just to witness history, but to make it." },
@@ -64,16 +64,16 @@ const SPOTLIGHTS: Spot[] = [
       { h: "Why join?", t: "Beyond graduation, my mission has expanded globally, speaking to over 35,000 people about education and empowerment. If you're looking to make an impact, build a legacy and stay connected to a powerful community, this is where you belong. Join us. Let's make history together." },
     ] },
   { img: spEbony, name: "Dr. Eboni Pringle", role: "Vice President, Akron-Canton Bobcats",
-    quote: "Ebony Bobcats are successful, kind, generous, and fun!",
+    quote: "Bobcats are successful, kind, generous, and fun!",
     story: [
-      { h: "Why the Akron-Canton Bobcats?", t: "The opportunity to connect with fellow Bobcats and support future Ebony Bobcats interested in attending OU." },
+      { h: "Why the Akron-Canton Bobcats?", t: "The opportunity to connect with fellow Bobcats and support future Bobcats interested in attending OU." },
       { h: "Cherished OU memory", t: "One of my most unforgettable moments was being recognized as a John Newton Templeton Senior Leader of the Year. During my time at OU, I served as president of multiple organizations, and receiving this honor was truly meaningful." },
-      { h: "Why join?", t: "It's an honor to work alongside fellow alumni to support future Ebony Bobcats. In these uncertain times, the fellowship and collective efforts of our Bobcat family have been incredibly rewarding." },
+      { h: "Why join?", t: "It's an honor to work alongside fellow alumni to support future Bobcats. In these uncertain times, the fellowship and collective efforts of our Bobcat family have been incredibly rewarding." },
     ] },
   { img: spTracy, name: "Tracy Carter", role: "Founding President",
     quote: "If you loved your OU journey, consider joining a local Bobcat alumni group!",
     story: [
-      { h: "What inspired you?", t: "I attended the 2019 BAR breakfast and was inspired by former OU President Dr. McDavis' call for alumni to support the EBN mission. After returning home, I connected with fellow alumni Myra Snipes, Dr. Greg Hill and Dr. Eboni Pringle, and in February 2020, the Akron/Canton Affiliate was officially launched." },
+      { h: "What inspired you?", t: "I attended the 2019 BAR breakfast and was inspired by former OU President Dr. McDavis' call for alumni to support the alumni network's mission. After returning home, I connected with fellow alumni Myra Snipes, Dr. Greg Hill and Dr. Eboni Pringle, and in February 2020, the Akron/Canton chapter was officially launched." },
       { h: "Cherished OU memory", t: "Meeting my roommate, Dr. Tyjaun Lee. We quickly became sisters and bonded with another roommate pair, Nia Posey and Dr. Eboni Pringle. To this day, we travel together twice a year, including Seattle, where we saw Lauryn Hill on her 25th Anniversary Tour." },
       { h: "Why join?", t: "Together, we support future students, stay connected with alumni and engage in university initiatives that impact Black faculty, staff and students." },
     ] },
@@ -86,7 +86,7 @@ const SPOTLIGHTS: Spot[] = [
   { img: spMyra, name: "Myra Snipes", role: "Founding Member · Former Vice President",
     quote: "Reconnect with fellow OU Bobcats and share your wisdom, knowledge, and expertise.",
     story: [
-      { h: "Why the Akron-Canton Bobcats?", t: "In 2019, Tracy Carter invited me to attend meetings about starting an Akron/Canton affiliate chapter. Being part of those inaugural discussions led to the birth of our chapter, and I was honored to be elected Vice President by my peers." },
+      { h: "Why the Akron-Canton Bobcats?", t: "In 2019, Tracy Carter invited me to attend meetings about starting an Akron/Canton chapter. Being part of those inaugural discussions led to the birth of our chapter, and I was honored to be elected Vice President by my peers." },
       { h: "Cherished OU memory", t: "Studying hard Sunday through Thursday, then enjoying Fridays with my peers, whether it was a party at the Lindley Center, an event at Baker Center or grabbing a meal uptown. Sundays were special too: church with friends and dinner at Ponderosa with my Delta sorority sisters." },
       { h: "Why join?", t: "Our Leadership Team is amazing and welcomes ideas to inspire others. Join the Akron-Canton Bobcats today!" },
     ] },
@@ -127,7 +127,7 @@ function Spotlight() {
   return (
     <section id="member-spotlight" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-28">
       <motion.div {...fade} className="grid items-center gap-10 md:grid-cols-2">
-        <img src={spSeries.url} alt="Bobcat Spotlight series: Ebony Bobcats, Linked by Legacy, Driven by Purpose" className="w-full rounded-3xl shadow-2xl" />
+        <img src={spSeries.url} alt="Bobcat Spotlight series: Linked by Legacy, Driven by Purpose" className="w-full rounded-3xl shadow-2xl" />
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>Bobcat Spotlight</p>
           <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Linked by Legacy, Driven by Purpose</h2>
@@ -224,7 +224,7 @@ const MOSAIC = [
   { img: oct2, cap: "Green and white pride", span: "" },
   { img: cleanup2, cap: "Hands on for Akron", span: "" },
   { img: members1, cap: "Akron-Canton Bobcats", span: "md:col-span-2 md:row-span-2" },
-  { img: childsAward, cap: "Dr. Francine Childs Legacy Award, National EBN Conference", span: "md:col-span-2" },
+  { img: childsAward, cap: "Dr. Francine Childs Legacy Award, national alumni network conference", span: "md:col-span-2" },
   { img: ouAkron, cap: "OU vs. Akron", span: "md:row-span-2" },
   { img: tracyAward, cap: "Tracy Carter, Distinguished Service Award", span: "" },
   { img: block5, cap: "Welcome Week Bobcat Block Party", span: "md:col-span-2" },
@@ -284,7 +284,7 @@ function WelcomeVideo() {
         <div className="relative aspect-video w-full overflow-hidden rounded-[calc(2rem-3px)] bg-black">
           {playing ? (
             <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-              title="Welcome to the Akron-Canton Alumni Bulletin"
+              title="Welcome to the Alumni Bulletin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen />
           ) : (
@@ -294,7 +294,7 @@ function WelcomeVideo() {
               <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${DARK}f2 0%, ${DARK}99 45%, ${DARK}26 100%)` }} />
               <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 py-2 backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: GOLD }} />
-                <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-white md:text-xs">Akron-Canton Alumni Bulletin</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-white md:text-xs">Alumni Bulletin</span>
               </span>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                 <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ backgroundColor: GOLD }} />
@@ -306,7 +306,7 @@ function WelcomeVideo() {
                 <span>
                   <span className="hidden text-xs font-bold uppercase tracking-[0.3em] md:block" style={{ color: GOLD }}>Watch the welcome</span>
                   <span className="mt-1 block text-lg font-extrabold md:text-3xl">Dr. Lyman Montgomery</span>
-                  <span className="mt-1 block text-sm text-white/75">A quick tour of the Akron-Canton Alumni Bulletin</span>
+                  <span className="mt-1 block text-sm text-white/75">A quick tour of the Alumni Bulletin</span>
                 </span>
                 <span className="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition group-hover:bg-white/10 md:inline-block">Play</span>
               </span>
@@ -426,7 +426,7 @@ const AGENDA: AgendaItem[] = [
   { time: "7:11", title: "Member Roll Call", body: "Say hello, share your news and meet the Bobcats who are new this month.", photo: null },
   {
     time: "7:18",
-    title: "Our New Website: Akron-Canton Alumni Bulletin",
+    title: "Our New Website: Alumni Bulletin",
     body: "akroncantonbobcats.com is live. Agendas, events, photo galleries, T-BAR updates, bylaws and meeting notes all live in one place. Bookmark it, sign up for text reminders, and tell another Bobcat.",
     photo: members2,
     url: HUB,
@@ -435,11 +435,11 @@ const AGENDA: AgendaItem[] = [
   { time: "7:23", title: "Holiday Food Insecurity Drive", body: "Goals for food collected, meals funded, and families served in Akron and Canton. Our Thanksgiving service event, People Feeding People, is Wednesday, November 18 at 3:30 PM at the Akron Urban League.", photo: { url: foodDrive } },
   { time: "7:34", title: "T-BAR August 2028 Progress", body: "Where we stand on T-BAR, plus the next committee meeting on December 1 at 7 PM. Want to serve? Check the box below.", photo: mixer },
   { time: "7:45", title: "Text Reminder Roll Call", body: "Share your cell number below so you never miss a meeting or event.", photo: null },
-  { time: "7:49", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our affiliate. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },
+  { time: "7:49", title: "New Fundraiser: Jewelry by Sweet Pea", body: "A family-owned shop with the officially licensed Ohio University jewelry collection (sterling silver and gold, from about $84) offers to give 10% of every member purchase back to our chapter. No cost, no inventory, and it does not affect class rings. Members vote on whether to explore it.", photo: null },
   {
     time: "7:53",
     title: "Urban Scholars and Student Support",
-    body: "Te'aylis Jackson of Englewood, Ohio, is the inaugural Ebony Bobcat Network Urban Scholar, the first student supported by the endowment our members built with the Office for Multicultural Student Access and Retention (OMSAR). Year end scholarship goals and mentoring spots for current students.",
+    body: "Te'aylis Jackson of Englewood, Ohio, is the inaugural Urban Scholar, the first student supported by the endowment our members built with the Office for Multicultural Student Access and Retention (OMSAR). Year end scholarship goals and mentoring spots for current students.",
     photo: urbanScholar,
     quote: {
       text: "[Winning this scholarship] means everything to me. I was so worried about going to college and not being able to afford it. Then this scholarship came, and I get to do what I want. I get to make a difference by being the first person awarded the scholarship.",
@@ -532,9 +532,9 @@ export default function EBNPortal() {
       {/* Welcome video first */}
       <section className="mx-auto max-w-5xl px-6 pb-16 pt-12 text-center">
         <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>A welcome from Dr. Lyman Montgomery</p>
-        <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Akron-Canton Alumni Bulletin</h2>
+        <h2 className="mt-3 text-4xl font-extrabold md:text-5xl">Alumni Bulletin</h2>
         <p className="mx-auto mt-3 max-w-2xl text-base md:text-lg" style={{ color: INK }}>
-          Independent news, events, and stories for Ohio University alumni and friends in Northeast Ohio.
+          Independent news, events, and stories for Ohio University alumni and friends everywhere.
         </p>
         <WelcomeVideo />
       </section>
@@ -560,13 +560,13 @@ export default function EBNPortal() {
           <motion.p className="mt-6 text-xs font-bold uppercase tracking-[0.35em]" style={{ color: GOLD }}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Independent alumni information site</motion.p>
           <h1 className="mt-4 text-5xl font-extrabold leading-tight md:text-7xl" style={{ textShadow: "0 4px 24px rgba(0,0,0,.5)" }}>
-            {"Akron-Canton Alumni Bulletin".split(" ").map((w, i) => (
+            {"Alumni Bulletin".split(" ").map((w, i) => (
               <motion.span key={w} className="mr-3 inline-block" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 + i * 0.15, duration: 0.6 }}>{w}</motion.span>
             ))}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-emerald-50" style={{ textShadow: "0 2px 10px rgba(0,0,0,.6)" }}>
-            Find local alumni stories, public events, and resources for Ohio University graduates and friends in the Akron-Canton area.
+            Find alumni stories, public events, and resources for Ohio University graduates and friends everywhere.
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-xs text-emerald-100/90">{HUB_DISCLOSURE}</p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
@@ -626,7 +626,7 @@ export default function EBNPortal() {
             <p className="mx-auto mt-4 max-w-3xl text-2xl font-extrabold italic md:text-3xl" style={{ color: GREEN }}>Honoring OUr Legacy, Fighting for OUr Future</p>
             <blockquote className="mx-auto mt-8 max-w-3xl rounded-3xl bg-white p-8 text-left shadow-lg ring-1 ring-black/5" style={{ borderLeft: `6px solid ${GOLD}` }}>
               <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GREEN }}>My promise to all Bobcat members</p>
-              <p className="mt-3 text-lg leading-relaxed">I promise to lead the Akron-Canton Bobcats into a new season of courageous alum engagement by rebuilding trust, reconnecting our members, expanding our outreach, and advocating for the legacy of Black students and alums at Ohio University. Through alignment, activism, agitation, and achievement, we will honor OUr legacy, fight for OUr future, and build an affiliate where every Ebony Bobcat knows their voice matters.</p>
+              <p className="mt-3 text-lg leading-relaxed">I promise to lead the Akron-Canton Bobcats into a new season of courageous alum engagement by rebuilding trust, reconnecting our members, expanding our outreach, and advocating for the legacy of Black students and alums at Ohio University. Through alignment, activism, agitation, and achievement, we will honor OUr legacy, fight for OUr future, and build a chapter where every Bobcat knows their voice matters.</p>
               <p className="mt-4 font-bold">Dr. Lyman Montgomery</p>
             </blockquote>
             <p className="mx-auto mt-8 max-w-2xl opacity-80">Every letter is an objective we work toward together.</p>
@@ -634,7 +634,7 @@ export default function EBNPortal() {
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[
               { l: "A", w: "Akron", goal: "Center the Akron alum base and regional leadership presence", how: ["Monthly meetings every 2nd Wednesday", "A regional leadership presence"] },
-              { l: "C", w: "Canton", goal: "Center the Canton alum base and build a stronger two-city affiliate identity", how: ["Host at least one event in Canton, Ohio", "Shared events across both cities"] },
+              { l: "C", w: "Canton", goal: "Center the Canton alum base and build a stronger two-city chapter identity", how: ["Host at least one event in Canton, Ohio", "Shared events across both cities"] },
               { l: "T", w: "Transformation", goal: "Rebuild trust, restore confidence, and move from maintenance to movement", how: ["Listening sessions", "Clear, regular communication", "From reaction to strategy"] },
               { l: "N", w: "Networking", goal: "Reconnect alums across generations, careers, and communities", how: ["Alumni Mixer, December 2026", "Winter Membership Drive, 2027", "Stronger member pathways"] },
               { l: "O", w: "Outreach", goal: "Expand visibility, community service, student support, and member engagement", how: ["Food insecurity campaign, fall 2026", "Student support and Urban Scholars", "Community Cleanup, spring 2027"] },
@@ -690,11 +690,11 @@ export default function EBNPortal() {
                 <GraduationCap className="h-4 w-4" /> Legacy in action
               </div>
               <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white md:text-4xl">
-                The Ebony Bobcat Network Urban Scholarship Endowment
+                The Urban Scholarship Endowment
               </h2>
               <p className="mt-4 leading-relaxed text-emerald-50">
                 Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
-                Formed in 2010 and endowed in perpetuity on April 18, 2019, during OHIO's first Giving Day, when EBN
+                Formed in 2010 and endowed in perpetuity on April 18, 2019, during OHIO's first Giving Day, when the alumni network
                 passed its $300,000 goal. As of November 11, 2026, the endowment stands at <b className="text-white">$819,651.68</b>.
               </p>
               <div className="mt-5 max-w-md">

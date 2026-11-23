@@ -4,8 +4,8 @@ export const EBN_HOSTS = [
   { id: "cleveland", label: "Cleveland", color: "#38bdf8" },
   { id: "columbus", label: "Columbus", color: "#f87171" },
   { id: "cincinnati", label: "Cincinnati", color: "#a78bfa" },
-  { id: "other_affiliate", label: "Other affiliates", color: "#94a3b8" },
-  { id: "ebn_national", label: "EBN National", color: "#34d399" },
+  { id: "other_affiliate", label: "Other chapters", color: "#94a3b8" },
+  { id: "ebn_national", label: "National network", color: "#34d399" },
   { id: "ohio_university", label: "Ohio University", color: "#4ade80" },
 ] as const;
 export type EbnHostId = (typeof EBN_HOSTS)[number]["id"];
@@ -33,7 +33,7 @@ export function monthlyMeetings(from: Date, to: Date, zoomUrl: string) {
     if (m !== 6 && m !== 11) {
       const d = secondWednesday(y, m);
       const s = easternToDate(y, m, d, 19), e = easternToDate(y, m, d, 20, 30);
-      if (e >= from && s <= to) out.push({ id: `meeting-${y}-${m + 1}`, title: "Akron/Canton EBN monthly meeting", starts_at: s.toISOString(), ends_at: e.toISOString(), online_url: zoomUrl, location: "Zoom", host: "akron_canton", recurring: true });
+      if (e >= from && s <= to) out.push({ id: `meeting-${y}-${m + 1}`, title: "Akron/Canton monthly meeting", starts_at: s.toISOString(), ends_at: e.toISOString(), online_url: zoomUrl, location: "Zoom", host: "akron_canton", recurring: true });
     }
     m++; if (m > 11) { m = 0; y++; }
   }

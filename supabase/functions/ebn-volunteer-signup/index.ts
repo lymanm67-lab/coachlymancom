@@ -41,7 +41,7 @@ async function sendEmail(to: string[], subject: string, html: string) {
 }
 
 const wrap = (body: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667"><a href="${HUB}" style="color:#667">Akron-Canton Alumni Bulletin</a></p></div>`;
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667"><a href="${HUB}" style="color:#667">Alumni Bulletin</a></p></div>`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

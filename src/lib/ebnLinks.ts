@@ -18,4 +18,4 @@ export const EBN_THEME = { GREEN: "#00694e", DARK: "#04231b", GOLD: "#f0c14b", C
 
 /** Independence notice shown on the Hub home page and in every Hub footer. */
 export const HUB_DISCLOSURE =
-  "Akron-Canton Alumni Bulletin is independently operated and has no affiliation with or endorsement from Ohio University, the Ohio University Alumni Association, or the Ebony Bobcat Network.";
+  "Alumni Bulletin is independently operated and has no affiliation with or endorsement from Ohio University, the Ohio University Alumni Association, or any national alumni network.";

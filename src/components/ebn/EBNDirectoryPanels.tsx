@@ -36,7 +36,7 @@ export function MyDirectoryProfile({ userId, email }: { userId: string; email: s
   return (
     <section className={card}>
       <h2 className="text-xl font-bold">My directory profile</h2>
-      <p className="text-sm text-emerald-200">Only signed in Akron-Canton Alumni Bulletin members can see listed profiles. You stay hidden until you turn on "List me".</p>
+      <p className="text-sm text-emerald-200">Only signed in Alumni Bulletin members can see listed profiles. You stay hidden until you turn on "List me".</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Input className={field} placeholder="Full name" value={p.display_name} onChange={(e) => set("display_name", e.target.value)} />
         <Input className={field} placeholder="Grad year (e.g. 1998)" inputMode="numeric" value={p.grad_year ?? ""} onChange={(e) => set("grad_year", e.target.value ? Number(e.target.value.replace(/\D/g, "")) || null : null)} />

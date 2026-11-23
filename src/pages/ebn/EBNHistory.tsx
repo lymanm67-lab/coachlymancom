@@ -59,12 +59,12 @@ const CHAPTERS = [
   {
     year: "The vision",
     title: "A name and a network",
-    body: "The founding members imagined an organization that would encourage Black alumni to become active participants in the activities, leadership and awards events of the Ohio University Alumni Association, and that would recognize the achievements and contributions of Black alumni from all decades. Seeing the potential of organizing OU Black alumni across the country and the world, they envisioned a national and international network of affiliate groups in various cities. Dr. Ackerman proposed the name: the Ebony Bobcat Network (EBN).",
+    body: "The founding members imagined an organization that would encourage Black alumni to become active participants in the activities, leadership and awards events of the Ohio University Alumni Association, and that would recognize the achievements and contributions of Black alumni from all decades. Seeing the potential of organizing OU Black alumni across the country and the world, they envisioned a national and international network of chapters in various cities. Dr. Ackerman proposed the network's name.",
   },
   {
     year: "2011",
     title: "Official alumni group",
-    body: "The Ebony Bobcat Network became an official alumni group of Ohio University. Today EBN celebrates alumni achievement, student engagement and its commitment to Ohio University through events sponsored by affiliates like Akron-Canton, and affiliates have earned recognition from the Ohio University Alumni Association.",
+    body: "The network became an official alumni group of Ohio University. Today the alumni network celebrates alumni achievement, student engagement and its commitment to Ohio University through events sponsored by chapters like Akron-Canton, and chapters have earned recognition from the Ohio University Alumni Association.",
   },
 ];
 
@@ -76,11 +76,11 @@ const FOUNDERS = [
 ];
 
 const ACR_MISSION =
-  "The Akron-Canton Bobcats are dedicated to fulfilling the EBN mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
+  "The Akron-Canton Bobcats are dedicated to fulfilling the alumni network's mission in our community. We have, and will continue to, engage alumni, community partners, university leadership, and friends to support our efforts as we plan and host events in support of that mission.";
 
 const NATIONAL_MISSION = [
   "Encourage and support full participation in Ohio University alumni activities.",
-  "Raise financial support for the Ohio University EBN Urban Scholarship Endowment and involve alumni in EBN programs.",
+  "Raise financial support for the Ohio University Urban Scholarship Endowment and involve alumni in alumni network programs.",
   "Support the University in increasing the recruitment, enrollment, retention and graduation of African American students.",
   "Honor the heritage and contributions of preceding and present generations of persons of color who attended or are attending Ohio University.",
 ];
@@ -111,7 +111,7 @@ const OFFICERS: Officer[] = [
 const PAST_OFFICERS: Officer[] = [
   {
     initials: "TC", name: "Tracy Carter", role: "Immediate Past President",
-    line: "Helped launch the Akron/Canton affiliate in February 2020.",
+    line: "Helped launch the Akron/Canton chapter in February 2020.",
     bio: "A 1993 Ohio University business graduate and President and CEO of the Trailhead Community Health Foundation of Greater Akron, with 35 years in healthcare leadership. She co-founded the Akron-Canton Bobcats and served as its inaugural president, and is a trustee of the Akron Community Foundation.",
     img: tracyAvatar,
   },
@@ -147,7 +147,7 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
   {
     tag: "Community service, April 2026",
     title: "Akron Neighborhood Cleanup",
-    body: "Members joined Keep Akron Beautiful and the Ward 9 clean-up project alongside affiliate volunteers, including Tracy Carter, Josh Casper and Kateri Hargrove-Montgomery. It was our first hands-on service project of the year and set a repeatable spring service model.",
+    body: "Members joined Keep Akron Beautiful and the Ward 9 clean-up project alongside chapter volunteers, including Tracy Carter, Josh Casper and Kateri Hargrove-Montgomery. It was our first hands-on service project of the year and set a repeatable spring service model.",
   },
   {
     tag: "Game day, November 2026",
@@ -170,14 +170,14 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
     body: "A home cooked meal and a conversation among men who father, mentor and coach others, featuring Leon Harris, Dru Joyce and Greg Hill at the Akron Urban League.",
   },
   {
-    tag: "Host affiliate, 2023",
-    title: "EBN Annual Meeting and National Conference",
-    body: "Akron/Canton hosted the 2023 Ebony Bobcat Network Annual Meeting and National Conference, welcoming Bobcats from across the country, including a welcome on the marquee at the Pro Football Hall of Fame in Canton.",
+    tag: "Host chapter, 2023",
+    title: "National Annual Meeting and Conference",
+    body: "Akron/Canton hosted the 2023 national alumni network Annual Meeting and Conference, welcoming Bobcats from across the country, including a welcome on the marquee at the Pro Football Hall of Fame in Canton.",
   },
   {
     tag: "Committee leadership, 2026",
     title: "Leadership of the T-BAR Committee",
-    body: "The Akron-Canton Bobcats lead the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, with Danita Cornute as Chair, Events, overseeing all T-BAR events and reporting to the EBN Events Committee. The Co-Chairs convene the planning committee, name its chairs and guide the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
+    body: "The Akron-Canton Bobcats lead the Templeton-Blackburn Alumni Reunion effort. Dr. Lyman A. Montgomery and April Hart, Esq. serve as Co-Chairs of the T-BAR Planning Committee, with Danita Cornute as Chair, Events, overseeing all T-BAR events and reporting to the national events committee. The Co-Chairs convene the planning committee, name its chairs and guide the revised proposal for the proposed August 25 to 27, 2028 reunion in Athens.",
     wide: true,
   },
 ];
@@ -185,13 +185,13 @@ const ACR_WORK: { tag: string; title: string; body: string; wide?: boolean }[] =
 const SIGNATURE = {
   title: "Dads of Distinction",
   when: "Our signature event of the year · June 2026",
-  body: "Our flagship recognition event honored four Ohio University alumni and EBN members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. The June 7, 2025 luncheon at LaPlace Events in Akron honored Marlon Primes '86, Joshua Cosper '11, Devon Collins '97 and Scott Washington '93, with Dr. Lyman Montgomery '91 as keynote speaker. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
+  body: "Our flagship recognition event honored four Ohio University alumni and network members: Dr. Lyman A. Montgomery, Adam Stephens, Russ Neal and Dr. George Ilodi. Kelly Davidson of the Ohio University Alumni Association supported registration. The June 7, 2025 luncheon at LaPlace Events in Akron honored Marlon Primes '86, Joshua Cosper '11, Devon Collins '97 and Scott Washington '93, with Dr. Lyman Montgomery '91 as keynote speaker. Each summer, Dads of Distinction gives us a visible, recurring platform to recognize Black Bobcat excellence in the Akron/Canton region.",
 };
 
 type Photo = { img: { url: string }; caption: string };
 
 const PROGRAM_PHOTOS: Photo[] = [
-  { img: conferenceGroup, caption: "Bobcats at the 2023 EBN Annual Conference in Akron" },
+  { img: conferenceGroup, caption: "Bobcats at the 2023 national alumni conference in Akron" },
   { img: hallOfFame, caption: "Our welcome at the Pro Football Hall of Fame" },
   { img: conferenceSign, caption: "Akron/Canton hosted the 2023 Annual Conference" },
   { img: bluJazz, caption: "Urban Jazz Coalition at Blu Jazz" },
@@ -227,7 +227,7 @@ const MEMBER_ASKS = [
 
 const GET_INVOLVED: { label: string; to: string }[] = [
   { label: "Volunteer for a program or event", to: "/ebn/volunteer" },
-  { label: "Join an affiliate or national committee, like the T-BAR Committee", to: "/ebn/tbar-committee" },
+  { label: "Join a chapter or national committee, like the T-BAR Committee", to: "/ebn/tbar-committee" },
   { label: "Help with fundraising or advocacy for the Urban Scholarship", to: "/ebn/scholarship" },
 ];
 
@@ -248,8 +248,8 @@ type SectionDef = { id: string; icon: LucideIcon; eyebrow: string; title: string
 
 const SECTIONS: SectionDef[] = [
   { id: "namesakes", icon: BookOpen, eyebrow: "1828 and 1916", title: "The Templeton & Blackburn Legacy", short: "Templeton & Blackburn Legacy", summary: "The stories of John Newton Templeton and Martha Jane Hunley Blackburn, Ohio University's first Black graduates, and the reunion named for them." },
-  { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the Ebony Bobcat Network began", short: "How EBN began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
-  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "The Akron-Canton Bobcats are born", short: "Akron/Canton", summary: "Who founded our affiliate, the four goals of the EBN mission, and our local mission." },
+  { id: "origins", icon: Landmark, eyebrow: "2010 to 2011", title: "How the alumni network began", short: "How it began", summary: "A challenge in Athens, a first meeting in a living room, and an official alumni network by 2011." },
+  { id: "affiliate", icon: MapPin, eyebrow: "February 2020", title: "The Akron-Canton Bobcats are born", short: "Akron/Canton", summary: "Who founded our chapter, the four goals of the network's mission, and our local mission." },
   { id: "leadership", icon: Award, eyebrow: "Today", title: "Who leads the chapter", short: "Leadership", summary: "Our executive officers and the immediate past officers who helped build the chapter." },
   { id: "spotlight", icon: Star, eyebrow: "Member stories", title: "Bobcat Spotlight: our member stories", short: "Spotlight", summary: "The Akron/Canton series that celebrates our members, plus the 2026 highlights for Tracy Carter and Dr. Lyman Montgomery." },
   { id: "committees", icon: Users, eyebrow: "Getting it done", title: "Our chapter committees", short: "Committees", summary: "The committees that carry our work between meetings, the chairs who lead them, and how to join one." },
@@ -397,8 +397,8 @@ export default function EBNHistory() {
           className="h-56 w-full rounded-2xl object-cover md:col-span-2 md:h-full md:min-h-64" />
         <div className="md:col-span-3">
           <p className="text-lg leading-relaxed text-emerald-50">
-            In February 2020, the president of Ohio University and founding members of EBN launched the
-            Akron/Canton affiliate. Tracy Carter and Dr. Eboni Pringle co-founded it.
+            In February 2020, the president of Ohio University and founding members of the alumni network launched the
+            Akron/Canton chapter. Tracy Carter and Dr. Eboni Pringle co-founded it.
           </p>
           <div className="mt-5 rounded-2xl border-l-4 p-5" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Our mission</p>
@@ -406,7 +406,7 @@ export default function EBNHistory() {
           </div>
         </div>
         <div className="md:col-span-5">
-          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>The four goals of the EBN mission</p>
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>The four goals of the network's mission</p>
           <ol className="mt-3 grid gap-3 sm:grid-cols-2">
             {NATIONAL_MISSION.map((m, i) => (
               <li key={m} className="flex gap-3 rounded-2xl border border-emerald-800 p-4" style={{ backgroundColor: `${DARK}cc` }}>
@@ -463,7 +463,7 @@ export default function EBNHistory() {
               the journeys of our members and the impact Ohio University has had on their lives.
             </p>
             <p className="mt-3 leading-relaxed text-emerald-100">
-              Each Spotlight shares why a Bobcat joined the affiliate, a cherished OU memory, and why others should get
+              Each Spotlight shares why a Bobcat joined the chapter, a cherished OU memory, and why others should get
               involved. The series began in 2025 under former Akron-Canton Bobcats President Ebony Porter. It started with
               our founders and officers and now includes members, community leaders and Bobcats making news.
             </p>
@@ -516,20 +516,20 @@ export default function EBNHistory() {
         </article>
         <article className="overflow-hidden rounded-2xl border-2" style={{ borderColor: GOLD, backgroundColor: `${DARK}cc` }}>
           <div className="grid gap-0 md:grid-cols-5">
-            <img src={childsAward.url} alt="Dr. Lyman Montgomery receives the Dr. Francine Childs Legacy Award at the National EBN Conference" loading="lazy" className="h-72 w-full object-cover md:col-span-2 md:h-full" />
+            <img src={childsAward.url} alt="Dr. Lyman Montgomery receives the Dr. Francine Childs Legacy Award at the national alumni network conference" loading="lazy" className="h-72 w-full object-cover md:col-span-2 md:h-full" />
             <div className="p-6 md:col-span-3 md:p-8">
               <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: GOLD }}>★ 2026 Spotlight highlight</p>
               <h3 className="mt-3 text-2xl font-extrabold md:text-3xl">Dr. Lyman Montgomery receives the Dr. Francine Childs Legacy Award</h3>
               <p className="mt-3 leading-relaxed text-emerald-100">
                 Our chapter president, Dr. Lyman A. Montgomery, III, was honored with the Dr. Francine Childs Legacy Award
-                at the 2026 National Ebony Bobcat Network Conference in Washington, DC. The award carries the name of
+                at the 2026 national alumni network conference in Washington, DC. The award carries the name of
                 Dr. Francine "Mama" Childs, the Ohio University professor who inspired him as a student to not just
                 witness history, but to make it.
               </p>
               <p className="mt-3 leading-relaxed text-emerald-100">
                 While in Washington, he visited the National Museum of African American History and Culture, gave copies
                 of his book, Focused Driven Lifestyle, to eight Ohio University students attending the conference, and
-                connected a fellow Bobcat from the class of 2017 with the DMV affiliate.
+                connected a fellow Bobcat from the class of 2017 with the DMV chapter.
               </p>
             </div>
           </div>
@@ -595,7 +595,7 @@ export default function EBNHistory() {
             </p>
             <h3 className="mt-2 text-xl font-extrabold">Most Successful Membership Campaign</h3>
             <p className="mt-2 leading-relaxed text-emerald-100">
-              The National Ebony Bobcat Network Board recognized our affiliate for the most successful membership
+              The national alumni network board recognized our chapter for the most successful membership
               campaign in the network, led by Dr. Eboni Pringle.
             </p>
           </div>
@@ -626,7 +626,7 @@ export default function EBNHistory() {
     service: (
       <>
         <p className="max-w-3xl text-lg leading-relaxed text-emerald-50">
-          Service is how we live the EBN mission close to home. Members collect food, plant, paint and clean up
+          Service is how we live the network's mission close to home. Members collect food, plant, paint and clean up
           alongside partners across Akron.
         </p>
         <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -711,11 +711,11 @@ export default function EBNHistory() {
           <BookOpen className="h-5 w-5" /> Our story
         </div>
         <h1 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
-          The history of the Ebony Bobcat Network
+          The history of our alumni network
         </h1>
         <p className="mt-5 max-w-3xl text-lg leading-relaxed text-emerald-50">
           It started with one challenge at a reunion in Athens and a handful of alumni in a living room.
-          It grew into a network of Black Bobcats around the world, including our Akron/Canton affiliate.
+          It grew into a network of Black Bobcats around the world, including our Akron/Canton chapter.
         </p>
         <nav aria-label="Our story sections" className="mt-7 grid gap-3 md:grid-cols-3 md:gap-4">
           {SECTION_GROUPS.map((g, gi) => (

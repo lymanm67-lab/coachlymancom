@@ -13,8 +13,8 @@ const NEG = "#f87171";
 const field = "w-full rounded-lg border border-emerald-700 bg-black/30 px-3 py-2 text-sm text-emerald-50 outline-none placeholder:text-emerald-400 focus:border-emerald-400";
 const KINDS: FundingKind[] = ["corporate", "diamond", "vendor", "affiliate", "university", "ebn", "registration", "other"];
 const KIND_LABEL: Record<FundingKind, string> = {
-  corporate: "Corporate sponsor", diamond: "Diamond sponsor", vendor: "Vendor", affiliate: "Affiliate gift",
-  university: "University / OUAA", ebn: "EBN", registration: "Registrations", other: "Other",
+  corporate: "Corporate sponsor", diamond: "Diamond sponsor", vendor: "Vendor", affiliate: "Chapter gift",
+  university: "University / OUAA", ebn: "Alumni network", registration: "Registrations", other: "Other",
 };
 const STATUS: FundingStatus[] = ["targeted", "signed", "received"];
 const today = () => new Date().toISOString().slice(0, 10);

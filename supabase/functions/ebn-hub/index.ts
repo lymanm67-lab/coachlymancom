@@ -50,7 +50,7 @@ async function sendEmail(to: string[], subject: string, html: string) {
 }
 const DAILY_INVITE_CAP = 150;
 const wrap = (body: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667"><a href="${HUB}" style="color:#667">Akron-Canton Alumni Bulletin</a></p></div>`;
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#14271f"><p style="color:#b8860b;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Akron Canton EBN Affiliate</p>${body}<p style="font-size:12px;color:#667"><a href="${HUB}" style="color:#667">Alumni Bulletin</a></p></div>`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -280,8 +280,8 @@ ${btn(link, "Count me in")}
         }
         existing = true;
         if (!userId) return json({ error: inv.error?.message ?? "Could not send invite." }, 400);
-        await sendEmail([email], "You now have access to the Akron-Canton Alumni Bulletin",
-          wrap(`<p>You've been given <b>${esc(p.data.level)}</b> access to the Akron-Canton Alumni Bulletin.</p><p><a href="${origin}/ebn/login">Sign in here</a> with your existing account. Use "Forgot password" if you need a new one.</p>`));
+        await sendEmail([email], "You now have access to the Alumni Bulletin",
+          wrap(`<p>You've been given <b>${esc(p.data.level)}</b> access to the Alumni Bulletin.</p><p><a href="${origin}/ebn/login">Sign in here</a> with your existing account. Use "Forgot password" if you need a new one.</p>`));
       }
       const { error } = await db.from("ebn_member_roles").upsert({ user_id: userId, email, full_name: p.data.name ?? null, level: p.data.level, invited_by: me.id });
       if (error) return json({ error: error.message }, 400);

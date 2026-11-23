@@ -33,8 +33,8 @@ Deno.serve(async () => {
     if (m === 6 || m === 11) continue;
     const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), d = 1 + ((3 - first + 7) % 7) + 7;
     ev.push("BEGIN:VEVENT", `UID:meeting-${y}-${m + 1}@akroncantonbobcats.com`, `DTSTAMP:${now}`, `DTSTART:${fmt(easternToDate(y, m, d, 19))}`, `DTEND:${fmt(easternToDate(y, m, d, 20, 30))}`,
-      "SUMMARY:Akron/Canton EBN monthly meeting", fold(`LOCATION:${esc(ZOOM)}`), fold(`DESCRIPTION:${esc(`Join on Zoom: ${ZOOM}\n\nAgenda: https://akroncantonbobcats.com/ebn/agendas`)}`), "END:VEVENT");
+      "SUMMARY:Akron/Canton monthly meeting", fold(`LOCATION:${esc(ZOOM)}`), fold(`DESCRIPTION:${esc(`Join on Zoom: ${ZOOM}\n\nAgenda: https://akroncantonbobcats.com/ebn/agendas`)}`), "END:VEVENT");
   }
-  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Akron-Canton EBN//Bobcat Hub//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Akron/Canton Bobcats", "X-WR-TIMEZONE:America/New_York", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H", ...ev, "END:VCALENDAR"].join("\r\n");
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Alumni Bulletin//Hub//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Akron/Canton Bobcats", "X-WR-TIMEZONE:America/New_York", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H", ...ev, "END:VCALENDAR"].join("\r\n");
   return new Response(body, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="akron-canton-bobcats.ics"', "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" } });
 });

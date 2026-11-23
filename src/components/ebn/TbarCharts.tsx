@@ -244,7 +244,7 @@ export const BREAKDOWN: { label: string; get: (r: TbarResult) => number; group: 
   { group: "Revenue", label: "Platinum sponsors", get: (r) => r.revenue.platinum },
   { group: "Revenue", label: "Diamond sponsors", get: (r) => r.revenue.diamond },
   { group: "Revenue", label: "Vendor fees (booths, food trucks, tents)", get: (r) => r.revenue.vendors },
-  { group: "Revenue", label: "Affiliate gifts", get: (r) => r.revenue.affiliates },
+  { group: "Revenue", label: "Chapter gifts", get: (r) => r.revenue.affiliates },
   { group: "Revenue", label: "University or OUAA cash", get: (r) => r.revenue.underwriting },
   { group: "Expenses", label: "Shared costs (after in-kind offsets)", get: (r) => r.expenses.shared },
   { group: "Expenses", label: "Tailgate party spaces (extra to shared costs)", get: (r) => r.expenses.tailgateSpace },
@@ -343,7 +343,7 @@ export function BreakdownTable({ r, base, baseLabel, print }: { r: TbarResult; b
 export function HowTheNumbersWork({ print }: { print?: boolean }) {
   const sim = SIM_DEFAULTS;
   const items: [string, ReactNode][] = [
-    ["Money in", <>Tickets sold in each buying window times that window's price (early bird, regular, at the door), plus sponsors, vendor fees, affiliate gifts and any university cash. Sponsors are counted at their full level price.</>],
+    ["Money in", <>Tickets sold in each buying window times that window's price (early bird, regular, at the door), plus sponsors, vendor fees, chapter gifts and any university cash. Sponsors are counted at their full level price.</>],
     ["Money out", <>Shared costs and the tailgate spaces, the cost of every All Access package (sponsor passes included), Basic supplies, sponsor, booth and volunteer costs, a {pct(C.costs.contingencyRate)} contingency, and card fees of {pct(C.processing.card.rate)} plus ${C.processing.card.perTransaction.toFixed(2)} for each card payment.</>],
     ["Result and break-even", <>The result is money in minus money out. Break-even is the smallest paid crowd where money in covers every cost, with sponsors, prices and costs held where you set them.</>],
     ["Scholarship gift", <>${C.vip.scholarshipPerPass} of every VIP Pass goes to the scholarship, even if the reunion runs short, and counts toward the ${"$"}{C.paymentPlans.scholarshipGoal.toLocaleString("en-US")} goal. Any surplus tops the scholarship up to that goal, then funds up to ${"$"}{C.paymentPlans.nextReserve.toLocaleString("en-US")} for the next T-BAR. The OHIO Match adds {Math.round(C.paymentPlans.ohioMatchRate * 100)} cents for each surplus scholarship dollar.</>],
@@ -376,7 +376,7 @@ export function TbarPrintReport({ inputs, r, base, baseLabel, adjusted, cuts, br
     ["Shared cost cap", usd(inputs.sharedCap)],
     ["Tailgate party spaces", usd(inputs.tailgateSpace)],
     ["Vendors", `${inputs.foodTrucks} food trucks, ${inputs.merchTents} merchandise tents, ${inputs.vendors} Bobcat-owned booths (${vendorCount(inputs)} total, ${pct(inputs.vendorEarlyShare)} at early bird)`],
-    ["Affiliate gifts", `${inputs.affiliateGifts} at ${usd(inputs.affiliateGift)} each`],
+    ["Chapter gifts", `${inputs.affiliateGifts} at ${usd(inputs.affiliateGift)} each`],
     ["In-kind offsets", usd(inputs.inKindOffset)],
     ["Event headcount", `${(r.paid + r.sponsorPasses).toLocaleString()} (${r.paid.toLocaleString()} paid plus ${r.sponsorPasses} sponsor passes)`],
   ];
@@ -390,7 +390,7 @@ export function TbarPrintReport({ inputs, r, base, baseLabel, adjusted, cuts, br
   return createPortal(
     <div className="tbar-print-root">
       <header className="border-b-2 pb-3" style={{ borderColor: PRINT.line }}>
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: PRINT.line }}>Akron-Canton Alumni Bulletin</p>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: PRINT.line }}>Alumni Bulletin</p>
         <h1 className="mt-1 text-2xl font-extrabold">T-BAR 2028 Scenario Report</h1>
         <p className="text-sm">Templeton-Blackburn Alumni Reunion, proposed August 25 to 27, 2028</p>
         <p className="mt-2 text-sm"><b>Scenario:</b> {baseLabel}{adjusted ? " (adjusted)" : ""} · <b>Prepared:</b> {today}</p>
@@ -431,7 +431,7 @@ export function TbarPrintReport({ inputs, r, base, baseLabel, adjusted, cuts, br
       <Block title="How the numbers are worked out"><HowTheNumbersWork print /></Block>
 
       <p className="tbar-print-block mt-5 rounded border border-neutral-400 p-3 text-xs">
-        <b>Planning estimates only.</b> Prices, dates, sponsor levels, vendor fees and Reduced Scope amounts are proposed and not yet approved by the T-BAR Committee, the Ebony Bobcat Network or Ohio University. Results assume sponsors pay as planned. Not a forecast or a guarantee.
+        <b>Planning estimates only.</b> Prices, dates, sponsor levels, vendor fees and Reduced Scope amounts are proposed and not yet approved by the T-BAR Committee, the alumni network or Ohio University. Results assume sponsors pay as planned. Not a forecast or a guarantee.
       </p>
     </div>,
     document.body,

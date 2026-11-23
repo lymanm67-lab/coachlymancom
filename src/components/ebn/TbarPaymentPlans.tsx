@@ -182,7 +182,7 @@ export default function TbarPaymentPlans() {
         <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-emerald-300">
           <li>Staggered launch: VIP Legacy goes on sale March 1, 2027, All Access July 1, 2027, and General and Student September 1, 2027 (proposed). Each sells evenly from its opening day.</li>
           <li>At-the-door money arrives in August 2028, after all money is due on {fmtDate(R.finalDeadline)}, so it cannot cover a bill that comes due earlier.</li>
-          <li>Sponsors pay on the four quarterly dates; vendors and affiliate gifts arrive by June 2028.</li>
+          <li>Sponsors pay on the four quarterly dates; vendors and chapter gifts arrive by June 2028.</li>
           <li>Splitting payments adds about {money(timeline.installmentFees)} in card fees, included in the budget above.</li>
           <li>Bill due dates are tracked by the committee as contracts are signed.</li>
         </ul>

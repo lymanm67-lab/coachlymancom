@@ -223,7 +223,7 @@ function Recordings({ rows }: { rows: any[] }) {
           </div>
           <div className="mx-auto mt-8 max-w-3xl">
             <YouTubeCard id="6w32U2nSgv4" poster={members2.url} tag="New here?"
-              title="Welcome and hub tour" sub="See how the Akron-Canton Alumni Bulletin works in two minutes" />
+              title="Welcome and hub tour" sub="See how the Alumni Bulletin works in two minutes" />
           </div>
         </div>
       ) : (
@@ -451,7 +451,7 @@ function AgendaDetail({ a }: { a: any }) {
       <EBNSeo page="agendas" />
       <style>{`@media print{@page{margin:0.6in}body *{visibility:hidden!important}#ebn-print,#ebn-print *{visibility:visible!important}#ebn-print{display:block!important;position:absolute;left:0;top:0;width:100%}}`}</style>
       <div id="ebn-print" style={{ display: "none", color: "#000", background: "#fff", fontFamily: "Georgia, serif", fontSize: "12pt" }}>
-        <p style={{ fontSize: "10pt", letterSpacing: 2, textTransform: "uppercase", margin: 0 }}>Akron-Canton Alumni Bulletin &bull; Independent alumni information site</p>
+        <p style={{ fontSize: "10pt", letterSpacing: 2, textTransform: "uppercase", margin: 0 }}>Alumni Bulletin &bull; Independent alumni information site</p>
         <h1 style={{ fontSize: "20pt", margin: "6px 0" }}>{a.title}</h1>
         <p style={{ margin: 0 }}>{fmt(a.meeting_date)} &bull; {a.start_time} to {a.end_time} Eastern</p>
         <p style={{ margin: "4px 0 12px" }}>Zoom: {a.zoom_url || EBN_LINKS.zoom}</p>

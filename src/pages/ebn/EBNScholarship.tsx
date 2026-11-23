@@ -19,25 +19,25 @@ const MILESTONES = [
   {
     year: "2010",
     title: "The fund is formed",
-    body: "EBN creates the Urban Scholarship Fund to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.",
+    body: "The alumni network creates the Urban Scholarship Fund to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.",
     image: null,
   },
   {
     year: "April 18, 2019",
     title: "Endowed in perpetuity",
-    body: "On OHIO's first Giving Day, EBN surpassed its $300,000 fundraising goal and endowed the Urban Scholarship Fund in perpetuity, a major milestone for an alumni group.",
+    body: "On OHIO's first Giving Day, the alumni network surpassed its $300,000 fundraising goal and endowed the Urban Scholarship Fund in perpetuity, a major milestone for an alumni group.",
     image: null,
   },
   {
     year: "August 2020",
     title: "First Urban Scholar named",
-    body: "EBN and the Office for Multicultural Student Access and Retention (OMSAR), in the Division of Diversity and Inclusion, announced the inaugural Ebony Bobcat Network Urban Scholar: Te'aylis Jackson of Englewood, Ohio.",
+    body: "The alumni network and the Office for Multicultural Student Access and Retention (OMSAR), in the Division of Diversity and Inclusion, announced the inaugural Urban Scholar: Te'aylis Jackson of Englewood, Ohio.",
     image: urbanScholar.url,
   },
   {
     year: "November 11, 2026",
     title: "$819,651.68 and growing",
-    body: "Thanks to alumni, friends and the OHIO Match, the EBN Urban Scholarship Endowment stands at $819,651.68 as of November 11, 2026, helping more Urban Scholars every year.",
+    body: "Thanks to alumni, friends and the OHIO Match, the Urban Scholarship Endowment stands at $819,651.68 as of November 11, 2026, helping more Urban Scholars every year.",
     image: null,
   },
 ];
@@ -52,7 +52,7 @@ export default function EBNScholarship() {
           <GraduationCap className="h-5 w-5" /> Legacy in action
         </div>
         <h1 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
-          The Ebony Bobcat Network Urban Scholarship Endowment
+          The Urban Scholarship Endowment
         </h1>
         <p className="mt-5 max-w-3xl text-lg leading-relaxed text-emerald-50">
           Created to support and honor the Urban Scholars Program, the legacy initiative of Dr. Roderick McDavis.
@@ -102,7 +102,7 @@ export default function EBNScholarship() {
                   {m.image && (
                     <img
                       src={m.image}
-                      alt="Te'aylis Jackson, inaugural Ebony Bobcat Network Urban Scholar"
+                      alt="Te'aylis Jackson, inaugural Urban Scholar"
                       className="mt-4 h-56 w-full rounded-xl object-cover object-top ring-2 md:mt-0 md:h-44 md:w-44 md:shrink-0"
                       style={{ boxShadow: `0 0 0 2px ${GOLD}66` }}
                     />
@@ -121,9 +121,9 @@ export default function EBNScholarship() {
         </div>
         <h2 className="mt-3 text-2xl font-extrabold md:text-3xl">The OHIO Match program</h2>
         <p className="mt-4 leading-relaxed text-emerald-100">
-          The EBN Urban Scholarship Endowment is part of the OHIO Match program, an undergraduate scholarship
+          The Urban Scholarship Endowment is part of the OHIO Match program, an undergraduate scholarship
           investment program that adds <b className="text-white">50 cents for every dollar</b> committed to eligible
-          scholarship endowments. Every gift received by the EBN Urban Scholarship Endowment qualifies for this match.
+          scholarship endowments. Every gift received by the Urban Scholarship Endowment qualifies for this match.
         </p>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">

@@ -30,7 +30,7 @@ export default function EBNSetPassword() {
     const { error } = await supabase.auth.updateUser({ password: pw });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Password saved. Welcome to the Akron-Canton Alumni Bulletin!");
+    toast.success("Password saved. Welcome to the Alumni Bulletin!");
     nav("/ebn/my-hub");
   };
 

@@ -99,7 +99,7 @@ export default function EBNEvents() {
     <EBNShell title="Events">
       <EBNSeo page="events" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Akron-Canton Alumni Bulletin</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em]" style={{ color: GOLD }}>Alumni Bulletin</p>
         <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Where Bobcats Gather</h1>
         <p className="mx-auto mt-3 max-w-xl text-emerald-200">Meetings, service, celebrations and reunions. Show up, give back, and reconnect.</p>
       </motion.div>
@@ -174,14 +174,14 @@ function KeepAkronBeautiful() {
             Our city litter cleanup partner. Every April, Keep Akron Beautiful runs Clean Up Akron Month as part of
             Keep America Beautiful's Great American Cleanup, handing out bags, gloves and trash pickup to neighbors,
             groups and schools who want a cleaner street, park or schoolyard. Our own Bobcats joined the Ward 9
-            cleanup in April 2026, the affiliate's first hands-on service project of the year.
+            cleanup in April 2026, our chapter's first hands-on service project of the year.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <span
               className="inline-flex items-center rounded-md px-4 py-2 font-bold"
               style={{ backgroundColor: GOLD, color: DARK }}
             >
-              <CheckCircle2 className="mr-2 h-4 w-4" />Affiliate signed up for April, date to be announced
+              <CheckCircle2 className="mr-2 h-4 w-4" />Our chapter signed up for April, date to be announced
             </span>
             <a
               href={kabWaiver.url}

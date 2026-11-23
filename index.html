@@ -95,15 +95,15 @@
         var h = location.hostname.toLowerCase();
         var hub = h === "akroncantonbobcats.com" || h === "www.akroncantonbobcats.com" || h === "hub.akroncantonbobcats.com";
         if (!hub && location.pathname.indexOf("/ebn") !== 0) return;
-        var t = "Akron-Canton Alumni Bulletin | Independent alumni information site";
-        var d = "Independent news, events, and stories for Ohio University alumni and friends in Northeast Ohio. Monthly meetings, photos, scholarships and the T-BAR 2028 reunion.";
+        var t = "Alumni Bulletin | Independent alumni information site";
+        var d = "Independent news, events, and stories for Ohio University alumni and friends everywhere. Monthly meetings, photos, scholarships and the T-BAR 2028 reunion.";
         var site = "https://akroncantonbobcats.com";
         document.title = t;
         function set(sel, v) { var el = document.querySelector(sel); if (el) el.setAttribute("content", v); }
         set('meta[name="description"]', d);
-        set('meta[name="author"]', "Akron-Canton Alumni Bulletin");
-        set('meta[name="copyright"]', "Akron-Canton Alumni Bulletin");
-        set('meta[property="og:site_name"]', "Akron-Canton Alumni Bulletin");
+        set('meta[name="author"]', "Alumni Bulletin");
+        set('meta[name="copyright"]', "Alumni Bulletin");
+        set('meta[property="og:site_name"]', "Alumni Bulletin");
         set('meta[property="og:title"]', t);
         set('meta[property="og:description"]', d);
         set('meta[property="og:url"]', site + (hub ? location.pathname : "/"));

@@ -75,7 +75,7 @@ export function downloadEbnSummaryPdf(a: EbnSummarySource) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...MUTED);
-    doc.text("Akron-Canton EBN Affiliate  •  Ebony Bobcat Network  •  akroncantonbobcats.com  •  ebnakroncanton@gmail.com", MARGIN, pageH - FOOTER_H + 16);
+    doc.text("Alumni Bulletin  •  akroncantonbobcats.com  •  ebnakroncanton@gmail.com", MARGIN, pageH - FOOTER_H + 16);
     doc.text(`Page ${doc.getNumberOfPages()}`, pageW - MARGIN, pageH - FOOTER_H + 16, { align: "right" });
   };
 

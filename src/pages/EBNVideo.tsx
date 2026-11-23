@@ -11,7 +11,7 @@ export default function EBNVideo() {
       <EBNSeo page="video" />
 
       <header className="w-full py-6 text-center" style={{ backgroundColor: EBN_GREEN }}>
-        <p className="text-2xl font-extrabold tracking-tight text-white">Akron-Canton Alumni Bulletin</p>
+        <p className="text-2xl font-extrabold tracking-tight text-white">Alumni Bulletin</p>
         <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">
           Independent alumni information site
         </p>
@@ -46,7 +46,7 @@ export default function EBNVideo() {
             href="/ebn"
             className="inline-block rounded-xl border border-white/25 px-6 py-3 font-semibold text-white"
           >
-            Visit the Akron-Canton Alumni Bulletin
+            Visit the Alumni Bulletin
           </a>
         </div>
         <p className="mt-8 text-center text-xs text-emerald-100/70">{HUB_DISCLOSURE}</p>

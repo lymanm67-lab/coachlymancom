@@ -11,7 +11,7 @@ const { GOLD, CARD } = EBN_THEME;
 
 const NOTES = [
   { date: "December 1, 2026", title: "T-BAR Committee Meeting: Agenda and Chair Duties", recap: "Forming the T-BAR planning committee, nominating nine chairs and setting first priorities for the August 25 to 27, 2028 reunion.", url: dec1.url },
-  { date: "September 9, 2026", title: "General Meeting Agenda", recap: "Launched the affiliate year: dues, joining the OU Bobcat Network, the National Conference and the annual calendar.", url: sept9.url },
+  { date: "September 9, 2026", title: "General Meeting Agenda", recap: "Launched the chapter year: dues, joining the OU Bobcat Network, the National Conference and the annual calendar.", url: sept9.url },
   { date: "August 12, 2026", title: "Executive Committee Meeting", recap: "Planned the General Meeting: membership and dues, Bobcat Network, conference registration, bus interest to Washington, DC, and the yearly calendar.", url: aug12.url },
 ];
 
