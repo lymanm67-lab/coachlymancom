@@ -7,7 +7,7 @@ import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  buildNovemberHtml, novemberCampaignRows, FALLBACK_STATS, NL_COPY, NL_SEGMENTS, SEND_AT_ISO, TEST_RECIPIENT,
+  buildNovemberHtml, novemberCampaignRows, NL_OPT_OUT_TAG, FALLBACK_STATS, NL_COPY, NL_SEGMENTS, SEND_AT_ISO, TEST_RECIPIENT,
   type NlSegment, type NlStats,
 } from "@/lib/ebnNovember2026Newsletter";
 import { surveyKeyNumbers, type SurveySummary } from "@/lib/tbarSurvey";
@@ -48,7 +48,8 @@ export default function EBNNovemberNewsletter() {
     });
     (async () => {
       const base = () => supabase.from("broadcast_contacts").select("id", { count: "exact", head: true })
-        .eq("status", "active").or("is_unsubscribed.is.null,is_unsubscribed.eq.false");
+        .eq("status", "active").or("is_unsubscribed.is.null,is_unsubscribed.eq.false")
+        .not("tags", "ov", `{${NL_OPT_OUT_TAG}}`);
       const [all, out, both] = await Promise.all([
         base().overlaps("tags", ["ebn-akron-canton"]),
         base().overlaps("tags", ["ebn-out-of-state"]),

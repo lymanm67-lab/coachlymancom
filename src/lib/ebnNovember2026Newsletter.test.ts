@@ -19,8 +19,12 @@ describe("November 2026 EBN newsletter", () => {
     const local = rows.filter((r) => r.segment_filter.segment === "local");
     const out = rows.filter((r) => r.segment_filter.segment === "outofstate");
     expect(local.every((r) => JSON.stringify(r.segment_filter.tags) === '["ebn-akron-canton"]')).toBe(true);
-    expect(local.every((r) => JSON.stringify(r.segment_filter.exclude_tags) === '["ebn-out-of-state"]')).toBe(true);
+    expect(local.every((r) => JSON.stringify(r.segment_filter.exclude_tags) === '["ebn-out-of-state","ebn-no-newsletter"]')).toBe(true);
     expect(out.every((r) => JSON.stringify(r.segment_filter.tags) === '["ebn-out-of-state"]')).toBe(true);
+  });
+
+  it("leaves opted-out contacts (Danita Cornute) out of both groups", () => {
+    expect(rows.every((r) => (r.segment_filter.exclude_tags as string[]).includes("ebn-no-newsletter"))).toBe(true);
   });
 
   it("sends one version per group, no A/B test", () => {

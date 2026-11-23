@@ -41,9 +41,12 @@ export const NEWSLETTER_LINKS = {
 
 export type NlSegment = "local" | "outofstate";
 
+/** Contacts with this tag get no EBN newsletter (Danita Cornute asked off, Nov 23 2026). */
+export const NL_OPT_OUT_TAG = "ebn-no-newsletter";
+
 export const NL_SEGMENTS: Record<NlSegment, { label: string; kicker: string; tags: string[]; excludeTags: string[] }> = {
-  local: { label: "Akron/Canton members", kicker: "For our Akron and Canton Bobcats", tags: ["ebn-akron-canton"], excludeTags: ["ebn-out-of-state"] },
-  outofstate: { label: "Out-of-state members", kicker: "For Bobcats connected from out of state", tags: ["ebn-out-of-state"], excludeTags: [] },
+  local: { label: "Akron/Canton members", kicker: "For our Akron and Canton Bobcats", tags: ["ebn-akron-canton"], excludeTags: ["ebn-out-of-state", NL_OPT_OUT_TAG] },
+  outofstate: { label: "Out-of-state members", kicker: "For Bobcats connected from out of state", tags: ["ebn-out-of-state"], excludeTags: [NL_OPT_OUT_TAG] },
 };
 
 /** One subject and opening per group. No A/B test for this issue. */
