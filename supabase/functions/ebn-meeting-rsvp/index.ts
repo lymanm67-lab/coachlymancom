@@ -22,6 +22,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("send") }),
   z.object({ action: z.literal("test"), audience: z.enum(["committee", "leaders"]).optional() }),
   z.object({ action: z.literal("list") }),
+  z.object({ action: z.literal("reschedule") }),
 ]);
 
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -42,18 +43,18 @@ async function agendaItems(c: any): Promise<{ time?: string; title: string }[]> 
 
 const SUBJECTS: Record<StepKey, string> = {
   nov23: "You're invited: T-BAR planning meeting Tue, Dec 1 at 7 PM (please confirm)",
-  nov30: "Tomorrow 7 PM: T-BAR planning meeting. Confirm and send your questions",
+  nov30: "Next Monday, Jan 4 at 7 PM: T-BAR planning meeting. Confirm and send your questions",
   dec1: "Tonight 7 PM: T-BAR planning meeting on Zoom",
 };
 const LEADS: Record<StepKey, string> = {
   nov23: "Our next T-BAR 2028 planning meeting is one week from tomorrow, and we would love to have you there. This is where we form the planning committee, nominate chairs and set first priorities for the Templeton-Blackburn Alumni Reunion.",
-  nov30: "Our T-BAR 2028 planning meeting is tomorrow night. If you have not confirmed yet, it takes ten seconds, and it is a great time to send us your questions so we can cover them.",
+  nov30: "Our T-BAR 2028 planning meeting is next Monday, January 4. If you have not confirmed yet, it takes ten seconds, and it is a great time to send us your questions so we can cover them.",
   dec1: "Our T-BAR 2028 planning meeting is tonight. Here is your Zoom link and the agenda. Questions are open until one hour before we start.",
 };
 // National board members and affiliate presidents get wording that fits their role.
 const LEADER_LEADS: Record<StepKey, string> = {
   nov23: "On behalf of the Akron/Canton affiliate, I would be honored to have you join our T-BAR 2028 planning meeting. As we build the Templeton-Blackburn Alumni Reunion for every alum, the experience and reach of our national board and affiliate presidents matter. Please join us, share your ideas and help us carry the word to your members.",
-  nov30: "Our T-BAR 2028 planning meeting is tomorrow night, and your voice as an EBN leader would mean a great deal. Please confirm and send any questions you would like us to cover.",
+  nov30: "Our T-BAR 2028 planning meeting is next Monday, January 4, and your voice as an EBN leader would mean a great deal. Please confirm and send any questions you would like us to cover.",
   dec1: "Our T-BAR 2028 planning meeting is tonight. Here is your Zoom link and the agenda. We would be glad to have you with us, and questions are open until one hour before we start.",
 };
 const leaderGreet = new Map(LEADERS.map((l) => [l.email, l.greet]));
@@ -130,6 +131,35 @@ Deno.serve(async (req) => {
       if (!VIEWERS.has((u?.user?.email ?? "").toLowerCase())) return json({ allowed: false });
       const { data } = await c.from("ebn_meeting_rsvps").select("name,email,attending,questions,responded_at,sent_steps").eq("meeting_key", MEETING.key).order("responded_at", { ascending: false, nullsFirst: false });
       return json({ allowed: true, rows: data ?? [] });
+    }
+
+    if (p.action === "reschedule") {
+      const g = await requireAuth(req, { requireAdmin: true });
+      if (!g.ok) return json({ error: g.error }, g.status);
+      const list = await recipients(c);
+      if (list.length) await c.from("ebn_meeting_rsvps").upsert(list.map((r) => ({ meeting_key: MEETING.key, email: r.email, name: r.name })), { onConflict: "meeting_key,email", ignoreDuplicates: true });
+      const ok = new Set(list.map((r) => r.email));
+      const { data: rows } = await c.from("ebn_meeting_rsvps").select("id,email,name,token,sent_steps").eq("meeting_key", MEETING.key);
+      let sent = 0; const failed: string[] = [];
+      for (const r of (rows ?? []) as any[]) {
+        if (!ok.has(r.email) || r.sent_steps.includes("resched")) continue;
+        const { data: claimed } = await c.from("ebn_meeting_rsvps").update({ sent_steps: [...r.sent_steps, "resched"], attending: null }).eq("id", r.id).not("sent_steps", "cs", "{resched}").select("id");
+        if (!claimed?.length) continue;
+        const first = leaderGreet.get(r.email) ?? ((r.name ?? "").trim().split(/\s+/)[0] || "friend");
+        const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#14271f;line-height:1.55">
+<p>Dear ${esc(first)}${FOUNDERS.has(r.email) ? ", Founding Member, EBN" : ""},</p>
+<p>Thank you so much for your enthusiasm and dedication to planning the Templeton-Blackburn Alumni Reunion (T-BAR 2028).</p>
+<p>After hearing from many committee members and alumni who let us know they will be traveling for the holidays throughout December, <b>we are moving our virtual planning meeting from Tuesday, December 1 to Monday, January 4, 2027, from 7:00 PM to 8:00 PM Eastern on Zoom.</b></p>
+<p>We want to make sure everyone can be fully present and rested as we kick off the new year and finalize our committee work.</p>
+<p><b>New Meeting Details:</b><br/>Date and Time: Monday, January 4, 2027, 7:00 PM to 8:00 PM Eastern<br/>Location: Virtual on Zoom (<a href="${MEETING.zoom}">Direct Zoom Link</a>)<br/>Agenda: Forming chairs and portfolios, proposal milestones, and 2027 priorities.</p>
+<p><b>Your Personal RSVP and Questions:</b><br/>Your personalized link remains active. You can confirm your availability for January 4 and submit questions in advance anytime up until 6:00 PM Eastern on the day of the meeting:<br/><a href="${SITE}/ebn/rsvp/${r.token}" style="font-weight:bold">Update My RSVP and Submit Questions</a></p>
+<p>Have a safe, restful, and wonderful holiday season with your loved ones. We look forward to gathering together on Monday, January 4!</p>
+<p>With gratitude,<br/><b>Dr. Lyman Montgomery</b><br/>President, Akron/Canton Chapter<br/>Co-Chair, T-BAR 2028 Planning Committee</p></div>`;
+        try { await sendViaGmail({ to: r.email, replyTo: "ebnakroncanton@gmail.com", subject: "Rescheduled to Jan 4: T-BAR 2028 Planning Meeting", html }); sent++; }
+        catch (e) { failed.push((e as Error).message.slice(0, 120)); await c.from("ebn_meeting_rsvps").update({ sent_steps: r.sent_steps }).eq("id", r.id); }
+      }
+      await sendViaGmail({ to: LYMAN, subject: `Jan 4 reschedule notice sent: ${sent} emails`, html: `<p>The reschedule notice went to <b>${sent}</b> people${failed.length ? `; ${failed.length} failed` : ""}. RSVPs were reset so everyone can confirm for January 4.</p>` }).catch(() => {});
+      return json({ sent, failed: failed.length });
     }
 
     if (p.action === "test") {

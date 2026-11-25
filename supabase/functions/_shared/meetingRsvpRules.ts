@@ -4,21 +4,21 @@
 export const MEETING = {
   key: "tbar-2026-12-01",
   title: "T-BAR Planning Interest Meeting",
-  whenLabel: "Tuesday, December 1, 2026, 7:00 to 8:00 PM Eastern",
-  startsAt: "2026-12-02T00:00:00Z", // 7 PM Eastern (EST)
+  whenLabel: "Monday, January 4, 2027, 7:00 to 8:00 PM Eastern",
+  startsAt: "2027-01-05T00:00:00Z", // Jan 4, 7 PM Eastern (moved from Dec 1)
   zoom: "https://us06web.zoom.us/j/88519068280?pwd=M39aD0t9R8iiQlipS6rDiPVAjid0wq.1",
   agendaPdf: "https://hub.akroncantonbobcats.com/__l5e/assets-v1/97af60dd-23c2-4482-aa19-df85a159274e/tbar_dec1_agenda.pdf",
 } as const;
 
 /** Questions close one hour before the meeting: 6 PM Eastern on December 1. */
-export const QUESTIONS_DEADLINE = "2026-12-01T23:00:00Z";
-export const QUESTIONS_DEADLINE_LABEL = "6:00 PM Eastern on Tuesday, December 1";
+export const QUESTIONS_DEADLINE = "2027-01-04T23:00:00Z";
+export const QUESTIONS_DEADLINE_LABEL = "6:00 PM Eastern on Monday, January 4";
 
 /** Reminder sends, each at 9 AM Eastern. A step only sends inside its two-hour window. */
 export const STEPS = [
   { key: "nov23", at: "2026-11-23T14:00:00Z", label: "Monday, November 23" },
-  { key: "nov30", at: "2026-11-30T14:00:00Z", label: "Monday, November 30" },
-  { key: "dec1", at: "2026-12-01T14:00:00Z", label: "Tuesday, December 1 (day of)" },
+  { key: "nov30", at: "2026-12-28T14:00:00Z", label: "Monday, December 28" },
+  { key: "dec1", at: "2027-01-04T14:00:00Z", label: "Monday, January 4 (day of)" },
 ] as const;
 export type StepKey = (typeof STEPS)[number]["key"];
 const WINDOW_MS = 2 * 60 * 60 * 1000;
