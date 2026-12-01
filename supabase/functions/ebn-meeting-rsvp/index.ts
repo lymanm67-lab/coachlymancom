@@ -23,6 +23,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("test"), audience: z.enum(["committee", "leaders"]).optional() }),
   z.object({ action: z.literal("list") }),
   z.object({ action: z.literal("reschedule") }),
+  z.object({ action: z.literal("cancel_reminder") }),
 ]);
 
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -159,6 +160,37 @@ Deno.serve(async (req) => {
         catch (e) { failed.push((e as Error).message.slice(0, 120)); await c.from("ebn_meeting_rsvps").update({ sent_steps: r.sent_steps }).eq("id", r.id); }
       }
       await sendViaGmail({ to: LYMAN, subject: `Jan 4 reschedule notice sent: ${sent} emails`, html: `<p>The reschedule notice went to <b>${sent}</b> people${failed.length ? `; ${failed.length} failed` : ""}. RSVPs were reset so everyone can confirm for January 4.</p>` }).catch(() => {});
+      return json({ sent, failed: failed.length });
+    }
+
+    // One-time Dec 1 note: no meeting tonight, it moved to Jan 4. Once per person; only on Dec 1 Eastern.
+    if (p.action === "cancel_reminder") {
+      const fail = authenticateCronRequest(req);
+      if (fail) return fail;
+      if (Date.now() >= Date.parse("2026-12-02T05:00:00Z")) return json({ sent: 0, skipped: "past Dec 1" });
+      const list = await recipients(c);
+      if (list.length) await c.from("ebn_meeting_rsvps").upsert(list.map((r) => ({ meeting_key: MEETING.key, email: r.email, name: r.name })), { onConflict: "meeting_key,email", ignoreDuplicates: true });
+      const ok = new Set(list.map((r) => r.email));
+      const { data: rows } = await c.from("ebn_meeting_rsvps").select("id,email,name,token,sent_steps").eq("meeting_key", MEETING.key);
+      let sent = 0; const failed: string[] = [];
+      for (const r of (rows ?? []) as any[]) {
+        if (!ok.has(r.email) || r.sent_steps.includes("cancel1201")) continue;
+        const { data: claimed } = await c.from("ebn_meeting_rsvps").update({ sent_steps: [...r.sent_steps, "cancel1201"] }).eq("id", r.id).not("sent_steps", "cs", "{cancel1201}").select("id");
+        if (!claimed?.length) continue;
+        const first = leaderGreet.get(r.email) ?? ((r.name ?? "").trim().split(/\s+/)[0] || "friend");
+        const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#14271f;line-height:1.55">
+<p>Dear ${esc(first)}${FOUNDERS.has(r.email) ? ", Founding Member, EBN" : ""},</p>
+<p>A quick reminder: <b>there is no T-BAR planning meeting tonight, Tuesday, December 1.</b> Tonight's meeting is cancelled, so please do not log on to Zoom.</p>
+<p>Because so many of us are traveling for the holidays this month, the meeting is rescheduled:</p>
+<p style="font-size:17px"><b>${MEETING.title}</b><br/>${MEETING.whenLabel}<br/>Virtual on Zoom (<a href="${MEETING.zoom}">same Zoom link</a>)</p>
+<p>Please take a moment to let us know if you can join us on January 4. You can also send questions for the committee until ${QUESTIONS_DEADLINE_LABEL}.<br/><a href="${SITE}/ebn/rsvp/${r.token}" style="font-weight:bold">Confirm for January 4 or add a question</a></p>
+<p>Thank you for your patience, and enjoy the holidays. We will see you in the new year.</p>
+<p>With gratitude,<br/><b>Dr. Lyman Montgomery</b><br/>President, Akron/Canton Chapter<br/>Co-Chair, T-BAR 2028 Planning Committee</p></div>`;
+        try { await sendViaGmail({ to: r.email, replyTo: "ebnakroncanton@gmail.com", subject: "Reminder: No T-BAR meeting tonight. We meet Monday, January 4 at 7 PM", html }); sent++; }
+        catch (e) { failed.push((e as Error).message.slice(0, 120)); await c.from("ebn_meeting_rsvps").update({ sent_steps: r.sent_steps }).eq("id", r.id); }
+      }
+      await sendViaGmail({ to: LYMAN, subject: `No meeting tonight reminder sent: ${sent} emails`, html: `<p>The reminder that tonight's meeting is cancelled and moved to January 4 went to <b>${sent}</b> people${failed.length ? `; ${failed.length} failed` : ""}.</p>` }).catch(() => {});
+      console.log(`meeting rsvp cancel reminder: sent ${sent}, failed ${failed.length}`);
       return json({ sent, failed: failed.length });
     }
 
