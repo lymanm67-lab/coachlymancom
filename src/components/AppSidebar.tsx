@@ -12,7 +12,7 @@ import {
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, TrendingUp, UserCircle, School, Gift, AppWindow,
   Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
-  ShoppingBag, Flame, FileSignature, Rocket, SearchCheck, Scissors,
+  ShoppingBag, Flame, FileSignature, Rocket, SearchCheck, Scissors, Clapperboard,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -92,6 +92,7 @@ const appsNav = [
   { title: "FocusOS Capital", url: "/financial-command-center", icon: BarChart3, color: iconColors.apps },
   { title: "Clarity", url: "/clarity-app", icon: Wand2, color: iconColors.apps },
   { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: iconColors.apps },
+  { title: "StoryCast Academy", url: "https://story-casting-academy.lovable.app", icon: Clapperboard, color: iconColors.apps, external: true },
 ];
 
 /* ── ADMIN: Content tools ── */
