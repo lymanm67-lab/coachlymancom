@@ -5,12 +5,12 @@ import { EBN_THEME } from "@/lib/ebnLinks";
 import bylaws from "@/assets/ebn-docs/ebn_bylaws_2026.pdf.asset.json";
 import sept9 from "@/assets/ebn-docs/ebn_agenda_sept9_2026.pdf.asset.json";
 import aug12 from "@/assets/ebn-docs/exec_committee_aug12.pdf.asset.json";
-import dec1 from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
+import dec1 from "@/assets/ebn-docs/tbar_jan4_agenda.pdf.asset.json";
 
 const { GOLD, CARD } = EBN_THEME;
 
 const NOTES = [
-  { date: "December 1, 2026", title: "T-BAR Committee Meeting: Agenda and Chair Duties", recap: "Forming the T-BAR planning committee, nominating nine chairs and setting first priorities for the August 25 to 27, 2028 reunion.", url: dec1.url },
+  { date: "January 4, 2027", title: "T-BAR Committee Meeting: Agenda and Chair Duties", recap: "Forming the T-BAR planning committee, nominating nine chairs and setting first priorities for the August 25 to 27, 2028 reunion.", url: dec1.url },
   { date: "September 9, 2026", title: "General Meeting Agenda", recap: "Launched the chapter year: dues, joining the OU Bobcat Network, the National Conference and the annual calendar.", url: sept9.url },
   { date: "August 12, 2026", title: "Executive Committee Meeting", recap: "Planned the General Meeting: membership and dues, Bobcat Network, conference registration, bus interest to Washington, DC, and the yearly calendar.", url: aug12.url },
 ];

@@ -7,10 +7,10 @@ export const MEETING = {
   whenLabel: "Monday, January 4, 2027, 7:00 to 8:00 PM Eastern",
   startsAt: "2027-01-05T00:00:00Z", // Jan 4, 7 PM Eastern (moved from Dec 1)
   zoom: "https://us06web.zoom.us/j/88519068280?pwd=M39aD0t9R8iiQlipS6rDiPVAjid0wq.1",
-  agendaPdf: "https://hub.akroncantonbobcats.com/__l5e/assets-v1/97af60dd-23c2-4482-aa19-df85a159274e/tbar_dec1_agenda.pdf",
+  agendaPdf: "https://hub.akroncantonbobcats.com/__l5e/assets-v1/0a37349e-1907-48db-bb54-4c6c3181ce54/tbar_jan4_agenda.pdf",
 } as const;
 
-/** Questions close one hour before the meeting: 6 PM Eastern on December 1. */
+/** Questions close one hour before the meeting: 6 PM Eastern on January 4. */
 export const QUESTIONS_DEADLINE = "2027-01-04T23:00:00Z";
 export const QUESTIONS_DEADLINE_LABEL = "6:00 PM Eastern on Monday, January 4";
 

@@ -27,7 +27,7 @@ import { useEbnPrintMode } from "@/lib/ebnPrint";
 import { TIMELINE_PHASES, latestTimelineIndex, timelineMatches, timelinePhase, timelineYear, type TimelinePhase } from "@/lib/tbarTimeline";
 
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-import dec1Agenda from "@/assets/ebn-docs/tbar_dec1_agenda.pdf.asset.json";
+import dec1Agenda from "@/assets/ebn-docs/tbar_jan4_agenda.pdf.asset.json";
 import TbarMeetingReplies from "@/components/ebn/TbarMeetingReplies";
 import tbarSlides from "@/assets/ebn-docs/tbar_2028_slides.pdf.asset.json";
 
@@ -366,12 +366,12 @@ const TIMELINE: TimelineStep[] = [
   { date: "November 18, 2026", title: "Introductory meeting with Trustee Bill Kent and Classic For Columbus",
     summary: "T-BAR Committee Chairs Dr. Lyman Montgomery and Danita Cornute met with Trustee Bill Kent and the Classic For Columbus leadership team, led by John Pace and including Dr. Ann Wagner Hill, for an introductory meeting to connect. Details of the discussion remain confidential.",
     body: "Trustee Bill Kent convened an introductory meeting bringing together T-BAR Committee Chairs Dr. Lyman Montgomery and Danita Cornute with Classic For Columbus leader John Pace and his team, including Dr. Ann Wagner Hill, Paula Newman, Henry Gober and Jacob Fairbanks. The group met to introduce each other, establish a working relationship, and connect on future possibilities. All specific details and preliminary discussions remain confidential." },
-  { date: "December 1, 2026", title: "Committee meeting",
-    summary: "The T-BAR planning committee meets at 7 PM to assign the work needed to finish the reunion proposal as a Level 2 Event Request to the Alumni Association by December 14, 2026.",
-    body: "The T-BAR planning committee meets at 7 PM, inviting past chairs and new alumni volunteers to help lead the way. Action steps: assign owners for each section of the proposal, collect each chair's one page work plan by December 8, keep the date as Fall 2028 and the name as proposed for the reunion committee to approve later, and submit the finished proposal to the Ohio University Alumni Association as a Level 2 Event Request by December 14, 2026." },
   { date: "December 14, 2026", title: "Level 2 Event Request due to the Alumni Association",
     summary: "Target date for an alumni chapter to submit the T-BAR proposal to the Ohio University Alumni Association as a Level 2 Event Request, which starts official planning and the assignment of an Alumni Association point of contact.",
     body: "Target date for an alumni chapter to submit the T-BAR proposal to the Ohio University Alumni Association as a Level 2 Event Request. Alumni Association staff will review it, ask questions and authorize moving forward, then assign a point of contact to work with the alumni network." },
+  { date: "January 4, 2027", title: "Committee meeting",
+    summary: "The T-BAR planning committee meets Monday, January 4, 2027 at 7 PM Eastern on Zoom to name chairs and assign the work on the reunion proposal. The meeting moved from December 1 because many members were traveling for the holidays.",
+    body: "The T-BAR planning committee meets Monday, January 4, 2027 at 7 PM Eastern on Zoom, inviting past chairs and new alumni volunteers to help lead the way. The meeting was first set for December 1, 2026 and moved because many committee members and alumni were traveling for the holidays. Action steps: assign owners for each section of the proposal, collect each chair's one page work plan by December 8, keep the date as Fall 2028 and the name as proposed for the reunion committee to approve later, and submit the finished proposal to the Ohio University Alumni Association as a Level 2 Event Request by December 14, 2026." },
   { date: "Potential partner", title: "Classic For Columbus collaboration",
     summary: "A proposed partnership with Classic For Columbus would bring an HBCU football team and marching band to play OHIO in Athens on August 26, 2028, and turn the picnic into an All Decades Tailgate Party.",
     body: "Proposed partnership with Classic For Columbus to bring an HBCU football team and marching band to play OHIO in Athens on Saturday, August 26, 2028, during a four day celebration August 23 to 26. The traditional picnic becomes an All Decades Tailgate Party with food trucks, vendors and merchandise. Still a proposal pending university approvals." },
@@ -1159,12 +1159,12 @@ export default function EBNTbar() {
       </Section>
 
       <Section title="Serve on the committee" open={serveOpen} onToggle={() => setServeOpen((v) => !v)}>
-        <p className="mt-1 text-emerald-100">Next committee meeting: <b>Tuesday, December 1 at 7 PM</b>. Want to help plan T-BAR? Let us know.</p>
+        <p className="mt-1 text-emerald-100">Next committee meeting: <b>Monday, January 4, 2027 at 7 PM Eastern</b>. Want to help plan T-BAR? Let us know.</p>
         <Link to="/ebn/tbar-committee" className="mt-4 inline-block rounded-md px-4 py-2 font-bold" style={{ backgroundColor: GOLD, color: DARK }}>
           Join the T-BAR Committee
         </Link>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">December 1 agenda and chair duties (PDF)</a>
+          <a href={dec1Agenda.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">January 4 agenda and chair duties (PDF)</a>
           <a href={tbarSlides.url} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-500 px-4 py-2 font-semibold">T-BAR 2028 proposal slides (PDF)</a>
         </div>
         <TbarMeetingReplies />

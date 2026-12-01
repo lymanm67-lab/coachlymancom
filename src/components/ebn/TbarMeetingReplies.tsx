@@ -21,11 +21,11 @@ export default function TbarMeetingReplies() {
     const lines = [csvRow(["Name", "Email", "Attending", "Questions", "Replied"]), ...rows.map((r) => csvRow([r.name ?? "", r.email, r.attending ? ATTENDING[r.attending] : "No reply", r.questions ?? "", r.responded_at ?? ""]))];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
-    a.download = "TBAR_Dec1_replies.csv"; a.click();
+    a.download = "TBAR_Jan4_replies.csv"; a.click();
   };
   return (
     <div id="dec1-replies" className="mt-6 rounded-xl border border-emerald-700 p-4">
-      <h4 className="font-bold">December 1 replies (only Lyman and Kateri see this)</h4>
+      <h4 className="font-bold">January 4 replies (only Lyman and Kateri see this)</h4>
       <p className="mt-1 text-sm text-emerald-200">
         {rows.length ? <>{n("yes")} yes, {n("maybe")} maybe, {n("no")} no, {n(null)} not yet. Reminders: {STEPS.map((s) => `${s.label.split(",")[1]?.trim() ?? s.label} ${rows.filter((r) => r.sent_steps.includes(s.key)).length}`).join(", ")}.</>
           : "No reminders have gone out yet. The first one sends Monday, November 23 at 9 AM Eastern."}

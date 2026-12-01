@@ -13,6 +13,7 @@
 - [ ] Lyman and Kateri review test copies (sent Nov 19), changes due Wed Nov 25, then Lyman approves to schedule (waiting on user)
 
 ## T-BAR committee (Nov 19)
+- [x] Dec 1: T-BAR page, timeline, saved agenda, agenda PDF, documents and agenda portal show Monday, January 4, 2027; December deadlines (Dec 8, 11, 14) kept as written by user choice
 - [x] Emailed Damon Scott the Dec 1 agenda + committee list (CC Lyman)
 - [x] Invited Dr. Michael Wells to T-BAR committee with agenda + President note (CC Lyman, April, Danita)
 - [x] Public committee tally with daily join-request count

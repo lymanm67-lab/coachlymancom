@@ -40,7 +40,7 @@ export default function EBNMeetingRsvp() {
   };
 
   return (
-    <EBNShell title="December 1 meeting reply">
+    <EBNShell title="January 4 meeting reply">
       <section className="mx-auto max-w-xl rounded-2xl border border-emerald-700 p-6" style={{ backgroundColor: CARD }}>
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Templeton-Blackburn Alumni Reunion 2028</p>
         <h1 className="mt-2 text-2xl font-extrabold">{MEETING.title}</h1>

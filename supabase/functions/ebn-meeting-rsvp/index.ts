@@ -34,11 +34,11 @@ async function agendaPdf() {
   const bytes = new Uint8Array(await r.arrayBuffer());
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return { filename: "TBAR_December_1_2026_Agenda.pdf", content: btoa(bin), type: "application/pdf" };
+  return { filename: "TBAR_January_4_2027_Agenda.pdf", content: btoa(bin), type: "application/pdf" };
 }
 
 async function agendaItems(c: any): Promise<{ time?: string; title: string }[]> {
-  const { data } = await c.from("ebn_agendas").select("items").eq("meeting_date", "2026-12-01").eq("published", true).limit(1).maybeSingle();
+  const { data } = await c.from("ebn_agendas").select("items").eq("meeting_date", "2027-01-04").eq("published", true).limit(1).maybeSingle();
   return ((data?.items ?? []) as any[]).filter((i) => i?.time && i?.title).map((i) => ({ time: String(i.time), title: String(i.title) }));
 }
 
