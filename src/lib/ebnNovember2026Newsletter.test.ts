@@ -1,8 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { buildNovemberHtml, novemberCampaignRows, NL_COPY, FALLBACK_STATS, SEND_AT_ISO, NEWSLETTER_LINKS } from "./ebnNovember2026Newsletter";
+import { buildNovemberHtml, novemberCampaignRows, NL_COPY, FALLBACK_STATS, SEND_AT_ISO, NEWSLETTER_LINKS, NL_DECEMBER_MEETING } from "./ebnNovember2026Newsletter";
 
 const rows = novemberCampaignRows(FALLBACK_STATS);
 const all = rows.map((r) => r.html_body + r.subject).join("\n");
+
+describe("December in-person chapter meeting", () => {
+  it("starts Saturday December 12, 2026 at noon Eastern", () => {
+    const start = new Date(NL_DECEMBER_MEETING.startsAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    expect(start).toBe("Saturday, December 12, 2026 at 12:00 PM");
+  });
+  it("ends at 1:30 PM Eastern", () => {
+    expect(new Date(NL_DECEMBER_MEETING.endsAt).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })).toBe("1:30 PM");
+    expect(Date.parse(NL_DECEMBER_MEETING.endsAt) - Date.parse(NL_DECEMBER_MEETING.startsAt)).toBe(90 * 60 * 1000);
+  });
+  it("requires reservations by December 9, 2026", () => {
+    expect(NL_DECEMBER_MEETING.reserveBy).toBe("2026-12-09");
+  });
+});
 
 describe("November 2026 EBN newsletter", () => {
   it("sends Tuesday, December 1, 2026 at 9 AM New York time once approved", () => {

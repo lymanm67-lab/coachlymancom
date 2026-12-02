@@ -18,6 +18,20 @@ const HUB = "https://www.akroncantonbobcats.com";
 const GREEN = "#00694e";
 const GOLD = "#b8860b";
 
+export const NL_DECEMBER_MEETING = {
+  startsAt: "2026-12-12T17:00:00.000Z",
+  endsAt: "2026-12-12T18:30:00.000Z",
+  reserveBy: "2026-12-09",
+  venue: "Portage Country Club",
+  address: "240 N. Portage Path, Akron, Ohio 44303",
+};
+const meetingDate = new Date(NL_DECEMBER_MEETING.startsAt).toLocaleDateString("en-US", {
+  timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", year: "numeric",
+});
+const reserveDate = new Date(`${NL_DECEMBER_MEETING.reserveBy}T12:00:00-05:00`).toLocaleDateString("en-US", {
+  timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric",
+});
+
 export const NEWSLETTER_LINKS = {
   groupMe: "https://groupme.com/join_group/118752528/slQfFiNk",
   dues: "https://app.joinit.com/o/ebony-bobcat-network-1/",
@@ -35,6 +49,7 @@ export const NEWSLETTER_LINKS = {
   donate: "https://www.givecampus.com/campaigns/47567/donations/new?designation=ebonybobcatnetworkurbanscholarshipen",
   facebook: "https://www.facebook.com/EBN330",
   hub: HUB,
+  register: "https://hub.akroncantonbobcats.com/ebn/join",
   welcomeVideo: "https://youtu.be/6w32U2nSgv4",
 };
 
@@ -120,11 +135,11 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
     ? `${h2("Close to home")}
       <div style="border-left:3px solid ${GREEN};padding-left:14px;">
         ${p("Hunger in Summit and Stark counties does not take a holiday after Thanksgiving. Our food insecurity work continues into the new year, and the next service date will go out on GroupMe first, so join the group if you want to be on the next shift.", "#475569")}
-        ${p("Bring one fellow alum to the December 2 special meeting who has not been in the room in a while. A personal invite from you is still the best way this chapter grows.", "#475569")}
+        ${p(`Join us in person on ${meetingDate} at ${NL_DECEMBER_MEETING.venue}. Please reply to this newsletter by ${reserveDate} to reserve your place so we can have an accurate head count.`, "#475569")}
       </div>`
     : `${h2("Alumni beyond Ohio")}
       <div style="border-left:3px solid ${GREEN};padding-left:14px;">
-        ${p("You do not have to live in Akron or Canton to belong here. Every meeting is on Zoom, every update lands in GroupMe, and several T-BAR committees do their work entirely online, from sponsorship outreach to media relations.", "#475569")}
+        ${p("You do not have to live in Akron or Canton to belong here. Stay connected through GroupMe, and several T-BAR committees do their work entirely online, from sponsorship outreach to media relations. Our December chapter meeting will be in person; if you will be in town, we would love to see you.", "#475569")}
         ${p("If you are thinking about coming home to Athens for T-BAR 2028, tell us on the survey. Your answers on travel, lodging and pricing shape the plan for alumni coming from out of state.", "#475569")}
       </div>`;
 
@@ -158,8 +173,10 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
       ${caption("Groceries lined up and ready for Akron families")}
       <div style="margin:12px 0 0;">${btn("See all the photos", L.photos, "#0f172a")}</div>
 
-      ${h2("Now live: our new website, the Alumni Bulletin")}
-      ${p("Our chapter has a new home online. The Alumni Bulletin brings our meeting agendas, recordings, events calendar, photo albums, Spotlight stories and T-BAR 2028 updates together in one place. Watch the short welcome video for a quick tour, then take a look around.")}
+      ${h2("Website update: Alumni Bulletin and member access")}
+      ${p("Akron-Canton members: our website is password protected. Register on the website to request access and set up your own password. New registrations require approval before members can view the protected pages.")}
+      ${p("The Ohio University Alumni Association (OUAA) emailed us to say the site was out of compliance. In response, I removed the EBN and Ohio University branding and renamed the site Alumni Bulletin. It is still our site, with information about our alumni network, activities, survey and T-BAR committees, but it is independent and is not currently affiliated with Ohio University or EBN. I will discuss this further at our in-person meeting.")}
+      <div style="margin:12px 0 0;">${btn("Register for website access", L.register)}</div>
       <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Alumni Bulletin")}</a>
       ${caption("Tap to watch the welcome and a quick tour of the website")}
       <div style="margin:12px 0 0;">${btn("Watch the welcome video", L.welcomeVideo)}${btn("Visit the website", L.hub, "#0f172a")}</div>
@@ -207,6 +224,7 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
 
       ${h2("T-BAR 2028 update")}
       ${p("The Templeton-Blackburn Alumni Reunion, known before 2028 as the Black Alumni Reunion (BAR), is proposed for August 25 to 27, 2028 in Athens. Akron/Canton chairs the planning committee, and the plan is still a proposal, not final.")}
+      ${p("The T-BAR Level 2 support application is being reviewed by all EBN affiliate presidents. Although objections were raised, it was decided that the Columbus EBN affiliate would submit the application on behalf of the affiliates. Review is still underway; this is not an announcement of application approval.")}
       <p style="margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a;">What ${esc(String(stats.responses))} alumni told us in the interest survey</p>
       ${surveyRows(stats)}
       <div style="margin:0 0 16px;">${btn("See the live survey results", L.surveyResults)}${btn("Take the survey", L.survey, "#0f172a")}</div>
@@ -237,11 +255,12 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
 
       ${h2("Mark your calendar")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;margin:4px 0 10px;"><tr><td style="padding:18px 20px;">
-        <p style="margin:0 0 4px;font-size:16px;font-weight:800;color:#ffffff;">Special Meeting: T-BAR Updates and New Year Planning</p>
-        <p style="margin:0 0 12px;font-size:14px;color:#a7f3d0;">Wednesday, December 2, 2026 at 7:00 PM Eastern on Zoom</p>
-        ${btn("Join on Zoom", L.zoom)}${btn("Read the agenda", L.decAgenda, "#334155")}
+        <p style="margin:0 0 4px;font-size:16px;font-weight:800;color:#ffffff;">Akron-Canton EBN December Meeting: In Person</p>
+        <p style="margin:0 0 8px;font-size:14px;color:#a7f3d0;">${esc(meetingDate)} from 12 noon to 1:30 PM Eastern</p>
+        <p style="margin:0 0 8px;font-size:15px;color:#ffffff;">${esc(NL_DECEMBER_MEETING.venue)}<br/>${esc(NL_DECEMBER_MEETING.address)}</p>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#a7f3d0;">Please reply to this newsletter by ${esc(reserveDate)} to reserve your place and help us confirm the head count.</p>
       </td></tr></table>
-      ${p("There is no regular meeting in December. Our next monthly meeting is Wednesday, January 13, 2027 at 7:00 PM Eastern, on the same Zoom link. We meet the second Wednesday of every month, except July and December.")}
+      ${p("This in-person December gathering is a special exception to our usual calendar. Our next monthly meeting is Wednesday, January 13, 2027 at 7:00 PM Eastern on Zoom.")}
 
       ${h2("Tell us what you want next")}
       ${p("This newsletter belongs to the members. Reply to this email with a story, a fellow alum to spotlight, or the one thing you want this chapter to do in 2027.")}

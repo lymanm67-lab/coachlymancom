@@ -8,6 +8,7 @@
 - [x] Locked the Alumni Bulletin to approved members; Lyman or Kateri approve new sign-ups in My Hub; RSVP replies, survey, committee sign-up, headshot upload and sign-in stay open
 
 ## November EBN newsletter (Nov 19)
+- [x] Updated December 12 in-person meeting with December 9 reservations by newsletter reply, member website access and Columbus application submission news; both drafts saved and both People Feeding People photos verified (Dec 2 request)
 - [x] Newsletter for Dec 1, 9 AM Eastern: Akron/Canton and out-of-state versions, A/B subject + opening, GroupMe link
 - [x] Tracy Carter Spotlight with link to the Spotlight page to nominate someone
 - [ ] Lyman and Kateri review test copies (sent Nov 19), changes due Wed Nov 25, then Lyman approves to schedule (waiting on user)
