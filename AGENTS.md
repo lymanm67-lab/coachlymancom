@@ -45,4 +45,3 @@
 - The public T-BAR committee tally reads daily join-request counts only through security-definer ebn_tbar_committee_daily (numbers, New York dates) shaped by src/lib/tbarCommitteeTally.ts (tested), so sign-up names and contacts stay editor-only.
 - Flyer import: admin-only ebn-flyer-import (aiGuard) only returns fields per _shared/flyerRules.ts (tested); the events editor fills a hidden draft, so nothing goes public unsaved.
 - Private columns stay hidden via *_public_* copies or column grants; select named columns, not `*`.
-- PodcastOS render worker asks for work with one combined `claim_next` call (render jobs, YouTube imports, voice tracks) and doubles its wait while idle up to MAX_IDLE_SECONDS; keep render-worker/render.mjs and public/worker/render.mjs identical, and keep the single-queue claim actions for older worker builds, so an empty queue costs few function calls.
