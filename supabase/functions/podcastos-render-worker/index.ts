@@ -6,8 +6,12 @@ import { adminClient, posCors, posJson } from "../_shared/posAuth.ts";
  *
  * The worker authenticates with the shared secret POS_RENDER_WORKER_TOKEN in
  * the `x-worker-token` header (no user JWT), then:
+ *   claim_next -> one combined check: leases the next render job, YouTube
+ *               import or voice track, whichever is waiting; { idle: true }
+ *               when all three queues are empty so the worker can back off
  *   claim    -> leases the oldest queued render job, returns a signed source
  *               download URL and a signed upload target for the output
+ *               (claim, claim_import and claim_voice stay for older workers)
  *   progress -> reports 0-100 while FFmpeg runs
  *   complete -> marks the job complete with the stored output path
  *   fail     -> marks the job failed with an error message
@@ -16,6 +20,7 @@ import { adminClient, posCors, posJson } from "../_shared/posAuth.ts";
 const BUCKET = "podcastos-media";
 const RENDER_TYPES = ["audio", "video", "clip", "social_clip"];
 const LEASE_MINUTES = 30;
+type Claim = Record<string, unknown>;
 
 async function sha256(value: string) {
   const bytes = new TextEncoder().encode(value);
@@ -55,7 +60,7 @@ serve(async (req) => {
     return posJson({ error: "Invalid request body" }, 400);
   }
 
-  if (body.action === "claim") {
+  if (body.action === "claim" || body.action === "claim_next") {
     console.info(`Authorized render worker poll: ${body.worker_id || "worker"}`);
   }
 
@@ -63,23 +68,24 @@ serve(async (req) => {
   const b = body as Record<string, unknown>;
 
   // ---- YouTube link imports (worker downloads with yt-dlp) ----
-  if (body.action === "claim_import") {
+  const claimImport = async (): Promise<Claim | null> => {
     const stale = new Date(Date.now() - LEASE_MINUTES * 60_000).toISOString();
     await db.from("pos_link_imports").update({ status: "queued" }).eq("status", "downloading").lt("claimed_at", stale);
     const { data: next } = await db.from("pos_link_imports").select("*").eq("status", "queued").order("created_at").limit(1).maybeSingle();
-    if (!next) return posJson({ import: null });
+    if (!next) return null;
     const { data: claimed } = await db.from("pos_link_imports")
       .update({ status: "downloading", worker_id: body.worker_id || "worker", claimed_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq("id", next.id).eq("status", "queued").select("*").maybeSingle();
-    if (!claimed) return posJson({ import: null });
+    if (!claimed) return null;
     const path = `${claimed.user_id}/${crypto.randomUUID()}-youtube.mp4`;
     const { data: up, error: upErr } = await db.storage.from(BUCKET).createSignedUploadUrl(path);
     if (upErr || !up) {
       await db.from("pos_link_imports").update({ status: "failed", error: "Could not prepare storage" }).eq("id", claimed.id);
-      return posJson({ import: null });
+      return null;
     }
-    return posJson({ import: claimed, upload: { url: up.signedUrl, token: up.token, path, bucket: BUCKET } });
-  }
+    return { import: claimed, upload: { url: up.signedUrl, token: up.token, path, bucket: BUCKET } };
+  };
+  if (body.action === "claim_import") return posJson((await claimImport()) ?? { import: null });
   if (body.action === "complete_import") {
     const { data: imp } = await db.from("pos_link_imports").select("*").eq("id", String(b.import_id)).maybeSingle();
     if (!imp) return posJson({ error: "Import not found" }, 404);
@@ -100,25 +106,26 @@ serve(async (req) => {
     return posJson({ ok: true, project_id: project.id });
   }
   // ---- Lightweight voice track for long recordings (16 kHz mono MP3 for transcription) ----
-  if (body.action === "claim_voice") {
+  const claimVoice = async (): Promise<Claim | null> => {
     const stale = new Date(Date.now() - LEASE_MINUTES * 60_000).toISOString();
     await db.from("pos_projects").update({ voice_status: "queued" }).eq("voice_status", "working").lt("voice_claimed_at", stale);
     const { data: next } = await db.from("pos_projects").select("id,user_id,media_path,audio_path").eq("voice_status", "queued").order("updated_at").limit(1).maybeSingle();
-    if (!next) return posJson({ voice: null });
+    if (!next) return null;
     const { data: claimed } = await db.from("pos_projects")
       .update({ voice_status: "working", voice_claimed_at: new Date().toISOString() })
       .eq("id", next.id).eq("voice_status", "queued").select("id").maybeSingle();
-    if (!claimed) return posJson({ voice: null });
+    if (!claimed) return null;
     const src = next.media_path || next.audio_path;
     const { data: read } = src ? await db.storage.from(BUCKET).createSignedUrl(src, 60 * 60 * 4) : { data: null };
     const path = `${next.user_id}/${next.id}-voice.mp3`;
     const { data: up } = await db.storage.from(BUCKET).createSignedUploadUrl(path, { upsert: true });
     if (!read?.signedUrl || !up) {
       await db.from("pos_projects").update({ voice_status: "failed", voice_error: "Could not read the recording" }).eq("id", next.id);
-      return posJson({ voice: null });
+      return null;
     }
-    return posJson({ voice: { project_id: next.id, source_url: read.signedUrl }, upload: { url: up.signedUrl, token: up.token, path, bucket: BUCKET } });
-  }
+    return { voice: { project_id: next.id, source_url: read.signedUrl }, upload: { url: up.signedUrl, token: up.token, path, bucket: BUCKET } };
+  };
+  if (body.action === "claim_voice") return posJson((await claimVoice()) ?? { voice: null });
   if (body.action === "complete_voice") {
     const { data: p } = await db.from("pos_projects").select("id,user_id").eq("id", String(b.project_id)).maybeSingle();
     if (!p) return posJson({ error: "Project not found" }, 404);
@@ -136,7 +143,7 @@ serve(async (req) => {
     return posJson({ ok: true });
   }
 
-  if (body.action === "claim") {
+  const claimExport = async (): Promise<Claim | null> => {
     const workerId = body.worker_id || "worker";
     const stale = new Date(Date.now() - LEASE_MINUTES * 60_000).toISOString();
 
@@ -156,7 +163,7 @@ serve(async (req) => {
       .order("priority", { ascending: false })
       .order("created_at", { ascending: true })
       .limit(5);
-    if (error) return posJson({ error: error.message }, 500);
+    if (error) throw new Error(error.message);
 
     for (const job of candidates ?? []) {
       const { data: leased } = await db
@@ -233,7 +240,7 @@ serve(async (req) => {
         sourcePartUrls.push(part.signedUrl);
       }
 
-      return posJson({
+      return {
         asset_urls: assetUrls,
         source_part_urls: sourcePartUrls,
         job: {
@@ -246,11 +253,30 @@ serve(async (req) => {
         },
         source_url: signedIn.signedUrl,
         upload: { url: signedUp.signedUrl, token: signedUp.token, path: outputPath, bucket: BUCKET },
-      });
+      };
     }
 
-    return posJson({ job: null });
+    return null;
+  };
+
+  if (body.action === "claim") {
+    try {
+      return posJson((await claimExport()) ?? { job: null });
+    } catch (err) {
+      return posJson({ error: (err as Error).message }, 500);
+    }
   }
+
+  // One request checks all three queues, so an idle worker makes a single call per check.
+  if (body.action === "claim_next") {
+    try {
+      const work = (await claimExport()) ?? (await claimImport()) ?? (await claimVoice());
+      return posJson(work ?? { job: null, import: null, voice: null, idle: true });
+    } catch (err) {
+      return posJson({ error: (err as Error).message }, 500);
+    }
+  }
+
 
   if (!body.export_id) return posJson({ error: "export_id is required" }, 400);
 

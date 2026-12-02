@@ -12,7 +12,8 @@
  *   POS_RENDER_WORKER_TOKEN   same secret stored in the backend
  * Optional env:
  *   WORKER_ID                 label shown on claimed jobs (default hostname)
- *   POLL_SECONDS              idle poll interval (default 15)
+ *   POLL_SECONDS              first idle check interval (default 15)
+ *   MAX_IDLE_SECONDS          longest wait between checks when nothing is queued (default 120)
  *   WORK_DIR                  scratch directory (default os tmpdir)
  *
  * Run:  node render.mjs
@@ -31,8 +32,10 @@ const SUPABASE_URL = required("SUPABASE_URL").replace(/\/$/, "");
 const TOKEN = required("POS_RENDER_WORKER_TOKEN");
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}`;
 const POLL_MS = Number(process.env.POLL_SECONDS || 15) * 1000;
+// While the queue stays empty each wait doubles from POLL_MS up to this cap; any job resets it.
+const MAX_IDLE_MS = Math.max(POLL_MS, Number(process.env.MAX_IDLE_SECONDS || 120) * 1000);
 // Bumped whenever the show flow assembly changes so the app can warn about stale workers.
-const WORKER_VERSION = "2026-11-04.voice-track";
+const WORKER_VERSION = "2026-12-02.combined-poll";
 const WORKER_FEATURES = ["cold_open", "intro_trim", "music_blend", "loudness", "opening_voiceover", "fixed_opening_gaps", "title_card", "clip_captions", "youtube_import", "voice_track"];
 const CONTROL = `${SUPABASE_URL}/functions/v1/podcastos-render-worker`;
 
@@ -1065,47 +1068,50 @@ process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
 
 console.log(`PodcastOS render worker ${WORKER_ID} (${WORKER_VERSION}) polling ${CONTROL}`);
+let idleMs = POLL_MS;
+const idleWait = async () => {
+  await new Promise((r) => setTimeout(r, idleMs));
+  idleMs = Math.min(idleMs * 2, MAX_IDLE_MS);
+};
 while (!stopping) {
   try {
+    // One combined check covers render jobs, YouTube imports and voice tracks.
     const claim = await control({
-      action: "claim",
+      action: "claim_next",
       worker_id: WORKER_ID,
       worker_version: WORKER_VERSION,
       worker_features: WORKER_FEATURES,
     });
-    if (!claim.job) {
-      const ic = await control({ action: "claim_import", worker_id: WORKER_ID }).catch(() => ({}));
-      if (ic.import) {
-        try {
-          await handleImport(ic);
-        } catch (err) {
-          console.error(`[import ${ic.import.id}] failed:`, err.message);
-          await control({ action: "fail_import", import_id: ic.import.id, error: err.message }).catch(() => {});
-        }
-        continue;
+    if (claim.job) {
+      idleMs = POLL_MS;
+      try {
+        await handle(claim);
+      } catch (err) {
+        console.error(`[${claim.job.id}] failed:`, err.message);
+        await control({ action: "fail", export_id: claim.job.id, error: err.message }).catch(() => {});
       }
-      const vc = await control({ action: "claim_voice", worker_id: WORKER_ID }).catch(() => ({}));
-      if (vc.voice) {
-        try {
-          await handleVoice(vc);
-        } catch (err) {
-          console.error(`[voice ${vc.voice.project_id}] failed:`, err.message);
-          await control({ action: "fail_voice", project_id: vc.voice.project_id, error: err.message }).catch(() => {});
-        }
-        continue;
+    } else if (claim.import) {
+      idleMs = POLL_MS;
+      try {
+        await handleImport(claim);
+      } catch (err) {
+        console.error(`[import ${claim.import.id}] failed:`, err.message);
+        await control({ action: "fail_import", import_id: claim.import.id, error: err.message }).catch(() => {});
       }
-      await new Promise((r) => setTimeout(r, POLL_MS));
-      continue;
-    }
-    try {
-      await handle(claim);
-    } catch (err) {
-      console.error(`[${claim.job.id}] failed:`, err.message);
-      await control({ action: "fail", export_id: claim.job.id, error: err.message }).catch(() => {});
+    } else if (claim.voice) {
+      idleMs = POLL_MS;
+      try {
+        await handleVoice(claim);
+      } catch (err) {
+        console.error(`[voice ${claim.voice.project_id}] failed:`, err.message);
+        await control({ action: "fail_voice", project_id: claim.voice.project_id, error: err.message }).catch(() => {});
+      }
+    } else {
+      await idleWait();
     }
   } catch (err) {
     console.error("poll error:", err.message);
-    await new Promise((r) => setTimeout(r, POLL_MS));
+    await idleWait();
   }
 }
 console.log("worker stopped");

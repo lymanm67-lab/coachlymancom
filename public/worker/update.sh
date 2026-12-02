@@ -36,7 +36,7 @@ if [ ! -s .env ]; then
   # Try to recover settings from the currently running container.
   if docker inspect "$NAME" >/dev/null 2>&1; then
     docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$NAME" \
-      | grep -E '^(SUPABASE_URL|POS_RENDER_WORKER_TOKEN|WORKER_ID|WORK_DIR|POLL_SECONDS)=' > .env || true
+      | grep -E '^(SUPABASE_URL|POS_RENDER_WORKER_TOKEN|WORKER_ID|WORK_DIR|POLL_SECONDS|MAX_IDLE_SECONDS)=' > .env || true
   fi
 fi
 

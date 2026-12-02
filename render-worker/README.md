@@ -51,5 +51,6 @@ several workers at once; job leasing prevents double work.
 | `SUPABASE_URL` | yes | | Backend URL |
 | `POS_RENDER_WORKER_TOKEN` | yes | | Shared secret, must match backend |
 | `WORKER_ID` | no | `worker-<hostname>` | Label on claimed jobs |
-| `POLL_SECONDS` | no | `15` | Idle poll interval |
+| `POLL_SECONDS` | no | `15` | First idle check interval |
+| `MAX_IDLE_SECONDS` | no | `120` | Longest wait between checks while nothing is queued (waits double up to this) |
 | `WORK_DIR` | no | system temp | Scratch space for large files |
