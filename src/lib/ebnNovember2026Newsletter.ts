@@ -1,7 +1,6 @@
 // November 2026 Akron/Canton EBN newsletter: copy, segments and the Dec 1 send rows. One version per group, no A/B test.
 // Only EBN-tagged contacts receive it. Out-of-state members are excluded from the local send so nobody gets two copies.
 import pfpGroup from "@/assets/ebn-newsletter/pfp_thanksgiving_group.jpg.asset.json";
-import welcomeThumb from "@/assets/ebn-newsletter/hub_welcome_video_thumb.jpg.asset.json";
 import pfpGroceries from "@/assets/ebn-newsletter/pfp_groceries.jpg.asset.json";
 import tracyHeadshot from "@/assets/ebn-history/tracy_carter_headshot.jpg.asset.json";
 import trailheadGift from "@/assets/ebn-history/trailhead_foodbank_gift.jpg.asset.json";
@@ -173,13 +172,9 @@ export function buildNovemberHtml(seg: NlSegment, stats: NlStats = FALLBACK_STAT
       ${caption("Groceries lined up and ready for Akron families")}
       <div style="margin:12px 0 0;">${btn("See all the photos", L.photos, "#0f172a")}</div>
 
-      ${h2("Website update: Alumni Bulletin and member access")}
-      ${p("Akron-Canton members: our website is password protected. Register on the website to request access and set up your own password. New registrations require approval before members can view the protected pages.")}
-      ${p("The Ohio University Alumni Association (OUAA) emailed us to say the site was out of compliance. In response, I removed the EBN and Ohio University branding and renamed the site Alumni Bulletin. It is still our site, with information about our alumni network, activities, survey and T-BAR committees, but it is independent and is not currently affiliated with Ohio University or EBN. I will discuss this further at our in-person meeting.")}
-      <div style="margin:12px 0 0;">${btn("Register for website access", L.register)}</div>
-      <a href="${esc(L.welcomeVideo)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;">${img(abs(welcomeThumb.url), "Play the welcome video: a quick tour of the new Alumni Bulletin")}</a>
-      ${caption("Tap to watch the welcome and a quick tour of the website")}
-      <div style="margin:12px 0 0;">${btn("Watch the welcome video", L.welcomeVideo)}${btn("Visit the website", L.hub, "#0f172a")}</div>
+      ${h2("Website update: Alumni Bulletin")}
+      ${p("Following the Ohio University Alumni Association's notice, Alumni Bulletin is temporarily closed to member and public access while we review the next steps. We are not inviting members to register or request a password at this time. Renaming the site and removing affiliation branding do not constitute OUAA approval.")}
+      ${p("Updates will be shared directly by email and at our in-person meeting on December 12. In the meantime, please visit the official Ohio University or EBN website for university and network information. I will discuss the website situation further at our meeting.")}
 
       ${h2("Also this month")}
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
