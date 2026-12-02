@@ -1,15 +1,12 @@
 // The Alumni Bulletin is members-only. These pages stay open to everyone
 // (links in emails and social posts must keep working). Everything else on
 // the Hub needs a signed-in, approved member.
-export const EBN_OPEN_PATHS = [
-  "/ebn/rsvp/",          // Dec 1 meeting reply links (prefix: /ebn/rsvp/:token)
-  "/ebn/tbar/survey",    // T-BAR interest survey
-  "/ebn/tbar-committee", // T-BAR committee sign-up
-  "/ebn/headshot",       // committee photo upload link
-  "/ebn/login",          // sign in, create account, forgot password
-  "/ebn/set-password",   // invite and reset links
-  "/ebn/join",           // first-visit welcome page
-] as const;
+export const EBN_OPEN_PATHS: readonly string[] = [];
+
+/** Called only with identity returned by auth.getUser and the server's membership RPC. */
+export function canUsePrivateBulletin(email: string | undefined, level: string | null): boolean {
+  return email?.toLowerCase() === "lymanm67@gmail.com" && level === "webmaster";
+}
 
 export function isEbnOpenPath(pathname: string): boolean {
   const p = (pathname.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";

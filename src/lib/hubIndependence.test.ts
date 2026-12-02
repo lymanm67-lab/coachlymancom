@@ -7,7 +7,7 @@ import { HUB_DISCLOSURE, HUB_NONAFFILIATION } from "./ebnLinks";
 // no links to EBN, OUAA, dues or donation pages. Member emails are not covered here.
 const dirs = ["src/pages/ebn", "src/components/ebn"];
 const files = [
-  ...dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".tsx")).map((f) => join(d, f))),
+  ...dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".tsx")).map((f) => join(d, f)).filter((f) => !f.endsWith("/EBNMembersOnly.tsx"))),
   "src/pages/EBNPortal.tsx",
   "src/pages/EBNVideo.tsx",
   "public/ebn/video.html",

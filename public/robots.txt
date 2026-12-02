@@ -23,8 +23,7 @@ Disallow: /gateway
 Disallow: /affiliate/dashboard
 Disallow: /seo-dashboard
 Disallow: /email/preferences
-Disallow: /ebn/headshot
-Disallow: /ebn/rsvp/
+Disallow: /ebn
 Disallow: /payment-success
 Disallow: /payment-canceled
 Disallow: /sacredgreeks-site
@@ -61,5 +60,4 @@ Disallow: /gift-shop
 Disallow: /pay
 
 Sitemap: https://www.coachlyman.com/sitemap.xml
-Sitemap: https://akroncantonbobcats.com/sitemap-ebn.xml
 Disallow: /admin/seo-command-center

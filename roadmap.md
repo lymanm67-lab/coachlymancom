@@ -241,3 +241,6 @@
 - [ ] Move the Bulletin to akroncantonalumni.com (not registered yet: user must buy it), then forward akroncantonbobcats.com addresses to it without setting a primary domain
 - [ ] New top menu: Home, Community News, Events, Alumni Spotlight, Resources, Contact (waiting on "go")
 - [ ] Home page agenda item "Our New Website": change to new address or remove (waiting on user)
+
+## Public Bulletin closure (Dec 2)
+- [x] Replace public Bulletin pages and forms with a notice linking to Ohio University and EBN; retain Lyman-only page access and saved records. Verified closed forms, mobile notice and owner My Hub access. Not published; existing backend access policies unchanged.

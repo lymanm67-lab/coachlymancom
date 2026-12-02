@@ -1,76 +1,85 @@
-import { Suspense, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Lock } from "lucide-react";
+import { Suspense, useEffect, useState, type ReactNode, type FormEvent } from "react";
+import { useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { ExternalLink, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import EBNShell from "@/components/ebn/EBNShell";
-import { useEbnMember } from "@/hooks/useEbnMember";
-import { isEbnOpenPath } from "@/lib/ebnMembersOnly";
-import { EBN_THEME } from "@/lib/ebnLinks";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { canUsePrivateBulletin } from "@/lib/ebnMembersOnly";
+import { EBN_LINKS } from "@/lib/ebnLinks";
 
-/** Shows Hub pages only to signed-in, approved members; open pages pass straight through. */
+/** Public closure. No member registration or automatic self-join requests. */
 export default function EBNMembersOnly({ children }: { children: ReactNode }) {
   const loc = useLocation();
-  // Pages load on demand; this boundary keeps that wait inside the page so the page fade-in
-  // above is never hidden mid-animation (which left signed-in members on a blank screen).
-  const page = <Suspense fallback={<Loading />}>{children}</Suspense>;
-  if (isEbnOpenPath(loc.pathname)) return page;
-  return <Gate>{page}</Gate>;
-}
+  const [allowed, setAllowed] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [showLogin, setShowLogin] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-function Loading() {
-  return <EBNShell title="Alumni Bulletin"><p className="py-16 text-center">Loading...</p></EBNShell>;
-}
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      if (active) { setAllowed(false); setLoading(true); }
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (!user || authError) return;
+        const { data: level, error: levelError } = await supabase.rpc("ebn_my_level");
+        if (active && !levelError) setAllowed(canUsePrivateBulletin(user.email, level));
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void check();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => { setTimeout(() => void check(), 0); });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
 
-function Gate({ children }: { children: ReactNode }) {
-  const loc = useLocation();
-  const nav = useNavigate();
-  const { user, rank, loading, joinStatus } = useEbnMember();
-  if (loading) return <Loading />;
-  if (user && rank >= 1) return <>{children}</>;
+  const signIn = async (event: FormEvent) => {
+    event.preventDefault(); setBusy(true); setError("");
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false); setPassword("");
+    if (signInError) setError("Unable to sign in. Check your email and password.");
+    else {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data: level } = await supabase.rpc("ebn_my_level");
+      if (!canUsePrivateBulletin(user?.email, level)) setError("This site is currently available to its owner only.");
+    }
+  };
 
-  const next = encodeURIComponent(loc.pathname + loc.search + loc.hash);
-  const signOut = async () => { await supabase.auth.signOut(); nav("/ebn/login"); };
+  if (allowed) return <Suspense fallback={<main className="min-h-screen bg-background p-12 text-foreground">Loading...</main>}>{children}</Suspense>;
+  const title = "Alumni Bulletin | Public access paused";
+  const description = "Alumni Bulletin is closed to public access. Please visit Ohio University or the official Ebony Bobcat Network website for information.";
+  const url = `https://www.coachlyman.com${loc.pathname === "/" ? "/ebn" : loc.pathname}`;
   return (
-    <EBNShell title="Members only">
-      <div className="mx-auto max-w-lg rounded-2xl border border-emerald-800 bg-emerald-950/60 p-8 text-center">
-        <Lock className="mx-auto h-8 w-8" style={{ color: EBN_THEME.GOLD }} aria-hidden />
-        {!user ? (
-          <>
-            <h1 className="mt-3 text-2xl font-extrabold">The Alumni Bulletin is for members</h1>
-            <p className="mt-2 text-emerald-200">Please sign in to continue. New here? Create an account and we will let you in once your membership is approved.</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <Button asChild><Link to={`/ebn/login?next=${next}`}>Sign in</Link></Button>
-              <Button asChild variant="outline" className="bg-white text-stone-900"><Link to={`/ebn/login?mode=signup&next=${next}`}>Request access</Link></Button>
-            </div>
-          </>
-        ) : !user.email_confirmed_at ? (
-          <>
-            <h1 className="mt-3 text-2xl font-extrabold">Please confirm your email</h1>
-            <p className="mt-2 text-emerald-200">We sent a link to <b>{user.email}</b>. Tap it, then come back here.</p>
-            <Button variant="outline" className="mt-6 bg-white text-stone-900" onClick={signOut}>Sign out</Button>
-          </>
-        ) : joinStatus === "declined" ? (
-          <>
-            <h1 className="mt-3 text-2xl font-extrabold">Membership not approved</h1>
-            <p className="mt-2 text-emerald-200">Your request for {user.email} was not approved. Email ebnakroncanton@gmail.com if you think this is a mistake.</p>
-            <Button variant="outline" className="mt-6 bg-white text-stone-900" onClick={signOut}>Sign out</Button>
-          </>
-        ) : (
-          <>
-            <h1 className="mt-3 text-2xl font-extrabold">Waiting for approval</h1>
-            <p className="mt-2 text-emerald-200">Thanks for signing up. Your membership for <b>{user.email}</b> is waiting for approval. You will get an email as soon as you are approved.</p>
-            <Button variant="outline" className="mt-6 bg-white text-stone-900" onClick={signOut}>Sign out</Button>
-          </>
-        )}
-        <div className="mt-8 border-t border-emerald-800 pt-5 text-sm text-emerald-200">
-          <p>Open to everyone:</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <Link to="/ebn/tbar/survey" className="rounded-full border border-emerald-600 px-4 py-1.5 font-bold hover:bg-emerald-900/40">T-BAR interest survey</Link>
-            <Link to="/ebn/tbar-committee" className="rounded-full border border-emerald-600 px-4 py-1.5 font-bold hover:bg-emerald-900/40">Join a T-BAR committee</Link>
-          </div>
-        </div>
-      </div>
-    </EBNShell>
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16 text-foreground">
+      <Helmet>
+        <title>{title}</title><meta name="description" content={description} />
+        <meta name="robots" content="noindex, nofollow" /><link rel="canonical" href={url} />
+        <meta property="og:title" content={title} /><meta property="og:description" content={description} />
+        <meta property="og:type" content="website" /><meta property="og:url" content={url} />
+        <meta name="twitter:card" content="summary" />
+      </Helmet>
+      <section className="w-full max-w-xl text-center">
+        <Lock className="mx-auto mb-6 h-9 w-9 text-muted-foreground" aria-hidden="true" />
+        <h1 className="text-3xl font-bold">Alumni Bulletin</h1>
+        <p className="mt-5 text-lg">This website is currently closed to public access.</p>
+        <p className="mt-3 text-muted-foreground">Please visit Ohio University or the official Ebony Bobcat Network website for information and updates.</p>
+        <nav aria-label="Official websites" className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button asChild><a href="https://www.ohio.edu/">Ohio University <ExternalLink className="ml-2 h-4 w-4" /></a></Button>
+          <Button asChild variant="outline"><a href={EBN_LINKS.nationalEbn}>Ebony Bobcat Network <ExternalLink className="ml-2 h-4 w-4" /></a></Button>
+        </nav>
+        {!loading && <Button variant="link" className="mt-10 text-muted-foreground" onClick={() => setShowLogin(!showLogin)}>Owner sign in</Button>}
+        {showLogin && <form onSubmit={signIn} className="mx-auto mt-5 max-w-sm space-y-4 text-left">
+          <div><Label htmlFor="owner-email">Email</Label><Input id="owner-email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></div>
+          <div><Label htmlFor="owner-password">Password</Label><Input id="owner-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></div>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <Button className="w-full" type="submit" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</Button>
+        </form>}
+      </section>
+    </main>
   );
 }

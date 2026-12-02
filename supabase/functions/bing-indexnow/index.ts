@@ -32,11 +32,6 @@ const STATIC_URLS = [
   "/enterprise", "/certification", "/success", "/price-sheet",
   "/find-your-market", "/market-report-2026",
   "/blog/8-highest-opportunity-agency-markets-2026",
-  "/ebn", "/ebn/start", "/ebn/join", "/ebn/agendas", "/ebn/events",
-  "/ebn/photos", "/ebn/videos", "/ebn/tbar", "/ebn/tbar/survey",
-  "/ebn/tbar-committee", "/ebn/faq", "/ebn/businesses", "/ebn/scholarship",
-  "/ebn/benefits", "/ebn/affiliates", "/ebn/history", "/ebn/documents",
-  "/ebn/volunteer", "/ebn/text-reminders",
 ].map(p => `https://${HOST}${p}`);
 
 serve(async (req) => {
