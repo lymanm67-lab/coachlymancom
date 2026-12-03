@@ -1,10 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { publicSchedulingCatalog, type CatalogRow } from "../_shared/schedulingCatalog.ts";
 
 // Returns YYYY-MM-DD in tz
 const dateInTz = (d: Date, tz: string) =>
@@ -35,8 +32,9 @@ const tzOffset = (tz: string, at: Date): number => {
 };
 
 async function getGoogleBusy(refreshToken: string, calendarId: string, timeMin: string, timeMax: string): Promise<Array<{start: string; end: string}>> {
-  const clientId = Deno.env.get("GOOGLE_CLIENT_ID")!;
-  const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET")!;
+  const clientId = Deno.env.get("GOOGLE_CLIENT_ID");
+  const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
+  if (!clientId || !clientSecret) return [];
   // Refresh token -> access token
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -89,9 +87,30 @@ async function getOutlookBusy(refreshToken: string, timeMin: string, timeMax: st
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const { event_slug, host_slug, from_date, days = 14, guest_tz = "UTC" } = await req.json();
+    const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: "Invalid request" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    const { action, event_slug, host_slug, from_date, days = 14, guest_tz = "UTC" } = body;
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) throw new Error("Scheduling service unavailable");
+    const supabase = createClient(url, key);
 
-    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    // Intentionally public, read-only, and restricted to published display fields.
+    if (action === "catalog") {
+      const { data, error } = await supabase.from("event_types")
+        .select("id,slug,title,description,duration_minutes,location_type,price_cents,host_id,brand,active,scheduling_hosts!inner(id,slug,active,display_name,bio,avatar_url,timezone)")
+        .eq("active", true).eq("scheduling_hosts.active", true)
+        .order("duration_minutes").limit(200);
+      if (error) throw new Error("Appointment catalog unavailable");
+      return new Response(JSON.stringify(publicSchedulingCatalog((data ?? []) as unknown as CatalogRow[])), {
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
+      });
+    }
+    if ((action !== undefined && action !== "availability") || typeof event_slug !== "string" || !event_slug.trim() || event_slug.length > 200) {
+      return new Response(JSON.stringify({ error: "Invalid booking request" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Resolve event type
     let evQuery = supabase.from("event_types").select("*, scheduling_hosts!inner(*)").eq("slug", event_slug).eq("active", true);

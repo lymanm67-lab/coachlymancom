@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { eventsForBrand, type CatalogEvent } from "@/lib/schedulingCatalog";
 import {
   Accordion,
   AccordionContent,
@@ -21,9 +21,6 @@ import {
   MapPin,
   DollarSign,
   Sparkles,
-  Target,
-  Compass,
-  Rocket,
   Briefcase,
   GraduationCap,
   Church,
@@ -41,20 +38,7 @@ interface Host {
   timezone: string;
 }
 
-interface EventType {
-  id: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  duration_minutes: number;
-  location_type: string | null;
-  price_cents: number | null;
-  host_id: string;
-  brand?: Brand | null;
-  _fallback?: boolean;
-  _icon?: React.ReactNode;
-  _accent?: string;
-}
+type EventType = CatalogEvent;
 
 const BRANDS: Record<
   Brand,
@@ -82,54 +66,6 @@ const BRANDS: Record<
     ring: "ring-yellow-500/40 hover:border-yellow-500/60",
   },
 };
-
-const fallbackEvents: EventType[] = [
-  {
-    id: "fallback-discovery",
-    slug: "30-minute-meeting",
-    title: "Discovery Call",
-    description:
-      "A focused 30-minute conversation to clarify your goals, explore challenges, and see if working together is the right fit.",
-    duration_minutes: 30,
-    location_type: "google_meet",
-    price_cents: null,
-    host_id: "fallback",
-    brand: "coaching",
-    _fallback: true,
-    _icon: <Compass className="w-5 h-5" />,
-    _accent: "text-amber-500",
-  },
-  {
-    id: "fallback-strategy",
-    slug: "30-minute-meeting",
-    title: "Strategy Session",
-    description:
-      "A 60-minute deep dive on one specific challenge: scaling, leadership, compliance, or clarity. You leave with a written action plan.",
-    duration_minutes: 60,
-    location_type: "zoom",
-    price_cents: 19700,
-    host_id: "fallback",
-    brand: "consulting",
-    _fallback: true,
-    _icon: <Target className="w-5 h-5" />,
-    _accent: "text-teal-500",
-  },
-  {
-    id: "fallback-quick",
-    slug: "30-minute-meeting",
-    title: "Quick Connect",
-    description:
-      "A 15-minute call for existing clients or partners. Fast questions, quick decisions, no agenda needed.",
-    duration_minutes: 15,
-    location_type: "phone",
-    price_cents: null,
-    host_id: "fallback",
-    brand: "faith",
-    _fallback: true,
-    _icon: <Rocket className="w-5 h-5" />,
-    _accent: "text-yellow-500",
-  },
-];
 
 const locationIcon = (t: string | null) => {
   switch (t) {
@@ -167,6 +103,7 @@ const PublicBookingIndex = () => {
   const [hosts, setHosts] = useState<Host[]>([]);
   const [events, setEvents] = useState<EventType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // Brand: read from URL first, then sessionStorage, else null (show picker)
   const urlBrand = searchParams.get("brand") as Brand | null;
@@ -199,39 +136,32 @@ const PublicBookingIndex = () => {
     }
   }, [urlBrand]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    (async () => {
-      const [{ data: h }, { data: e }] = await Promise.all([
-        supabase
-          .from("scheduling_hosts_public")
-          .select("id,slug,display_name,bio,avatar_url,timezone")
-          .eq("active", true),
-        supabase
-          .from("event_types")
-          .select(
-            "id,slug,title,description,duration_minutes,location_type,price_cents,host_id,brand"
-          )
-          .eq("active", true)
-          .order("duration_minutes"),
-      ]);
-      setHosts(h || []);
-      setEvents((e as EventType[]) || []);
+  const loadCatalog = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data, error } = await supabase.functions.invoke("scheduling-availability", {
+        body: { action: "catalog" },
+      });
+      if (error || !Array.isArray(data?.hosts) || !Array.isArray(data?.events)) {
+        throw new Error("Catalog unavailable");
+      }
+      setHosts(data.hosts);
+      setEvents(data.events);
+    } catch {
+      setLoadError(true);
+      setHosts([]);
+      setEvents([]);
+    } finally {
       setLoading(false);
-    })();
+    }
   }, []);
+
+  useEffect(() => { void loadCatalog(); }, [loadCatalog]);
 
   const primaryHost = hosts[0];
 
-  const filtered = useMemo<EventType[]>(() => {
-    if (!brand) return [];
-    const real = events.filter((et) => (et.brand || "coaching") === brand);
-    if (real.length > 0) return real;
-    // Fallback tiles re-routed to first real event slug so they don't 404
-    const anyRealSlug = events[0]?.slug;
-    return fallbackEvents
-      .filter((f) => f.brand === brand)
-      .map((f) => (anyRealSlug ? { ...f, slug: anyRealSlug } : f));
-  }, [events, brand]);
+  const filtered = useMemo(() => eventsForBrand(events, brand), [events, brand]);
 
   const brandMeta = brand ? BRANDS[brand] : null;
 
@@ -245,12 +175,23 @@ const PublicBookingIndex = () => {
         </title>
         <meta
           name="description"
-          content="Choose what you need help with — coaching, consulting, or Sacred Greeks — then pick a time that works for you."
+          content="Book a meeting with Coach Lyman. Choose coaching, consulting, or Sacred Greeks and view available appointments."
         />
         <link rel="canonical" href="https://www.coachlyman.com/book" />
+        <meta property="og:title" content="Book a Meeting | Coach Lyman" />
+        <meta property="og:description" content="Choose an available appointment with Coach Lyman and book a time that works for you." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://www.coachlyman.com/book" />
+        <meta name="twitter:card" content="summary" />
       </Helmet>
 
       <section className="container mx-auto px-4 py-12 md:py-20 max-w-5xl">
+        {loadError && (
+          <div role="alert" className="text-center mb-8">
+            <p className="text-destructive mb-3">Appointments could not be loaded. Please try again.</p>
+            <Button variant="outline" onClick={() => void loadCatalog()} disabled={loading}>Try again</Button>
+          </div>
+        )}
         {/* SEGMENT PICKER */}
         {!brand && (
           <motion.div
@@ -345,12 +286,12 @@ const PublicBookingIndex = () => {
               <p className="text-center text-muted-foreground">
                 Loading meeting types...
               </p>
-            ) : filtered.length === 0 ? (
-              <Card className="p-8 text-center">
+            ) : loadError ? null : filtered.length === 0 ? (
+              <div className="py-8 text-center">
                 <p className="text-muted-foreground">
-                  No meetings configured here yet. Try another category.
+                  No appointments are available in this category. Try another category.
                 </p>
-              </Card>
+              </div>
             ) : (
               <motion.div
                 className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"
@@ -376,17 +317,10 @@ const PublicBookingIndex = () => {
 
                       <div className="flex items-start justify-between mb-3">
                         <div
-                          className={`p-2 rounded-lg bg-accent/10 ${
-                            et._accent || brandMeta.color
-                          }`}
+                          className={`p-2 rounded-lg bg-accent/10 ${brandMeta.color}`}
                         >
-                          {et._icon || <Calendar className="w-5 h-5" />}
+                          <Calendar className="w-5 h-5" />
                         </div>
-                        {et._fallback && (
-                          <Badge variant="outline" className="text-[10px]">
-                            Popular
-                          </Badge>
-                        )}
                       </div>
 
                       <h2 className="font-heading text-xl font-semibold mb-2 group-hover:text-accent transition-colors">
