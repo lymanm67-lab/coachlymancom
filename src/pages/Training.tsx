@@ -108,7 +108,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     description: "Simplify compliance, eliminate risk, and transform your agency in a single, powerful session.",
     bullets: ["Full mock audit and DODD compliance assessment", "Documentation, policy, and site review", "Action plan with risk reduction strategies", "Add-Ons: Follow-up audit review ($1,000), hourly remediation ($250/hr)"],
     cta: "Schedule Your Power Day",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     popular: true,
     thumbnail: thumbCompliancePowerDay,
   },
@@ -120,7 +120,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     description: "Get out of the weeds and back to what matters most.",
     bullets: ["Deep review of business structure, revenue flow, and client experience", "Compliance and operational process audit", "Custom growth roadmap with 30-day implementation plan"],
     cta: "Learn More",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbClarityIntensive,
   },
   {
@@ -131,7 +131,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     description: "Build systems that scale and a team that sustains success.",
     bullets: ["Engagement-based leadership principles", "Communication and collaboration frameworks", "Tools for high-performing teams"],
     cta: "Learn More",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumb5sAccelerator,
   },
 ];
@@ -145,7 +145,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     description: "End-to-end growth system including strategy, systems, and leadership development.",
     bullets: ["Complete business audit and strategic roadmap", "Systems design for scalable operations", "Ongoing executive coaching support"],
     cta: "Learn More",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbBusinessTransformation,
   },
   {
@@ -156,7 +156,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     description: "Coaching/packaging program to turn your expertise into profitable offers.",
     bullets: ["Package your knowledge into sellable products", "Build a sales funnel from scratch", "Launch strategy with marketing templates"],
     cta: "Explore Services",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbMonetizeMe,
   },
   {
@@ -167,7 +167,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     description: "(Focused Acceleration Success Training) Master the five pillars of sales and business growth.",
     bullets: ["Accelerated sales techniques", "Pipeline and revenue optimization", "Accountability and tracking systems"],
     cta: "Enroll Now",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbFastTraining,
   },
   {
@@ -178,7 +178,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     description: "(Speaker's Transformation Acceleration Revenue). Transform your speaking into a business.",
     bullets: ["Step-by-step growth exercises", "Practical tools for leadership teams", "Implementation roadmap"],
     cta: "Learn More",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbStartTraining,
   },
 ];
@@ -192,7 +192,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     description: "Program to help people write, publish, and share their story on stages, interviews and podcasts.",
     bullets: ["Step-by-step growth exercises", "Practical tools for leadership teams", "Implementation roadmap"],
     cta: "Explore Services",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbStoryCasting,
   },
   {
@@ -202,7 +202,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     description: "Daily system to set goals, track progress, and manage time with precision.",
     bullets: ["Goal-setting and reflection templates", "Productivity and habit trackers", "Quarterly planning system"],
     cta: "Buy Now",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbFocusPlanner,
   },
   {
@@ -212,7 +212,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     description: "Decode five core engagement types to build focused, high-performing teams.",
     bullets: ["Identify strengths and motivations in your team", "Build trust and collaboration across work styles", "Align personality dynamics for higher performance"],
     cta: "Learn More",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     popular: true,
     thumbnail: thumb5Persona,
   },
@@ -224,7 +224,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     description: "A martial arts-inspired assessment that helps leaders understand, motivate, and engage their teams.",
     bullets: ["Employee pulse surveys to gauge motivation", "Clear visual analytics dashboard", "Targeted performance strategies"],
     cta: "Learn More",
-    ctaUrl: "https://calendly.com/coachlyman",
+    ctaUrl: "https://koalendar.com/e/meet-with-lyman-montgomery",
     thumbnail: thumbPersonaDojo,
   },
 ];
@@ -383,7 +383,7 @@ const TrainingCard = ({ item, dark }: { item: TrainingItem; dark?: boolean }) =>
                 </ul>
               </div>
               <div className="flex flex-col gap-2 pt-2">
-                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                   <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
                     <Calendar className="mr-2 w-4 h-4" />
                     Book a Clarity Call
@@ -575,7 +575,7 @@ const SpeakingWorkshopsSection = ({ activeFilter, visibleCategories }: { activeF
                               </li>
                             ))}
                           </ul>
-                          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="mt-auto" onClick={(e) => e.stopPropagation()}>
+                          <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer" className="mt-auto" onClick={(e) => e.stopPropagation()}>
                             <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
                               Schedule This Talk <ExternalLink className="ml-2 w-4 h-4" />
                             </Button>
@@ -646,7 +646,7 @@ const SpeakingWorkshopsSection = ({ activeFilter, visibleCategories }: { activeF
                   </div>
 
                   <div className="mt-8 pt-6 border-t border-border/50 flex flex-wrap gap-3">
-                    <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                    <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                       <MotionButton {...buttonSpring} className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
                         Schedule This Talk <Calendar className="ml-2 w-4 h-4" />
                       </MotionButton>
@@ -879,7 +879,7 @@ const Training = () => {
           <ScrollReveal>
             <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">Ready to Transform Your Organization?</h2>
             <p className="text-dark-section-foreground/70 text-lg max-w-2xl mx-auto mb-8">Book a clarity call to find the right training, workshop, or tool for your team.</p>
-            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+            <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
               <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-lg px-8">
                 Book a Clarity Call <ArrowRight className="ml-2 w-5 h-5" />
               </Button>

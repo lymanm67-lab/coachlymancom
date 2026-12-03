@@ -42,7 +42,7 @@ interface Block {
 const BLOCK_TEMPLATES: Record<string, () => Block> = {
   heading: () => ({ id: crypto.randomUUID(), type: "heading", content: "Your Headline Here" }),
   text: () => ({ id: crypto.randomUUID(), type: "text", content: "Write your email copy here. Use {{name}} for personalization and {{agency}} for their agency name." }),
-  button: () => ({ id: crypto.randomUUID(), type: "button", content: "Take Action Now →", url: "https://calendly.com/coachlyman", buttonStyle: "primary" }),
+  button: () => ({ id: crypto.randomUUID(), type: "button", content: "Take Action Now →", url: "https://koalendar.com/e/meet-with-lyman-montgomery", buttonStyle: "primary" }),
   image: () => ({ id: crypto.randomUUID(), type: "image", content: "Image description", imageUrl: "https://coachlyman.com/og-image.jpg" }),
   divider: () => ({ id: crypto.randomUUID(), type: "divider", content: "" }),
   "feature-list": () => ({ id: crypto.randomUUID(), type: "feature-list", content: "What You'll Get:", items: ["Compliance framework implementation", "1-on-1 coaching sessions", "Staff training templates", "Pre-review mock audit"] }),
@@ -81,7 +81,7 @@ const STARTER_TEMPLATES: Record<string, { name: string; subject: string; blocks:
       { id: crypto.randomUUID(), type: "text", content: "{{name}}, I want to share a real transformation story with you." },
       { id: crypto.randomUUID(), type: "text", content: "A Columbus-based agency was receiving 3-4 citations every single review. Staff turnover was high, documentation was inconsistent, and they lived in constant fear of losing their certification." },
       { id: crypto.randomUUID(), type: "text", content: "After implementing the FocusOS Compliance Framework, they passed their next state review with zero citations — for the first time in 11 years. Revenue grew from $380K to $1.2M in 18 months." },
-      { id: crypto.randomUUID(), type: "button", content: "Book a Free Strategy Call →", url: "https://calendly.com/coachlyman", buttonStyle: "primary" },
+      { id: crypto.randomUUID(), type: "button", content: "Book a Free Strategy Call →", url: "https://koalendar.com/e/meet-with-lyman-montgomery", buttonStyle: "primary" },
     ],
   },
   offer: {
@@ -92,7 +92,7 @@ const STARTER_TEMPLATES: Record<string, { name: string; subject: string; blocks:
       { id: crypto.randomUUID(), type: "text", content: "{{name}}, I'm opening enrollment for the FocusOS Compliance Accelerator — my 90-day intensive program for DODD agency owners who are serious about eliminating citations and scaling past $1M." },
       { id: crypto.randomUUID(), type: "feature-list", content: "What You Get:", items: ["Complete FocusOS Compliance Framework Implementation", "6 Private 1-on-1 Coaching Sessions with Dr. Lyman", "Staff Training Templates & SOPs", "Pre-Review Mock Audit", "90-Day Revenue Growth Roadmap"] },
       { id: crypto.randomUUID(), type: "text", content: "💰 Webinar Attendee Price: $2,500 (Regular $4,000) — Save $1,500. Expires in 72 hours." },
-      { id: crypto.randomUUID(), type: "button", content: "Claim My Spot Before It's Gone →", url: "https://calendly.com/coachlyman", buttonStyle: "primary" },
+      { id: crypto.randomUUID(), type: "button", content: "Claim My Spot Before It's Gone →", url: "https://koalendar.com/e/meet-with-lyman-montgomery", buttonStyle: "primary" },
     ],
   },
 };

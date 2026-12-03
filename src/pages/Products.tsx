@@ -14,7 +14,7 @@ import Footer from "@/components/Footer";
 import GiftVaultExitIntent from "@/components/GiftVaultExitIntent";
 
 const SITE_URL = "https://coachlyman.com";
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 interface Product {
   name: string;

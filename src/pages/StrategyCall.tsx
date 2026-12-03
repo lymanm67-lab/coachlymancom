@@ -94,7 +94,7 @@ const StrategyCall = () => {
                 ))}
               </motion.div>
               <motion.div variants={fadeUp}>
-                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                   <Button size="lg" className="h-14 px-10 text-lg font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-lg">
                     <Calendar className="w-5 h-5 mr-2" />
                     Schedule Your Strategy Call
@@ -206,7 +206,7 @@ const StrategyCall = () => {
               Limited availability — strategy sessions fill up quickly. Secure your spot today.
             </motion.p>
             <motion.div variants={fadeUp}>
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" className="h-14 px-10 text-lg font-bold bg-amber-500 hover:bg-amber-600 text-white">
                   <Calendar className="w-5 h-5 mr-2" /> Book Your Free Strategy Call
                 </Button>

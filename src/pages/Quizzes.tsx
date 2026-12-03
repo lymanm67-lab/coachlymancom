@@ -497,7 +497,7 @@ const Quizzes = () => {
                     </button>
                   </Link>
                 )}
-                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                   <button className="w-full flex items-center justify-center gap-2 px-8 py-4 border-2 border-white/20 hover:border-white/40 text-white font-bold text-lg rounded-xl transition-all hover:bg-white/5">
                     <Calendar className="w-5 h-5" />
                     Book a Clarity Call

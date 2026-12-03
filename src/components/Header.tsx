@@ -19,7 +19,7 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import logo from "@/assets/coachlyman-logo-new.png";
 
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 // Fallback nav for when no segment is set
 const defaultNavigateLinks = [

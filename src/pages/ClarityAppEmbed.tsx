@@ -566,7 +566,7 @@ const ClarityAppEmbed = () => {
                   <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </MotionButton>
               </a>
-              <a href="https://www.focuseddriven.com/booking" target="_blank" rel="noopener noreferrer">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                 <MotionButton
                   size="lg"
                   variant="outline"

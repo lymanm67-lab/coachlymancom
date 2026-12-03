@@ -616,7 +616,7 @@ const Press = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" variant="secondary" className="font-semibold btn-premium">
-                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                   <Calendar className="w-4 h-4 mr-2" />
                   Book a Call
                 </a>

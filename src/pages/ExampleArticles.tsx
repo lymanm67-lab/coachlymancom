@@ -195,7 +195,7 @@ const ExampleArticles = () => {
                 Get Your Free Guide
               </Button>
             </Link>
-            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+            <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
               <Button size="lg" variant="outline">
                 Schedule a Clarity Call
               </Button>

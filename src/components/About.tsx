@@ -22,7 +22,7 @@ const highlights = [
   "Published author and keynote speaker with 30+ years of leadership experience.",
 ];
 
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 const About = () => {
   const openCalendly = () => {

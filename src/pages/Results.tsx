@@ -52,7 +52,7 @@ const PILLAR_FILTERS: { key: Pillar; label: string; icon: any }[] = [
   { key: "speaking", label: "Speaking", icon: Users },
 ];
 
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 const pullQuotes = [
   { quote: "I went from overwhelmed to operating with clarity.", name: "Rev. Angela Harris", title: "Pastor & Community Leader" },

@@ -237,7 +237,7 @@ const PodcastPromo = () => {
                   <Play className="w-5 h-5" /> Listen Now
                 </Button>
               </a>
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="gap-2 text-base px-8 border-white/20 text-white hover:bg-white/10">
                   Book a Clarity Call <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -496,7 +496,7 @@ const PodcastPromo = () => {
                   <Play className="w-5 h-5" /> Subscribe & Listen
                 </Button>
               </a>
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="gap-2 text-base px-8 border-white/20 text-white hover:bg-white/10">
                   Book a Free Clarity Call
                 </Button>
@@ -518,7 +518,7 @@ const PodcastPromo = () => {
                 Frequently asked <span className="text-accent">questions</span>
               </h2>
               <p className="text-muted-foreground font-body">
-                Need more info? <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Book a call</a> and we'll walk you through everything.
+                Need more info? <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Book a call</a> and we'll walk you through everything.
               </p>
             </div>
 

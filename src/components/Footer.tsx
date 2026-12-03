@@ -42,7 +42,7 @@ const footerSections = [
     links: [
       { to: "/#contact", label: "Contact Us" },
       { href: "tel:330-305-2639", label: "330-305-2639" },
-      { href: "https://calendly.com/coachlyman", label: "Book a Clarity Call" },
+      { href: "https://koalendar.com/e/meet-with-lyman-montgomery", label: "Book a Clarity Call" },
     ],
   },
 ];

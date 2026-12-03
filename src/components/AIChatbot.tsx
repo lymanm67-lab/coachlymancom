@@ -88,7 +88,7 @@ const AIChatbot = () => {
         }
       }
     } catch {
-      setMessages((prev) => [...prev, { role: "assistant", content: "Sorry, I'm having trouble connecting right now. Please try again or book a call at calendly.com/coachlyman" }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: "Sorry, I'm having trouble connecting right now. Please try again or book a call at koalendar.com/e/meet-with-lyman-montgomery" }]);
     } finally {
       setIsLoading(false);
     }

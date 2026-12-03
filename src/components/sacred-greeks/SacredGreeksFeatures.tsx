@@ -140,7 +140,7 @@ const SacredGreeksFeatures = () => (
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mt-14 text-center"
         >
-          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+          <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
             <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground text-lg px-10 py-7 group">
               <Calendar className="w-5 h-5 mr-2" />
               Book Dr. Lyman for Your Event

@@ -355,7 +355,7 @@ const DEMO_SCENARIOS: DemoScenario[] = [
     postLabel: "Carousel: Pricing Myths",
     triggers: [
       { id: "demo-p1", name: "Pricing Inquiry Auto-Reply", trigger_type: "keyword", match_pattern: "PRICE", response_text: "Sliding into your DMs with the deets 💰", active: true, fire_count: 58, channel_id: null, priority: 1, add_tags: ["price-curious", "hot-lead"] },
-      { id: "demo-p2", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Book here 📅 https://coachlyman.com/book-clarity-call", active: true, fire_count: 24, channel_id: null, priority: 2, add_tags: ["call-requested"] },
+      { id: "demo-p2", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Book here 📅 https://koalendar.com/e/meet-with-lyman-montgomery", active: true, fire_count: 24, channel_id: null, priority: 2, add_tags: ["call-requested"] },
       { id: "demo-p3", name: "Services Comment Reply", trigger_type: "instagram_comment", match_pattern: "INFO", response_text: "Sent! 📬", active: true, fire_count: 39, channel_id: null, priority: 3, add_tags: ["info-requested"] },
     ],
     fires: [

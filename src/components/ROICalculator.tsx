@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, TrendingUp, DollarSign, Clock, Target, ArrowRight } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 interface SliderInputProps {
   label: string;

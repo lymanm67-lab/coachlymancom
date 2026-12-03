@@ -59,7 +59,7 @@ const pathways = [
 
 const quickLinks = [
   { icon: BookOpen, label: "Browse Books", link: "/books" },
-  { icon: Calendar, label: "Book a Call", link: "https://calendly.com/coachlyman", external: true },
+  { icon: Calendar, label: "Book a Call", link: "https://koalendar.com/e/meet-with-lyman-montgomery", external: true },
   { icon: Target, label: "See Results", link: "/results" },
 ];
 

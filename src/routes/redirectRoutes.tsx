@@ -8,6 +8,7 @@ export const redirectRoutes: RouteConfig[] = [
   { path: "/faq", element: <Navigate to="/faqs" replace /> },
   { path: "/admin/book", element: <Navigate to="/book" replace /> },
   { path: "/booking", element: <Navigate to="/book" replace /> },
+  { path: "/book-clarity-call", element: <Navigate to="/book" replace /> },
   { path: "/focused-driven-coaching", element: <Navigate to="/focus-driven-coaching" replace /> },
   { path: "/team", element: <Navigate to="/" replace /> },
   { path: "/social-inbox", element: <Navigate to="/admin/marketing/inbox" replace /> },

@@ -236,7 +236,7 @@ const FAQ = () => {
                     />
                   </div>
                 </ScrollReveal>
-                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                   <MotionButton {...buttonSpring} className="w-full btn-premium">
                     <Calendar className="w-4 h-4 mr-2" />
                     Book a Clarity Call
@@ -261,7 +261,7 @@ const FAQ = () => {
               the right path forward.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                 <MotionButton size="lg" {...buttonSpring} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground w-full">
                   <Calendar className="w-5 h-5 mr-2" />
                   Book a Clarity Call

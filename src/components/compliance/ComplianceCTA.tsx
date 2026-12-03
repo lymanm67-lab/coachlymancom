@@ -69,7 +69,7 @@ const ComplianceCTA = () => (
           <p className="text-xl text-dark-section-foreground/70 mb-8 max-w-2xl mx-auto font-body">
             Get the compliance support you need to stay open and serve longer.
           </p>
-          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+          <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
             <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-6">
               <Calendar className="w-5 h-5 mr-2" />
               Schedule Your Consultation

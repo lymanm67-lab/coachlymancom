@@ -62,7 +62,7 @@ const ComplianceHero = () => {
 
           <motion.div variants={staggerContainer(0.08)} className="flex flex-col sm:flex-row gap-4 mb-10">
             <motion.div variants={fadeUp}>
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer">
                 <MotionButton
                   size="lg"
                   {...buttonSpring}

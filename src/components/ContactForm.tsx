@@ -11,7 +11,7 @@ import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, fadeLeft, fadeRight, lineGrow, textReveal, buttonSpring } from "@/lib/motion";
 
 const MotionButton = motion.create(Button);
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 const ContactForm = () => {
   const { toast } = useToast();

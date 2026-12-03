@@ -46,7 +46,7 @@ const EMPTY_FUNNEL: Partial<Funnel> = {
   downsell_price_id: "",
   downsell_price_cents: 0,
   downsell_description: "",
-  calendly_url: "https://calendly.com/coachlyman",
+  calendly_url: "https://koalendar.com/e/meet-with-lyman-montgomery",
   calendly_cta_text: "Book a Strategy Call",
   high_ticket_pitch: "",
   thank_you_headline: "Thank You for Your Purchase!",

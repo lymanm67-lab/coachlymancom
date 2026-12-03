@@ -36,7 +36,7 @@ const SacredGreeksCTA = () => (
           </div>
 
           <div className="space-y-4">
-            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="block">
+            <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer" className="block">
               <Button size="lg" className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground text-lg px-8 py-7 justify-between group">
                 <span className="flex items-center gap-2">
                   <Calendar className="w-5 h-5" />

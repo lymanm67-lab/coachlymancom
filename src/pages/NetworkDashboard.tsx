@@ -430,7 +430,7 @@ const NetworkDashboard = () => {
                     <p className="text-sm font-semibold text-foreground">Book a Clarity Call</p>
                     <p className="text-xs text-muted-foreground">1-on-1 with Coach Lyman</p>
                   </div>
-                  <a href="https://calendly.com/coachlyman/30min" target="_blank" rel="noopener noreferrer" className="ml-auto">
+                  <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer" className="ml-auto">
                     <Button size="sm" variant="outline">Book</Button>
                   </a>
                 </CardContent>

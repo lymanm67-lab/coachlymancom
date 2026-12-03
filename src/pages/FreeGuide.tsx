@@ -417,7 +417,7 @@ const FreeGuide = () => {
             <Button
               size="lg"
               variant="outline"
-              onClick={() => window.open("https://calendly.com/coachlyman", "_blank", "noopener,noreferrer")}
+              onClick={() => window.open("https://koalendar.com/e/meet-with-lyman-montgomery", "_blank", "noopener,noreferrer")}
             >
               Book a Free Clarity Call
             </Button>

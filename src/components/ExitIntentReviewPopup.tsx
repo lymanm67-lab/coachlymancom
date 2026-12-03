@@ -28,7 +28,7 @@ const STORAGE_KEY = "cl_exit_intent_dismissed";
 export const ExitIntentReviewPopup = ({
   reviews,
   ctaText,
-  ctaUrl = "https://calendly.com/coachlyman",
+  ctaUrl = "https://koalendar.com/e/meet-with-lyman-montgomery",
   delay = 0,
 }: ExitIntentReviewPopupProps) => {
   const location = useLocation();

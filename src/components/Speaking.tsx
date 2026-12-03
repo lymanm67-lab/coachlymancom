@@ -32,7 +32,7 @@ const workshops = [
   },
 ];
 
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 const SPEAKER_FORM_URL = "https://forms.gle/oKdu9G8QG44kKuZZ6";
 
 const Speaking = () => {

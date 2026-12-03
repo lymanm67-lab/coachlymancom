@@ -396,7 +396,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="Book a Clarity Call">
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="!bg-accent/10 !text-accent hover:!bg-accent/20 font-semibold transition-colors duration-200">
+              <a href="https://koalendar.com/e/meet-with-lyman-montgomery" target="_blank" rel="noopener noreferrer" className="!bg-accent/10 !text-accent hover:!bg-accent/20 font-semibold transition-colors duration-200">
                 <Calendar className="shrink-0" />
                 <span className="font-semibold font-body">Book a Clarity Call</span>
               </a>

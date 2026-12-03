@@ -7,7 +7,7 @@ const growthJourney = [
   { step: 1, title: "Free App", subtitle: "Daily Growth", description: "Daily devotionals, prayer tools, and the P.R.O.O.F. framework (Pledging, Rituals, Oaths, Obscurity, Founders) — completely free.", items: ["Daily Devotionals", "Prayer Journal", "P.R.O.O.F. Course", "Myth Buster Guide"], cta: "Start Free", url: "https://www.sacredgreekslife.com" },
   { step: 2, title: "The Book", subtitle: "Deeper Grounding", description: "\"Sacred, Not Sinful\" by Dr. Lyman Montgomery — comprehensive theological foundation.", items: ["Biblical Analysis", "Historical Context", "Practical Application", "Study Questions"], cta: "Get the Book", url: "/sacred-not-sinful" },
   { step: 3, title: "Podcast", subtitle: "Stories & Conversation", description: "Real stories from Christian Greeks navigating faith and fraternity life.", items: ["Weekly Episodes", "Guest Interviews", "Q&A Sessions", "Community Stories"], cta: "Listen Now", url: "https://sacredgreeks.jellypod.com" },
-  { step: 4, title: "Coaching", subtitle: "Ongoing Support", description: "Personal guidance and a supportive community of fellow Christian Greeks.", items: ["1-on-1 Coaching", "Group Sessions", "Community Access", "Priority Support"], cta: "Book a Call", url: "https://calendly.com/coachlyman" },
+  { step: 4, title: "Coaching", subtitle: "Ongoing Support", description: "Personal guidance and a supportive community of fellow Christian Greeks.", items: ["1-on-1 Coaching", "Group Sessions", "Community Access", "Priority Support"], cta: "Book a Call", url: "https://koalendar.com/e/meet-with-lyman-montgomery" },
 ];
 
 const SacredGreeksJourney = () => (

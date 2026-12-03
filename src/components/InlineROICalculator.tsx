@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, DollarSign, Clock, TrendingUp, Calculator, Calendar } from "lucide-react";
 
-const CALENDLY_URL = "https://calendly.com/coachlyman";
+const CALENDLY_URL = "https://koalendar.com/e/meet-with-lyman-montgomery";
 
 interface InlineROICalculatorProps {
   /** "coaching", "compliance", "faith", or "finance" — adjusts default values and copy */
