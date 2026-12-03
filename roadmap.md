@@ -244,3 +244,9 @@
 
 ## Public Bulletin closure (Dec 2)
 - [x] Replace public Bulletin pages and forms with a notice linking to Ohio University and EBN; retain Lyman-only page access and saved records. Verified closed forms, mobile notice and owner My Hub access. Not published; existing backend access policies unchanged.
+
+## Coach Lyman review (Dec 3)
+- [ ] Restore booking: old /booking now redirects to /book; public appointment lookup returns no events and produces an invalid fallback destination. Finish a safe public lookup and verify a booking through confirmation before changing other buttons (waiting on Plan Mode approval for access-related work).
+- [ ] Repair Sacred Greeks Life referrals after confirming the intended member-site URL (waiting on URL confirmation and separate scope).
+- [ ] Fix page-specific titles and canonical URLs and verify indexing (waiting on separate approved scope).
+- [ ] Test and improve the existing three-lane Path Finder and three-question quiz, not a new assessment (waiting on separate approved scope).
