@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "run_id": "01a252b3-330b-7b6e-87f6-1ca4f04342b6",
+  "refreshed_at": "2026-12-07T22:54:34.914086674Z",
+  "nudged_at": "2026-12-07T19:55:39.537Z",
+  "period": "30 Nov – 7 Dec 2026",
+  "window": {
+    "from": "2026-11-30",
+    "to": "2026-12-07",
+    "visits": 600
+  },
+  "reports": [
+    "reports/User behaviour 2026-12-07.html"
+  ],
+  "steps": [
+    {
+      "id": "share-updates-on-linkedin",
+      "title": "Post leadership updates on LinkedIn that link to an offer",
+      "status": "open",
+      "why": "135 of 141 coaching site visits arrived with no linking site, 3 came from Google and 1 from DuckDuckGo.",
+      "problem": "Few coaching site visitors arrive from another website",
+      "cause": "The likely cause is that the coach's updates elsewhere don't point to the site, so few people reach a book or program page.",
+      "kind": "feature",
+      "target": {
+        "metric": "Purchases completed at checkout each week",
+        "window_days": 28
+      },
+      "cta": "Post updates on LinkedIn",
+      "change": "Link each weekly post to one book or program page, so followers land on something to buy.",
+      "message": "Connect LinkedIn and publish updates promoting Coach Lyman’s leadership work and upcoming events.\nMake each post link to one book or program page on the site: 135 of 141 coaching site visits this week arrived with no linking site, and only 30 of 141 opened a page with something to buy.\nThis is step share-updates-on-linkedin in .lovable/north-star/next-steps.json.",
+      "reports": [
+        "reports/User behaviour 2026-12-07.html"
+      ],
+      "journey_step": "Visited the coaching site",
+      "context": "Week 30 Nov – 7 Dec 2026, 600 visits; 369 judged automated and left out of the figures below (298 one-page visits with no taps in a sweep across about 300 pages on 6 Dec, and 71 desktop visits from many countries, spread across every hour, that opened the home page, were sent to the path finder page and tapped nothing). Of the 231 left, 141 were on the coaching site and 90 on the member hub. Coaching site arrivals: 135 with no linking site, 3 from Google, 1 from DuckDuckGo, 2 from another website. 30 of 141 coaching site visits opened a page with something to buy (books, guides, funnel offer pages, pre-order); 62 read one article or newsletter issue only; 49 saw only other pages. No completed purchase is counted yet. LinkedIn is not linked yet; use the LinkedIn connector, and ask the builder which offer page each post should promote."
+    },
+    {
+      "id": "count-completed-purchases",
+      "title": "Count each completed purchase",
+      "status": "open",
+      "why": "30 of 141 coaching site visits opened a page with something to buy.",
+      "problem": "You can't see how many purchases are completed each week",
+      "cause": "The site keeps no count of paid orders when buyers come back from checkout.",
+      "kind": "instrumentation",
+      "target": {
+        "metric": "Purchases completed at checkout each week",
+        "window_days": 14
+      },
+      "cta": "Count completed purchases",
+      "change": "Count a paid order on every page buyers return to from checkout, so weekly purchases show.",
+      "message": "Count each completed purchase when a buyer comes back from checkout, for every product the site sells: books, pre-orders, guides, programs and payments.\n30 of 141 coaching site visits this week opened a page with something to buy, but no completed purchase is counted.\nThis is step count-completed-purchases in .lovable/north-star/next-steps.json.",
+      "reports": [
+        "reports/User behaviour 2026-12-07.html"
+      ],
+      "context": "Week 30 Nov – 7 Dec 2026; 369 of 600 visits judged automated and left out (one-page sweep on 6 Dec, and home-to-path-finder visits with no taps). Checkout runs through the create-checkout function and sends buyers back to different places: /payment-success, /preorder-i-will?paid=1, /learn/<track>?enrolled=1, /funnel/<slug>/offer or /suite, and /funnel/ad-campaign-simulator/thank-you. The query string part of a return is not visible in page views, so a page view does not count these. Count one completed purchase per return, once per checkout session, with a low-cardinality product kind (pre-order, track, funnel, payment, proposal). No custom event is sent yet. Use the user-app-events-instrumentation skill."
+    }
+  ]
+}
