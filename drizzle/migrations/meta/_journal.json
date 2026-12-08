@@ -463,6 +463,13 @@
       "when": 1796696174583,
       "tag": "0065_restrict_tbar_member_list_to_private_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796696852933,
+      "tag": "0066_restrict_site_content_reads_to_admins",
+      "breakpoints": true
     }
   ]
 }
