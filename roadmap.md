@@ -1,5 +1,9 @@
 # Roadmap
 
+## December 12 Panera meeting
+- [x] Sent the approved location update to 56 active Akron-Canton members, no send failures; owner copy confirmed.
+- [x] Scheduled December 9, 11 and 12 reminders at 9 AM Eastern; date rules and active schedule verified.
+
 ## Members-only site (Nov 23)
 - [x] Removed every EBN and Affiliates mention on the site (reworded, Our Story included, saved meeting/event/album text too; backup kept)
 - [x] Site name is Alumni Bulletin everywhere, new link preview picture
