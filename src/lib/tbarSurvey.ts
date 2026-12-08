@@ -103,7 +103,7 @@ export function tally(values: (string | string[] | null | undefined)[], options:
   return [...counts].map(([option, count]) => ({ option, count, pct: responses ? count / responses : 0 }));
 }
 
-/** Totals-only survey summary returned by the public ebn_tbar_survey_summary lookup. */
+/** Totals-only survey summary returned by the owner-only ebn_tbar_survey_summary lookup. */
 export type SurveySummary = {
   total: number;
   updated_at: string | null;
