@@ -21,12 +21,12 @@ import iWillTrailerPoster from "@/assets/i-will-trailer-60s-poster.jpg.asset.jso
 
 const books = [
   {
-    title: "From I Can't to I Will: Transform Your Mindset, Elevate Your Life",
+    title: "From I Can't to I Will: Breaking the Five Patterns Keeping You Stuck and Building the Five Practices That Move You Forward",
     year: "2026",
-    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Due out December 8, 2026.",
-    url: "#",
+    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Available now.",
+    url: "https://a.co/d/0fxG4bAL",
     category: "Personal Development",
-    comingSoon: true,
+    comingSoon: false,
     featured: true,
     cover: fromICantToIWillCover.url,
   },
@@ -246,7 +246,7 @@ const Books = () => {
                 )}
               </div>
               <p className="mt-4 text-center text-sm opacity-70 font-body">
-                Sixty seconds on why this book exists. Due out December 8, 2026.
+                Sixty seconds on why this book exists. Available now.
               </p>
             </motion.div>
           </div>
