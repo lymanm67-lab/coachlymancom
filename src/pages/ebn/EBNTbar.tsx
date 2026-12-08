@@ -67,7 +67,7 @@ import kendraPhotoSrc from "@/assets/ebn-tbar/kendra_hatcher_king_white.jpg";
 import veronPhotoSrc from "@/assets/ebn-tbar/veron_sykes_white.jpg";
 import tracyPhotoSrc from "@/assets/ebn-tbar/tracy_carter_white.jpg";
 import kellyPhotoSrc from "@/assets/ebn-tbar/kelly_davidson_white.jpg";
-import angelaPhotoSrc from "@/assets/ebn-tbar/angela_taylor.jpg";
+import angelaPhotoAsset from "@/assets/ebn-tbar/angela_elizabeth_taylor_portrait.jpg.asset.json";
 import deniseAsset from "@/assets/ebn-tbar/denise_jenkins_agurs_white.jpg.asset.json";
 import jeffAsset from "@/assets/ebn-tbar/jeff_roberson_headshot.jpg.asset.json";
 const BAR_PHOTOS = [b1, b2, b3, b4, b5, b6, b7, b8, b9, reunion1970s, reunion1990s];
@@ -253,7 +253,7 @@ const COMMITTEE: CommitteeMember[] = [
   { name: "Karen Goggins", role: "Member", status: "member" },
   { name: "Bose Maposa", role: "Member", status: "member", committee: "Registration and Attendee Services" },
   { name: "Raylyn Trice", role: "Member", status: "member" },
-  { name: "Angela Elizabeth Taylor", role: "Member", status: "member", committee: "Event Setup & Decor", photo: angelaPhotoSrc },
+  { name: "Angela Elizabeth Taylor", role: "Member", status: "member", committee: "Event Setup & Decor", photo: angelaPhotoAsset.url },
   { name: "Lexus Davis", role: "Member", status: "member" },
   { name: "Cherrelle Turner", role: "Member", status: "member" },
   { name: "Michael Price", role: "Member", status: "member" },
