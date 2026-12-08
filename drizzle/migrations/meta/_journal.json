@@ -456,6 +456,13 @@
       "when": 1795467068259,
       "tag": "0064_alumni_bulletin_members_only",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796696174583,
+      "tag": "0065_restrict_tbar_member_list_to_private_owner",
+      "breakpoints": true
     }
   ]
 }
